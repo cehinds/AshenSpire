@@ -61,8 +61,8 @@ export function MenusNeedBurger(width, menusWidth, foldWidth)
 function menusRowWidth(bar)
 {
     const buttons = [...bar.querySelectorAll(ids.menuButtons)].filter((button) => !button.hidden);
-    const widths = buttons.reduce((sum, button) => sum + button.offsetWidth, 0);
-    return widths + Math.max(buttons.length - 1, 0) * menuGap(bar);
+    const widths = buttons.reduce((sum, button) => sum + Math.max(button.offsetWidth, button.scrollWidth), 0);
+    return Math.ceil(widths + Math.max(buttons.length - 1, 0) * menuGap(bar));
 }
 
 function menuGap(bar)

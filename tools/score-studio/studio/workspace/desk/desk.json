@@ -60,7 +60,7 @@
         "hint": "Choose a project object to edit it, or open a tool. Star your shortcuts and arrange them in Favorites.",
         "mode": "Shortcut set",
         "open": "Workspace",
-        "modeHelp": "Choose the shortcuts shown beside Workspace",
+        "modeHelp": "Switch workspace tools. Layouts lets you save or customize the arrangement.",
         "more": "Show shortcuts",
         "less": "Hide shortcuts",
         "hide": "−",
@@ -103,6 +103,7 @@
             "id": "content",
             "label": "Content",
             "items": [
+                "createObject/",
                 "browseKind/card",
                 "browseKind/character",
                 "browseKind/deck",
@@ -113,8 +114,12 @@
                 "pane/X:rules",
                 "menu-window-weights-view/",
                 "cardTuning/",
+                "balanceSheet/",
+                "inspectObjects/",
+                "independentPanel/",
                 "ruleLab/",
-                "worldStyles/"
+                "worldStyles/",
+                "worldPresets/"
             ]
         },
         {
@@ -127,7 +132,8 @@
                 "pane/X:sprites",
                 "pane/X:backdrops",
                 "pane/X:ui-layout",
-                "worldStyles/"
+                "worldStyles/",
+                "worldPresets/"
             ]
         },
         {
@@ -137,6 +143,9 @@
                 "browseKind/card",
                 "menu-window-weights-view/",
                 "cardTuning/",
+                "balanceSheet/",
+                "inspectObjects/",
+                "independentPanel/",
                 "menu-balance-selected/",
                 "pane/X:attributes",
                 "pane/X:rewards",
@@ -146,7 +155,7 @@
         },
         {
             "id": "rules",
-            "label": "Rules",
+            "label": "Logic",
             "items": [
                 "settingsLibrary/",
                 "pane/X:rules",
@@ -159,8 +168,21 @@
             ]
         },
         {
+            "id": "world",
+            "label": "World",
+            "items": [
+                "worldPresets/",
+                "worldStyles/",
+                "pane/X:backdrops",
+                "pane/X:ui-layout",
+                "pane/X:rewards",
+                "pane/X:progression",
+                "settingsLibrary/"
+            ]
+        },
+        {
             "id": "play",
-            "label": "Playtest",
+            "label": "Testing",
             "items": [
                 "menu-test-play-local/",
                 "sandbox-tab-button/",
@@ -183,12 +205,13 @@
                 "projectSystems/",
                 "menu-advanced-settings/",
                 "projectHealth/",
-                "workshop/"
+                "workshop/",
+                "extensionDesigner/"
             ]
         },
         {
             "id": "programming",
-            "label": "Programming",
+            "label": "Develop",
             "items": [
                 "pane/P",
                 "pane/Y",
@@ -198,6 +221,7 @@
                 "projectHealth/",
                 "settingsLibrary/",
                 "projectSystems/",
+                "extensionDesigner/",
                 "ruleLab/"
             ]
         }
@@ -222,7 +246,15 @@
         "pane/P": "Inspector",
         "pane/Y": "History",
         "pane/OUT": "Output",
-        "pane/CAU": "Causes"
+        "pane/CAU": "Causes",
+        "worldPresets/": "World presets",
+        "pane/X:backdrops": "Backdrops",
+        "pane/X:ui-layout": "UI layout",
+        "pane/X:rewards": "Rewards",
+        "pane/X:progression": "Progression",
+        "pane/X:sprites": "Sprites",
+        "pane/X:cardPreview": "Preview",
+        "pane/X:attributes": "Attributes"
     },
     "healthKey": "projectHealth/",
     "openPanes": {
@@ -257,7 +289,10 @@
     },
     "phone": "(max-width: 700px)",
     "inspector": "#props",
-    "phoneScroll": { "block": "start", "behavior": "instant" },
+    "phoneScroll": {
+        "block": "start",
+        "behavior": "instant"
+    },
     "focusSection": ".content-editor .ce-body",
     "layoutIds": {
         "content": "contentStudio",
@@ -271,5 +306,49 @@
         "exact": 3,
         "name": 2,
         "field": 1
+    },
+    "shell": {
+        "classes": {
+            "tabs": "path-tabs",
+            "tab": "ctl path-tab",
+            "menu": "ctl path-overflow",
+            "layouts": "ctl path-layouts",
+            "phone": "desk-phone",
+            "button": "ctl desk-touch",
+            "toolbar": "desk-toolbar-open"
+        },
+        "words": {
+            "gallery": "Gallery",
+            "inspector": "Inspect",
+            "phoneTools": "Health",
+            "phoneLabel": "Workspace navigation",
+            "more": "More ▾",
+            "moreTip": "More tools in this workspace",
+            "layouts": "Layouts ▾",
+            "layoutTip": "Apply, save and manage workspace layouts",
+            "expand": "Toolbar",
+            "collapse": "Less",
+            "newItem": "+ Create",
+            "role": "navigation",
+            "searchHint": "Ctrl+P",
+            "tabGroup": "Workspaces"
+        },
+        "selectors": {
+            "gallery": "#gallery",
+            "inspector": "[data-node=\"D\"]",
+            "toolbar": "#b-row",
+            "activeMode": ".path-tab[aria-pressed=true]",
+            "issues": ".status-issues",
+            "terminal": "[data-node=\"L\"]",
+            "parent": "[data-node=\"P\"]",
+            "shortcuts": ".path-links"
+        },
+        "phone": "(max-width: 600px)",
+        "inspector": "D",
+        "create": "createObject/",
+        "gallery": "gallery",
+        "gap": 2,
+        "role": "role",
+        "expanded": "aria-expanded"
     }
 }

@@ -1,0 +1,129 @@
+{
+    "names": {
+        "sign": "Balance shows signed costs and rarity adjustments and stages an atomic multi-edit",
+        "formulas": "Formula editing changes the actual multiplier and per-unit scoring inputs",
+        "analysis": "Paired hand simulation uses real saved card costs and optimizes the affordable subset",
+        "stats": "Both histograms include every object and z-scores respect the selected pool",
+        "store": "Profile saves reject duplicate names, unreadable storage, invalid payloads and quota failures",
+        "session": "Bulk staging preserves pending edits and applies as one undoable Studio transaction",
+        "stale": "Balance refuses to apply a preview superseded by an external revision",
+        "roster": "Live Studio roster scores real cards and items and reconciles signed contributions",
+        "profile": "A profile round-trip restores editable settings and retains unrelated data",
+        "history": "Balance history records only actual scoring revisions",
+        "guard": "Value errors and untrusted identifiers never write partial data",
+        "mount": "Balance document mounts all eight views, reacts to profile errors and releases subscriptions",
+        "historyRuns": "Saved draws survive reloads and compare paired play metrics, including card-cost shifts",
+        "global": "Scoring assumptions affect area damage and reject invalid loop lengths"
+    },
+    "ids": {
+        "sp": [
+            "costs",
+            "sp",
+            "weight"
+        ],
+        "mp": [
+            "costs",
+            "mp",
+            "weight"
+        ],
+        "rarity": [
+            "rarity",
+            "discount",
+            "rare"
+        ],
+        "damage": [
+            "effects",
+            "damage",
+            "weight"
+        ],
+        "invalid": [
+            "__proto__",
+            "polluted"
+        ],
+        "targets": [
+            "model",
+            "ENEMIES"
+        ],
+        "rounds": [
+            "model",
+            "R"
+        ]
+    },
+    "url": "http://localhost/",
+    "proposed": {
+        "weight": -1,
+        "amount": 2,
+        "per": 2,
+        "sp": -5,
+        "mp": -15,
+        "discount": 20,
+        "power": 0.1,
+        "override": 11,
+        "fraction": 0.25,
+        "note": "Demo",
+        "profile": "Early progression",
+        "corrupt": "[",
+        "second": "Duplicate",
+        "step": 3
+    },
+    "simulation": {
+        "settings": {
+            "seed": 17,
+            "hand": 3,
+            "trials": 20,
+            "sp": 3,
+            "mp": 1
+        },
+        "pool": [
+            {
+                "cp": 11,
+                "after": 5,
+                "sp": 3,
+                "mp": 1
+            },
+            {
+                "cp": 5,
+                "after": 7,
+                "sp": 1,
+                "mp": 1
+            },
+            {
+                "cp": 7,
+                "after": 7,
+                "sp": 2,
+                "mp": 0
+            }
+        ],
+        "mean": 12,
+        "after": 14,
+        "size": 3,
+        "expectedChange": 2,
+        "reducedHand": 2,
+        "seedTwo": 51
+    },
+    "observations": [
+        -2,
+        0,
+        0,
+        1,
+        1,
+        99
+    ],
+    "threshold": 2,
+    "outlier": 99,
+    "initial": "raw",
+    "expectedTabCount": 8,
+    "history": {
+        "name": "First run",
+        "second": "Adjusted",
+        "group": "All",
+        "block": 5,
+        "damage": 6,
+        "changes": [
+            "costs.sp.weight"
+        ],
+        "area": 3,
+        "rounds": 100000,
+        "targets": 3
+    }
+}

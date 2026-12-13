@@ -18,6 +18,7 @@ import {
     RefChoices,
 } from '../kinds/kindRecords.js';
 import { ChoiceRowNode } from './choiceRows.js';
+import { FavoriteRows } from './designerActions.js';
 import { EmptyLine, MutedLine } from './inspectorUi.js';
 import {
     IsRecordFieldChanged,
@@ -156,6 +157,8 @@ function valueRow(kindId, record, sectionId, field)
     }
     return {
         text: FieldText(field, record, RecordName),
+        value: record[field.id],
+        apply: (row, value) => stageOrEdit(kindId, record, sectionId, field, value),
         activate: () => askValue(kindId, record, sectionId, field),
     };
 }
@@ -165,6 +168,8 @@ function fieldRow(kindId, record, sectionId, field)
     const editable = IsRecordEditable(kindId, record);
     return {
         ...valueRow(kindId, record, sectionId, field),
+        id: field.id,
+        schema: field,
         label: StudioText(field.labelKey),
         tip: StudioText(field.tipKey),
         locked: !editable,
@@ -229,10 +234,8 @@ function sectionNodes(kindId, record, section)
     const notice = !editable && isFirst
         ? [MutedLine(StudioText(KindOf(kindId).source.readOnlyKey ?? `${RECORD_TEXT}.builtIn`))]
         : [];
-    return [
-        ...notice,
-        ...fields.map(field => rowNode(fieldRow(kindId, shown, section.id, field))),
-    ];
+    const rows = fields.map(field => fieldRow(kindId, shown, section.id, field));
+    return [...notice, ...FavoriteRows(section.id, rows).map(rowNode)];
 }
 
 function retitle(label, section, kindId, record)

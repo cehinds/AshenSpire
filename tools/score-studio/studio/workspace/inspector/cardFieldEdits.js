@@ -94,12 +94,18 @@ export function WithCardSelected(cardId, edit)
     }
 }
 
+/** Shared by immediate edits and isolated document drafts. The caller owns history. */
+export function SetDraftField(def, fieldId, value)
+{
+    FieldSetters[fieldId](def, value);
+}
+
 /** Sets one Card basics field on the card. */
 export function ApplyFieldValue(cardId, fieldId, value)
 {
     WithCardSelected(
         cardId,
-        () => MutateSelectedCard((def) => FieldSetters[fieldId](def, value)),
+        () => MutateSelectedCard((def) => SetDraftField(def, fieldId, value)),
     );
 }
 

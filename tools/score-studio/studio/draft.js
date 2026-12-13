@@ -48,6 +48,7 @@ function draftRecord()
         galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
+        creationLinks: state.creationLinks,
         weightSettings: state.weightSettings,
         gameContent: state.gameContent,
         recentFeatures: state.recentFeatures,

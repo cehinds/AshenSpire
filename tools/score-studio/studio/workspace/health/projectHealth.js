@@ -1,3 +1,5 @@
+import surfaces from '../documents/documents.json' with { type: 'json' };
+import { Documents } from '../documents/host.js';
 import routes from '../../../contentEditor/contentApi.json' with { type: 'json' };
 import { ContentApi } from '../../../contentEditor/contentApi.js';
 import { ReadWorkingContext } from '../../../workingContext.js';
@@ -7,6 +9,10 @@ import {
     ProjectFileExtension,
     ProjectMaxBytes,
 } from '../../../projects/projectFormat.js';
+import { CurrentVersion, RepairActions } from './healthChanges.js';
+import { SameVersion } from './repairPlan.js';
+import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
+import diagnostics from './diagnostics.json' with { type: 'json' };
 import { DomTag } from '../../kit/dom.js';
 import { DRAFT_STORAGE_KEY, DraftSnapshot } from '../../draft.js';
 import { state, StudioUi } from '../../studioState.js';
@@ -23,6 +29,7 @@ import config from './projectHealth.json' with { type: 'json' };
 import systems from '../systems/systems.json' with { type: 'json' };
 
 const { ids, words } = config;
+const { words: labels } = diagnostics;
 
 function contextOf()
 {
@@ -40,6 +47,7 @@ function sourceOf(session)
 {
     const api = new ContentApi(routes);
     return {
+        version: CurrentVersion(),
         id: session.Id,
         name: session.Name,
         savedAt: session.SavedAt,
@@ -57,100 +65,306 @@ function sourceOf(session)
     };
 }
 
-function download(status, name, snapshot, context)
+function exportSize(record)
+{
+    return new Blob([
+        JSON.stringify(
+            record,
+            null,
+            author.indent,
+        ) + author.line,
+    ]).size;
+}
+
+function download({
+    status,
+    name,
+    snapshot,
+    context,
+})
 {
     try
     {
-        const record = RecoveryRecord(name, snapshot, context);
+        const record = RecoveryRecord(
+            name,
+            snapshot,
+            context,
+        );
         const valid = HasValidScoring(snapshot);
-        const separator = valid ? words.file : words.rawFile;
+        const separator = valid
+            ? words.file
+            : words.rawFile;
         const file = record.id + separator + Date.now() + ProjectFileExtension;
-        const size = new Blob([JSON.stringify(record, null, author.indent) + author.line]).size;
+        const size = exportSize(record);
         downloadJsonFile(file, record);
-        const warning = valid ? size > ProjectMaxBytes && words.large : words.raw;
-        Report(status, warning || [words.download, file].join(author.separator), Boolean(warning));
+        const warning = valid
+            ? size > ProjectMaxBytes && words.large
+            : words.raw;
+        Report(
+            status,
+            warning || [words.download, file].join(author.separator),
+            Boolean(warning),
+        );
     }
     catch (error)
     {
-        Report(status, error.message, true);
+        Report(
+            status,
+            error.message,
+            true,
+        );
     }
 }
 
-function fill(box)
+function mutations({
+    context,
+    source,
+    view,
+    active,
+})
 {
-    let target;
-    let dismiss;
-    const host = El(DomTag.Div, author.classes.body);
-    const status = Feedback();
-    status.id = ids.result;
-    const check = Action(ids.check, words.check, refresh);
-    box.classList.add(author.classes.shell, config.shell);
-    box.append(host);
-
-    async function refresh()
-    {
-        check.disabled = true;
-        host.replaceChildren();
-        Report(status, words.checking);
-        try
+    const { status } = context;
+    return RepairActions({
+        source,
+        view,
+        previous: context.previous,
+        version: () =>
+            active()
+                ? CurrentVersion()
+                : null,
+        changed(receipt, message)
         {
-            if (!StudioUi.projectSession)
+            context.previous = receipt;
+            return refresh(context, message);
+        },
+        failed(error)
+        {
+            if (active())
             {
-                Report(status, words.missing, true);
-                return;
+                Report(
+                    status,
+                    error.message,
+                    true,
+                );
             }
-            const source = sourceOf(StudioUi.projectSession);
-            const view = await CheckProject(source);
-            ShowHealth(host, view, source, {
-                export: (snapshot, context) => download(status, source.name, snapshot, context),
-                open(problem)
-                {
-                    target = problem;
-                    dismiss.click();
-                },
-                settings: async () =>
-                {
-                    await OpenSettings();
-                    await refresh();
-                    check.focus();
-                },
-            });
-            Report(status, [words.checked, new Date().toLocaleTimeString()].join(author.separator));
-        }
-        catch (error)
-        {
-            Report(status, [words.failedCheck, error.message].join(author.space), true);
-        }
-        finally
-        {
-            check.disabled = false;
-        }
-    }
+        },
+    });
+}
 
+function navigation({
+    context,
+    source,
+    active,
+})
+{
+    const { check, status } = context;
     return {
-        read: () => target,
-        feedback: status,
-        actions: check,
-        focus(close)
+        export: (snapshot, shared) =>
+            download({
+                status,
+                name: source.name,
+                snapshot,
+                context: shared,
+            }),
+        open(target)
         {
-            dismiss = close;
-            close.focus();
-            refresh();
+            if (
+                !active() || !SameVersion(source.version, CurrentVersion())
+                || !OpenProblem(target, () => Documents().Hide())
+            )
+            {
+                Report(
+                    status,
+                    labels.missing,
+                    true,
+                );
+            }
+        },
+        settings: async () =>
+        {
+            await OpenSettings();
+            if (!context.closed)
+            {
+                await refresh(context);
+                check.focus();
+            }
         },
     };
 }
 
+function noProject(context)
+{
+    context.host.replaceChildren();
+    Report(
+        context.status,
+        words.missing,
+        true,
+    );
+}
+
+async function checkProject(
+    context,
+    ticket,
+    notice,
+)
+{
+    const active = () => ticket === context.ticket && !context.closed;
+    if (!StudioUi.projectSession)
+    {
+        return noProject(context);
+    }
+    const source = sourceOf(StudioUi.projectSession);
+    const view = await CheckProject(source);
+    if (!active())
+    {
+        return;
+    }
+    if (!SameVersion(source.version, CurrentVersion()))
+    {
+        schedule(context);
+        return;
+    }
+    context.version = source.version;
+    context.pending = source.pending;
+    context.failed = source.failed;
+    const options = {
+        context,
+        view,
+        source,
+        active,
+    };
+    ShowHealth(
+        context.host,
+        view,
+        source,
+        { ...mutations(options), ...navigation(options) },
+    );
+    const message = notice || [words.checked, new Date().toLocaleTimeString()].join(author.space);
+    Report(context.status, message);
+}
+
+async function refresh(context, notice)
+{
+    const { check, status } = context;
+    clearTimeout(context.timer);
+    const ticket = ++context.ticket;
+    check.disabled = true;
+    Report(status, words.checking);
+    try
+    {
+        await checkProject(
+            context,
+            ticket,
+            notice,
+        );
+    }
+    catch (error)
+    {
+        if (ticket === context.ticket)
+        {
+            Report(
+                status,
+                [words.failedCheck, error.message].join(author.space),
+                true,
+            );
+        }
+    }
+    finally
+    {
+        if (ticket === context.ticket)
+        {
+            check.disabled = false;
+        }
+    }
+}
+
+function schedule(context)
+{
+    clearTimeout(context.timer);
+    context.timer = setTimeout(() =>
+    {
+        if (context.closed)
+        {
+            return;
+        }
+        if (
+            !context.version || context.pending !== StudioUi.draftPending
+            || context.failed !== state.draftStorageFailed
+            || !SameVersion(context.version, CurrentVersion())
+        )
+        {
+            refresh(context);
+        }
+    }, diagnostics.refreshDelay);
+}
+
+function subscribe(context)
+{
+    const watches = [StudioEventNames.content, StudioEventNames.draft];
+    const off = watches.map(name => OnStudioEvent(name, () => schedule(context)));
+    function dispose()
+    {
+        if (context.closed)
+        {
+            return;
+        }
+        context.closed = true;
+        context.ticket++;
+        clearTimeout(context.timer);
+        off.forEach(stop => stop());
+    }
+    return dispose;
+}
+
+function fill(box)
+{
+    const host = El(DomTag.Div, author.classes.body);
+    const status = Feedback();
+    status.id = ids.result;
+    const context = {
+        host,
+        status,
+        ticket: 0,
+    };
+    const check = Action(
+        ids.check,
+        words.check,
+        () => refresh(context),
+    );
+    context.check = check;
+    box.classList.add(author.classes.shell, config.shell);
+    box.append(host);
+    const dispose = subscribe(context);
+    return {
+        read: () => null,
+        feedback: status,
+        actions: check,
+        dispose,
+        canClose()
+        {
+            dispose();
+            return true;
+        },
+        focus(close)
+        {
+            close.focus();
+            refresh(context);
+        },
+    };
+}
+
+/**
+ * Open or restore the project diagnostics document.
+ * @returns {Promise<null>} Resolves when the author closes the document.
+ */
 export async function OpenProjectHealth()
 {
-    const target = await CustomModal({
+    return CustomModal({
+        documentKey: surfaces.ids.diagnostics,
         title: words.title,
         text: words.intro,
         confirm: author.words.close,
         cancelLabel: '',
         fill,
     });
-    if (target)
-    {
-        OpenProblem(target);
-    }
 }

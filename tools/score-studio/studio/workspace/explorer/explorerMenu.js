@@ -56,7 +56,7 @@ function menuEntry(model, runners)
  */
 export function OpenExplorerMenu(node, point, hooks, row)
 {
-    const runners = ExplorerRunners(node, hooks);
+    const runners = ExplorerRunners(node, { ...hooks, row });
     ShowMenu(
         pointAnchor(point),
         ExplorerMenu(node).map((model) => menuEntry(model, runners)),

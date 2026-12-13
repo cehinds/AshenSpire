@@ -1,3 +1,4 @@
+import { WorldEncounters } from '../config/worldPresets.js';
 // src/engine/encounters.js — encounter + reward rolls, shop stock, unknown
 // nodes, shrine math (SPEC §3.8, §6)
 //
@@ -53,9 +54,10 @@ export function rollEncounter(registries, rng, { pool, seat, act, exclude = [] }
   if (act !== undefined) throw new Error('rollEncounter: `act` is retired — pass the seat (SPEC §13.2)');
   if (typeof seat !== 'string' || !seat) throw new Error('rollEncounter: a seat id is required (SPEC §13.2)');
   const inSeatPool = (e) => e.pool === pool && e.seat === seat;
-  let candidates = registries.encounters.all().filter((e) => inSeatPool(e) && !exclude.includes(e.id));
+  const eligible = WorldEncounters(registries.encounters.all().filter(inSeatPool));
+  let candidates = eligible.filter((e) => !exclude.includes(e.id));
   if (candidates.length === 0) {
-    candidates = registries.encounters.all().filter(inSeatPool);
+    candidates = eligible;
   }
   if (candidates.length === 0) throw new Error(`No encounters in pool '${pool}' for seat '${seat}'`);
   const weightOf = row => encounterRules.useEncounterWeights ? row.weight : 1;

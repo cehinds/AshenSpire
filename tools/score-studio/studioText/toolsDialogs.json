@@ -425,6 +425,7 @@
   "featureAudit": {
     "$note": "Tools > Feature & rules audit preview banner, modal tabs, non-operational triage, and smart replace picker.",
     "bannerMessage": "Feature & rules audit: {totalChanged} changed ({changedCards} card(s), {changedItems} item(s)), {totalNonOperational} non-operational.",
+    "summaryReview": "Review rules ({count})",
     "bannerReview": "Review & sync…",
     "bannerDismiss": "Dismiss",
     "heading": "Feature & rules audit",

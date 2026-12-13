@@ -28,6 +28,7 @@
     "gameJsonSuffix": "/game.json"
   },
   "dom": {
+    "statusSlot": "#status-bar .grow",
     "bannerId": "studio-feature-audit-banner",
     "dialogId": "studio-feature-audit-dialog",
     "headingId": "studio-feature-audit-heading",
@@ -58,6 +59,7 @@
   },
   "text": {
     "bannerMessage": "toolsDialogs.featureAudit.bannerMessage",
+    "summaryReview": "toolsDialogs.featureAudit.summaryReview",
     "bannerReview": "toolsDialogs.featureAudit.bannerReview",
     "bannerDismiss": "toolsDialogs.featureAudit.bannerDismiss",
     "heading": "toolsDialogs.featureAudit.heading",

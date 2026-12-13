@@ -774,6 +774,55 @@ export async function ShowContentSection(panel, sectionId, entryKey)
     return true;
 }
 
+/**
+ * Get the navigation keys for the current form without copying its file store.
+ * @returns {object|null} Active section, row and query.
+ */
+export function ContentLocation()
+{
+    const current = openEditor?.current;
+    if (!current?.config?.id)
+    {
+        return null;
+    }
+    return {
+        section: current.config.id,
+        key: current.selected?.key,
+        query: current.filterText,
+    };
+}
+
+/**
+ * Revisit a cached section while retaining its edits and undo state.
+ * @param {object} place Location captured by ContentLocation.
+ */
+export async function RestoreContentLocation(place)
+{
+    const editor = openEditor;
+    if (!editor?.SectionConfig(place.section))
+    {
+        return;
+    }
+    if (editor.current?.config?.id !== place.section)
+    {
+        await editor.ShowSection(place.section);
+    }
+    const current = editor.current;
+    if (editor !== openEditor || current?.config?.id !== place.section)
+    {
+        return;
+    }
+    if (place.query !== undefined && current.filterText !== place.query)
+    {
+        current.Filter?.(place.query);
+        editor.toolbar.ShowSection(place.section, place.query);
+    }
+    if (place.key !== undefined && current.selected?.key !== place.key)
+    {
+        current.SelectKey?.(place.key);
+    }
+}
+
 /** Gives a section new fields, as a panel does for what is selected; false when absent. */
 export function SetSectionFields(sectionId, fields)
 {

@@ -3,6 +3,7 @@ import { ReadStoredJson, WriteStoredJson } from '../studio/studioEnv.js';
 import { Button, El } from './dom.js';
 import { DrawLibrary } from './inspector.js';
 import {
+    AttachComponent,
     GameTransfer,
     LoadPackages,
     OpenSource,
@@ -116,7 +117,12 @@ function picker()
     ui.pickerStatus.textContent = '';
     ui.duplicate.disabled = !view.document || view.host.native || Boolean(view.issue);
     ui.templates.replaceChildren(...catalog.templates.map(item => card(item, () => create(item))));
-    ui.native.replaceChildren(card(catalog.native, () => openSaved(catalog.native.id)));
+    ui.native.replaceChildren();
+    ui.nativeTitle.hidden = Boolean(view.bridge?.component);
+    if (!view.bridge?.component)
+    {
+        ui.native.append(card(catalog.native, () => openSaved(catalog.native.id)));
+    }
     ui.saved.replaceChildren();
     try
     {
@@ -136,10 +142,19 @@ function picker()
     ui.picker.showModal();
 }
 
-function copy(host, project)
+function copy(
+    host,
+    project,
+    focus,
+)
 {
     project.id = newId();
-    view.open(host, project, null);
+    view.open(
+        host,
+        project,
+        null,
+        focus,
+    );
     view.upgraded = true;
     view.buttons();
     view.report(words.imported);
@@ -157,6 +172,41 @@ async function importFile(file)
         copy(host, await ReadGameFile(host, file));
     });
     ui.file.value = '';
+}
+
+async function addComponent(file)
+{
+    ui.componentFile.value = '';
+    if (!file || view.issue || view.host.native)
+    {
+        return;
+    }
+    const original = view.document;
+    try
+    {
+        if (file.size > config.limit)
+        {
+            throw new Error(words.fileSize);
+        }
+        const data = JSON.parse(await file.text());
+        if (original !== view.document || view.issue)
+        {
+            return;
+        }
+        const next = AttachComponent(
+            view.host,
+            original.read(),
+            data,
+        );
+        view.selected = data.manifest.id;
+        ui.filter.value = '';
+        view.replace(next, words.componentAdded);
+        view.pane(ui.preview);
+    }
+    catch (error)
+    {
+        view.report(error.message, true);
+    }
 }
 
 function exportFile()
@@ -277,6 +327,8 @@ function wire()
         project.name += words.copy;
         copy(view.host, project);
     };
+    ui.addComponent.onclick = () => ui.componentFile.click();
+    ui.componentFile.onchange = () => addComponent(ui.componentFile.files[0]);
     ui.download.onclick = exportFile;
     ui.projectName.oninput = () => view.change();
     ui.filter.oninput = () => DrawLibrary(view);
@@ -340,11 +392,28 @@ function wire()
     });
 }
 
+async function openComponent(text)
+{
+    const host = await packages(false);
+    const project = ReadGame(host, text);
+    copy(
+        host,
+        project,
+        project.components[0].manifest.id,
+    );
+    view.report(words.componentReady);
+}
+
 async function start()
 {
     wire();
     try
     {
+        if (view.bridge?.component)
+        {
+            await openComponent(view.bridge.component);
+            return;
+        }
         const requested = catalog.templates.find(item => item.id === view.bridge?.template);
         if (requested)
         {

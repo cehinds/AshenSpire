@@ -1,0 +1,35 @@
+.frame .sd-root .sd-stage > .modal.panel-copy-body {
+    padding: var(--sd-gap);
+    gap: var(--sd-gap);
+}
+.panel-copy-body > h3 { display: none; }
+.panel-copy { flex: 1; min-width: 0; min-height: 0; width: 100%; border: none; }
+.panel-copy-body > .author-row { flex-wrap: wrap; }
+.panel-copy-body > .author-row select { max-width: min(220px, 53vw); }
+.panel-copy-body .modal-buttons { flex-wrap: wrap; }
+.is-panel-copy .studio-audit-banner { display: none !important; }
+.is-panel-copy .frame > :is(.topbar,.status-bar) {
+    visibility: hidden;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden;
+    padding: 0;
+}
+.is-panel-copy .frame:has([data-panel-focus]) > :is(.b-row, .body, .tb-tray, #floats, #toolbar-floats) {
+    visibility: hidden;
+}
+.is-panel-copy .frame .body :is(.zone, .stack, .node, #grid, #grid-holder, #well):has([data-panel-focus]) {
+    overflow: visible !important;
+    z-index: auto !important;
+    transform: none !important;
+    contain: none !important;
+}
+.is-panel-copy .frame [data-panel-focus] {
+    visibility: visible;
+    position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+    min-width: 0 !important; max-width: none !important; max-height: none !important;
+    overflow: auto !important; z-index: 16; background: var(--panel);
+}
+.is-panel-copy .frame [data-panel-focus].gallery > #well { height: 100%; }
+.is-panel-copy .frame [data-panel-focus] .node-body { max-width: 100%; }
+.is-panel-copy .frame:has([data-panel-focus]) .toast-stack { bottom: 6px; }

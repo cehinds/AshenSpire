@@ -9,6 +9,7 @@ import {
     foundationTransaction,
     idSetProblems,
     SCHEMAS,
+    RuleFormulaContext,
     SettleQueue,
     tagContextProblems,
     triggerOwnerKey,
@@ -18,8 +19,10 @@ import {
 import { DigestEvents } from '../playDebug/replayCollector.js';
 import { StudioProviders, RegisterProviders } from './systems/registry.js';
 import { ActiveProvider } from './systems/preferences.js';
+import { NodeObserver } from './rules/nodeProfile.js';
 import systems from './systems/systems.json' with { type: 'json' };
 import config from './authoring.json' with { type: 'json' };
+import debug from './rules/debug.json' with { type: 'json' };
 import lab from './ruleLab.json' with { type: 'json' };
 
 const { scenario, words } = config;
@@ -28,7 +31,7 @@ export const RuleProviders = StudioProviders;
 RegisterProviders(RuleProviders, {
     combat: {
         cardEvents: simulate,
-        firstFire: (card, settings) => simulate(card, settings, fired),
+        firstFire,
     },
 });
 
@@ -97,23 +100,44 @@ function sources(combat, event)
     return CardTriggerSources(combat, null, owner)
         .filter(row => row.card === scenario.instance)
         .map((row, index) => ({ ...row, number: index + 1 }))
-        .filter(row => row.trigger.on === event);
+        .filter(row => !event || row.trigger.on === event);
 }
 
-function send(combat, card, settings)
+function dispatch(candidate, card, settings)
+{
+    emitEvent(candidate, settings.event, {
+        cardId: card.id,
+        cardInstanceId: scenario.instance,
+        cardType: card.type,
+        cardTags: card.tags ?? [],
+        sourceId: candidate.player.id,
+        targetId: candidate.enemies[0]?.id,
+        amount: settings.amount ?? scenario.eventAmount,
+    });
+    SettleQueue(candidate);
+}
+
+function send(combat, card, settings, nodes)
 {
     foundationTransaction(combat, candidate =>
     {
-        emitEvent(candidate, settings.event, {
-            cardId: card.id,
-            cardInstanceId: scenario.instance,
-            cardType: card.type,
-            cardTags: card.tags ?? [],
-            sourceId: candidate.player.id,
-            targetId: candidate.enemies[0]?.id,
-            amount: settings.amount ?? scenario.eventAmount,
+        if (!nodes)
+        {
+            return dispatch(candidate, card, settings);
+        }
+        candidate.observeRuleNode = NodeObserver({
+            triggers: sources(candidate).map(row => row.trigger),
+            snapshot: () => snapshot(candidate),
+            nodes,
         });
-        SettleQueue(candidate);
+        try
+        {
+            dispatch(candidate, card, settings);
+        }
+        finally
+        {
+            delete candidate.observeRuleNode;
+        }
     });
 }
 
@@ -139,13 +163,13 @@ function gateBefore(combat, row)
 }
 
 // Compare real counters across a dispatch. Never re-evaluate a random predicate for diagnostics.
-function step(combat, card, settings)
+function step(combat, card, settings, nodes)
 {
     const active = sources(combat, settings.event);
     const gates = active.map(row => gateBefore(combat, row));
     const first = combat.eventLog.length;
     const before = snapshot(combat);
-    send(combat, card, settings);
+    send(combat, card, settings, nodes);
     const decisions = active.map((row, index) =>
     {
         const total = combat.triggerState.get(row.key)?.fires ?? 0;
@@ -194,39 +218,71 @@ function fired(entry)
     return entry.decisions.some(decision => decision.fired > 0);
 }
 
-function simulate(card, settings, stop = () => false)
+function eventSession(card, settings, stop)
 {
     const combat = start(card, settings);
     const before = snapshot(combat);
     const active = sources(combat, settings.event);
     const steps = [];
-    while (steps.length < settings.times && !WaitingOnChoice(combat))
-    {
-        const entry = step(combat, card, settings);
-        steps.push(entry);
-        if (stop(entry))
-        {
-            break;
-        }
-    }
-    const fires = active.map(row => combat.triggerState.get(row.key)?.fires ?? 0);
-    return {
+    const summary = () => ({
         before,
         after: snapshot(combat),
-        fires,
+        fires: active.map(row => combat.triggerState.get(row.key)?.fires ?? 0),
         waiting: WaitingOnChoice(combat),
         events: steps.flatMap(entry => entry.events).slice(-scenario.recent),
         steps,
+    });
+    const done = () => steps.length >= settings.times || WaitingOnChoice(combat)
+        || (steps.length > 0 && stop(steps.at(-1)));
+    return {
+        done,
+        summary,
+        context: () => RuleFormulaContext(combat, {
+            source: combat.player,
+            owner: combat.player,
+            card: { cardId: card.id, tags: card.tags },
+        }, combat.enemies[0]),
+        next(nodes)
+        {
+            if (done())
+            {
+                return null;
+            }
+            const entry = step(combat, card, settings, nodes);
+            steps.push(entry);
+            return entry;
+        },
     };
 }
 
+function simulate(card, settings, stop = () => false)
+{
+    const session = eventSession(card, settings, stop);
+    while (!session.done())
+    {
+        session.next();
+    }
+    return session.summary();
+}
+
+function firstFire(card, settings)
+{
+    return simulate(card, settings, fired);
+}
+
 /**
- * Send synthetic events to the real action queue in a fresh isolated fight.
- * @param {object} card Card draft with its trigger list.
- * @param {object} options Event and scenario inputs.
- * @returns {object} Summary and per-event trace.
+ * Report whether the selected provider exposes this engine's event loop.
+ * @param {object} options Scenario inputs.
+ * @returns {boolean} A profile is available without an additional simulation.
  */
-export function RunRules(card, options)
+export function CanStep(options)
+{
+    const { id, version } = scenarioFor(options).provider;
+    const run = RuleProviders.resolve(systems.slots.combat, id, version);
+    return run === simulate || run === firstFire;
+}
+
+function inputs(card, options)
 {
     const issues = RuleProblems(card.triggers);
     if (issues.length)
@@ -240,18 +296,65 @@ export function RunRules(card, options)
         version: contentBundle.version,
         contentHash: DigestEvents([contentBundle, card]),
     };
-    const result = run(structuredClone(card), structuredClone(settings));
-    if (!Array.isArray(result?.steps) || !Array.isArray(result.fires)
-        || !Array.isArray(result.events) || !result.before || !result.after)
-    {
-        throw new Error(systems.words.invalidCombat);
-    }
+    return { settings, runtime, run };
+}
+
+function capture(result, settings, runtime)
+{
     return {
         ...result,
         settings,
         runtime,
         digest: DigestEvents([runtime, settings, result.steps]),
     };
+}
+
+/**
+ * Opens a detached combat without dispatching an event. Each next call settles one transaction.
+ * @param {object} source Original draft.
+ * @param {object} options Scenario controls.
+ * @returns {object} Stepping, live formula context and replayable checkpoint operations.
+ */
+export function StartRuleSession(source, options)
+{
+    const card = structuredClone(source);
+    const { settings, runtime, run } = inputs(card, options);
+    if (run !== simulate && run !== firstFire)
+    {
+        throw new Error(debug.words.unsupported);
+    }
+    const stop = run === firstFire ? fired : () => false;
+    const session = eventSession(card, settings, stop);
+    return {
+        done: session.done,
+        context: session.context,
+        next: nodes => structuredClone(session.next(nodes)),
+        record()
+        {
+            const result = session.summary();
+            const partial = !session.done();
+            const scoped = partial ? { ...settings, times: result.steps.length } : settings;
+            return structuredClone({ card, result: capture(result, scoped, runtime) });
+        },
+    };
+}
+
+/**
+ * Send synthetic events to the real action queue in a fresh isolated fight.
+ * @param {object} card Card draft with its trigger list.
+ * @param {object} options Event and scenario inputs.
+ * @returns {object} Summary and per-event trace.
+ */
+export function RunRules(card, options)
+{
+    const { settings, runtime, run } = inputs(card, options);
+    const result = run(structuredClone(card), structuredClone(settings));
+    if (!Array.isArray(result?.steps) || !Array.isArray(result.fires)
+        || !Array.isArray(result.events) || !result.before || !result.after)
+    {
+        throw new Error(systems.words.invalidCombat);
+    }
+    return capture(result, settings, runtime);
 }
 
 /**

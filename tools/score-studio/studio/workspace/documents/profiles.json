@@ -1,0 +1,105 @@
+{
+    "path": "tuning/worldPresets.json",
+    "sources": {
+        "enemyBehavior": [
+            "tuning/enemyBehavior.json"
+        ],
+        "encounterRules": [
+            "tuning/encounterRules.json"
+        ],
+        "shop": [
+            "content/settings/shops.json",
+            "balanceShop"
+        ],
+        "rewards": [
+            "content/settings/rewards.json",
+            "balanceRewards"
+        ],
+        "bonus": [
+            "content/settings/progression.json",
+            "balanceClassLevelBonus"
+        ],
+        "map": [
+            "content/mapActShape.json"
+        ],
+        "lore": [
+            "content/combatExpansionLore.json"
+        ]
+    },
+    "pools": [
+        "content/wealdEncounters.json",
+        "content/marchesEncounters.json",
+        "content/reachEncounters.json"
+    ],
+    "allowedPools": [
+        "normal",
+        "elite"
+    ],
+    "options": {
+        "yes": "On",
+        "no": "Off",
+        "original": "Inherit",
+        "base": "Game defaults"
+    },
+    "classes": {
+        "tiles": "sd-presets",
+        "column": "sd-layer",
+        "line": "sd-option",
+        "head": "sd-heading",
+        "review": "sd-review",
+        "summary": "sd-summary",
+        "block": "sd-section-block"
+    },
+    "words": {
+        "intro": "Choose a layer for each part of the game. World styles controls the visuals independently. Changes take effect after reload. Start a fresh run for new map and reward settings.",
+        "explain": "Use Game defaults to remove overrides without deleting your profile.",
+        "style": "World styles",
+        "save": "Save to game",
+        "review": "Review changes",
+        "restore": "Reset changes",
+        "create": "Create profile",
+        "copy": "Duplicate",
+        "name": "New profile name",
+        "remove": "Remove profile",
+        "delete": "Remove this profile from the draft?",
+        "new": "New or duplicate",
+        "changed": "Pending changes",
+        "clean": "No pending changes",
+        "saved": "Saved. Reload the game to use these settings.",
+        "fallback": "Inherited",
+        "unknown": "Unavailable encounter",
+        "emptyPool": "Keep at least one encounter per seat and pool",
+        "invalid": "Fix the highlighted settings before saving.",
+        "changes": "Changes to save",
+        "effective": "Active overrides",
+        "before": "Saved",
+        "after": "Proposed",
+        "no": "No overrides",
+        "current": "Active layer",
+        "error": "Could not save",
+        "retry": "Reopen this editor to load the current file.",
+        "rule": "Values outside this range cannot be saved.",
+        "help": "Leave a field blank to inherit its current game setting.",
+        "overwrite": "Review and save all layers together. Existing saves retain already generated map nodes.",
+        "passage": "Lore entry",
+        "revert": "Use original",
+        "unknownLore": "Unknown lore entry",
+        "prose": "Replace this passage"
+    },
+    "numeric": "number",
+    "sort": "en",
+    "arrow": " → ",
+    "dash": " — ",
+    "summary": "summary",
+    "details": "details",
+    "slug": "/",
+    "join": ", ",
+    "forbidden": [
+        "constructor",
+        "prototype",
+        "__proto__"
+    ],
+    "empty": "—",
+    "maxTitle": 60,
+    "textarea": "textarea"
+}

@@ -201,7 +201,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   if (!player) return; // run-level contexts have no combat trigger sources
   const pKey = ownerKeyFor(ctx, player);
   const schedule = (key, trigger, owner, after, origin, selfCard) => {
-    const fired = maybeFire(
+    const fire = () => maybeFire(
       ctx,
       key,
       trigger,
@@ -211,6 +211,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
       rangeCarrier,
       selfCard,
     );
+    const fired = ctx.observeRuleNode ? ctx.observeRuleNode(trigger, fire) : fire();
     if (fired) after?.();
   };
 
@@ -493,6 +494,11 @@ export function evalPredicate(ctx, pred, pctx = {}) {
   const handler = CONDITION_HANDLER_BY_ID[pred.p];
   if (!handler) {
     throw new Error(`Unknown predicate '${pred.p}'`);
+  }
+  if (ctx.observeRuleNode)
+  {
+    return ctx.observeRuleNode(pred, () =>
+      handler(ctx, pred, NormalizeConditionContext(pctx), evalPredicate));
   }
   return handler(ctx, pred, NormalizeConditionContext(pctx), evalPredicate);
 }

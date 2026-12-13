@@ -21,6 +21,11 @@
             "group": "Shared tools"
         },
         {
+            "source": "./packages/expedition/index.js",
+            "style": "./packages/expedition/style.css",
+            "group": "Journeys"
+        },
+        {
             "source": "./packages/ashen/index.js",
             "group": "Studio integration",
             "native": true
@@ -69,6 +74,17 @@
                 "resources"
             ],
             "focus": "resources"
+        },
+        {
+            "id": "sunwake",
+            "name": "Sunwake Couriers",
+            "description": "Pick a courier, harness wind and sunlight, and deliver sunrise seeds across four floating islands.",
+            "kind": "Expedition",
+            "modules": [
+                "expedition",
+                "activity"
+            ],
+            "focus": "expedition"
         },
         {
             "id": "blank",

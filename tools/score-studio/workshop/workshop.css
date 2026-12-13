@@ -1,5 +1,6 @@
 /* Reuse Studio's colors, type and desktop control height. Games own their art direction. */
 @import url("../studio/workspace/css/00-tokens.css");
+@import url("../studio/workspace/extensions/component.css");
 
 :root {
     --base: var(--bg);

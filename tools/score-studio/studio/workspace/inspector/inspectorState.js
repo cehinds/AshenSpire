@@ -88,12 +88,16 @@ function savePreferences(workspace = GetLayoutName())
 }
 
 /** Commits a complete field layout once, before the Inspector redraws its groups. */
-export function SaveFieldLayout(workspace, rows, columns)
+export function SaveFieldLayout(workspace, rows, columns, width)
 {
     const prefs = preferences(workspace);
     const id = inspector.ids.basics;
     prefs.parts[id] = ValidParts(id, rows.filter(row => !row.hidden).map(row => row.id));
     prefs.sections[id] = { ...prefs.sections[id], columns };
+    if (width !== undefined)
+    {
+        prefs.sections[id].labelWidth = String(width);
+    }
     return savePreferences(workspace);
 }
 

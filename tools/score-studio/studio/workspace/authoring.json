@@ -46,7 +46,7 @@
         "code": "Advanced JSON",
         "refresh": "Update blocks",
         "discard": "Reset code",
-        "pending": "Update blocks or reset the code before continuing.",
+        "pending": "Valid JSON. Switch views or update blocks to use it.",
         "empty": "Select a card in the Gallery first.",
         "intro": "Build a trigger or start from a template. Test on a temporary copy, then apply to the card draft.",
         "test": "Test event",

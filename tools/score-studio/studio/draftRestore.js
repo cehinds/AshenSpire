@@ -193,6 +193,7 @@ async function applyDraft(draft)
         : [];
     RestoreSectionOrder(draft.sectionOrder);
     restoreLists(draft, draftArtLayers);
+    state.creationLinks = listOr(draft.creationLinks, []);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);
     restoreRemovedRecords(draft);

@@ -72,7 +72,7 @@ export class Workshop
         LoadStyles(host);
         this.recover = false;
         this.upgraded = false;
-        this.host = host;
+        this.host = compiled.host;
         this.compiled = compiled;
         this.base = base;
         this.document = new DraftDocument(project);
@@ -94,6 +94,11 @@ export class Workshop
         this.draft = this.document.read();
         this.ui.projectName.value = this.draft.name;
         this.compiled = Compile(this.host, this.draft);
+        this.host = this.compiled.host;
+        if (!this.host.packages.has(this.selected))
+        {
+            this.selected = this.compiled.scenes[0]?.module.manifest.id ?? this.host.catalog[0]?.id;
+        }
         this.invalid.clear();
         this.issue = '';
         this.buttons();
@@ -109,6 +114,8 @@ export class Workshop
         ui.redo.disabled = !doc.canRedo || Boolean(this.issue);
         ui.save.disabled = Boolean(this.issue) || (!this.recover && !this.upgraded && !doc.dirty && this.base !== null);
         ui.download.disabled = this.host.native || Boolean(this.issue);
+        ui.addComponent.hidden = this.host.native;
+        ui.addComponent.disabled = Boolean(this.issue);
         ui.source.disabled = Boolean(this.issue);
         ui.revert.hidden = !this.issue;
         ui.state.textContent = this.dirty ? words.dirty : this.base === null ? words.draft : words.clean;

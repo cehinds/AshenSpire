@@ -1,0 +1,415 @@
+.balance-shell {
+    --balance-row: calc(var(--control-h) + 4px);
+    container: balance / inline-size;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: min(380px, 100%);
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: var(--panel);
+    color: var(--fg);
+    font: var(--sd-text, 12px)/1.45 var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.balance-shell *,
+.balance-shell *::before,
+.balance-shell *::after {
+    box-sizing: border-box;
+}
+
+.balance-tabs,
+.balance-header,
+.balance-toolbar,
+.balance-metrics,
+.balance-shell .author-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.balance-tabs {
+    flex: none;
+    padding: 4px 8px 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.balance-shell .balance-link {
+    min-height: var(--control-h);
+    padding: 3px 6px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--link);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.balance-shell .balance-link:hover {
+    background: var(--accent-soft);
+}
+
+.balance-shell .balance-link:focus-visible,
+.balance-check:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.balance-tabs .balance-link {
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius) var(--radius) 0 0;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.balance-tabs .balance-link[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--fg);
+}
+
+.balance-header {
+    justify-content: space-between;
+    flex: none;
+    padding: 7px 10px 2px;
+    gap: 8px;
+}
+
+.balance-metrics {
+    gap: 12px;
+}
+
+.balance-metric {
+    display: grid;
+    gap: 1px;
+}
+
+.balance-metric > :last-child {
+    font: 600 16px/1.2 var(--mono);
+}
+
+.balance-metric:first-child > :last-child {
+    color: var(--link);
+}
+
+.balance-shell .author-status,
+.balance-note,
+.balance-muted,
+.balance-shell .author-field {
+    color: var(--muted);
+    font: 11px/1.4 var(--font);
+}
+
+.balance-shell .author-status {
+    flex: none;
+    margin: 0;
+    padding: 5px 10px 7px;
+    border-bottom: 1px solid var(--line);
+}
+
+.balance-shell .author-status.has-error,
+.balance-negative {
+    color: var(--red);
+}
+
+.balance-positive {
+    color: var(--green);
+}
+
+.balance-body,
+.balance-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 180px;
+    overflow: auto;
+    gap: 7px;
+}
+
+.balance-body {
+    padding: 9px 10px;
+}
+
+.balance-panel {
+    min-height: 120px;
+}
+
+.balance-body > .balance-toolbar,
+.balance-note {
+    flex: none;
+    margin: 0;
+}
+
+.balance-body > .balance-toolbar:has(+ .balance-toolbar) {
+    margin-bottom: -3px;
+}
+
+.balance-shell .author-field {
+    flex-flow: row nowrap;
+    width: auto;
+}
+
+.balance-shell select.ctl {
+    min-width: 80px;
+    width: auto;
+    max-width: 180px;
+    border-color: var(--line);
+    background-color: var(--raised);
+}
+
+.balance-shell input[type="search"] {
+    width: min(100%, 212px);
+}
+
+.balance-shell .balance-toolbar.balance-bulk {
+    display: grid;
+    grid-template-columns: minmax(96px, max-content) 84px repeat(3, max-content);
+    align-items: center;
+    justify-content: start;
+    max-width: 100%;
+    overflow-x: auto;
+    gap: var(--sd-gap, 5px);
+}
+
+.balance-shell .balance-toolbar > .ctl,
+.balance-shell .balance-toolbar > .author-field {
+    flex: 0 0 auto;
+}
+
+.balance-shell .balance-body input.balance-number.ctl {
+    inline-size: 84px;
+    max-inline-size: 84px;
+    width: 84px;
+    min-width: 66px;
+    text-align: right;
+    font-family: var(--mono);
+}
+
+.balance-shell .balance-check {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.balance-scroll {
+    flex: 1 1 auto;
+    min-height: 96px;
+    min-width: 0;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    scrollbar-gutter: stable;
+}
+
+.balance-table {
+    width: 100%;
+    margin: 0;
+    border-spacing: 0;
+    border-collapse: separate;
+    background: transparent;
+    font: inherit;
+}
+
+.balance-table th,
+.balance-table td {
+    height: var(--balance-row);
+    padding: 3px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-align: right;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.balance-table th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.balance-table :is(th, td):first-child,
+.balance-table :is(th, td):nth-child(2):has(.balance-stack),
+.balance-table th:nth-child(2):has(.balance-check) {
+    text-align: left;
+}
+
+.balance-table :is(th, td):has(.balance-check) {
+    text-align: center;
+}
+
+.balance-table tbody tr:hover,
+.balance-table tbody tr:focus-within {
+    background: var(--raised);
+}
+
+.balance-table .balance-selected {
+    background: var(--accent-soft);
+}
+
+.balance-stack {
+    display: grid;
+    gap: 1px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 125px;
+    text-align: left;
+}
+
+.balance-stack .balance-muted {
+    font-size: 10px;
+}
+
+.balance-split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(310px, 2fr);
+    min-width: 0;
+    min-height: 155px;
+    flex: 1 1 auto;
+    gap: 8px;
+}
+
+.balance-detail {
+    min-width: 0;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+
+.balance-name {
+    margin: 0;
+    color: var(--fg);
+    font: 600 13px/1.5 var(--font);
+}
+
+.balance-detail .balance-note {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.balance-detail .balance-table tbody tr:last-child {
+    background: var(--accent-soft);
+    font-weight: 600;
+}
+
+.balance-chart {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    align-content: start;
+}
+
+.balance-chart .balance-toolbar {
+    gap: 10px;
+}
+
+.balance-chart .balance-current {
+    color: var(--muted);
+}
+
+.balance-chart .balance-proposed {
+    color: var(--link);
+}
+
+.balance-barRow {
+    display: grid;
+    grid-template-columns: minmax(82px, 1fr) minmax(50px, 2fr) 34px;
+    align-items: center;
+    gap: 2px 8px;
+}
+
+.balance-barRow > :first-child {
+    grid-row: span 2;
+}
+
+.balance-bar {
+    height: 8px;
+    background: var(--raised);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.balance-bar > div {
+    height: 100%;
+    background: currentColor;
+}
+
+@container balance (max-width: 840px) {
+    .balance-split {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(150px, 3fr) minmax(150px, 2fr);
+    }
+
+    .balance-header,
+    .balance-body {
+        padding-inline: 6px;
+    }
+
+    .balance-table td,
+    .balance-table th {
+        padding-inline: 5px;
+    }
+}
+
+.balance-mobile { display: none; }
+.balance-simulation {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sd-gap, 8px);
+}
+.balance-run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    min-width: 0;
+}
+.balance-run summary { cursor: pointer; color: var(--link); }
+.balance-run .balance-scroll { max-height: 235px; }
+.balance-run > .balance-detail { min-width: 0; }
+.balance-simulation .balance-toolbar .author-field { max-width: 100%; }
+.balance-simulation .balance-toolbar select { min-width: 0; }
+.balance-simulation .balance-toolbar input[type="text"] {
+    max-width: min(210px, 100%);
+}
+@container balance (max-width: 560px) {
+    .balance-shell .balance-toolbar.balance-bulk {
+        display: flex;
+        flex-wrap: wrap;
+        overflow: visible;
+        align-items: center;
+        gap: 4px;
+    }
+    .balance-toolbar.balance-bulk > .ctl { padding-inline: 6px; }
+    .balance-shell .balance-body .balance-bulk input.balance-number.ctl {
+        width: 68px;
+        max-inline-size: 68px;
+    }
+    .balance-mobile {
+        display: block;
+        color: var(--link);
+        font-size: .94em;
+    }
+    .balance-body .balance-scroll { scrollbar-width: thin; }
+    .balance-shell .balance-metrics { gap: 5px 10px; }
+    .balance-shell .balance-metric { flex: 1 1 80px; }
+}

@@ -1,6 +1,13 @@
 {
   "$note": "Strike and Smash in the Ash n Sword single fight under the project's own features (tests/project-strike-damage.test.mjs).",
   "profileId": "default",
+  "projectId": "acceptance-strike-damage",
+  "baseline": {
+    "$note": "This fight isolates damage, Agility-based stamina and enemy relics. These settings belong to the test copy only.",
+    "file": "games/ashenspire/content/derivedStatRules.json",
+    "damage": { "base": 0 },
+    "stamina": { "base": 3, "agility": 1, "perLevel": 0, "rounding": "floor" }
+  },
   "titles": {
     "strikeHit": "Strike deals exactly its card number: no stance, rating or block is involved",
     "smashHit": "Smash deals its card number plus the Great sword trait and nothing else",

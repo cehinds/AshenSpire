@@ -1,0 +1,14 @@
+{
+    "history": "two visible documents retain unique identities through history and close",
+    "comparison": "comparison never displays a tab twice or reopens closed document history",
+    "preferences": "workspace preferences reject unknown styles and clamp unsafe sizes",
+    "visits": "workspace visits restore the selected route and keep drafts mounted when stepping between tabs",
+    "sections": "opening a rules section and loading its first row make one visit",
+    "merge": {
+        "name": "private panes merge disjoint edits and reject competing edits, stale deletes and duplicate identities",
+        "first": "dawn",
+        "second": "dusk",
+        "changed": "summer",
+        "other": "autumn"
+    }
+}

@@ -2,6 +2,9 @@
 // draft, layout and Git branch. The values come from Studio's status items (studio/status/*);
 // the pure view-model functions below shape them for the markup and are tested on their own.
 import kit from '../config/kit.json' with { type: 'json' };
+import review from '../review/review.json' with { type: 'json' };
+import { StudioUi } from '../../studioState.js';
+import { PanelSession } from '../instances/storage.js';
 import status from '../config/status.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -195,13 +198,32 @@ function buildTextItem(value, tipKey)
     return item;
 }
 
+function draftButton(value)
+{
+    const { words } = review;
+    const project = StudioUi.projectSession;
+    if (!project || PanelSession)
+    {
+        return buildTextItem(value, `${TEXT}.draft.tip`);
+    }
+    const target = project.IsDefault()
+        ? words.files
+        : project.Name;
+    const button = El(DomTag.Button, classes.item, [words.review, value].join(review.separator));
+    button.classList.add(review.classes.status);
+    button.title = [words.title, words.scope, target].join(review.separator);
+    button.setAttribute(review.aria, button.title);
+    button.onclick = async () => (await import('../review/review.js')).OpenReview();
+    return button;
+}
+
 function buildItem(name, values, zoomBox)
 {
     const builders = {
         zoom: () => zoomBox,
         issues: () => buildIssuesButton(values.problems),
         grow: () => El(DomTag.Span, classes.grow),
-        draft: () => buildTextItem(values.draft, `${TEXT}.draft.tip`),
+        draft: () => draftButton(values.draft),
         layout: () => buildTextItem(values.layout, `${TEXT}.layout.tip`),
         branch: () => buildBranchItem(values.branch),
     };
@@ -250,7 +272,12 @@ function paintStatusBar(read)
         input.value = PercentText(currentPercent());
     }
     const values = readValues(read);
+    const audit = bar.querySelector(status.auditSelector);
     bar.replaceChildren(...enabledItems().map(name => buildItem(name, values, zoomBox)));
+    if (audit)
+    {
+        bar.getElementsByClassName(classes.grow)[0]?.before(audit);
+    }
 }
 
 function queueRepaint(read)

@@ -1,4 +1,7 @@
-// Project JSON can select an installed ID. Only the trusted catalog can choose executable code.
+// Only the trusted catalog and fixed component renderer can supply executable code.
+import { CheckDefinition } from '../studio/workspace/extensions/definition.js';
+import { ComponentPackage } from '../studio/workspace/extensions/component.js';
+import designer from '../studio/workspace/extensions/designer.json' with { type: 'json' };
 import { CreateProjectRegistry } from '../../../engine/core/projects/registry.js';
 import catalog from './catalog.json' with { type: 'json' };
 import config from './workshop.json' with { type: 'json' };
@@ -29,8 +32,82 @@ export async function LoadPackages(native = false, entries = catalog.packages)
     };
 }
 
-export function Compile(host, project)
+/**
+ * Build a registry local to the project. Documents can choose data, never a loader or a renderer.
+ * @param {object} host Installed modules or a previous project snapshot.
+ * @param {object} project Game being compiled.
+ * @returns {object} The installed host augmented with validated declarative components.
+ */
+export function ProjectHost(host, project)
 {
+    const installed = host.installed ?? host;
+    const definitions = project?.components;
+    if (definitions === undefined)
+    {
+        return installed;
+    }
+    if (installed.native || !Array.isArray(definitions))
+    {
+        throw new Error(words.invalidComponents);
+    }
+    const signature = JSON.stringify(definitions);
+    if (host.signature === signature)
+    {
+        return host;
+    }
+    const groups = new Map(installed.groups);
+    const entries = [...installed.packages.values()];
+    for (const data of definitions)
+    {
+        CheckDefinition(data);
+        entries.push(ComponentPackage(data));
+        groups.set(data.manifest.id, designer.package.group);
+    }
+    const registry = CreateProjectRegistry(entries);
+    return {
+        ...installed,
+        installed,
+        signature,
+        groups,
+        registry,
+        packages: new Map(entries.map(item => [item.manifest.id, item])),
+        catalog: registry.catalog(),
+    };
+}
+
+/**
+ * Enable an imported component and its dependencies together in an independent draft.
+ * @param {object} host Workshop packages.
+ * @param {object} project Current game.
+ * @param {object} data Component designer document.
+ * @returns {object} Verified game containing the new component as plain data.
+ */
+export function AttachComponent(
+    host,
+    project,
+    data,
+)
+{
+    const draft = structuredClone(project);
+    draft.components ??= [];
+    draft.components.push(structuredClone(data));
+    const { registry } = ProjectHost(host, draft);
+    const next = registry.toggle(
+        draft,
+        data.manifest.id,
+        true,
+    );
+    Compile(host, next);
+    if (!GameTransfer(next).portable)
+    {
+        throw new Error(words.fileSize);
+    }
+    return next;
+}
+
+export function Compile(source, project)
+{
+    const host = ProjectHost(source, project);
     if ((project?.id === catalog.native.id) !== host.native)
     {
         throw new Error(words.restricted);
@@ -53,13 +130,18 @@ export function Compile(host, project)
     {
         throw new Error(errors.join(config.break));
     }
-    return { entries, modules, scenes: entries.filter(item => item.module.mount) };
+    return {
+        host,
+        entries,
+        modules,
+        scenes: entries.filter(item => item.module.mount),
+    };
 }
 
 export function ReadGame(host, text)
 {
     const project = JSON.parse(text);
-    const current = host.registry.upgrade(project);
+    const current = ProjectHost(host, project).registry.upgrade(project);
     Compile(host, current);
     return current;
 }

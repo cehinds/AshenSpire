@@ -25,6 +25,8 @@ import {
     KeyName,
 } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { PanelSession } from './workspace/instances/storage.js';
+import review from './workspace/review/review.json' with { type: 'json' };
 import { Toast } from './toast.js';
 import { GameWriters, RunGameWrite } from './projectWriteGuard.js';
 import {
@@ -495,6 +497,11 @@ function lazyWebAdapter(pageVersion)
  */
 export function SaveGameFiles(options = {})
 {
+    if (PanelSession)
+    {
+        Toast(review.words.privateSave);
+        return Promise.resolve({ result: StudioSaveResult.Failed });
+    }
     if (options.explicit)
     {
         return writeGameFiles(options);
@@ -534,6 +541,11 @@ function saveGameSideFiles()
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export async function SaveStudioFiles()
 {
+    if (PanelSession)
+    {
+        Toast(review.words.privateSave);
+        return { result: StudioSaveResult.Failed };
+    }
     saveGameSideFiles();
     // The project snapshot reads the saved rules files, so they are written first.
     const rulesSaved = await SaveDirtyContentEditor().catch(() => false);

@@ -1,5 +1,7 @@
 // Installs the workspace key table: one capture listener that runs the matching action and stops
 // Studio's own key handler and the area-level ones, so a key never fires twice.
+import { ActiveBindings } from './preferences.js';
+import quick from '../quickControls/config.json' with { type: 'json' };
 import keyTable from '../config/keys.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import { IsTextEntry } from '../../shortcuts.js';
@@ -23,12 +25,14 @@ function isInExplorer(target)
     return Boolean(target?.closest?.(keyTable.explorerViewSelector));
 }
 
-function onKeyDown(bindings, event)
+function onKeyDown(defaults, event)
 {
-    if (document.querySelector(keyTable.openDialogSelector))
+    if (event.target?.closest?.(quick.selectors.local)
+        || document.querySelector(keyTable.openDialogSelector))
     {
         return;
     }
+    const bindings = ActiveBindings();
     const matches = FindBindings(
         bindings,
         event,
@@ -40,7 +44,17 @@ function onKeyDown(bindings, event)
         !== NOT_DONE);
     if (!handled)
     {
-        return;
+        // A reassigned chord must not fall through to the old document shortcuts.
+        if (matches.length || !FindBindings(
+            defaults,
+            event,
+            IsTextEntry(event.target),
+            isInCode(event.target),
+            isInExplorer(event.target),
+        ).length)
+        {
+            return;
+        }
     }
     event.preventDefault();
     event.stopImmediatePropagation();

@@ -80,7 +80,12 @@ function makeSession(overrides = {})
         isAutosaveOn: () => true,
         currentDecks: () => page.decks,
         decksDifferFromFile: () => false,
-        onSaved: () => calls.events.push('saved'),
+        captureReview: () => JSON.stringify(page.snapshot),
+        onSaved: checkpoint =>
+        {
+            calls.review = checkpoint;
+            calls.events.push('saved');
+        },
         draftRestored: () => true,
         handoffApplied: () => false,
         commitFocusedField: () => calls.events.push('commit'),
@@ -431,7 +436,12 @@ test('Save deck reads the open project saved decks, and a project save clears it
     page.decks = [];
     assert.equal(session.HasUnsavedDecks(), true);
     calls.events.length = 0;
+    const beforeRename = calls.review;
+    assert.equal(await session.RenameProject(fixture.idCases[0].name), true);
+    assert.equal(calls.review, beforeRename);
+    assert.equal(session.HasUnsavedDecks(), true);
     await session.Save();
+    assert.equal(calls.review, JSON.stringify(page.snapshot));
     assert.equal(session.HasUnsavedDecks(), false);
     assert.ok(calls.events.includes('saved'), 'the page repaints after a project save');
 });

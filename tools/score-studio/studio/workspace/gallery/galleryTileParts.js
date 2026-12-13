@@ -14,7 +14,13 @@ import { SelectionOf } from '../../gallerySelection.js';
 import { MenuButton } from '../kit/components.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
-import { EditEntry, SelectEntry } from './galleryActions.js';
+import {
+    EditEntry,
+    EditEntryTab,
+    OpenEntryCopy,
+    SelectEntry,
+    ShowEntryReferences,
+} from './galleryActions.js';
 import { FaceFor } from './galleryFaces.js';
 import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
 import { BoxArtFrame } from '../../boxArt/boxArtView.js';
@@ -56,13 +62,36 @@ function bindSelect(tile, entry)
         {
             return;
         }
+        if (event.altKey)
+        {
+            ShowEntryReferences(entry, tile);
+            return;
+        }
         SelectEntry(entry);
+    });
+    // Prevent Windows autoscroll from consuming the middle click before auxclick fires.
+    const copyGesture = event => event.button === gallery.gesture.middle
+        && !event.target.closest(selectors.tileControls);
+    tile.addEventListener(DomEvent.MouseDown, event =>
+    {
+        if (copyGesture(event))
+        {
+            event.preventDefault();
+        }
+    });
+    tile.addEventListener(DomEvent.AuxClick, event =>
+    {
+        if (copyGesture(event))
+        {
+            event.preventDefault();
+            OpenEntryCopy(entry);
+        }
     });
     tile.addEventListener(DomEvent.DoubleClick, event =>
     {
-        if (!event.target.closest(selectors.tileControls))
+        if (!event.altKey && !event.target.closest(selectors.tileControls))
         {
-            EditEntry(entry);
+            EditEntryTab(entry);
         }
     });
     tile.addEventListener(DomEvent.KeyDown, event =>
@@ -84,7 +113,7 @@ export function TileShell(entry, view, extraClasses = [])
     const tile = El(DomTag.Div, tileClassNames(entry, view, extraClasses));
     tile.tabIndex = TAB_STOP;
     tile.dataset[attributes.key] = entry.id;
-    tile.title = StudioText('workspaceGallery.tile.tip');
+    tile.title = gallery.gesture.tip;
     MarkTile(
         tile,
         {

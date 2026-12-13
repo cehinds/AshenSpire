@@ -32,6 +32,8 @@
         <input id="filter" type="search" placeholder="Find a module" aria-label="Find a module">
         <div id="list"></div>
         <div class="rail-foot">
+            <button id="addComponent" title="Choose a component JSON file saved by the Studio designer">Add component…</button>
+            <input id="componentFile" type="file" accept=".json,application/json" hidden>
             <button id="source">Project JSON</button>
             <button id="download">Export JSON</button>
         </div>
@@ -72,7 +74,7 @@
         <p id="pickerStatus" class="error" role="alert"></p>
         <h3>Start from a template</h3><div id="templates" class="cards"></div>
         <h3>My projects</h3><div id="saved" class="saved"></div>
-        <h3>Studio integration</h3><div id="native"></div>
+        <h3 id="nativeTitle">Studio integration</h3><div id="native"></div>
     </div>
 </dialog>
 <dialog id="code" aria-labelledby="codeTitle">

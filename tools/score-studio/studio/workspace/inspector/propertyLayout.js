@@ -18,7 +18,10 @@ import {
     SectionSettings,
     ShownFieldIds,
 } from './inspectorState.js';
-import { ArrangeGroups, LayoutFor, SaveLayout } from './propertyLayoutModel.js';
+import { ArrangeGroups, LayoutFor, PinPolicy, SaveLayout } from './propertyLayoutModel.js';
+import { MountDesigner } from './designerPanel.js';
+import { DecorateMode } from './designerModes.js';
+import { SaveLibrary } from './designerModel.js';
 import { EditLayout } from './propertyLayoutDialog.js';
 
 const { scopes, selectors, words } = config;
@@ -158,7 +161,14 @@ export function ArrangeCharacterGroups(definitions)
     const kind = InspectedRecord()?.kind;
     const groups = register(kind, { [scopes.character]: rows });
     const byId = new Map(definitions.map(definition => [definition.id, definition]));
-    return groups[scopes.character].filter(row => !row.hidden).map(row => byId.get(row.id));
+    return groups[scopes.character].filter(row => !row.hidden).map(row =>
+    {
+        const definition = byId.get(row.id);
+        return {
+            ...definition,
+            build: () => DecorateMode(definition.build(), row.id, scopes.character),
+        };
+    });
 }
 
 function fields(shown)
@@ -180,24 +190,41 @@ function withFields(context)
         defaults: { ...context.defaults, [scopes.fields]: fields(DefaultParts(id)) },
         columns: {
             choices: columnChoices.map(value => ({ label: value, value })),
+            width: Number(SectionSettings(id).labelWidth),
             value: SectionSettings(id).columns,
             initial: defaults.columns,
         },
     };
 }
 
-async function customize(context)
+function editableContext(context)
 {
     const basics = context.kind === GalleryKind.Cards
         && context.groups[scopes.primary]?.some(row => row.id === inspector.ids.basics);
-    const draft = await EditLayout(basics ? withFields(context) : context);
-    if (!draft)
+    return basics
+        ? withFields(context)
+        : context;
+}
+
+async function customize(context)
+{
+    const draft = await EditLayout(editableContext(context));
+    if (draft)
     {
-        return;
+        applyDraft(context, draft);
     }
+}
+
+function applyDraft(context, draft, librarySaved = true)
+{
     const fieldRows = draft.groups[scopes.fields];
-    const fieldsSaved = !fieldRows || SaveFieldLayout(context.workspace, fieldRows, draft.columns);
-    const saved = SaveLayout(context, draft) && fieldsSaved;
+    const fieldsSaved = !fieldRows || SaveFieldLayout(
+        context.workspace,
+        fieldRows,
+        draft.columns,
+        draft.design?.width,
+    );
+    const saved = SaveLayout(context, draft) && fieldsSaved && librarySaved;
     if (context.orderKey)
     {
         SetSectionOrder(context.orderKey, draft.groups[scopes.studio].map(row => row.label));
@@ -205,6 +232,30 @@ async function customize(context)
     }
     NotifyInspectorChange();
     WorkspaceToast(saved ? words.saved : words.unsaved, null);
+}
+
+/** Renders personal Inspector controls without making changes to the game document. */
+export function DrawInspectorTools(body)
+{
+    const active = current;
+    if (!active || active.kind !== (InspectedRecord()?.kind ?? InspectedKind()))
+    {
+        return;
+    }
+    MountDesigner(body, editableContext(active), {
+        redraw: NotifyInspectorChange,
+        precise: () => customize(active),
+        commit(design, library, reset)
+        {
+            applyDraft(active, {
+                design,
+                groups: design.groups,
+                columns: design.columns,
+                pin: PinPolicy(),
+                reset,
+            }, SaveLibrary(active.kind, library));
+        },
+    });
 }
 
 /** Exposes layout controls in the Properties menu for the currently drawn Inspector. */
