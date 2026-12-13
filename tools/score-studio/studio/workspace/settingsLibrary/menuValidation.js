@@ -1,4 +1,4 @@
-import { UiFormTemplate } from '../../../../../src/model/strings.js';
+import { GameControlLabel } from '../../../studioText.js';
 import config from './menuValidation.json' with { type: 'json' };
 
 const { words } = config;
@@ -82,7 +82,7 @@ function groups(source)
 
 function validLabel(entry)
 {
-    const text = entry.labelId ? UiFormTemplate(entry.labelId) : entry.label;
+    const text = entry.labelId ? GameControlLabel(entry.labelId) : entry.label;
     return named(text) && !/\{[^}]+\}/.test(text);
 }
 
