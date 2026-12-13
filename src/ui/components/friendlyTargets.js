@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 // Relationship-aware silhouette rendering for friendly card targets. The
 // headless target rules live below UI in model/friendlyTargets.js so the
 // authoritative engine never depends on DOM-facing modules.

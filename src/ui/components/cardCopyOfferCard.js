@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 // The face of the "copy a card" service on a merchant's shelf (owner 2026-11-20): the collectible poker canvas, like the
 // rank-up service's face (rankUpOfferCard.js). Presentation only.
 import { renderEquipmentCard } from './equipmentCard.js';

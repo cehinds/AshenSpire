@@ -1470,7 +1470,7 @@ export const SCORE_STUDIO_TREES = [
   'tools/deploy-lists.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = pagesSiteConfig.scoreStudioTimingFiles;
-const SCORE_STUDIO_TIMING_ASSETS = new Set([
+export const SCORE_STUDIO_TIMING_ASSETS = new Set([
   'assets-display/alternative/scene-ashen-crown-far.webp',
   'assets-display/alternative/scene-ashen-crown-1-landmark.webp',
   'assets-display/alternative/scene-ashen-crown-ground.webp',
@@ -1489,6 +1489,16 @@ const SCORE_STUDIO_ASSET_PREFIXES = [
   'assets/ui/',
   'assets/fonts/',
 ];
+/**
+ * Identifies the scene, actors and effects hydrated for the timing preview.
+ * @param {string} id A path from the channel art manifest.
+ * @returns {boolean} Whether the preview needs the asset.
+ */
+export function StudioTimingAsset(id)
+{
+    return SCORE_STUDIO_TIMING_ASSETS.has(id) || id.startsWith('assets/recipient-effects/');
+}
+
 function hydrateStudioArt(outDir, ref, studioDir, hasTiming)
 {
   let manifest;
@@ -1504,9 +1514,7 @@ function hydrateStudioArt(outDir, ref, studioDir, hasTiming)
   let hydrated = 0;
   for (const [id, row] of Object.entries(manifest))
   {
-    const isTimingAsset = SCORE_STUDIO_TIMING_ASSETS.has(id)
-      || id.startsWith('assets/recipient-effects/');
-    const wanted = (hasTiming && isTimingAsset)
+    const wanted = (hasTiming && StudioTimingAsset(id))
       || SCORE_STUDIO_ASSET_PREFIXES.some((prefix) => id.startsWith(prefix));
     if (!wanted) continue;
     const from = StudioPages.artTiers

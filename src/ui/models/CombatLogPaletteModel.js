@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 // Combat log actor colors are presentation preferences. Keep the palette here
 // so every log surface applies the same safe color and contrast rule.
 

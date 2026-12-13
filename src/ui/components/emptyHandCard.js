@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 /** Presentation only: null remains the model's existing unequipped state. */
 export const EMPTY_HAND_PRESENTATION = Object.freeze({
   id: 'empty-hand', name: 'Empty Hand', cardKind: 'hand choice',

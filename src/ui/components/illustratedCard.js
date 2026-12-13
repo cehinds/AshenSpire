@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 // Renders an illustrated playing card face from CARD_COMPONENTS and balance.illustratedCard.
 import { balance } from '../../content/balance.js';
 import { CARD_COMPONENTS } from '../../content/cardComponents.generated.js';

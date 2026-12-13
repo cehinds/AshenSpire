@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 // src/ui/itemArtLayers.js — DOM/HTML renderer for layered weapon, armour, and relic art.
 //
 // Parallels src/ui/cardArtLayers.js: composites tinted atmospheric glow, approved cutout PNGs

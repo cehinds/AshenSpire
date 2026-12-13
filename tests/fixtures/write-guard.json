@@ -176,6 +176,8 @@
         }
     },
     "repoWriteTargets": [
+        "games/ashenspire/game.json",
+        "games/ashenspire/tuning/actShapes.json",
         "games/ashenspire/content/scoring.json",
         "games/ashenspire/content/studio/custom-art/art-0a1b2c3d.png",
         "games/ashenspire/packs/core/cards.json",
@@ -204,7 +206,9 @@
     ],
     "$note_repoWriteTargets": "One target of each Studio write route (the audit in the MG-F7.4 PR); the real allowlist must take each, and refuse repoRefused.",
     "repoRefused": [
-        "games/ashenspire/game.json",
+        "games/ashenspire/game.private.json",
+        "games/inactive/game.json",
+        "games/active.json",
         "tools/score-studio/appsettings.json",
         "package.json",
         "tools/serve.mjs",

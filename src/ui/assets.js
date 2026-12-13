@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../content/uiPaint.js';
+import { PaintText, UiPaint } from './uiPaint.js';
 import { engravedIcon, engravedIconUrl } from './components/engravedIcon.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { alternativeSprite, alternativePlayerId } from './alternativeArt.js';

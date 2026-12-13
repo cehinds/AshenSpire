@@ -15,6 +15,54 @@
     "games/ashenspire/studio/fightSetups.json",
     "content/config/ui/tokens.json"
   ],
+  "directPaths": [
+    "games/ashenspire/ui/settings/titleMenu.json",
+    "games/ashenspire/tuning/actShapes.json",
+    "src/content/uiColors.json",
+    "src/content/audioRouting.json",
+    "src/content/cardEffectComponents.json",
+    "music/score/title.json"
+  ],
+  "unknownPath": "src/content/unregistered.json",
+  "buildRoutes": [
+    {
+      "path": "content/framework/terms.json",
+      "labels": [
+        "Build framework data"
+      ],
+      "output": "src/framework/data/terms.js"
+    },
+    {
+      "path": "content/hud-layout/desktop.json",
+      "labels": [
+        "Build HUD layout"
+      ],
+      "output": "styles/hud-layout.generated.css"
+    },
+    {
+      "path": "src/content/card-layout.json",
+      "labels": [
+        "Build card components"
+      ],
+      "output": "src/content/cardComponents.generated.js"
+    },
+    {
+      "path": "engine/mechanics/combat.accuracy/mechanic.json",
+      "labels": [
+        "Build game packs",
+        "Build game summary"
+      ],
+      "output": "games/ashenspire/game.lock.json"
+    },
+    {
+      "path": "engine/modules/audio/module.json",
+      "labels": [
+        "Build game packs",
+        "Build game summary"
+      ],
+      "output": "games/ashenspire/build.summary.json"
+    }
+  ],
   "otherPaths": [
     "tools/score-studio/studio/config/studioSettings.json",
     "tools/score-studio/studioText/example.json",

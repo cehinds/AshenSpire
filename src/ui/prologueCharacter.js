@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 // The traveller and ground shadow are one transparent layer. The extra canvas
 // area preserves the shadow when the layer is moved, scaled, or exported.
 export const CHARACTER_LAYER_HEIGHT = 1.32;

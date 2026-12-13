@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 import { matchViewMedia } from '../viewViewport.js';
 import { openModal } from '../kit/index.js';
 import { mountPrologue } from './prologue.js';

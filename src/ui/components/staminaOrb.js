@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../../content/uiPaint.js';
+import { PaintText, UiPaint } from '../uiPaint.js';
 import { balance } from '../../content/balance.js';
 import { staminaOrbModel } from '../models/StaminaOrbModel.js';
 import { assetUrl } from '../assetmap.js';

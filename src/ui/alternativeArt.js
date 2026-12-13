@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../content/uiPaint.js';
+import { PaintText, UiPaint } from './uiPaint.js';
 import { mobileFloorLayer } from './models/MobileFloorModel.js';
 import { uiConfig } from '../config/generated/ui.js';
 import { alternativeArtCatalog } from './alternativeArtCatalog.js';

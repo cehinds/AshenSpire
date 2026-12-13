@@ -180,7 +180,7 @@ import { sfx, ConnectSfxSink } from './ui/sfx.js';
 import { initAudio, resolveMusicEnabled } from './ui/audio.js';
 import { createHaptics, haptic } from './ui/haptics.js';
 import { InstallWording } from './ui/displayWording.js';
-import { InstallStylePalette } from './content/uiPaint.js';
+import { InstallStylePalette } from './ui/uiPaint.js';
 import { AudioScreens, AudioEvents } from './content/audioRouting.js';
 import { mapMusicContext } from './content/music.js';
 import { regionForRun } from './model/environmentArt.js';

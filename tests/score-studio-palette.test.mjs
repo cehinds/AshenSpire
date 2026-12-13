@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { UiPaint, InstallStylePalette } from '../src/content/uiPaint.js';
+import { UiPaint, InstallStylePalette } from '../src/ui/uiPaint.js';
 import { ValidPaint } from '../engine/runtime/validPaint.js';
 import { mapFogDefs } from '../src/ui/components/mapFog.js';
 import {
