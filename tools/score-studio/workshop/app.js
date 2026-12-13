@@ -2,7 +2,14 @@ import { DomEvent, DomTag } from '../studio/kit/dom.js';
 import { ReadStoredJson, WriteStoredJson } from '../studio/studioEnv.js';
 import { Button, El } from './dom.js';
 import { DrawLibrary } from './inspector.js';
-import { LoadPackages, OpenSource, ReadGame, SavedGames } from './projects.js';
+import {
+    GameTransfer,
+    LoadPackages,
+    OpenSource,
+    ReadGame,
+    ReadGameFile,
+    SavedGames,
+} from './projects.js';
 import { Workshop } from './workspace.js';
 import catalog from './catalog.json' with { type: 'json' };
 import config from './workshop.json' with { type: 'json' };
@@ -146,25 +153,30 @@ async function importFile(file)
     }
     await choose(async () =>
     {
-        if (file.size > config.limit)
-        {
-            throw new Error(words.fileSize);
-        }
         const host = await packages(false);
-        copy(host, ReadGame(host, await file.text()));
+        copy(host, await ReadGameFile(host, file));
     });
     ui.file.value = '';
 }
 
 function exportFile()
 {
+    const { text, portable } = GameTransfer(view.document.read());
+    if (!portable && !window.confirm(words.largeBackup))
+    {
+        return;
+    }
     const link = El(DomTag.Anchor);
-    const file = new Blob([json(view.document.read())], { type: config.mime });
+    const file = new Blob([text], { type: config.mime });
     link.href = URL.createObjectURL(file);
-    link.download = view.draft.id + config.ext;
+    link.download = view.draft.id + (portable
+        ? config.ext
+        : config.backupExt);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), config.buffer);
-    view.report(words.exported);
+    view.report(portable
+        ? words.exported
+        : words.backedUp, !portable);
 }
 
 function checkCode()
@@ -284,7 +296,8 @@ function wire()
     ui.exit.onclick = () => play(false);
     ui.source.onclick = () =>
     {
-        ui.editor.value = json(view.draft);
+        ui.editor.defaultValue = json(view.draft);
+        ui.editor.value = ui.editor.defaultValue;
         checkCode();
         ui.code.showModal();
         ui.editor.focus();
@@ -296,10 +309,16 @@ function wire()
         {
             view.replace(project, words.updated);
             ui.code.close();
+            view.buttons();
         }
     };
     ui.editor.oninput = checkCode;
-    ui.cancelCode.onclick = () => ui.code.close();
+    ui.cancelCode.onclick = () => view.cancelCode();
+    ui.code.addEventListener(DomEvent.Cancel, event =>
+    {
+        event.preventDefault();
+        view.cancelCode();
+    });
     if (view.bridge)
     {
         ui.closeWorkshop.hidden = false;
@@ -326,6 +345,12 @@ async function start()
     wire();
     try
     {
+        const requested = catalog.templates.find(item => item.id === view.bridge?.template);
+        if (requested)
+        {
+            await create(requested);
+            return;
+        }
         const previous = localStorage.getItem(config.active);
         if (previous)
         {

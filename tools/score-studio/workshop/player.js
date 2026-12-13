@@ -1,4 +1,4 @@
-import { Compile, LoadPackages, ReadGame } from './projects.js';
+import { Compile, LoadPackages, ReadGameFile } from './projects.js';
 import { LoadStyles, Parts } from './dom.js';
 import { Play } from './runtime.js';
 import config from './workshop.json' with { type: 'json' };
@@ -15,12 +15,8 @@ async function openFile(file)
     ui.load.disabled = true;
     try
     {
-        if (file.size > config.limit)
-        {
-            throw new Error(config.words.fileSize);
-        }
         const host = await LoadPackages();
-        const project = ReadGame(host, await file.text());
+        const project = await ReadGameFile(host, file);
         const compiled = Compile(host, project);
         if (!compiled.scenes.length)
         {

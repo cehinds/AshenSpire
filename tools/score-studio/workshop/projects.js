@@ -64,6 +64,37 @@ export function ReadGame(host, text)
     return current;
 }
 
+/**
+ * Enforce the shared upload limit before decoding player and editor files.
+ * @param {object} host Workshop host.
+ * @param {Blob} file Project file.
+ * @returns {Promise<object>} Upgraded project.
+ */
+export async function ReadGameFile(host, file)
+{
+    if (file.size > config.limit)
+    {
+        throw new Error(words.fileSize);
+    }
+    return ReadGame(host, await file.text());
+}
+
+/**
+ * Prefer readable JSON, with compact JSON for projects near the UTF-8 limit.
+ * @param {object} project Source document.
+ * @returns {object} Exact download text and its transfer eligibility.
+ */
+export function GameTransfer(project)
+{
+    const pretty = JSON.stringify(project, null, config.indent);
+    if (new Blob([pretty]).size <= config.limit)
+    {
+        return { text: pretty, portable: true };
+    }
+    const text = JSON.stringify(project);
+    return { text, portable: new Blob([text]).size <= config.limit };
+}
+
 export function ProjectKey(id)
 {
     return config.storage + id;
@@ -82,7 +113,7 @@ export function SaveGame(host, storage, project, previous)
     {
         throw new Error(words.stale);
     }
-    const next = JSON.stringify(project, null, config.indent);
+    const { text: next } = GameTransfer(project);
     storage.setItem(ProjectKey(id), next);
     if (OpenSource(storage, id) !== next)
     {

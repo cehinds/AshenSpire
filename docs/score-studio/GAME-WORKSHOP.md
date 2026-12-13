@@ -8,6 +8,14 @@ Use **Density** at the bottom right to switch between **Compact** and **Comforta
 
 Try [The Sunwing Isles](examples/Sunwing-Isles.json), a high-fantasy project exported from Workshop. Choose **Projects → Import JSON** and select the file. Switch between the lantern puzzle and a six-scene story with three endings. The two scenes share a voyage log and keep their own play state.
 
+## Try a resource simulation
+
+Select **Workspace → Game templates → Focus training** in Studio, or **Projects → Focus training** in Workshop. **Resource lab** lets you define a resource, its bounds, starting balance, controls and actions. A negative change spends a resource. A gain can stop at the cap or reject overflow. A cost needs the full amount. Each action earns its base score plus a multiplier times the selected resource’s balance before the action.
+
+Import [Beacon of Aster Vale](examples/Beacon-of-Aster-Vale.json) with **Projects → Import JSON**. Try **Grow crystal**, **Light beacon**, then **Prism burst**. The trace should show 8 points from three crystals and 3 points from two sunlight, for a total of 11. Try **Undo move** and **Restart**. Export the project and open it in the [standalone player](../../tools/score-studio/workshop/player.html) to play without the editor.
+
+Workshop stores these projects in your browser. Resource lab does not modify AshenSpire’s combat resources. Use **Save** and keep a downloaded copy. The editor and player check the same UTF-8 size limit. If compact JSON still exceeds it, Workshop offers a recovery backup. Reduce the project size before trying to play that backup. Unapplied Project JSON edits prompt before dismissal.
+
 ## Build a game without code
 
 1. Choose **The Glass Harbor** and give the project a name. Select **Branching story** in Modules. While previewing a route, **Edit this scene** jumps to the displayed passage in the inspector.

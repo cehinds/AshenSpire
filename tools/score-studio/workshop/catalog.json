@@ -12,6 +12,11 @@
             "group": "Interactive fiction"
         },
         {
+            "source": "./packages/resources/index.js",
+            "style": "./packages/resources/style.css",
+            "group": "Simulation"
+        },
+        {
             "source": "./packages/session/index.js",
             "group": "Shared tools"
         },
@@ -54,6 +59,16 @@
                 "activity"
             ],
             "focus": "activity"
+        },
+        {
+            "id": "resources",
+            "name": "Focus training",
+            "description": "Build a resource, test its costs and trace the score of each move.",
+            "kind": "Simulation",
+            "modules": [
+                "resources"
+            ],
+            "focus": "resources"
         },
         {
             "id": "blank",

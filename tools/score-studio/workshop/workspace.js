@@ -17,9 +17,26 @@ export class Workshop
     #dispose;
     #timer;
 
+    get pendingCode()
+    {
+        const { code, editor } = this.ui;
+        return code.open && editor.value !== editor.defaultValue;
+    }
+
+    cancelCode()
+    {
+        if (this.pendingCode && !window.confirm(words.discardCode))
+        {
+            this.ui.editor.focus();
+            return;
+        }
+        this.ui.code.close();
+    }
+
     get dirty()
     {
-        return this.document && (this.recover || this.upgraded || this.document.dirty || this.invalid.size
+        return this.document && (this.pendingCode || this.recover || this.upgraded
+            || this.document.dirty || this.invalid.size
             || this.ui.projectName.value !== this.draft.name || this.issue);
     }
 
@@ -341,7 +358,10 @@ export class Workshop
             this.document.markSaved(this.document.revision);
             this.upgraded = false;
             this.buttons();
-            this.report(words.saved);
+            const large = new Blob([this.base]).size > config.limit;
+            this.report(large
+                ? words.largeLocal
+                : words.saved, large);
             localStorage.setItem(config.active, project.id);
         }
         catch (error)
