@@ -6,6 +6,7 @@
     "$note": "The Inspector header's controls. showDesignButton: false leaves the view dropdown (Properties, Design, Game rules) as the only way to Design.",
     "showDesignButton": false,
     "headerId": "inspector",
+    "followMessage": "workspaceInspector.header.followEdit",
     "parts": {
       "$note": "The ids of the header's parts. Each part's element carries its id in data-header-part.",
       "menu": "menu",

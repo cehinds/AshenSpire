@@ -66,7 +66,7 @@ export class FieldWeightPopover
         return Boolean(this.#popover);
     }
 
-    Open(anchor, weightKey)
+    Open(anchor, weightKey, preview = null)
     {
         this.Close();
         const entry = ShownWeightEntry(weightKey);
@@ -84,6 +84,7 @@ export class FieldWeightPopover
                 config.headingClass,
                 heading,
             ),
+            ...(preview ? [preview] : []),
             ...this.#controls(weightKey, entry),
         );
         const layer = anchor.closest(config.layerSelector) || document.body;

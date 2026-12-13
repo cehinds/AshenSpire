@@ -1,5 +1,7 @@
 // What the inspector remembers: the view it shows, the lock, the Card basics fields shown and
 // each section's settings. Only the last two persist; the card itself stays in Studio's state.
+import { GetLayoutName } from '../panels/panelsStore.js';
+import gallery from '../config/galleryConfig.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { SaveInspectedKind } from './inspectedKindMemory.js';
 import { DefaultParts, PartSectionIds, ValidParts } from './sectionParts.js';
@@ -13,9 +15,10 @@ const ui = {
     kind: GalleryKind.Cards,
     record: null,
     view: views.default,
-    lockedCardId: null,
+    pin: null,
+    pending: null,
     openEffectKey: null,
-    prefs: null,
+    prefs: new Map(),
 };
 
 function defaultPrefs()
@@ -51,26 +54,47 @@ function storedParts(stored, defaults)
     return parts;
 }
 
-function preferences()
+function preferenceKey(workspace)
 {
-    if (!ui.prefs)
+    return workspace == null
+        ? inspector.storageKey
+        : inspector.storageKey + JSON.stringify([workspace]);
+}
+
+function preferences(workspace = GetLayoutName())
+{
+    const key = preferenceKey(workspace);
+    if (!ui.prefs.has(key))
     {
-        const stored = ReadStoredJson(inspector.storageKey, {});
+        const stored = ReadStoredJson(key, ReadStoredJson(inspector.storageKey, {}));
         const defaults = defaultPrefs();
-        ui.prefs = {
+        ui.prefs.set(key, {
             parts: storedParts(stored, defaults),
             sections: {
                 ...defaults.sections,
                 ...stored.sections,
             },
-        };
+        });
     }
-    return ui.prefs;
+    return ui.prefs.get(key);
 }
 
-function savePreferences()
+function savePreferences(workspace = GetLayoutName())
 {
-    WriteStoredJson(inspector.storageKey, preferences());
+    const key = preferenceKey(workspace);
+    const value = preferences(workspace);
+    WriteStoredJson(key, value);
+    return JSON.stringify(ReadStoredJson(key, null)) === JSON.stringify(value);
+}
+
+/** Commits a complete field layout once, before the Inspector redraws its groups. */
+export function SaveFieldLayout(workspace, rows, columns)
+{
+    const prefs = preferences(workspace);
+    const id = inspector.ids.basics;
+    prefs.parts[id] = ValidParts(id, rows.filter(row => !row.hidden).map(row => row.id));
+    prefs.sections[id] = { ...prefs.sections[id], columns };
+    return savePreferences(workspace);
 }
 
 /** Runs the listener after any change of the inspector's own state; returns its remover. */
@@ -99,24 +123,75 @@ export function SetCurrentView(viewId)
     NotifyInspectorChange();
 }
 
-/** The id of the card Properties is locked on, or null. */
-export function LockedCardId()
+/** The entity all inspector tools currently edit, using gallery kind ids. */
+export function InspectorTarget()
 {
-    return ui.lockedCardId;
+    if (ShowsRecord())
+    {
+        return InspectedRecord();
+    }
+    const item = InspectedKind() === GalleryKind.Items;
+    const id = item ? InspectedItem()?.key : InspectedCard()?.id;
+    return id ? { kind: item ? gallery.kinds.item : gallery.kinds.card, id } : null;
 }
 
-/** Locks Properties on a card, or frees it with null. */
-export function SetLockedCardId(cardId)
+/** Clears a stale pin when the target disappears or another editor changes it. */
+export function InspectorPin()
 {
-    ui.lockedCardId = cardId;
-    NotifyInspectorChange();
+    if (ui.pin && !matches(ui.pin, InspectorTarget()))
+    {
+        SetInspectorPin(null);
+    }
+    return ui.pin;
 }
 
-/** The card the inspector shows: the locked card while it exists, else the selected one. */
+function matches(left, right)
+{
+    return left.kind === right?.kind && left.id === right?.id;
+}
+
+/** Replaces the lock and clears deferred navigation, leaving redraw to the caller. */
+export function SetInspectorPin(target)
+{
+    ui.pin = target ? { kind: target.kind, id: target.id } : null;
+    ui.pending = null;
+}
+
+/** A locked inspector must keep editing the active entity while browsing the gallery. */
+export function DeferBrowse(entry)
+{
+    if (!InspectorPin())
+    {
+        return false;
+    }
+    ui.pending = matches(ui.pin, entry) ? null : { kind: entry.kind, id: entry.id };
+    return true;
+}
+
+/** Routes an explicit edit through the real object selector before applying lock policy. */
+export function SelectForEdit(entry, select, retarget)
+{
+    const pin = InspectorPin();
+    const changed = Boolean(pin && !matches(pin, entry));
+    SetInspectorPin(null);
+    select(entry);
+    if (pin && (!changed || retarget) && matches(entry, InspectorTarget()))
+    {
+        SetInspectorPin(entry);
+    }
+    return { wasLocked: Boolean(pin), changed };
+}
+
+/** The last gallery selection made while locked, if any. */
+export function PendingSelection()
+{
+    return InspectorPin() ? ui.pending : null;
+}
+
+/** The card the inspector shows and edits. */
 export function InspectedCard()
 {
-    const locked = state.cards.find((card) => card.id === ui.lockedCardId);
-    return locked ?? state.cards.find((card) => card.id === state.selectedCardId);
+    return state.cards.find((card) => card.id === state.selectedCardId);
 }
 
 /** What the inspector shows: GalleryKind.Cards or GalleryKind.Items (the last one touched). */

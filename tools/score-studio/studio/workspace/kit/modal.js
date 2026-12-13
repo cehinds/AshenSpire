@@ -1,6 +1,7 @@
 // The workspace's dialogs: one for confirm, rename and pick-many, and one form dialog with
 // text, long text, dropdown and checkbox rows. Each resolves with the answer, or the cancel value.
 import kit from '../config/kit.json' with { type: 'json' };
+import { ConfigureSurface, policySelectors } from '../systems/surfaces.js';
 import { StudioText } from '../../../studioText.js';
 import {
     DomEvent,
@@ -42,9 +43,14 @@ function buildButtons(spec, finish, content)
     const dangerClass = spec.danger
         ? ` ${classes.danger}`
         : '';
-    const confirm = El(DomTag.Button, classes.primary + dangerClass, spec.confirm);
+    const style = content.actions ? classes.button : classes.primary + dangerClass;
+    const confirm = El(DomTag.Button, style, spec.confirm);
     confirm.addEventListener(DomEvent.Click, () => finish(content.read()));
     const buttons = El(DomTag.Div, classes.buttons);
+    if (content.feedback)
+    {
+        buttons.append(content.feedback);
+    }
     if (spec.cancelLabel)
     {
         const cancel = El(DomTag.Button, classes.button, spec.cancelLabel);
@@ -58,13 +64,19 @@ function buildButtons(spec, finish, content)
         buttons.append(alternate);
     }
     buttons.append(confirm);
+    if (content.actions)
+    {
+        buttons.append(content.actions);
+    }
     return { buttons, confirm };
 }
 
 function focusablesOf(box)
 {
     return [...box.querySelectorAll(modal.focusableSelector)].filter((node) =>
-        !node.disabled && node.getAttribute(modal.tabIndexAttribute) !== modal.skippedTabIndex);
+        !node.disabled && node.getAttribute(modal.tabIndexAttribute) !== modal.skippedTabIndex
+        && (!node.getClientRects || node.getClientRects().length > 0)
+        && !node.closest?.(policySelectors.inactive));
 }
 
 // Tab and Shift+Tab stay inside the dialog: past either end they wrap to the other.
@@ -115,12 +127,12 @@ function keyHandler(content, finish, confirm, box)
     };
 }
 
-function bindBackdrop(backdrop, finish)
+function bindBackdrop(backdrop, finish, policy)
 {
     const behaviour = BehaviourOf(kit.componentNames.modal);
     backdrop.addEventListener(DomEvent.Click, event =>
     {
-        if (event.target === backdrop && behaviour.closeOnBackdrop)
+        if (event.target === backdrop && behaviour.closeOnBackdrop && policy.dismiss)
         {
             finish(null);
         }
@@ -142,6 +154,7 @@ function runDialog(spec)
         const opener = document.activeElement;
         const shell = createShell(spec.title, spec.text);
         const content = spec.fill(shell.box);
+        const policy = ConfigureSurface(shell, spec.title);
         openBoxes.push(shell.box);
         const finish = value =>
         {
@@ -163,7 +176,7 @@ function runDialog(spec)
         const onKey = keyHandler(content, finish, confirm, shell.box);
         shell.box.append(buttons);
         shell.backdrop.append(shell.box);
-        bindBackdrop(shell.backdrop, finish);
+        bindBackdrop(shell.backdrop, finish, policy);
         document.addEventListener(DomEvent.KeyDown, onKey);
         KitFrame().append(shell.backdrop);
         content.focus(confirm, () => finish(spec.cancelValue));

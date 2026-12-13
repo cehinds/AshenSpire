@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import signedCase from './fixtures/score-studio-systems.json' with { type: 'json' };
 import { balance } from '../src/content/balance.js';
 const STUDIO_URL = '../tools/score-studio/';
 const readJson = (path) => JSON.parse(readFileSync(
@@ -290,5 +291,27 @@ test('Target and HP cost show a change dot when only their derived value changed
   {
     memory.SetSectionDerivedReader('target', null);
     memory.SetSectionDerivedReader('hpCost', null);
+  }
+});
+
+test(signedCase.rarity, async t =>
+{
+  const { state } = await import('../tools/score-studio/studio/studioState.js');
+  const { BuildWeightGroups, WeightEntryIn, WeightGroup } = await import('../tools/score-studio/studio/weightRows.js');
+  const { CombatPower } = await import('../src/model/combatPower.js');
+  const { rarity } = fixtureCard();
+  const saved = state.scoring;
+  t.after(() => { state.scoring = saved; });
+  state.scoring = structuredClone(saved);
+  const entry = () => WeightEntryIn(BuildWeightGroups(), WeightGroup.rarity, rarity);
+  const cost = WeightEntryIn(BuildWeightGroups(), WeightGroup.costs, signedCase.sp);
+  assert.equal(cost.val, saved.costs.sp.weight);
+  assert.equal(entry().base, -state.repoScoring.rarity.discount[rarity]);
+  for (const delta of [cost.val, -cost.val, 0, entry().base])
+  {
+    entry().set(delta);
+    assert.equal(entry().val, delta);
+    assert.equal(CombatPower(0, rarity, state.scoring), delta);
+    assert.equal(model.WeightChipText(entry()), model.WeightChipText({ val: delta }));
   }
 });

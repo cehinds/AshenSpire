@@ -1,0 +1,105 @@
+{
+    "$note": "The Inspector stores group preferences per layout and object kind. Pin behavior is a personal setting.",
+    "up": "up",
+    "down": "down",
+    "storageKey": "scoreStudio.inspector.layout.v1",
+    "scopes": {
+        "primary": "primary",
+        "studio": "studio",
+        "character": "character",
+        "fields": "fields"
+    },
+    "pin": {
+        "default": "follow",
+        "retarget": "retarget",
+        "choices": [
+            {
+                "value": "follow",
+                "label": "Unlock and follow Edit"
+            },
+            {
+                "value": "retarget",
+                "label": "Keep locked on the edited object"
+            }
+        ]
+    },
+    "selectors": {
+        "extraRows": ":scope > .studio-sections > .rows",
+        "group": ":scope > .e-section",
+        "label": ":scope > .rows > .section-label > span",
+        "control": ".property-layout-check"
+    },
+    "attributes": {
+        "sectionId": "propertyGroupId"
+    },
+    "classes": {
+        "preview": "property-weight-preview",
+        "dialog": "property-layout",
+        "list": "property-layout-list",
+        "stack": "property-layout-stack",
+        "row": "property-layout-row",
+        "name": "property-layout-name",
+        "drag": "property-layout-grip",
+        "over": "is-over",
+        "check": "property-layout-check",
+        "move": "ctl ghost property-layout-move",
+        "overview": "property-layout-overview",
+        "footer": "property-layout-footer"
+    },
+    "glyphs": {
+        "up": "↑",
+        "down": "↓",
+        "drag": "⠿",
+        "settings": "☷"
+    },
+    "words": {
+        "title": "Customize Inspector",
+        "description": "Drag rows or use the arrows. Uncheck a row to hide it in this workspace. Tabs and floating panes keep their own positions.",
+        "tip": "Choose which groups appear in this Inspector and in what order.",
+        "primary": "Properties",
+        "studio": "Card tools",
+        "character": "Character",
+        "fields": "Card basics fields",
+        "columns": "Card basics columns",
+        "up": "Move up",
+        "down": "Move down",
+        "pinPolicy": "When Edit targets another object",
+        "apply": "Apply layout",
+        "reset": "Restore defaults",
+        "saved": "Inspector layout saved.",
+        "invalid": "Keep at least one group visible.",
+        "lock": "Lock Properties on",
+        "locked": "Properties locked on",
+        "retarget": "Properties now locked on",
+        "unsaved": "Layout applied for this session. Browser storage is unavailable.",
+        "follow": "Properties follows your selection again.",
+        "override": "Override active",
+        "field": "Weight",
+        "total": "Contribution",
+        "pending": "Pending weight preview",
+        "active": "Applied score",
+        "per": "per",
+        "units": "Amount",
+        "scope": "Edits affect every card that uses this weight.",
+        "lockTip": "Unlock Properties and show the current selection",
+        "score": "CP"
+    },
+    "space": " ",
+    "join": " · ",
+    "line": "\n",
+    "score": {
+        "partKeys": {
+            "spCost": "SP",
+            "mpCost": "MP",
+            "hpCost": "HP cost"
+        },
+        "categoryPrefix": "category:",
+        "categoryGroup": "categories",
+        "rarityGroup": "rarity",
+        "fields": {
+            "spCost": "sp",
+            "mpCost": "mp",
+            "hpCost": "loseHp"
+        }
+    }
+}

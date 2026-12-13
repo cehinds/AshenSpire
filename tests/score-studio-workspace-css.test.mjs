@@ -1,6 +1,7 @@
 // The workspace CSS is the mockup's CSS: contiguous ranges in order, minus the annotation
-// layer, with only the rewrites recorded in order.json.
+// layer, with recorded rewrites. Live Studio additions have their own ranges.
 import test from 'node:test';
+import cases from './fixtures/score-studio-systems.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ const LINE_BREAK = '\n';
 const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 const order = JSON.parse(readFileSync(CSS_DIR + ORDER_FILE, 'utf8'));
-const mockupLines = readFileSync(REPO_ROOT + order.source, 'utf8').split(LINE_BREAK);
+const mockupLines = readFileSync(REPO_ROOT + order.source, 'utf8').split(/\r?\n/);
 
 function IsExcluded(lineNumber)
 {
@@ -37,25 +38,36 @@ function ExpectedLines(entry)
         }
         const original = mockupLines[lineNumber - 1];
         const rewrite = RewriteFor(entry.file, lineNumber);
-        lines.push(rewrite ? rewrite.after : original);
+        lines.push(...(rewrite ? rewrite.after : original).split(LINE_BREAK));
     }
     return lines;
 }
 
-function ReadCssLines(fileName)
+function ReadCssLines({ file, additions = [] })
 {
-    const text = readFileSync(CSS_DIR + fileName, 'utf8');
-    return text.replace(/\n$/, '').split(LINE_BREAK);
+    const text = readFileSync(CSS_DIR + file, 'utf8').replaceAll('\r\n', LINE_BREAK);
+    const lines = text.replace(/\n$/, '').split(LINE_BREAK);
+    let previous = 0;
+    for (const { start, end } of additions)
+    {
+        assert.ok(start > previous && end >= start && end <= lines.length, file);
+        previous = end;
+    }
+    return lines.filter((_, i) => !additions.some(r => i + 1 >= r.start && i + 1 <= r.end));
 }
 
-test('every css file is listed in order.json and every listed file exists', () =>
+test(cases.cssManifest, () =>
 {
     const onDisk = readdirSync(CSS_DIR).filter((name) => name.endsWith(CSS_EXTENSION)).sort();
-    const listed = order.files.map((entry) => entry.file).sort();
+    const listed = order.files.map((entry) => entry.file).concat(order.extensions);
+    const html = readFileSync(REPO_ROOT + 'tools/score-studio/index.html', 'utf8');
+    const links = [...html.matchAll(/workspace\/css\/([^"]+\.css)"/g)].map(match => match[1]);
+    assert.deepEqual(links, listed);
+    listed.sort();
     assert.deepEqual(onDisk, listed);
 });
 
-test('listed ranges are contiguous and cover the whole mockup stylesheet', () =>
+test(cases.cssRanges, () =>
 {
     let nextLine = order.first;
     for (const entry of order.files)
@@ -66,20 +78,21 @@ test('listed ranges are contiguous and cover the whole mockup stylesheet', () =>
     assert.equal(nextLine, order.last + 1);
 });
 
-test('each file equals its mockup range minus exclusions, with only recorded rewrites', () =>
+test(cases.cssPort, () =>
 {
     for (const entry of order.files)
     {
-        assert.deepEqual(ReadCssLines(entry.file), ExpectedLines(entry), entry.file);
+        assert.deepEqual(ReadCssLines(entry), ExpectedLines(entry), entry.file);
     }
 });
 
-test('the joined files equal mockup lines first-last minus exclusions with rewrites', () =>
+test(cases.cssTotal, () =>
 {
-    const joined = order.files.flatMap((entry) => ReadCssLines(entry.file));
+    const joined = order.files.flatMap((entry) => ReadCssLines(entry));
     const expected = order.files.flatMap((entry) => ExpectedLines(entry));
     assert.deepEqual(joined, expected);
     const keptCount = order.last - order.first + 1
+        + order.rewrites.reduce((sum, r) => sum + r.after.split(LINE_BREAK).length - 1, 0)
         - order.excluded.reduce((total, range) => total + (range.to - range.from + 1), 0);
     assert.equal(joined.length, keptCount);
 });

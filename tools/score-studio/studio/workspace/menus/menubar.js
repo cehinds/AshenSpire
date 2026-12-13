@@ -4,6 +4,7 @@
 import topbar from '../config/topbar.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
+import systems from '../systems/systems.json' with { type: 'json' };
 import { CollectTools } from './toolIndex.js';
 import { FinderRows, InstallFinder } from './toolFinder.js';
 import { StudioText } from '../../../studioText.js';
@@ -87,6 +88,14 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
+    projectSystems: () => ({
+        label: systems.words.title,
+        run: async () => (await import('../systems/settingsEditor.js')).OpenSettings(),
+    }),
+    cardTuning: () => ({
+        label: systems.words.tune,
+        run: async () => (await import('../systems/cardTuning.js')).OpenTuning(),
+    }),
     ruleLab: () => ({
         label: author.words.lab,
         run: async () => (await import('../ruleLab.js')).OpenRuleLab(),

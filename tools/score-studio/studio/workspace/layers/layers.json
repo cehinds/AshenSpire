@@ -6,7 +6,7 @@
     "lockKey": "locked"
   },
   "faceSelectors": [
-    "#tab-card-preview .illustrated-card-face",
+    "#tab-card-preview [data-face-key=\"preview:{id}\"] .illustrated-card-face",
     "[data-card-id=\"{id}\"] .illustrated-card-face"
   ],
   "partSelectorKeys": {

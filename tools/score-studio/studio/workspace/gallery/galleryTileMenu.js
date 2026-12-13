@@ -1,11 +1,11 @@
 // The tile menu: Studio's own tile actions (kit/tileActions.js) in the workspace's menu. The tile's
-// three-dot button and a right-click open it; Edit selects the row, like a click on the tile.
+// three-dot button and a right-click open it; Edit brings the selected object into Properties.
 import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
-import { OpenEntry } from './galleryActions.js';
+import { EditEntry } from './galleryActions.js';
 import { DomEvent } from '../../kit/dom.js';
 
 const { tileMenu, selectors } = gallery;
@@ -20,7 +20,7 @@ export function RememberTileEntry(tile, entry)
     entriesByTile.set(tile, entry);
 }
 
-// A list tile opens what it holds through Studio's own action; a card or gear tile selects.
+// Other actions may use the multi-selection. Edit always targets the clicked object.
 function menuRun(item, entry, tile)
 {
     if (tileMenu.unwired.includes(item.id))
@@ -33,7 +33,7 @@ function menuRun(item, entry, tile)
     }
     if (item.id === EDIT_ACTION)
     {
-        return () => OpenEntry(entry);
+        return () => EditEntry(entry);
     }
     return () => RunTileAction(item.id, tilePayload(entry, tile));
 }

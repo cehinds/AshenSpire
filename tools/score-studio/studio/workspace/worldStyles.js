@@ -5,17 +5,22 @@ import { ContentApi } from '../../contentEditor/contentApi.js';
 import { DomEvent, DomTag } from '../kit/dom.js';
 import { El } from './kit/el.js';
 import { CustomModal, Modal } from './kit/modal.js';
-import { Button, CanDiscard, Field, Feedback, Group, Input, Report, Select } from './authorControls.js';
+import { Button, CanDiscard, Field, Feedback, Group, Report, Select } from './authorControls.js';
+import { InitialScene } from './systems/preferences.js';
+import { WorldFields } from './worldFields.js';
 import {
+    ContrastReport,
     DuplicateWorld,
+    EffectiveWorld,
+    OriginalWorld,
     ReadWorlds,
     SaveWorlds,
-    WorldContrast,
+    SceneSource,
     WorldProblems,
 } from './worldModel.js';
 
 const { classes } = config;
-const { words, original } = settings;
+const { words, original, appearance } = settings;
 
 function changed(view)
 {
@@ -25,127 +30,165 @@ function changed(view)
 function check(view)
 {
     const issues = WorldProblems(view.worlds);
-    const pending = changed(view) || view.stale;
+    const dirty = changed(view);
+    const pending = dirty || view.stale;
     view.save.disabled = !pending || Boolean(issues.length) || view.busy;
-    view.reset.disabled = !changed(view);
+    view.reset.disabled = !dirty;
     view.live.disabled = pending || view.busy;
-    const status = changed(view) ? config.words.changed : words.active;
-    const stale = view.stale && !changed(view);
+    view.live.title = pending ? words.savedHint : words.screenHint;
+    const status = dirty ? config.words.changed : words.active;
+    const stale = view.stale && !dirty;
     Report(view.status, issues.join(config.line) || (stale ? settings.stale : status),
         Boolean(issues.length) || stale);
 }
 
+function selectedScreen(view)
+{
+    return settings.screenChoices.find(option => option.value === view.screen.value)
+        ?? settings.screenChoices[0];
+}
+
+function previewScene(view, world)
+{
+    const { scene, label } = selectedScreen(view);
+    const art = world?.scenes[scene];
+    const choice = settings.choices.find(option => option.value === art);
+    const image = choice?.value ?? settings.previewArt;
+    view.art.hidden = !choice && scene !== settings.previewScene;
+    if (!view.art.hidden && view.art.getAttribute(settings.source) !== image)
+    {
+        view.art.src = image;
+    }
+    const caption = [label, choice?.label ?? words.base];
+    view.art.alt = caption.join(config.separator);
+    view.source.textContent = choice
+        ? [choice.label, SceneSource(view.worlds, scene)].join(config.separator)
+        : words.noArt;
+    for (const [key, row] of view.sceneRows)
+    {
+        row.classList.toggle(appearance.selection, key === scene);
+    }
+    if (view.fill && world)
+    {
+        view.fill.disabled = Object.keys(settings.sceneLabels).every(key => world.scenes[key]);
+    }
+}
+
+function showContrast(view, world)
+{
+    if (!world)
+    {
+        view.ratio.textContent = words.originalHint;
+        return;
+    }
+    const rows = ContrastReport(world.palette).map(pair =>
+    {
+        const color = pair.pass ? classes.hint : classes.error;
+        const line = El(DomTag.Div, color);
+        const ratio = pair.ratio + words.ratio;
+        line.append(El(DomTag.Span, '', pair.label), El(DomTag.Strong, '', ratio));
+        return line;
+    });
+    view.ratio.replaceChildren(El(DomTag.Strong, '', words.contrast), ...rows);
+}
+
 function paint(view)
 {
-    const world = view.worlds.profiles[view.worlds.active];
-    const art = world?.scenes[view.scene] ?? settings.previewArt;
-    if (view.art.getAttribute(settings.source) !== art)
+    const world = EffectiveWorld(view.worlds, view.original);
+    previewScene(view, world);
+    view.caption.textContent = world?.subtitle ?? view.original.subtitle;
+    view.message.textContent = world?.tagline ?? view.original.tagline;
+    view.preview.dataset.worldFont = world?.font ?? '';
+    view.preview.dataset.worldLight = world?.light ?? '';
+    view.preview.dataset.worldMenu = world?.menu ?? '';
+    for (const [key, value] of Object.entries(world?.palette ?? view.original.palette))
     {
-        view.art.src = art;
+        if (Object.hasOwn(settings.colors, key))
+        {
+            view.preview.style.setProperty(key, value);
+        }
     }
-    view.caption.textContent = world?.subtitle ?? words.original;
-    view.message.textContent = world?.tagline ?? '';
-    for (const [key, value] of Object.entries(world?.palette ?? {}))
-    {
-        view.preview.style.setProperty(key, value);
-    }
-    view.ratio.textContent = world
-        ? words.contrast + config.space + WorldContrast(world.palette)
-        : words.originalHint;
+    showContrast(view, world);
     check(view);
 }
 
-function control(view, data, key, label, input)
+function duplicateButton(view, linked)
 {
-    input.addEventListener(DomEvent.Input, () =>
+    const button = Button(linked ? words.linked : words.copy, () =>
     {
-        data[key] = input.value;
-        if (data === view.worlds.profiles[view.worlds.active])
-        {
-            view.picker.selectedOptions[0].textContent = data.name;
-        }
-        paint(view);
+        DuplicateWorld(view.worlds, linked);
+        render(view);
+        view.controls.get(settings.titles.name)?.focus();
     });
-    return Field(label, input);
+    button.title = linked ? words.linkedHint : words.plainHint;
+    button.disabled = linked && !view.draft;
+    return button;
 }
 
-function section(title, fields, opened = false)
-{
-    const group = El(DomTag.Details, classes.group);
-    group.open = opened;
-    const grid = El(DomTag.Div, classes.columns);
-    grid.append(...fields);
-    group.append(El(DomTag.Summary, '', title), grid);
-    return group;
-}
-
-function sceneControls(view, world)
-{
-    return Object.entries(settings.sceneLabels).map(([key, label]) =>
-    {
-        const input = Select(settings.choices, world.scenes[key]);
-        const show = () =>
-        {
-            view.scene = key;
-            paint(view);
-        };
-        input.addEventListener(DomEvent.Focus, show);
-        input.addEventListener(DomEvent.Change, show);
-        return control(view, world.scenes, key, label, input);
-    });
-}
-
-function storyFields(view, world)
-{
-    const fields = Object.entries(settings.titles)
-        .map(([key, label]) => control(view, world, key, label, Input(world[key])));
-    for (const [key, value] of Object.entries(world.acts))
-    {
-        const label = words.act + config.space + key;
-        fields.push(control(view, world.acts, key, label, Input(value)));
-    }
-    return fields;
-}
-
-function fields(view, world)
-{
-    const palette = Object.entries(settings.colors).map(([key, label]) =>
-        control(view, world.palette, key, label, Input(world.palette[key], config.types.color)));
-    const nodes = Object.entries(world.nodes).flatMap(([kind, node]) => [
-        control(view, node, settings.name, kind + config.space + words.label, Input(node.name)),
-        control(view, node, settings.blurb, kind + config.space + words.blurb, Input(node.blurb)),
-    ]);
-    return [
-        section(words.scenes, sceneControls(view, world), true),
-        section(words.story, storyFields(view, world), true),
-        section(words.palette, palette),
-        section(words.routes, nodes),
-    ];
-}
-
-function render(view)
+function profilePicker(view)
 {
     const { profiles, active } = view.worlds;
-    const options = Object.entries(profiles).map(([value, world]) => ({ value, label: world.name }));
+    const options = Object.entries(profiles).map(([value, world]) => ({ value, label: world?.name ?? value }));
     const picker = Select([{ value: original, label: words.original }, ...options], active);
-    view.picker = picker;
     picker.addEventListener(DomEvent.Change, () =>
     {
         view.worlds.active = picker.value;
         render(view);
         view.picker.focus();
     });
-    const duplicate = Button(words.copy, () =>
-    {
-        DuplicateWorld(view.worlds);
-        render(view);
-    });
-    duplicate.disabled = !profiles[active];
-    view.tools.replaceChildren(Field(words.profile, picker), duplicate, view.reset);
-    view.scene = settings.previewScene;
+    return picker;
+}
+
+function render(view)
+{
+    const { profiles, active } = view.worlds;
+    view.draft = profiles[active];
+    view.picker = profilePicker(view);
+    view.tools.replaceChildren(
+        Field(words.profile, view.picker),
+        duplicateButton(view, false),
+        duplicateButton(view, true),
+        view.reset,
+    );
+    view.controls.clear();
+    view.sceneRows.clear();
     view.preview.removeAttribute(settings.style);
-    view.body.replaceChildren(...(profiles[active] ? fields(view, profiles[active]) : []));
+    const world = EffectiveWorld(view.worlds, view.original);
+    const parent = view.draft?.inherits;
+    view.parent = parent
+        ? EffectiveWorld({ profiles, active: parent }, view.original)
+        : null;
+    const source = parent ? view.parent?.name : words.original;
+    const header = parent || view.draft?.original
+        ? [words.inherited, source].join(config.space)
+        : words.independent;
+    view.profileType.textContent = world ? header : words.originalOnly;
+    view.body.replaceChildren(view.profileType, ...(world ? WorldFields(view, world) : []));
     paint(view);
+}
+
+/** Check real assets before the write so missing art cannot replace a good build. */
+async function checkAssets(worlds)
+{
+    const paths = Object.values(worlds.profiles).flatMap(world => Object.values(world.scenes ?? {}));
+    const missing = [];
+    await Promise.all([...new Set(paths)].map(async path =>
+    {
+        const image = new Image();
+        image.src = path;
+        try
+        {
+            await image.decode();
+        }
+        catch
+        {
+            missing.push(settings.choices.find(choice => choice.value === path)?.label ?? path);
+        }
+    }));
+    if (missing.length)
+    {
+        throw new Error([words.libraryError, ...missing].join(config.separator));
+    }
 }
 
 async function verifyBuild(worlds)
@@ -169,6 +212,7 @@ async function save(view)
     Report(view.status, words.saving);
     try
     {
+        await checkAssets(view.worlds);
         const { saved, rebuildError } = await SaveWorlds(view.api, view.base, view.worlds);
         view.base = saved;
         view.stale = true;
@@ -200,19 +244,26 @@ async function save(view)
     }
 }
 
-function showGame()
+function showGame(view)
 {
+    const screen = selectedScreen(view);
+    const title = [words.game, screen.label].join(config.separator);
     return CustomModal({
-        title: words.game,
+        title,
         confirm: config.words.close,
         cancelLabel: '',
         fill(box)
         {
             box.classList.add(classes.shell);
             const frame = El(settings.gameTag, settings.previewClass);
-            frame.title = words.game;
-            frame.src = settings.gamePath;
-            box.append(frame);
+            frame.title = title;
+            frame.src = settings.gamePath + screen.shot;
+            const viewport = Select(settings.viewports);
+            viewport.addEventListener(DomEvent.Change, () =>
+            {
+                frame.dataset.view = viewport.value;
+            });
+            box.append(Field(words.viewport, viewport), frame);
             return { read: () => null, focus: button => button.focus() };
         },
     });
@@ -226,7 +277,14 @@ function layout(view, box)
     plaque.append(El(DomTag.Strong, '', words.title), view.caption, view.message);
     view.preview.append(view.art, plaque);
     const side = El(DomTag.Div, classes.side);
-    side.append(view.preview, view.ratio, view.live);
+    view.screen.addEventListener(DomEvent.Change, () => paint(view));
+    side.append(
+        Field(words.screen, view.screen),
+        view.preview,
+        view.source,
+        view.live,
+        view.ratio,
+    );
     const split = El(DomTag.Div, classes.split);
     split.append(view.body, side);
     view.editor.append(view.tools, split);
@@ -236,7 +294,7 @@ function layout(view, box)
         render(view);
     });
     box.classList.add(classes.shell, settings.shell);
-    box.append(view.editor, Group(view.save, view.status));
+    box.append(view.editor);
     render(view);
 }
 
@@ -248,6 +306,15 @@ function fill(box, api, base, worlds, stale)
         worlds,
         stale,
         initial: JSON.stringify(worlds),
+        original: OriginalWorld(base),
+        screen: Select(settings.screenChoices, InitialScene(settings.previewScene)),
+        controls: new Map(),
+        expanded: new Map(),
+        sceneRows: new Map(),
+        paint: () => paint(view),
+        render: () => render(view),
+        source: El(DomTag.Div, appearance.source),
+        profileType: El(DomTag.Div, classes.hint),
         status: Feedback(),
         tools: Group(),
         editor: El(DomTag.Div, classes.body),
@@ -256,13 +323,15 @@ function fill(box, api, base, worlds, stale)
         art: El(DomTag.Image, classes.art),
         caption: El(DomTag.Span),
         message: El(DomTag.Span),
-        ratio: El(DomTag.Div, classes.hint),
+        ratio: El(DomTag.Div, appearance.contrast),
         save: Button(words.save, () => save(view), classes.primary),
-        live: Button(words.live, showGame),
+        live: Button(words.live, () => showGame(view)),
     };
     layout(view, box);
     return {
         read: () => null,
+        actions: view.save,
+        feedback: view.status,
         canClose: () => !view.busy && CanDiscard(view, changed(view)),
         focus(button, cancel)
         {

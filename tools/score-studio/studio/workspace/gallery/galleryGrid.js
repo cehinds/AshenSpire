@@ -33,7 +33,7 @@ import {
     RememberTiles,
 } from './galleryTilesKeep.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
-import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
+import { InspectedRecord, PendingSelection } from '../inspector/inspectorState.js';
 import {
     CharacterGalleryFilterBar,
     MatchesCharacterGalleryFilter,
@@ -89,13 +89,17 @@ function sharedEntries()
     return pass;
 }
 
-function currentIdOf(kind)
+function currentIdOf(kind, pending = PendingSelection())
 {
+    if (pending)
+    {
+        return pending.kind === kind ? pending.id : null;
+    }
     if (kind === kinds.card)
     {
         return state.selectedCardId;
     }
-    if (kind === kinds.character && ShowsRecord() && InspectedRecord()?.kind === kinds.character)
+    if (InspectedRecord()?.kind === kind)
     {
         return InspectedRecord().id;
     }
@@ -106,13 +110,14 @@ function currentIdOf(kind)
 
 function tileView(mode, columns)
 {
+    const pending = PendingSelection();
     return {
         display: ViewOf(mode),
         columns,
         query: settings.queryOf(),
         flashId: flash.id,
         isChecked: entry => SelectionOf(entry.kind).isSelected(entry.id),
-        isCurrent: entry => currentIdOf(entry.kind) === entry.id,
+        isCurrent: entry => currentIdOf(entry.kind, pending) === entry.id,
     };
 }
 

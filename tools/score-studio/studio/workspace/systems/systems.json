@@ -1,0 +1,407 @@
+{
+    "$note": "Project systems editor. Provider names refer to code registered by Studio. A profile contains only data. The mapped fields reuse Studio's existing settings.",
+    "line": "\n",
+    "path": "tools/score-studio/studio/config/studioSettings.json",
+    "indent": 2,
+    "version": 1,
+    "words": {
+        "limit": "History depth must be a positive whole number.",
+        "stale": "This draft changed. Reopen it before applying these edits.",
+        "duplicate": "Duplicate registration",
+        "unknown": "Unavailable provider. Check Project systems",
+        "cycle": "Circular dependency",
+        "invalid": "Invalid setting",
+        "failed": "Save could not be verified. Reload to check the file.",
+        "unsupported": "Unsupported project profile version. Reload a compatible version of Studio.",
+        "changed": "The settings file changed. Reopen Project systems before saving.",
+        "title": "Project systems",
+        "tune": "Card tuning",
+        "scope": "Project defaults for Studio tools. Changes take effect after saving. Game rules and global scoring stay unchanged.",
+        "quick": "Test a cost adjustment on a copy. Apply writes one edit to the card draft.",
+        "saved": "Project settings saved and verified.",
+        "settings": "Settings",
+        "preview": "Impact",
+        "savedLabel": "Saved",
+        "draftLabel": "Draft",
+        "undo": "Undo",
+        "redo": "Redo",
+        "restore": "Restore group",
+        "revert": "Revert all",
+        "save": "Save settings",
+        "busy": "Saving…",
+        "close": "Close",
+        "noChanges": "No changes",
+        "summary": "Review changes",
+        "code": "Profile JSON",
+        "update": "Update settings",
+        "discard": "Reset JSON",
+        "pending": "Update settings or reset the JSON before saving.",
+        "open": "Open settings",
+        "noCard": "Select a card in the Gallery to tune its cost.",
+        "xCost": "This card has a fixed or variable cost. Use the Inspector to edit its cost rule.",
+        "base": "Current",
+        "proposal": "Proposed",
+        "staleCard": "The selected card or its cost changed. Reopen Card tuning.",
+        "changedScoring": "Scoring changed. Refresh the preview before applying.",
+        "operand": "Adjustment",
+        "tuneTarget": "Resource",
+        "method": "Formula",
+        "noChange": "Choose an adjustment to preview a change.",
+        "adjusted": "Adjusted to the allowed range",
+        "outOfRange": "Outside the allowed range",
+        "score": "Combat Power",
+        "delta": "Change in CP",
+        "negative": "This change lowers Combat Power.",
+        "raw": "Raw score",
+        "invalidCard": "Cannot calculate a valid score for this card.",
+        "stepDown": "Decrease",
+        "stepUp": "Increase",
+        "show": "Preview",
+        "help": "The adjustment is calculated once against the selected card. Both SP and MP become fixed at the displayed amounts.",
+        "extension": "Extension",
+        "precision": "Enter a finite number.",
+        "pendingCode": "Use Update settings to validate the JSON or Reset JSON to keep the current form.",
+        "tuneSaved": "Applied to the card draft. Close to review it in the Inspector.",
+        "apply": "Apply to draft",
+        "local": "This preview uses the current card and scoring rules.",
+        "json": "Edit profile JSON",
+        "unavailable": "A provider is missing. Review the suggested replacements before saving, or close to keep the original file.",
+        "builtIn": "Built in",
+        "version": "v",
+        "dependencies": "Requires",
+        "invalidHistory": "The selected undo policy returned invalid settings. Restore it in Project systems.",
+        "invalidCombat": "The selected simulation returned an invalid trace. Check Rule Lab test mode in Project systems.",
+        "invalidScene": "The World preview provider must return a known screen.",
+        "invalidAssets": "The Artwork order provider must keep each available asset exactly once."
+    },
+    "classes": {
+        "shell": "system-shell",
+        "tabs": "system-tabs",
+        "active": "is-selected",
+        "card": "system-card",
+        "grid": "system-grid",
+        "body": "system-body",
+        "row": "system-row",
+        "text": "system-description",
+        "badge": "system-badge",
+        "label": "system-label",
+        "delta": "system-delta",
+        "line": "system-diff",
+        "summary": "system-summary",
+        "surface": "studio-drawer",
+        "current": "system-value",
+        "stepper": "system-stepper",
+        "tune": "system-tuning",
+        "panel": "system-panel",
+        "fields": "system-fields",
+        "block": "system-block",
+        "title": "system-title",
+        "backdrop": "system-drawer-backdrop"
+    },
+    "attributes": {
+        "pressed": "aria-pressed",
+        "modal": "aria-modal",
+        "invalid": "aria-invalid",
+        "truth": "true",
+        "heading": "aria-label"
+    },
+    "groups": [
+        {
+            "id": "costs",
+            "label": "Card tuning",
+            "hint": "How Card tuning converts an adjustment into playable resource costs.",
+            "fields": [
+                {
+                    "id": "expression",
+                    "slot": "expression",
+                    "label": "Starting formula",
+                    "help": "Choose the operation offered when tuning one card.",
+                    "options": [
+                        {
+                            "value": "add",
+                            "label": "Add to current cost"
+                        },
+                        {
+                            "value": "set",
+                            "label": "Set exact cost"
+                        },
+                        {
+                            "value": "multiply",
+                            "label": "Multiply current cost"
+                        }
+                    ]
+                },
+                {
+                    "id": "arithmetic",
+                    "slot": "arithmetic",
+                    "label": "Rounding",
+                    "help": "Convert fractional results into whole resource points.",
+                    "options": [
+                        {
+                            "value": "nearest",
+                            "label": "Nearest integer"
+                        },
+                        {
+                            "value": "down",
+                            "label": "Round down"
+                        },
+                        {
+                            "value": "up",
+                            "label": "Round up"
+                        }
+                    ]
+                },
+                {
+                    "id": "resources",
+                    "slot": "resources",
+                    "label": "Outside limits",
+                    "help": "Use each resource’s configured Inspector range.",
+                    "options": [
+                        {
+                            "value": "reject",
+                            "label": "Explain and block"
+                        },
+                        {
+                            "value": "clamp",
+                            "label": "Limit to range"
+                        }
+                    ]
+                },
+                {
+                    "id": "validation",
+                    "slot": "validation",
+                    "label": "Score review",
+                    "help": "Affects changes that lower Combat Power in Card tuning.",
+                    "options": [
+                        {
+                            "value": "warn",
+                            "label": "Warn and allow"
+                        },
+                        {
+                            "value": "block",
+                            "label": "Require equal or higher CP"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "appearance",
+            "label": "Editors and art",
+            "hint": "Choose how authoring tools open and which art to see first.",
+            "fields": [
+                {
+                    "id": "surfaces",
+                    "slot": "surfaces",
+                    "label": "Tool layout",
+                    "help": "Applies to authoring dialogs the next time they open.",
+                    "options": [
+                        {
+                            "value": "dialog",
+                            "label": "Centered dialog"
+                        },
+                        {
+                            "value": "drawer",
+                            "label": "Right drawer"
+                        }
+                    ]
+                },
+                {
+                    "id": "properties",
+                    "slot": "properties",
+                    "label": "Number controls",
+                    "help": "Applies to Project systems and Card tuning.",
+                    "options": [
+                        {
+                            "value": "input",
+                            "label": "Number input"
+                        },
+                        {
+                            "value": "stepper",
+                            "label": "Input with step buttons"
+                        }
+                    ]
+                },
+                {
+                    "id": "assets",
+                    "slot": "assets",
+                    "label": "Artwork order",
+                    "help": "Sort artwork choices in World styles without changing any assignments.",
+                    "options": [
+                        {
+                            "value": "project",
+                            "label": "Project order"
+                        },
+                        {
+                            "value": "alphabetical",
+                            "label": "Alphabetical"
+                        }
+                    ]
+                },
+                {
+                    "id": "themes",
+                    "slot": "themes",
+                    "label": "World preview",
+                    "help": "Screen to preview when opening World styles.",
+                    "options": []
+                },
+                {
+                    "id": "backdrop",
+                    "label": "Click outside a tool",
+                    "help": "Unsaved changes still require confirmation.",
+                    "options": [
+                        {
+                            "value": "guard",
+                            "label": "Use dialog default"
+                        },
+                        {
+                            "value": "stay",
+                            "label": "Keep tool open"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "session",
+            "label": "History and testing",
+            "hint": "Uses the same project settings as Studio history, drafts and the combat sandbox.",
+            "fields": [
+                {
+                    "id": "history",
+                    "label": "Undo steps",
+                    "help": "How many transactions the editor remembers.",
+                    "min": 1,
+                    "max": 500,
+                    "path": [
+                        "history",
+                        "undoDepth"
+                    ]
+                },
+                {
+                    "id": "undoPolicy",
+                    "slot": "history",
+                    "label": "Undo after saving",
+                    "help": "Applies when you next open a draft that saves in place, such as Project systems.",
+                    "options": [
+                        {
+                            "value": "retain",
+                            "label": "Keep undo history"
+                        },
+                        {
+                            "value": "checkpoint",
+                            "label": "Start fresh after save"
+                        }
+                    ]
+                },
+                {
+                    "id": "merge",
+                    "label": "Typing interval (ms)",
+                    "help": "Group edits made during a short pause.",
+                    "min": 0,
+                    "max": 10000,
+                    "path": [
+                        "timing",
+                        "textEditBurstMs"
+                    ]
+                },
+                {
+                    "id": "draft",
+                    "label": "Draft delay (ms)",
+                    "help": "Wait before writing local draft recovery.",
+                    "min": 0,
+                    "max": 60000,
+                    "path": [
+                        "timing",
+                        "draftSaveDelayMs"
+                    ]
+                },
+                {
+                    "id": "combat",
+                    "label": "Sandbox seed",
+                    "help": "Reproduce a combat sandbox run using the same input sequence.",
+                    "min": 0,
+                    "max": 2147483647,
+                    "path": [
+                        "sandbox",
+                        "seed"
+                    ]
+                },
+                {
+                    "id": "simulation",
+                    "slot": "combat",
+                    "label": "Rule Lab test mode",
+                    "help": "Choose when a repeated event test ends. Replay uses the mode in the recorded trace.",
+                    "options": [
+                        {
+                            "value": "cardEvents",
+                            "label": "Run all repeats"
+                        },
+                        {
+                            "value": "firstFire",
+                            "label": "Stop on first trigger"
+                        }
+                    ]
+                },
+                {
+                    "id": "log",
+                    "label": "Combat log lines",
+                    "help": "Number of recent sandbox lines shown.",
+                    "min": 1,
+                    "max": 1000,
+                    "path": [
+                        "limits",
+                        "sandboxLogLines"
+                    ]
+                }
+            ]
+        }
+    ],
+    "defaults": {
+        "expression": "add",
+        "arithmetic": "nearest",
+        "resources": "reject",
+        "validation": "warn",
+        "surfaces": "dialog",
+        "properties": "input",
+        "assets": "project",
+        "backdrop": "guard",
+        "undoPolicy": "retain"
+    },
+    "resources": [
+        {
+            "value": "stamina",
+            "label": "Stamina (SP)",
+            "field": "spCost"
+        },
+        {
+            "value": "mana",
+            "label": "Mana (MP)",
+            "field": "mpCost"
+        }
+    ],
+    "operand": {
+        "value": 0,
+        "step": 0.5
+    },
+    "providerVersion": 1,
+    "slots": {
+        "expression": "expression",
+        "arithmetic": "arithmetic",
+        "resources": "resources",
+        "validation": "validation",
+        "properties": "properties",
+        "surfaces": "surfaces",
+        "assets": "assets",
+        "themes": "themes",
+        "history": "history",
+        "combat": "combat"
+    },
+    "steps": {
+        "default": 1,
+        "unit": 1
+    },
+    "selectors": {
+        "inactive": "[hidden], [inert]"
+    }
+}
