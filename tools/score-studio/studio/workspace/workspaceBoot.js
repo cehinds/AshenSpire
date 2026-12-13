@@ -1,6 +1,7 @@
 // The workspace page's boot: knows whether the page is the workspace and marks its frame ready.
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
+import { RefreshDesk } from './desk/desk.js';
 import { InstallCode } from './code/codeInstall.js';
 import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
@@ -139,6 +140,8 @@ export function MarkWorkspaceReady()
     {
         return false;
     }
+    // Project-specific favorites need the active session and the fully loaded Gallery.
+    RefreshDesk();
     frame.setAttribute(workspace.readyAttribute, workspace.readyValue);
     return true;
 }

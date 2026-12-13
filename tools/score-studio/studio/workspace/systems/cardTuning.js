@@ -69,7 +69,12 @@ function preview(view)
             notes.push(words.negative);
         }
         notes.unshift([words.delta, result.change].join(author.separator));
-        Report(view.status, notes.join(config.line), !result.allowed && result.next !== result.initial);
+        const blocked = !result.allowed && result.next !== result.initial;
+        if (blocked)
+        {
+            notes.push(words.blocked);
+        }
+        Report(view.status, notes.join(config.line), blocked);
         view.preview = result;
         view.apply.disabled = !result.allowed;
     }
@@ -95,7 +100,8 @@ function apply(view)
             throw new Error(words.changedScoring);
         }
         const write = writers[view.key.value];
-        WithCardSelected(active.id, () => MutateSelectedCard(card => write(card, check.next, check.shown)));
+        const commit = card => write(card, check.next, check.shown);
+        WithCardSelected(active.id, () => MutateSelectedCard(commit));
         view.controls.inert = true;
         view.apply.disabled = true;
         Report(view.status, words.tuneSaved);
@@ -115,7 +121,7 @@ function fill(box, card, profile)
     const view = {
         card: structuredClone(card),
         profile,
-        key: Select(config.resources),
+        key: Select(config.resources, profile.resource),
         method: Select(FieldOptions(field), profile.expression),
         controls: El(DomTag.Div, author.classes.body),
         results: El(DomTag.Div, classes.summary),
@@ -124,7 +130,7 @@ function fill(box, card, profile)
     };
     const amount = NumericField({
         field: { label: words.operand, step: config.operand.step },
-        value: config.operand.value,
+        value: profile.adjustment,
         control: profile.properties,
         update: () => preview(view),
     });

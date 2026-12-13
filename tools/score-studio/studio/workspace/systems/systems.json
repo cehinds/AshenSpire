@@ -3,7 +3,7 @@
     "line": "\n",
     "path": "tools/score-studio/studio/config/studioSettings.json",
     "indent": 2,
-    "version": 1,
+    "version": 2,
     "words": {
         "limit": "History depth must be a positive whole number.",
         "stale": "This draft changed. Reopen it before applying these edits.",
@@ -72,7 +72,24 @@
         "invalidHistory": "The selected undo policy returned invalid settings. Restore it in Project systems.",
         "invalidCombat": "The selected simulation returned an invalid trace. Check Rule Lab test mode in Project systems.",
         "invalidScene": "The World preview provider must return a known screen.",
-        "invalidAssets": "The Artwork order provider must keep each available asset exactly once."
+        "invalidAssets": "The Artwork order provider must keep each available asset exactly once.",
+        "restoreOne": "Restore",
+        "test": "Test settings",
+        "testOk": "Sample checks passed. No files changed.",
+        "tests": "Sample results",
+        "sampleCost": "Starting cost",
+        "sampleChange": "CP change",
+        "allowed": "Allowed",
+        "denied": "Blocked",
+        "trialHistory": "Undo capacity",
+        "trialScene": "First screen",
+        "trialAssets": "First artwork",
+        "noPreview": "Unavailable",
+        "dependents": "Required by",
+        "scopeRepair": "This profile will upgrade when saved. Existing project fields are kept.",
+        "invalidApproval": "The score review must allow or block the change.",
+        "badProfile": "Expected project settings with a choices object.",
+        "blocked": "Score review blocked this change. Adjust the cost or check Project systems."
     },
     "classes": {
         "shell": "system-shell",
@@ -109,7 +126,7 @@
         {
             "id": "costs",
             "label": "Card tuning",
-            "hint": "How Card tuning converts an adjustment into playable resource costs.",
+            "hint": "Set defaults for Card tuning. Test settings shows how these rules affect a sample cost.",
             "fields": [
                 {
                     "id": "expression",
@@ -128,6 +145,10 @@
                         {
                             "value": "multiply",
                             "label": "Multiply current cost"
+                        },
+                        {
+                            "value": "percent",
+                            "label": "Change by percent"
                         }
                     ]
                 },
@@ -180,8 +201,33 @@
                         {
                             "value": "block",
                             "label": "Require equal or higher CP"
+                        },
+                        {
+                            "value": "tolerance",
+                            "label": "Limit CP loss"
                         }
                     ]
+                },
+                {
+                    "id": "resource",
+                    "label": "Starting resource",
+                    "options": [],
+                    "help": "Choose which cost Card tuning selects first."
+                },
+                {
+                    "id": "adjustment",
+                    "label": "Starting adjustment",
+                    "min": -1000,
+                    "max": 1000,
+                    "step": 0.5,
+                    "help": "Starting amount for the formula. Use 25 for a 25% increase or −25 for a 25% decrease."
+                },
+                {
+                    "id": "allowance",
+                    "label": "Allowed CP loss",
+                    "min": 0,
+                    "max": 1000,
+                    "help": "Used only with Limit CP loss. A larger drop blocks Apply."
                 }
             ]
         },
@@ -366,7 +412,10 @@
         "properties": "input",
         "assets": "project",
         "backdrop": "guard",
-        "undoPolicy": "retain"
+        "undoPolicy": "retain",
+        "resource": "stamina",
+        "adjustment": 0,
+        "allowance": 1
     },
     "resources": [
         {
@@ -381,10 +430,16 @@
         }
     ],
     "operand": {
-        "value": 0,
-        "step": 0.5
+        "step": 0.5,
+        "percentBase": 100
     },
     "providerVersion": 1,
+    "commands": {
+        "slot": "command",
+        "prefix": "extension/",
+        "menu": "Extensions",
+        "separator": " · "
+    },
     "slots": {
         "expression": "expression",
         "arithmetic": "arithmetic",
@@ -403,5 +458,11 @@
     },
     "selectors": {
         "inactive": "[hidden], [inert]"
-    }
+    },
+    "legacyVersion": 1,
+    "sample": {
+        "cost": 4,
+        "change": -2
+    },
+    "resourceField": "resource"
 }

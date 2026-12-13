@@ -213,6 +213,33 @@
   "layouts": {
     "$note": "Window > Layouts. The default layout is not listed here: it is the game file named in layoutDefaults.json. hide and open list pane ids; place moves a pane to a dock zone; tabGroups lists panes that share one tab group (the first shows); sizes sets dock sizes (px, or a share for the bottom); autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
     "list": [
+      {
+        "id": "contentStudio",
+        "autoHide": { "left": true, "right": false, "bottom": true },
+        "sizes": { "right": 365 },
+        "activeTab": "gallery"
+      },
+      {
+        "id": "balanceStudio",
+        "open": ["F"],
+        "autoHide": { "left": false, "right": false, "bottom": true },
+        "place": { "F": "left" },
+        "sizes": { "left": 265, "right": 390 },
+        "activeTab": "gallery"
+      },
+      {
+        "id": "visualStudio",
+        "open": ["X:cardPreview", "X:sprites", "X:backdrops"],
+        "tabGroups": [["X:cardPreview", "X:sprites", "X:backdrops"]],
+        "autoHide": { "left": true, "right": false, "bottom": true },
+        "sizes": { "right": 365 }
+      },
+      {
+        "id": "rulesStudio",
+        "open": ["X:rules"],
+        "autoHide": { "left": true, "right": false, "bottom": true },
+        "sizes": { "right": 385 }
+      },
       { "id": "cardEditing", "hide": ["L"] },
       {
         "id": "coding",

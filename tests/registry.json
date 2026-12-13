@@ -29321,6 +29321,48 @@
       "$note": "",
       "on": true,
       "tests": {}
+    },
+    "tests/score-studio-project-health.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-provider-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-resources.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-structured.test.mjs": {
+      "category": "content",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-tuning.test.mjs": {
+      "category": "content",
+      "$note": "Run real Studio store, codec and save checks on temporary copies of game files.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-desk.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-workshop-transfer.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     }
   }
 }

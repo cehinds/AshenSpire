@@ -297,7 +297,7 @@
     "anchor": ".ce-body",
     "tag": "details",
     "titleTag": "summary",
-    "open": true
+    "open": false
   },
   "places": {
     "inspector": "inspector",

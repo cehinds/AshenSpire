@@ -1,0 +1,205 @@
+{
+  "request": "Verify Workspace navigation, personal shortcuts, nested game data and recovery without changing game files.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Filtered object",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "fill": {
+            "selector": "#gallery-search",
+            "text": "ZZQ404"
+          }
+        },
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "Dawn Bulwark"
+          }
+        },
+        {
+          "click": ".desk-open"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": "#props",
+          "includes": "Herald",
+          "label": "Herald"
+        },
+        {
+          "kind": "visible",
+          "selector": "[data-tile-id=\"core.dawnBulwark\"]",
+          "label": "[data-tile-id=\"core.dawnBulwark\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No browser errors"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Favorites",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "Dawn Bulwark"
+          }
+        },
+        {
+          "click": ".desk-pin"
+        },
+        {
+          "click": "[data-scope=\"pins\"]"
+        },
+        {
+          "click": ".project-desk button:text-is(\"Use favorites\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".path-links",
+          "includes": "Dawn Bulwark",
+          "label": "Dawn Bulwark"
+        },
+        {
+          "kind": "visible",
+          "selector": ".path-links [data-tool^=\"edit/\"]",
+          "label": ".path-links [data-tool^=\"edit/\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No browser errors"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Game settings",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "Starting resources"
+          }
+        },
+        {
+          "click": "[data-tool=\"rulesSection/tuneBalanceCore\"]"
+        },
+        {
+          "click": ".content-editor summary:text-is(\"Advanced\")"
+        },
+        {
+          "fill": {
+            "selector": "[data-field-path=\"flaskGrowth\"] .ce-structure-filter",
+            "text": "amount"
+          }
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": "#props",
+          "includes": "Starting cinders",
+          "label": "Starting cinders"
+        },
+        {
+          "kind": "visible",
+          "selector": "[data-field-path=\"flaskGrowth\"] .ce-structure-line input",
+          "label": "[data-field-path=\"flaskGrowth\"] .ce-structure-line input"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No browser errors"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Recovery",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-path [title=\"Project health\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": "#health-export",
+          "label": "#health-export"
+        },
+        {
+          "kind": "visible",
+          "selector": "#health-check",
+          "label": "#health-check"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No browser errors"
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

@@ -31,8 +31,11 @@ function register(kind, defaults, orderKey)
     const groups = {};
     for (const [scope, rows] of Object.entries(defaults))
     {
-        groups[scope] = ArrangeGroups(rows, stored[scope]);
-        defaults[scope] = ArrangeGroups(rows);
+        const priority = scope === scopes.primary
+            ? config.primaryOrder.map(name => ({ id: inspector.ids[name] }))
+            : [];
+        defaults[scope] = ArrangeGroups(rows, priority);
+        groups[scope] = ArrangeGroups(defaults[scope], stored[scope]);
     }
     if (!Object.values(groups).flat().some(row => !row.hidden))
     {

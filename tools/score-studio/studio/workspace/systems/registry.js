@@ -8,6 +8,47 @@ const { words } = config;
 const scenes = worlds.screenChoices.map(({ value, label }) => ({ value, label }));
 const fields = config.groups.flatMap(group => group.fields);
 const contributions = new Set();
+const listeners = new Set();
+
+export function OnExtensionChange(listener)
+{
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+function notify()
+{
+    for (const listener of listeners)
+    {
+        try
+        {
+            listener();
+        }
+        catch (error)
+        {
+            console.error(error);
+        }
+    }
+}
+
+// Re-resolve on every click. A removed implementation can never be invoked by an old pin.
+export function ExtensionCommands()
+{
+    return [...contributions].filter(row => row.slot === config.commands.slot).map(row =>
+    {
+        const { slot, id, label, supplier, version } = row;
+        const key = config.commands.prefix + encodeURIComponent(id);
+        const run = () =>
+        {
+            if (!contributions.has(row))
+            {
+                fail(words.unknown, slot, id);
+            }
+            return StudioProviders.resolve(slot, id, version)();
+        };
+        return { key, label, group: supplier, name: config.commands.menu, run };
+    });
+}
 
 function isName(value)
 {
@@ -146,6 +187,10 @@ export function RegisterProviders(registry, providers)
 
 export function BuiltInOptions(field)
 {
+    if (field.id === config.resourceField)
+    {
+        return config.resources;
+    }
     return field.slot === config.slots.themes ? scenes : field.options ?? [];
 }
 
@@ -154,6 +199,20 @@ export function ExtensionOptions(slot)
     return [...contributions]
         .filter(item => item.slot === slot)
         .map(({ id, label }) => ({ value: id, label }));
+}
+
+/** Show the source and direct dependents of one installed implementation. */
+export function ProviderDetails(slot, id)
+{
+    const provider = StudioProviders.describe(slot, id);
+    const owner = [...contributions].find(entry => entry.slot === slot && entry.id === id);
+    const dependents = StudioProviders.versions().filter(candidate =>
+    {
+        const { slot: contract, id: name, version } = candidate;
+        const { requires } = StudioProviders.describe(contract, name, version);
+        return requires.some(ref => ref.slot === slot && ref.id === id);
+    });
+    return { ...provider, supplier: owner?.supplier ?? words.builtIn, dependents };
 }
 
 // A trusted module binds a data-only manifest to named functions. Choices become
@@ -165,23 +224,31 @@ export function InstallExtension(manifest, handlers)
     {
         fail(words.unsupported);
     }
+    const supplier = manifest.supplier ?? words.extension;
+    if (!isName(supplier))
+    {
+        fail(words.invalid, supplier);
+    }
     const entries = manifest.providers.map(entry =>
     {
         const { slot, id, version, label, requires } = entry ?? {};
         const field = fields.find(item => item.slot === slot);
-        if (!field?.slot || version !== config.providerVersion
-            || BuiltInOptions(field).some(option => option.value === id)
+        const command = slot === config.commands.slot;
+        if ((!command && !field?.slot) || version !== config.providerVersion
+            || (!command && BuiltInOptions(field).some(option => option.value === id))
             || !isName(label) || !isName(id) || !handlers || !Object.hasOwn(handlers, id))
         {
             fail(words.invalid, slot, id);
         }
-        return { slot, id, label, version, requires, run: handlers[id] };
+        return { slot, id, label, version, supplier, requires, run: handlers[id] };
     });
     const remove = StudioProviders.install(entries);
     entries.forEach(entry => contributions.add(entry));
+    notify();
     return () =>
     {
         remove();
         entries.forEach(entry => contributions.delete(entry));
+        notify();
     };
 }

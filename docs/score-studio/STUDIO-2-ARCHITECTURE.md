@@ -4,6 +4,12 @@
 
 The first working example is a card called Dawn Bulwark. The final test is to turn the dark fantasy game into a high fantasy variant entirely through Studio, then switch back without losing either version. The JSON and TypeScript-style pseudocode below describe the proposed design.
 
+## Implementation guide
+
+Start with [the workbench guide](WORKBENCH-GUIDE.md) to edit the existing game. The Workspace bar, search, layouts, Inspector, Project systems, Rule Lab, World styles and recovery tools run inside Score Studio. The [provider guide](PROVIDERS.md) explains how to register trusted commands and change settings. [Game Workshop](GAME-WORKSHOP.md) runs modular examples in separate projects.
+
+The diagrams below describe the target architecture. The editor retains existing adapters and persistence for compatibility. The [coverage map](COVERAGE.md) identifies source files with partial controls and those still requiring code. A tested card workflow or an exported Workshop game does not establish complete engine coverage.
+
 # 1 Architecture and ownership
 
 Keep Studio in one application with independent modules. The game and Studio share the definitions, validators, scoring and simulation code. The game can run without the editor, and the editor can inspect a project without launching a game.

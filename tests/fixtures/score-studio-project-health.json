@@ -1,0 +1,113 @@
+{
+    "project": {
+        "id": "morning",
+        "name": "Morning",
+        "savedAt": "2026-12-12T10:00:00.000Z"
+    },
+    "cards": [
+        {
+            "id": "a",
+            "name": "Alpha"
+        },
+        {
+            "id": "b",
+            "name": "Beta"
+        }
+    ],
+    "snapshot": {
+        "customDecks": [
+            {
+                "id": "first",
+                "name": "First",
+                "cardIds": [
+                    "a",
+                    "b"
+                ]
+            }
+        ],
+        "savedAt": "2026-12-12T11:00:00.000Z",
+        "gameContent": {}
+    },
+    "broken": [
+        {
+            "id": "second",
+            "name": "Second",
+            "cardIds": [
+                "missing",
+                "b",
+                "missing"
+            ]
+        },
+        {
+            "id": "third",
+            "name": "Third",
+            "cardIds": [
+                "missing",
+                "b"
+            ],
+            "copies": {
+                "b": 2,
+                "missing": 3
+            }
+        }
+    ],
+    "titles": {
+        "healthy": "healthy workspace captures detached data and checks providers, scoring and deck entries",
+        "stale": "stale save and corrupt local draft are reported without trying to restore either",
+        "unavailable": "storage failures are independent and leave the current snapshot available",
+        "invalid": "missing saved copy, invalid scoring and unsupported provider choices stay visible",
+        "repair": "deck recovery preserves order, counts and independent replacements without touching the source",
+        "isolation": "recovery files parse and import under fresh IDs, preserving previous projects",
+        "controls": "health actions inspect, export and repair the selected snapshot using no-code controls"
+    },
+    "failures": {
+        "corruptDraft": "{",
+        "blocked": "storage blocked",
+        "unsupported": {
+            "version": 1,
+            "choices": {
+                "arithmetic": "unknown"
+            }
+        }
+    },
+    "recovery": {
+        "selection": {
+            "selected": "a"
+        },
+        "missing": [
+            "a"
+        ],
+        "unavailable": [
+            "a",
+            "missing"
+        ],
+        "replacements": [
+            "a",
+            "b"
+        ],
+        "expectedIds": [
+            [
+                "a",
+                "b"
+            ],
+            [
+                "b"
+            ]
+        ],
+        "expectedCopies": [
+            {
+                "a": 2
+            },
+            {
+                "b": 5
+            }
+        ]
+    },
+    "selectors": {
+        "inspect": "#health-inspect",
+        "data": "#health-data",
+        "export": "#health-export",
+        "draft": "#health-draft",
+        "repair": "#health-repaired"
+    }
+}

@@ -1,6 +1,9 @@
 // The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
+import { ExtensionCommands } from '../systems/registry.js';
+import desk from '../desk/desk.json' with { type: 'json' };
+import { InstallDesk, OpenWorkspace, RefreshDesk } from '../desk/desk.js';
 import { OpenWorkshop, StudioTool, WorkshopLabel } from '../../../workshop/bridge.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
@@ -89,9 +92,14 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
+    workspaceDesk: () => ({ label: desk.title, run: OpenWorkspace }),
+    projectHealth: () => ({
+        label: desk.health,
+        run: async () => (await import('../health/projectHealth.js')).OpenProjectHealth(),
+    }),
     workshop: () => ({
         label: WorkshopLabel,
-        run: () => OpenWorkshop(ACTIONS),
+        run: () => OpenWorkshop(ACTIONS, undefined, RefreshDesk),
     }),
     projectSystems: entry => StudioTool(entry.action, {
         label: systems.words.title,
@@ -177,7 +185,8 @@ export function MenuRowsFor(name)
 function availableTools()
 {
     RefreshCommandStates();
-    return CollectTools(menuMap.menus, (entry) => BuildMenuRows([entry], DEPS), DEPS.text);
+    return CollectTools(menuMap.menus, (entry) => BuildMenuRows([entry], DEPS), DEPS.text)
+        .concat(ExtensionCommands());
 }
 
 function mergedRows()
@@ -199,4 +208,5 @@ export function InstallMenubar()
     });
     BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows);
     ApplyMenuVisibility();
+    InstallDesk(frame, availableTools, id => OpenWorkshop(ACTIONS, id, RefreshDesk));
 }

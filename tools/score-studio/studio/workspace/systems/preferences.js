@@ -5,6 +5,7 @@ import worlds from '../worldStyles.json' with { type: 'json' };
 import config from './systems.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
 import lab from '../ruleLab.json' with { type: 'json' };
+import { SampleTuning } from './tuning.js';
 import {
     BuiltInOptions,
     ExtensionOptions,
@@ -47,8 +48,7 @@ export function ActiveProvider(slot)
         throw new Error([words.invalid, slot].join(author.separator));
     }
     const saved = shipped.workbench;
-    if (saved?.version !== config.version
-        || (saved.providerVersion ?? config.providerVersion) !== config.providerVersion)
+    if (!saved || !compatible(saved))
     {
         return defaults[field.id];
     }
@@ -56,15 +56,28 @@ export function ActiveProvider(slot)
     return StudioProviders.has(slot, id) ? id : defaults[field.id];
 }
 
+function compatible(saved)
+{
+    const version = saved.providerVersion ?? config.providerVersion;
+    return version === config.providerVersion
+        && (saved.version === config.version || saved.version === config.legacyVersion);
+}
+
+/** Migrate by filling new defaults. Opaque settings stay in the file, outside the draft. */
 export function ProfileOf(source = shipped)
 {
-    const profile = { ...defaults, ...source.workbench?.choices };
+    const profile = { ...defaults };
+    const choices = source.workbench?.choices ?? {};
     for (const field of fields)
     {
         if (field.path)
         {
             const [section, key] = field.path;
             profile[field.id] = source[section]?.[key];
+        }
+        else if (Object.hasOwn(choices, field.id))
+        {
+            profile[field.id] = choices[field.id];
         }
     }
     return profile;
@@ -80,9 +93,10 @@ export function ProfileIssues(profile)
     for (const field of fields)
     {
         const value = profile[field.id];
-        const valid = field.path
-            ? Number.isSafeInteger(value) && value >= field.min && value <= field.max
-            : FieldOptions(field).some(item => item.value === value);
+        const valid = field.options
+            ? FieldOptions(field).some(item => item.value === value)
+            : Number.isFinite(value) && value >= field.min && value <= field.max
+                && Number.isSafeInteger(value / (field.step ?? config.steps.unit));
         if (!valid)
         {
             problems.push([words.invalid, field.label].join(author.separator));
@@ -149,11 +163,18 @@ export function SceneChoices(choices, id = ActiveProvider(config.slots.assets))
 export function ReadProfile(base)
 {
     const source = JSON.parse(base);
-    const contract = source.workbench?.providerVersion ?? config.providerVersion;
-    if (source.workbench && (source.workbench.version !== config.version
-        || contract !== config.providerVersion))
+    const saved = source.workbench;
+    if (saved !== undefined && (!saved || !compatible(saved)))
     {
         throw new Error(words.unsupported);
+    }
+    if (saved && (saved.version === config.version || saved.choices !== undefined))
+    {
+        const { choices } = saved;
+        if (!choices || Object.getPrototypeOf(choices) !== Object.prototype)
+        {
+            throw new Error(words.badProfile);
+        }
     }
     return ProfileOf(source);
 }
@@ -182,7 +203,7 @@ export function SuggestProfile(initial)
 
 function writeProfile(source, profile)
 {
-    const choices = {};
+    const choices = { ...source.workbench?.choices };
     for (const { id, path } of fields)
     {
         if (path)
@@ -203,18 +224,33 @@ function writeProfile(source, profile)
     };
 }
 
-export async function SaveProfile(api, base, profile)
+/** Validate a full draft and exercise the same non-mutating policies used on save. */
+export function TestProfile(profile)
 {
     const issues = ProfileIssues(profile);
     if (issues.length)
     {
         throw new Error(issues.join(config.line));
     }
+    const history = HistoryPolicy(profile.history, profile.undoPolicy);
+    const [first] = SceneChoices(worlds.choices, profile.assets);
+    const screen = InitialScene(worlds.previewScene, profile.themes);
+    const { next, allowed } = SampleTuning(profile);
+    const resource = config.resources.find(item => item.value === profile.resource);
+    return {
+        cost: [next, resource.label].join(author.space),
+        review: allowed ? words.allowed : words.denied,
+        history: history.limit,
+        scene: worlds.sceneLabels[screen],
+        artwork: first?.label ?? words.noPreview,
+    };
+}
+
+/** Test and persist only against the exact file version opened by this editor. */
+export async function SaveProfile(api, base, profile)
+{
     ReadProfile(base);
-    // Reject invalid extension outputs before asking the server to change any settings.
-    HistoryPolicy(profile.history, profile.undoPolicy);
-    SceneChoices(worlds.choices, profile.assets);
-    InitialScene(worlds.previewScene, profile.themes);
+    TestProfile(profile);
     const source = JSON.parse(base);
     writeProfile(source, profile);
     const next = JSON.stringify(source, null, config.indent) + config.line;

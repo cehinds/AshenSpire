@@ -1,5 +1,6 @@
 {
     "$note": "The Inspector stores group preferences per layout and object kind. Pin behavior is a personal setting.",
+    "primaryOrder": ["basics", "effects", "tags", "triggers", "text", "layers"],
     "up": "up",
     "down": "down",
     "storageKey": "scoreStudio.inspector.layout.v1",

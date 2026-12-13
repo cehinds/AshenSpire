@@ -1,6 +1,21 @@
 # Score Studio workbench guide
 
-Use **Tools** or press **Ctrl+Shift+K** and type the tool name. Start with a copy of a card when experimenting. The Inspector follows an explicit **Edit** even if you pinned another object.
+Open [Score Studio](../../tools/score-studio/index.html) for your existing game. In Game Workshop, **← Score Studio** or **Close** takes you back. Save your draft before reloading the browser.
+
+## Start here
+
+1. Select **Workspace** below the Gallery search box. Search for a name such as **Dawn Bulwark** or a setting such as **Starting resources**. Press Enter to open the first available match. Use **Game objects** or **Game data** to narrow the list.
+2. Select an object to open its Gallery and Inspector. An explicit **Edit** follows that object even if you pinned another one. When filters would hide the match, Studio shows it temporarily and keeps your search intact. Change the filter to end the exception.
+3. Use the dropdown beside **Workspace** for Content, Design, Balance, Rules, Playtest, Project or Programming shortcuts. Switching shortcuts keeps your panels in place. **Arrange** applies the corresponding panel layout where available. **Restore layout** returns to the panel positions from before the first Arrange in this session.
+4. Star frequently used objects, sections or tools. Open **Favorites**, use the arrows to order them and choose **Use favorites**. The shortcut list lives in this browser. Object shortcuts belong to the project where you created them.
+5. **Health** shows draft and storage issues, card and deck errors, missing links and provider checks. **Open deck** takes you to the rule that needs attention. **Export backup** downloads a copy. Reopen it with **File → Open project → Import project file**. Repairing broken links creates a separate download.
+6. Use **Ctrl+Shift+K** for the command finder. Use **Workspace → Game templates** to experiment with [other game types](GAME-WORKSHOP.md) in a separate project.
+
+## Tune game data
+
+Under **Workspace → Game data**, choose a category or search by a field, file path or section. For example, search for **Starting resources** and expand **Advanced**. In **Flask growth**, filter by **amount** to reveal a nested value without editing JSON. Review other entries that use that table before saving.
+
+**Core** controls change the game bundle. All projects using that bundle inherit its values unless they override them. A game override takes priority. The [coverage map](COVERAGE.md) lists available controls and remaining code-only settings. [Project systems](PROVIDERS.md) controls editor behavior and offers a test before saving.
 
 ## Where changes go
 

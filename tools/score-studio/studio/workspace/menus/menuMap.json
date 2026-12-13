@@ -165,6 +165,8 @@
     ],
     "Tools": [
       { "section": "pinnedTools" },
+      { "action": "workspaceDesk" },
+      { "action": "projectHealth" },
       { "action": "workshop" },
       { "action": "projectSystems" },
       { "action": "cardTuning" },

@@ -6,11 +6,11 @@ import { CustomModal, Modal } from '../kit/modal.js';
 import { Button, CanDiscard, Feedback, Field, Group, Report, Select } from '../authorControls.js';
 import author from '../authoring.json' with { type: 'json' };
 import { DraftDocument } from './document.js';
-import { Comparison, Highlight, NumericField } from './controls.js';
+import { Highlight, NumericField } from './controls.js';
 // The Tools menu lazy-loads each editor. Register the built-ins before describing them.
-import './tuning.js';
 import '../ruleSimulation.js';
-import { BuiltInOptions, StudioProviders } from './registry.js';
+import { ProviderDetails } from './registry.js';
+import { Compare, TestSettings } from './review.js';
 import {
     FieldOptions,
     ProfileIssues,
@@ -21,29 +21,7 @@ import {
 import config from './systems.json' with { type: 'json' };
 
 const { groups, classes, words } = config;
-const fields = groups.flatMap(group => group.fields);
 const serialize = profile => JSON.stringify(profile, null, config.indent);
-
-function display(field, value)
-{
-    return field.options
-        ? FieldOptions(field).find(option => option.value === value)?.label ?? value
-        : value;
-}
-
-function compare(view, draft)
-{
-    const changes = fields.filter(field => draft[field.id] !== view.initial[field.id]);
-    const heading = El(DomTag.Strong, '', [words.summary, changes.length].join(author.separator));
-    const details = changes.map(field => Comparison(
-        field.label,
-        display(field, view.initial[field.id]),
-        display(field, draft[field.id]),
-    ));
-    view.summary.replaceChildren(heading, ...(changes.length
-        ? [Comparison('', words.savedLabel, words.draftLabel), ...details]
-        : [El(DomTag.Span, author.classes.hint, words.noChanges)]));
-}
 
 function sourceIssue(input)
 {
@@ -79,20 +57,22 @@ function refresh(view)
         const changed = view.group.fields.some(({ id }) => draft[id] !== view.baseline[id]);
         view.restore.disabled = !changed && !view.invalid.size;
     }
-    compare(view, draft);
+    Compare(view, draft);
     const status = view.doc.dirty ? author.words.changed : words.noChanges;
     Report(view.status, message || status, Boolean(issue));
 }
 
 function showProvider(hint, field, id)
 {
-    const { version, requires } = StudioProviders.describe(field.slot, id);
-    const builtIn = BuiltInOptions(field).some(option => option.value === id);
-    const owner = builtIn ? words.builtIn : words.extension;
-    const name = [owner, id, words.version + version];
+    const { version, requires, supplier, dependents } = ProviderDetails(field.slot, id);
+    const name = [supplier, id, words.version + version];
     if (requires.length)
     {
         name.push(words.dependencies, ...requires.map(item => item.id));
+    }
+    if (dependents.length)
+    {
+        name.push(words.dependents, ...dependents.map(item => item.id));
     }
     hint.textContent = name.join(author.separator);
 }
@@ -110,7 +90,8 @@ function setting(view, field, profile)
         }
         else
         {
-            view.invalid.set(field.id, [field.label, field.min, field.max].join(author.separator));
+            const bounds = [field.label, field.min, field.max];
+            view.invalid.set(field.id, bounds.join(author.separator));
         }
         refresh(view);
     };
@@ -287,6 +268,13 @@ function fill(box, api, base, initial, baseline)
         summary: El(DomTag.Div, classes.summary),
         update: Button(words.update, () => updateSource(view)),
         discard: Button(words.discard, () => draw(view, null)),
+        test: Button(words.test, () => TestSettings(view)),
+        restoreField({ id })
+        {
+            view.doc.execute([draft => ({ ...draft, [id]: view.baseline[id] })]);
+            draw(view, view.group);
+            view.tabs.get(view.group).focus();
+        },
         save: Button(words.save, () => save(view), author.classes.primary),
     };
     box.classList.add(author.classes.shell, classes.shell);
@@ -320,9 +308,10 @@ export async function OpenSettings()
         const base = await api.ReadFile(config.path);
         const initial = ReadProfile(base);
         const baseline = SuggestProfile(initial);
+        const upgrade = JSON.parse(base).workbench?.version === config.legacyVersion;
         await CustomModal({
             title: words.title,
-            text: words.scope,
+            text: upgrade ? [words.scope, words.scopeRepair].join(author.space) : words.scope,
             confirm: words.close,
             cancelLabel: '',
             fill: box => fill(box, api, base, initial, baseline),

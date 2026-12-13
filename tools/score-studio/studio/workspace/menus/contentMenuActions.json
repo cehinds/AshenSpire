@@ -11,7 +11,7 @@
   "sectionSelector": "[data-node=\"{id}\"], [data-pane=\"{id}\"]",
   "idToken": "{id}",
   "scroll": {
-    "behavior": "smooth",
+    "behavior": "instant",
     "block": "start"
   }
 }

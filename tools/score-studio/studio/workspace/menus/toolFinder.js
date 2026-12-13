@@ -8,9 +8,17 @@ import { FindTools } from './toolIndex.js';
 
 const { words, classes, attrs } = config;
 
+const observers = new Set();
+
+export function OnFavoritesChange(listener)
+{
+    observers.add(listener);
+    return () => observers.delete(listener);
+}
+
 function preferences()
 {
-    const saved = ReadStoredJson(config.storageKey, {});
+    const saved = ReadStoredJson(config.storageKey, {}) ?? {};
     return {
         pins: new Set(Array.isArray(saved.pins) ? saved.pins : []),
         compact: saved.compact ?? config.compact,
@@ -20,6 +28,7 @@ function preferences()
 function save(view)
 {
     WriteStoredJson(config.storageKey, { pins: [...view.pins], compact: view.compact });
+    observers.forEach(listener => listener());
 }
 
 function pinButton(view, tool)
