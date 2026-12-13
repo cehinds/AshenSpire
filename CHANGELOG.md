@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-13
+
+- **Composed card effects preview and charge correctly** ([#3532](https://github.com/cehinds/AshenSpire/pull/3532), `0.7.5.840`). Repeat, if/else and chance effects show their amount, and a charge lands on the same effect in the preview and in play.
+
 ## 2026-12-12
 
 - **See your chosen scene on startup** ([#3537](https://github.com/cehinds/AshenSpire/pull/3537), `0.7.5.838`). Daybreak opens on the castle grounds with a clearer title and input prompt.

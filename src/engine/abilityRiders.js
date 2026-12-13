@@ -202,10 +202,33 @@ export function AttachInCardOrder(ctx, actions, charges, applied)
 // A deferred top-level effect draws on the allocation when it runs, after the effects before it.
 export function AttachDeferredCharges(ctx, action)
 {
+  if (action.meta?.chargePlanned) return MarkPlannedCharges(ctx, action);
   if (!action.meta?.chargeDeferred) return;
   const { chargeDeferred, ...meta } = action.meta;
   action.meta = meta;
   AttachHeldCharges(ctx, [action]);
+}
+
+// A deferred effect that took its charge when contacts were planned marks it spent in the live
+// allocation only when it runs, so earlier children keep their claim and later ones see it gone.
+function MarkPlannedCharges(ctx, action)
+{
+  const { chargePlanned, ...meta } = action.meta;
+  action.meta = meta;
+  const allocation = ctx.pendingAbilityPlay?.chargeAllocation;
+  if (!allocation) return;
+  allocation.applied = [...new Set([...allocation.applied, ...chargePlanned])];
+}
+
+/** Takes a deferred effect's charge in the planning copy and notes the fields it took. */
+export function PlanDeferredCharges(planning, action)
+{
+  if (!action.meta?.chargeDeferred) return;
+  const held = planning.pendingAbilityPlay?.chargeAllocation;
+  const before = new Set(held?.applied);
+  AttachDeferredCharges(planning, action);
+  const taken = (held?.applied ?? []).filter(field => !before.has(field));
+  if (taken.length) action.meta = { ...action.meta, chargePlanned: taken };
 }
 
 export function AttachHeldCharges(ctx, actions)

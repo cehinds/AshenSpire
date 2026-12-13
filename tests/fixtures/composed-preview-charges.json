@@ -1,0 +1,437 @@
+{
+  "$note": "Fixtures for the composed-preview and charge-ownership tests: effect lists, the pending charge and the event the played damage is read from.",
+  "damageEvent": "damageDealt",
+  "chargeDamage": {
+    "key": "fixture.preview.charge",
+    "damage": 4
+  },
+  "composedCases": [
+    "repeatDamage",
+    "ifElseDamage",
+    "chanceDamage",
+    "chooseOneDamage",
+    "multiHitRepeat",
+    "cappedRepeat"
+  ],
+  "effects": {
+    "repeatDamage": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "ifElseDamage": [
+      {
+        "op": "ifElse",
+        "when": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "then": [],
+        "else": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "chanceDamage": [
+      {
+        "op": "chance",
+        "pct": 100,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "chooseOneDamage": [
+      {
+        "op": "chooseOne",
+        "options": [
+          {
+            "id": "first",
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 6
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gatedRepeatThenTopDamage": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        },
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "openRepeatThenTopDamage": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "zeroRepeatThenTwoDamages": [
+      {
+        "op": "repeat",
+        "times": 0,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "nestedRepeatBeforeSibling": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 1,
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "multiHitRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5,
+            "hits": 2
+          }
+        ]
+      }
+    ],
+    "blockThenGate": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          },
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "self"
+            },
+            "then": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 9
+              }
+            ],
+            "else": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "skippedBlockThenGate": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5,
+            "if": {
+              "p": "hasBlock",
+              "of": "self"
+            }
+          },
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "self"
+            },
+            "then": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 9
+              }
+            ],
+            "else": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "forEachHand": [
+      {
+        "op": "forEach",
+        "over": "handCards",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "forEachEnemyGate": [
+      {
+        "op": "forEach",
+        "over": "livingEnemies",
+        "do": [
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "target"
+            },
+            "then": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 9
+              }
+            ],
+            "else": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "onceInRepeat": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5,
+            "oncePerTurn": "fixture.once"
+          }
+        ]
+      }
+    ],
+    "cappedRepeat": [
+      {
+        "op": "repeat",
+        "times": 25,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "limitedForEach": [
+      {
+        "op": "forEach",
+        "over": "handCards",
+        "limit": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "rejectedParentTakesNoCharge": [
+      {
+        "op": "repeat",
+        "times": 0,
+        "oncePerTurn": "fixture.same",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "oncePerTurn": "fixture.same",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "nestedGroupsShareBlock": [
+      {
+        "op": "repeat",
+        "times": 2,
+        "do": [
+          {
+            "op": "repeat",
+            "times": 1,
+            "do": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ownerCases": [
+    "gatedRepeatThenTopDamage",
+    "openRepeatThenTopDamage"
+  ],
+  "syncCases": [
+    "zeroRepeatThenTwoDamages",
+    "nestedRepeatBeforeSibling",
+    "blockThenGate",
+    "skippedBlockThenGate",
+    "forEachHand",
+    "forEachEnemyGate",
+    "onceInRepeat",
+    "limitedForEach",
+    "rejectedParentTakesNoCharge"
+  ],
+  "passThroughOp": "damage",
+  "chargeFreeCases": [
+    "multiHitRepeat"
+  ],
+  "$note_chargeFreeCases": "Cases compared without a charge: an ordinary-combat preview adds a charge to every hit of a multi-hit damage, a gap that predates composed rows.",
+  "ordinaryOnlyCases": [
+    "skippedBlockThenGate",
+    "forEachEnemyGate"
+  ],
+  "$note_ordinaryOnlyCases": "Cases compared in ordinary combat only: expanded combat grants Block on entering a stance, which the preview does not yet project into a Block gate; and an expanded preview reports Block-absorbed damage where the event reports the gross hit.",
+  "scenarios": {
+    "forEachEnemyGate": {
+      "blockEnemy": 1,
+      "blockAmount": 2
+    },
+    "nestedGroupsShareBlock": {
+      "blockEnemy": 0,
+      "blockAmount": 6
+    }
+  },
+  "titles": {
+    "$note": "The test titles, each joined to the fixture case name.",
+    "sync": "the preview lists what the play deals",
+    "plan": "the play gives the charge to exactly one damage",
+    "owner": "the later damage row shows what the play deals",
+    "value": "the row shows what its children deal",
+    "block": "the expanded row shows the Health the play takes through shared Block"
+  },
+  "titleSeparator": ": ",
+  "blockCases": [
+    "nestedGroupsShareBlock"
+  ]
+}
