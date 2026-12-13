@@ -9,6 +9,7 @@
 // through as the paths of the folders beside the page, exactly as before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import playback from './fixtures/music-playback.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +35,7 @@ const { MAP_ART } = await import('../src/content/mapArt.generated.js');
 const { visibleTiles } = await import('../src/ui/models/MapDetailModel.js');
 
 async function tracksFor(context) {
-  const engine = initAudio({ musicVolume: 100, sfxVolume: 100, muteAudio: false });
+  const engine = initAudio(playback.enabled);
   await engine.configureMusic({ folder: SHIPPED_MUSIC_FOLDER, indexed: true });
   graph.reset();
   engine.music(context);
@@ -42,6 +43,23 @@ async function tracksFor(context) {
   engine.stopMusic(0);
   return srcs;
 }
+
+test(playback.disabled.label, async () =>
+{
+    const engine = initAudio({ ...playback.enabled, musicEnabled: false });
+    await engine.configureMusic({ folder: SHIPPED_MUSIC_FOLDER, indexed: true });
+    graph.reset();
+
+    try
+    {
+        assert.equal(engine.music(playback.disabled.context), playback.disabled.disposition);
+        assert.equal(graph.elements.length, 0);
+    }
+    finally
+    {
+        engine.stopMusic(0);
+    }
+});
 
 test('the shipped score is read through the common index when a pack is loaded', async () => {
   setBuiltInSource(new Map([
@@ -61,7 +79,7 @@ test('the shipped score is read through the common index when a pack is loaded',
 test('an id the index lacks, and an absolute url, pass through unchanged', async () => {
   setBuiltInSource(new Map([['music/manifest.json', `${OBJ('a')}.json`]]));
   try {
-    const engine = initAudio({ musicVolume: 100, sfxVolume: 100, muteAudio: false });
+    const engine = initAudio(playback.enabled);
     await engine.configureMusic({ folder: SHIPPED_MUSIC_FOLDER, indexed: true });
     // Two tracks: the pick is random, so play until both have been seen.
     const seen = new Set();
@@ -95,7 +113,7 @@ test('a Custom music folder spelled music/ is the player\'s own: fetched by its 
   try {
     for (const folder of ['music/', 'music']) {
       asked.length = 0;
-      const engine = initAudio({ musicVolume: 100, sfxVolume: 100, muteAudio: false });
+      const engine = initAudio(playback.enabled);
       await engine.configureMusic({ folder }); // no `indexed`: what main.js passes for a typed folder
       graph.reset();
       engine.music('title');

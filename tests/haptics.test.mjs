@@ -6,6 +6,7 @@
 // have their own seam (not the shared sfx ids), every HP loss buzzes once,
 // co-op card plays buzz from the receipt, and one tick's cues are one call.
 import { test } from 'node:test';
+import cases from './fixtures/music-playback.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HAPTIC_PATTERNS, HAPTICS_DEFAULT_ON, HAPTIC_BATCH_GAP_MS, HAPTIC_BATCH_MAX_MS, hapticPatternIssues } from '../src/content/haptics.js';
@@ -57,6 +58,21 @@ test('the validator names a malformed pattern', () => {
   assert.ok(hapticPatternIssues({ cardPlay: [] }).length > 0);
   assert.ok(hapticPatternIssues({ cardPlay: [-5] }).length > 0);
   assert.ok(hapticPatternIssues({ cardPlay: ['x'] }).length > 0);
+});
+
+test(cases.startupHaptics, () => {
+  const stub = stubNavigator();
+  try {
+    const { cue, tick } = manualCue({ haptics: true });
+    globalThis.navigator.userActivation = { hasBeenActive: false };
+    assert.equal(cue(NAMED[0]), false);
+    tick();
+    assert.equal(stub.calls.length, 0);
+    globalThis.navigator.userActivation.hasBeenActive = true;
+    assert.equal(cue(NAMED[0]), true);
+    tick();
+    assert.equal(stub.calls.length, 1);
+  } finally { stub.restore(); }
 });
 
 test('setting off: a stubbed navigator.vibrate records 0 calls', () => {

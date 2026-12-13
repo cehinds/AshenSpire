@@ -61,6 +61,8 @@ export function createHaptics({ getSettings = () => ({}), patterns = HAPTIC_PATT
     if (!Object.prototype.hasOwnProperty.call(patterns, id)) return false;
     const nav = globalThis.navigator;
     if (!nav || typeof nav.vibrate !== 'function') return false;
+    // A restored encounter can emit cues before the player touches the page.
+    if (nav.userActivation?.hasBeenActive === false) return false;
     if (!queued.length) schedule(flush);
     queued.push(patterns[id]);
     return true;
