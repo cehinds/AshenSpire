@@ -1,4 +1,5 @@
 // The build compiler (tools/build-game.mjs): one deterministic artifact from every authored JSON layer.
+import studioProfileDependencies from './fixtures/studio-profile-dependencies.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -124,7 +125,7 @@ test('the build CLI checks without writing and explicit builds emit the expected
   for (const file of [
     'art-manifest.json', 'package.json', 'content', 'engine', 'games', 'src', 'tools/lib',
     cli, 'tools/asset-catalog.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
-    'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
+    ...studioProfileDependencies, 'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
     'tools/dirorder.mjs',
     RULE_VOCAB_CONFIG_PATH,
     'tools/deploy-lists-io.mjs',

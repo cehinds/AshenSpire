@@ -5,12 +5,20 @@
 import { dynamicEntryHooks as config } from '../content/generated/dynamicEntryHooks.js';
 import { ActiveStanceEntriesFor } from '../model/stanceList.js';
 import { TriangleRules } from '../model/simpleCombatFlags.js';
-import { PassiveModifiersOf } from '../model/passiveTriggers.js';
+import { EntrySources, RegisterDynamicEntrySource } from '../model/dynamicEntrySources.js';
+export {
+    DynamicEntryModifiers,
+    RegisterDynamicEntrySource,
+} from '../model/dynamicEntrySources.js';
 
 export const DYNAMIC_ENTRY_SOURCES = Object.freeze(
     Object.fromEntries(Object.keys(config.sources || {}).map(id => [id, id])),
 );
-const registeredSources = new Map();
+
+RegisterDynamicEntrySource(
+    DYNAMIC_ENTRY_SOURCES.stance,
+    (ctx, entity) => ActiveStanceEntriesFor(TriangleRules(ctx), entity?.combatStance),
+);
 
 function sourceSpec(sourceId)
 {
@@ -35,22 +43,6 @@ function buildTriggerKey(spec, ownerKey, entryId, index, suffix)
     return parts.join(config.keySeparator);
 }
 
-/**
- * Registers a dynamic entry source resolver `(ctx, entity) => entry[]`.
- * Returns an unregister callback so modular features and tests can clean up.
- */
-export function RegisterDynamicEntrySource(sourceId, resolveEntries)
-{
-    registeredSources.set(sourceId, resolveEntries);
-    return () =>
-    {
-        if (registeredSources.get(sourceId) === resolveEntries)
-        {
-            registeredSources.delete(sourceId);
-        }
-    };
-}
-
 /** Filters an entry's `effects` to structured combat effect objects (`{ op, ... }`). */
 export function StructuredEntryEffects(entry)
 {
@@ -70,7 +62,7 @@ export function DynamicEntryTriggers(ctx, entity, ownerKey, suffix = '')
         return [];
     }
     const rows = [];
-    for (const [sourceId, resolveEntries] of registeredSources)
+    for (const [sourceId, resolveEntries] of EntrySources())
     {
         const entries = resolveEntries(ctx, entity) || [];
         if (!entries.length)
@@ -138,20 +130,4 @@ export function EnqueueDynamicEntryEffects(ctx, entity, entries, sourceId)
             });
         }
     }
-}
-
-RegisterDynamicEntrySource(
-    DYNAMIC_ENTRY_SOURCES.stance,
-    (ctx, entity) => ActiveStanceEntriesFor(TriangleRules(ctx), entity?.combatStance),
-);
-
-/** The passive modifiers of every entry the registered sources give `entity`. */
-export function DynamicEntryModifiers(ctx, entity)
-{
-    if (!entity)
-    {
-        return [];
-    }
-    return [...registeredSources.values()].flatMap(resolveEntries => (resolveEntries(ctx, entity) || [])
-        .flatMap(entry => PassiveModifiersOf(entry?.triggers)));
 }

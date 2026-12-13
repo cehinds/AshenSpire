@@ -117,7 +117,7 @@ test('the first edit keeps the card in Auto and a trigger writes its sentence', 
     assert.notEqual(card._autoText, false);
     AddTriggerTo(card, 'hpLost', 'effect:block');
     card.textTemplate = TextFromEffects(card);
-    assert.match(card.textTemplate, /^When you take damage: Gain \d+ Block\.$/);
+    assert.match(card.textTemplate, /^When you take damage, gain \{block\} Block\.$/);
 });
 
 test('an effect writes clean text with no glued placeholder', () =>

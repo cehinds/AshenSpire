@@ -64,6 +64,23 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `art-export-plan.mjs` | A JSON bridge for authoring tools in other languages. Pixel limits and | tests art-resolution-policy; tools alternative-art-build.py; docs docs/ART-EXPORT-POLICY.md |
 | `art-intake.mjs` | art-intake — which files in a pull request belong to the art | wf art-migrate; tests art-intake; docs CONTRIBUTING.md |
 | `art-manifest.mjs` | art-manifest — the data-driven art manifest: one entry per asset id, | wf art-migrate; tests art-manifest, asset-pack, fetch-art; tools art-intake, asset-pack, buildversion +2; docs CONTRIBUTING.md, DEVELOPER.md, docs/ART-REPO-PLAN.md +3; other art-manifest.json, editor/server.mjs |
+| `art-packs.mjs` | Read art pack status and start a validated download. | Studio |
+| `project-overlay-appliers.mjs` | Apply project payloads to a source copy. | Studio |
+| `project-overlay-config.mjs` | Expand project paths for the selected game. | Studio |
+| `project-overlay-creation.mjs` | Resolve character loadouts for creation. | Studio |
+| `project-overlay-csv.mjs` | Edit overlay CSV tables by field name. | Studio |
+| `project-overlay-deck.mjs` | Build opening decks from Studio entries. | Studio |
+| `project-overlay-enemies.mjs` | Write project enemies and encounters. | Studio |
+| `project-overlay-files.mjs` | Confine overlay writes to the source copy. | Studio |
+| `project-overlay-hidden.mjs` | Clear fields hidden in project character forms. | Studio |
+| `project-overlay-removals.mjs` | Apply project removals to the affected tables. | Studio |
+| `project-overlay-validate.mjs` | Validate a built project and report errors as JSON. | Studio |
+| `project-overlay.mjs` | Build an isolated game from a project. | Studio |
+| `serve-conditional.mjs` | Revalidate cached files on reload. | Studio |
+| `studio-art-packs-routes.mjs` | Serve local art pack queries and downloads. | Studio |
+| `studio-choose-folder.mjs` | Choose a local project folder. | Studio |
+| `studio-project-overlay-routes.mjs` | Build and switch the served project overlay. | Studio |
+| `studio-version.mjs` | Identify the served revision and local changes. | Studio |
 | `art-source.mjs` | art-source — where a tool reads the art packs' files. | wf action, ci +4; tests art-source, book-art, bow-animation +18; tools art-authoring, asset-pack, buildversion +22; docs DEVELOPER.md, docs/ART-REPO-PLAN.md, docs/EXTERNAL-ASSETS-PLAN.md; other docs/design/class-armor-rear-2026-10-06/sources/shared-armor.test.snapshot.mjs, docs/design/combat-depth-2026-10-05/build-library.py +6 |
 | `art_authoring.py` | Mutable AI-Art authoring roots; never write verified runtime caches. | tools alternative-animation-build.py, alternative-art-build.py, alternative-stances-build.py +7 (Python import) |
 | `artifact-provenance.mjs` | artifact-provenance — WHICH TREE DID THIS MEASUREMENT ACTUALLY SEE? | tools actionreach, ai-disclosure, axisfit +22 |

@@ -38,7 +38,7 @@ function selectorOf(classes)
 }
 
 const ROW_SELECTOR = selectorOf(UI_CONFIG.classes.row);
-const ADD_SELECTOR = selectorOf(UI_CONFIG.classes.add);
+const ADD_SELECTOR = selectorOf(UI_CONFIG.classes.addHead);
 const REMOVE_SELECTOR = selectorOf(UI_CONFIG.classes.remove);
 const MOVE_SELECTOR = selectorOf(UI_CONFIG.classes.move);
 const ARIA_SELECTOR = `${NAMES.ariaSelectorStart}${NAMES.ariaLabel}${NAMES.ariaSelectorEnd}`;
@@ -151,7 +151,8 @@ test(TITLES.add, () =>
     draw(stored, ({ control, changes }) =>
     {
         assert.equal(control.querySelectorAll(ROW_SELECTOR).length, stored.length);
-        control.querySelector(ADD_SELECTOR).click();
+        assert.ok(control.headAction.matches(ADD_SELECTOR));
+        control.headAction.click();
         assert.deepEqual(stored.at(EXPECT.lastBlock), EXPECT.newBlock);
         assert.equal(changes.length, EXPECT.oneChange);
     });

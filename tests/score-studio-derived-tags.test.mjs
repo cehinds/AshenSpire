@@ -11,7 +11,7 @@ globalThis.localStorage ??= {
 };
 globalThis.location ??= cases.location;
 await import('../tools/score-studio/studio/cardEdit.js');
-const { RefreshDerivedTags, SetCardKind, CARD_TYPE_ROWS } = await import(
+const { RefreshDerivedTags, SetCardKind, CardTypeRows } = await import(
     '../tools/score-studio/studio/cardModel.js'
 );
 
@@ -32,7 +32,7 @@ test(testNames.defendSelf, () =>
 
 test(testNames.selfSpellings, () =>
 {
-    const guardRow = CARD_TYPE_ROWS.find(row =>
+    const guardRow = CardTypeRows().find(row =>
         row.baseType === cases.guardBaseType && row.maneuver
     );
     const expected = [
