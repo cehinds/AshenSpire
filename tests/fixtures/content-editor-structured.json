@@ -1,0 +1,56 @@
+{
+    "field": {
+        "label": "Sample table",
+        "path": "nested",
+        "type": "structured",
+        "layout": "wide",
+        "skipKeys": [
+            "hidden"
+        ]
+    },
+    "source": {
+        "$note": "internal",
+        "hidden": 34,
+        "nested.key": [
+            {
+                "id": "first",
+                "amount": 1,
+                "enabled": true,
+                "none": null
+            }
+        ],
+        "nested": {
+            "key": "other"
+        }
+    },
+    "list": [
+        {
+            "id": "one"
+        },
+        {
+            "id": "two"
+        }
+    ],
+    "search": ".ce-structure-filter",
+    "control": ".ce-structure-line input",
+    "action": ".ce-structure-actions",
+    "amount": "amount",
+    "enabled": "enabled",
+    "key": "nested.key",
+    "leaf": "Sample table › Nested.key › Item 1 first › Amount",
+    "input": "1.25",
+    "revised": "updated",
+    "amountValue": 1.25,
+    "names": {
+        "shape": "Structured fields reveal nested rows on demand and leave metadata intact",
+        "stable": "Searching preserves literal keys, omitted metadata and earlier edit snapshots",
+        "lock": "Read-only fields remain locked after opening a nested group",
+        "rows": "Explicit list operations duplicate independent records and move or remove rows",
+        "empty": "Templates let empty lists grow without modifying defaults",
+        "original": "The separate JSON editor remains available",
+        "open": "Clearing search keeps nested groups open and shows the revised value"
+    },
+    "branches": 2,
+    "edits": 2,
+    "downIndex": 2
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "tuneStoryCardLore",
+    "label": "Story · Card lore",
+    "group": "Story",
+    "file": "{gameRoot}/content/progressionCardLore.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Card lore", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneStoryCombatLore",
+    "label": "Story · Combat lore",
+    "group": "Story",
+    "file": "{gameRoot}/content/combatExpansionLore.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat lore"}],
+    "fields": [{"path": "", "label": "Combat lore", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneStoryPreventionTooltips",
+    "label": "Story · Prevention tooltips",
+    "group": "Story",
+    "file": "{gameRoot}/content/preventionTooltips.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Prevention tooltips"}],
+    "fields": [{"path": "", "label": "Prevention tooltips", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneStorySpeakers",
+    "label": "Story · Speakers",
+    "group": "Story",
+    "file": "{gameRoot}/content/eventSpeakers.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Speakers"}],
+    "fields": [{"path": "", "label": "Speakers", "type": "structured", "layout": "wide"}]
+  }
+]

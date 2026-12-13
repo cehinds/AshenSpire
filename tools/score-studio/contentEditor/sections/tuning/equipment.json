@@ -1,0 +1,46 @@
+[
+  {
+    "id": "tuneEquipmentExpansionGear",
+    "label": "Equipment · Expansion gear",
+    "group": "Equipment",
+    "file": "{gameRoot}/content/combatExpansionEquipment.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Expansion gear"}],
+    "fields": [
+      {"path": "armour", "label": "Armour", "type": "structured", "layout": "wide"},
+      {"path": "sharedArmour", "label": "Shared armour", "type": "structured", "layout": "wide"},
+      {"path": "armaments", "label": "Armaments", "type": "structured", "layout": "wide"},
+      {"path": "enemies", "label": "Enemies", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneEquipmentGear",
+    "label": "Equipment · Gear",
+    "group": "Equipment",
+    "file": "{gameRoot}/packs/core/gear.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "rarity", "label": "Rarity", "type": "text"},
+      {"path": "tags", "label": "Tags", "type": "structured", "layout": "wide"},
+      {"path": "points", "label": "Point values", "type": "structured", "layout": "wide"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneEquipmentItemProperties",
+    "label": "Equipment · Item properties",
+    "group": "Equipment",
+    "file": "{gameRoot}/content/itemProperties.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Item properties"}],
+    "fields": [
+      {"path": "smith", "label": "Smith", "type": "structured", "layout": "wide"},
+      {"path": "statOptions", "label": "Stat options", "type": "structured", "layout": "wide"},
+      {"path": "weaponCategories", "label": "Weapon categories", "type": "structured", "layout": "wide"},
+      {"path": "properties", "label": "Properties", "type": "structured", "layout": "wide"}
+    ]
+  }
+]

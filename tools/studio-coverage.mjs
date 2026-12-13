@@ -18,13 +18,15 @@ import {
 } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ResolveSections } from './score-studio/contentEditor/contentConfig.js';
+import { ResolveIncludes } from './score-studio/contentEditor/jsonIncludes.js';
+import { ParseKeyedPath } from './score-studio/contentEditor/keyedPath.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_FILE = 'docs/score-studio/coverage-rules.json';
 const CHECK_FLAG = '--check';
 const FRESH_FLAG = '--check-fresh';
 const RULES_FLAG = '--rules';
-const INCLUDE_KEY = '$include';
 const KIND_FILE = 'file';
 const KIND_FOLDER = 'folder';
 const KIND_CODE = 'code';
@@ -159,48 +161,10 @@ function discoverSources(config)
     return sources;
 }
 
-function resolveIncludes(node, baseFolder)
-{
-    if (Array.isArray(node))
-    {
-        return node.flatMap((item) =>
-        {
-            const resolved = resolveIncludes(item, baseFolder);
-            const spliced = item && item[INCLUDE_KEY] && Array.isArray(resolved);
-            return spliced
-                ? resolved
-                : [resolved];
-        });
-    }
-    if (!node || typeof node !== 'object')
-    {
-        return node;
-    }
-    const own = Object.entries(node).filter(([key]) => key !== INCLUDE_KEY);
-    const resolvedOwn = Object.fromEntries(own.map(([key, value]) => [
-        key,
-        resolveIncludes(value, baseFolder),
-    ]));
-    if (typeof node[INCLUDE_KEY] !== 'string')
-    {
-        return resolvedOwn;
-    }
-    const loaded = resolveIncludes(
-        readJson(posix.join(baseFolder, node[INCLUDE_KEY])),
-        baseFolder,
-    );
-    return Array.isArray(loaded)
-        ? loaded
-        : {
-            ...loaded,
-            ...resolvedOwn,
-        };
-}
-
 function sectionTargets(section)
 {
     return [
-        section.file,
+        ParseKeyedPath(section.file).file,
         section.folder,
         section.filesIn,
     ].filter(Boolean);
@@ -209,11 +173,11 @@ function sectionTargets(section)
 function contentSections(settings)
 {
     const editorFile = settings.contentEditor;
-    const editor = resolveIncludes(
+    const editor = ResolveIncludes(
         readJson(editorFile),
-        posix.dirname(editorFile),
+        (path) => readJson(posix.join(posix.dirname(editorFile), path)),
     );
-    return editor.sections.map((section) => ({
+    return ResolveSections(editor).map((section) => ({
         label: section.label,
         targets: sectionTargets(section),
     }));

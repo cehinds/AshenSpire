@@ -1,0 +1,71 @@
+[
+  {
+    "id": "tuneAct1Enemies",
+    "label": "Enemies · Act 1 combat profiles",
+    "group": "Enemies",
+    "file": "{gameRoot}/content/act1Enemies.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "poiseMax", "label": "Maximum poise", "type": "number"},
+      {"path": "attributes", "label": "Attributes", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "moves",
+        "label": "Move weights and effects",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "levelProfile.min", "label": "Minimum level", "type": "number"},
+      {"path": "levelProfile.max", "label": "Maximum level", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneAct2Enemies",
+    "label": "Enemies · Act 2 combat profiles",
+    "group": "Enemies",
+    "file": "{gameRoot}/content/act2Enemies.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "poiseMax", "label": "Maximum poise", "type": "number"},
+      {"path": "attributes", "label": "Attributes", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "moves",
+        "label": "Move weights and effects",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "levelProfile.min", "label": "Minimum level", "type": "number"},
+      {"path": "levelProfile.max", "label": "Maximum level", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneAct3Enemies",
+    "label": "Enemies · Act 3 combat profiles",
+    "group": "Enemies",
+    "file": "{gameRoot}/content/act3Enemies.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "poiseMax", "label": "Maximum poise", "type": "number"},
+      {"path": "attributes", "label": "Attributes", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "moves",
+        "label": "Move weights and effects",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "levelProfile.min", "label": "Minimum level", "type": "number"},
+      {"path": "levelProfile.max", "label": "Maximum level", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  }
+]

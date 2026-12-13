@@ -1,0 +1,44 @@
+[
+  {
+    "id": "tuneRulesCreationTemplates",
+    "label": "Rules · Creation templates",
+    "group": "Rules",
+    "file": "{gameRoot}/templates.json",
+    "fixedEntries": true,
+    "entries": [{"each": "kinds", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Creation templates", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneRulesFeatureNames",
+    "label": "Rules · Feature names",
+    "group": "Rules",
+    "file": "{gameRoot}/content/gameFeatures.json",
+    "fixedEntries": true,
+    "entries": [{"each": "features", "skipKeys": ["$note"]}],
+    "fields": [{"path": "name", "label": "Display name", "type": "text"}],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneRulesMechanicsCatalog",
+    "label": "Rules · Mechanics catalog",
+    "group": "Rules",
+    "file": "{gameRoot}/content/features/features.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Mechanics catalog"}],
+    "fields": [
+      {"path": "families", "label": "Families", "type": "structured", "layout": "wide"},
+      {"path": "entityWords", "label": "Entity words", "type": "structured", "layout": "wide"},
+      {"path": "statusNames", "label": "Status names", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneRulesMechanicsTemplates",
+    "label": "Rules · Mechanics templates",
+    "group": "Rules",
+    "file": "{gameRoot}/content/features/templates.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Mechanics templates", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  }
+]

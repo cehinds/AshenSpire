@@ -1,0 +1,168 @@
+[
+  {
+    "id": "tuneMusic",
+    "label": "Audio · Music",
+    "group": "Audio",
+    "file": "{gameRoot}/content/music.json",
+    "fixedEntries": true,
+    "entries": [{"each": "beds"}],
+    "fields": [
+      {"path": "gain", "label": "Volume multiplier", "type": "number", "min": 0},
+      {"path": "drone", "label": "Drone", "type": "boolean"},
+      {"path": "pulse", "label": "Pulse", "type": "boolean"},
+      {
+        "path": "variants",
+        "label": "Melody variants",
+        "type": "objects",
+        "fields": [
+          {"path": "root", "label": "Root (Hz)", "type": "number"},
+          {
+            "path": "scale",
+            "label": "Scale",
+            "type": "select",
+            "from": {"file": "{gameRoot}/content/music.json", "path": "scales"}
+          },
+          {"path": "cadence", "label": "Cadence (ms)", "type": "number"},
+          {"path": "wave", "label": "Wave", "type": "text"},
+          {"path": "lift", "label": "Lift", "type": "number"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tuneMusicScales",
+    "label": "Audio · Scales and regions",
+    "group": "Audio",
+    "file": "{gameRoot}/content/music.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Scales and regions"}],
+    "fields": [
+      {
+        "path": "scales",
+        "label": "Semitones by scale",
+        "type": "map",
+        "valueType": "list",
+        "fixedKeys": true,
+        "itemType": "number"
+      },
+      {"path": "mapRegions", "label": "Map regions", "type": "list", "itemType": "text"}
+    ]
+  },
+  {
+    "id": "tuneSfxRecipes",
+    "label": "Audio · Sound layers",
+    "group": "Audio",
+    "file": "{gameRoot}/content/sfxRecipes.json",
+    "fixedEntries": true,
+    "entries": [
+      {"each": "cardPlay", "keyPrefix": "Card play / "},
+      {"each": "hit_light", "keyPrefix": "Hit light / "},
+      {"each": "hit_medium", "keyPrefix": "Hit medium / "},
+      {"each": "hit_heavy", "keyPrefix": "Hit heavy / "},
+      {"each": "playerHurt", "keyPrefix": "Player hurt / "},
+      {"each": "turnStinger", "keyPrefix": "Turn stinger / "},
+      {"each": "cardDraw", "keyPrefix": "Card draw / "},
+      {"each": "deckShuffle", "keyPrefix": "Deck shuffle / "},
+      {"each": "cardDiscard", "keyPrefix": "Card discard / "},
+      {"each": "block", "keyPrefix": "Block / "},
+      {"each": "procBurst", "keyPrefix": "Proc burst / "},
+      {"each": "procBurst_bleed", "keyPrefix": "Proc burst bleed / "},
+      {"each": "procBurst_frost", "keyPrefix": "Proc burst frost / "},
+      {"each": "procBurst_insanity", "keyPrefix": "Proc burst insanity / "},
+      {"each": "holdTick", "keyPrefix": "Hold tick / "},
+      {"each": "holdCommit", "keyPrefix": "Hold commit / "},
+      {"each": "stagger", "keyPrefix": "Stagger / "},
+      {"each": "enemyDeath", "keyPrefix": "Enemy death / "},
+      {"each": "heal", "keyPrefix": "Heal / "},
+      {"each": "stance", "keyPrefix": "Stance / "},
+      {"each": "relic", "keyPrefix": "Relic / "},
+      {"each": "flask", "keyPrefix": "Flask / "},
+      {"each": "shrine", "keyPrefix": "Shrine / "},
+      {"each": "rewardTake", "keyPrefix": "Reward take / "},
+      {"each": "nodeTravel", "keyPrefix": "Node travel / "},
+      {"each": "victory", "keyPrefix": "Victory / "},
+      {"each": "youDied", "keyPrefix": "You died / "},
+      {"each": "default", "keyPrefix": "Default / "}
+    ],
+    "fields": [
+      {"path": "kind", "label": "Layer type", "type": "text", "readOnly": true},
+      {"path": "dur", "label": "Duration (s)", "type": "number", "min": 0},
+      {"path": "peak", "label": "Peak gain", "type": "number", "min": 0},
+      {"path": "t0", "label": "Start (s)", "type": "number"},
+      {
+        "path": "type",
+        "label": "Waveform",
+        "type": "select",
+        "options": ["sine", "triangle", "square", "sawtooth"],
+        "showWhen": {"path": "kind", "equals": "tone"}
+      },
+      {
+        "path": "freq",
+        "label": "Start (Hz)",
+        "type": "number",
+        "showWhen": {"path": "kind", "equals": "tone"}
+      },
+      {"path": "to", "label": "End (Hz)", "type": "number", "showWhen": {"path": "kind", "equals": "tone"}},
+      {
+        "path": "hp",
+        "label": "High pass (Hz)",
+        "type": "number",
+        "showWhen": {"path": "kind", "equals": "noise"}
+      },
+      {
+        "path": "lp",
+        "label": "Low pass (Hz)",
+        "type": "number",
+        "showWhen": {"path": "kind", "equals": "noise"}
+      }
+    ],
+    "listValue": "{kind}"
+  },
+  {
+    "id": "tuneAudioAliases",
+    "label": "Audio · Sound aliases",
+    "group": "Audio",
+    "file": "{gameRoot}/content/sfxRecipes.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Shared sounds"
+      }
+    ],
+    "fields": [
+      {
+        "path": "hit",
+        "label": "Default hit",
+        "type": "select",
+        "options": [
+          "hit_light",
+          "hit_medium",
+          "hit_heavy"
+        ],
+        "optionWords": {
+          "hit_light": "Light hit",
+          "hit_medium": "Medium hit",
+          "hit_heavy": "Heavy hit"
+        },
+        "hint": "Reuses the selected hit recipe, including any edits to its layers."
+      },
+      {
+        "path": "beat",
+        "label": "Beat",
+        "type": "select",
+        "options": [
+          "holdCommit",
+          "holdTick",
+          "turnStinger"
+        ],
+        "optionWords": {
+          "holdCommit": "Hold release",
+          "holdTick": "Hold tick",
+          "turnStinger": "Turn cue"
+        },
+        "hint": "Reuses a cue directly. Alias chains are excluded."
+      }
+    ]
+  }
+]

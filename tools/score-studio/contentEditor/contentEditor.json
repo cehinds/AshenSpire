@@ -3705,6 +3705,72 @@
     },
     {
       "$include": "sections/classes.json"
+    },
+    {
+      "$include": "sections/tuning/balance.json"
+    },
+    {
+      "$include": "sections/tuning/engine.json"
+    },
+    {
+      "$include": "sections/tuning/encounters.json"
+    },
+    {
+      "$include": "sections/tuning/audio.json"
+    },
+    {
+      "$include": "sections/tuning/theme.json"
+    },
+    {
+      "$include": "sections/tuning/controls.json"
+    },
+    {
+      "$include": "sections/tuning/presentation.json"
+    },
+    {
+      "$include": "sections/tuning/scenes.json"
+    },
+    {
+      "$include": "sections/tuning/screens.json"
+    },
+    {
+      "$include": "sections/tuning/enemies.json"
+    },
+    {
+      "$include": "sections/tuning/core.json"
+    },
+    {
+      "$include": "sections/tuning/modules.json"
+    },
+    {
+      "$include": "sections/tuning/progression.json"
+    },
+    {
+      "$include": "sections/tuning/art.json"
+    },
+    {
+      "$include": "sections/tuning/cards.json"
+    },
+    {
+      "$include": "sections/tuning/combat.json"
+    },
+    {
+      "$include": "sections/tuning/world.json"
+    },
+    {
+      "$include": "sections/tuning/story.json"
+    },
+    {
+      "$include": "sections/tuning/unlocks.json"
+    },
+    {
+      "$include": "sections/tuning/equipment.json"
+    },
+    {
+      "$include": "sections/tuning/rules.json"
+    },
+    {
+      "$include": "sections/tuning/sound.json"
     }
   ]
 }

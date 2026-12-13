@@ -1,0 +1,217 @@
+[
+  {
+    "id": "tuneScreensArmoury",
+    "label": "Screens · Armoury",
+    "group": "Screens",
+    "file": "content/config/ui/screens/armoury.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Armoury"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.collectionShare", "label": "Collection share", "type": "number"},
+      {"path": "sizing.compactCollectionShare", "label": "Compact collection share", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneScreensCreation",
+    "label": "Screens · Creation",
+    "group": "Screens",
+    "file": "content/config/ui/screens/creation.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Creation"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.portraitRem", "label": "Portrait (rem)", "type": "number"},
+      {"path": "vars.narrowBelowRem", "label": "Narrow below (rem)", "type": "number"},
+      {"path": "vars.choiceLines", "label": "Choice lines", "type": "number"},
+      {"path": "vars.railGapPx", "label": "Rail gap (px)", "type": "number"},
+      {"path": "vars.railValueScale", "label": "Rail value scale", "type": "number"},
+      {"path": "vars.attributeGapPx", "label": "Attribute gap (px)", "type": "number"},
+      {"path": "vars.reviewPadRem", "label": "Review pad (rem)", "type": "number"},
+      {"path": "vars.headToolsGapRem", "label": "Head tools gap (rem)", "type": "number"},
+      {"path": "vars.portraitGapRem", "label": "Portrait gap (rem)", "type": "number"},
+      {"path": "vars.viewSwitchPadRem", "label": "View switch pad (rem)", "type": "number"},
+      {"path": "vars.viewSwitchGlyphRem", "label": "View switch glyph (rem)", "type": "number"},
+      {"path": "vars.compactPadRem", "label": "Compact pad (rem)", "type": "number"},
+      {"path": "vars.compactGapRem", "label": "Compact gap (rem)", "type": "number"},
+      {"path": "vars.barePadRem", "label": "Bare pad (rem)", "type": "number"},
+      {"path": "vars.bareGapRem", "label": "Bare gap (rem)", "type": "number"},
+      {"path": "vars.unfoldPortraitShare", "label": "Unfold portrait share", "type": "number"},
+      {"path": "vars.unfoldSummaryShare", "label": "Unfold summary share", "type": "number"},
+      {"path": "vars.unfoldHeightVh", "label": "Unfold height vh", "type": "number"},
+      {"path": "vars.unfoldMinRem", "label": "Unfold min (rem)", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.headPortraitRem", "label": "Head portrait (rem)", "type": "text"},
+      {"path": "sizing.attributeColumnsWide", "label": "Attribute columns wide", "type": "number"},
+      {"path": "sizing.attributeColumnsNarrow", "label": "Attribute columns narrow", "type": "number"},
+      {"path": "sizing.attributeNarrowBelowRem", "label": "Attribute narrow below (rem)", "type": "text"},
+      {"path": "sizing.choiceDescriptionLines", "label": "Choice description lines", "type": "text"},
+      {"path": "sizing.railGapPx", "label": "Rail gap (px)", "type": "text"},
+      {"path": "sizing.railValueScale", "label": "Rail value scale", "type": "text"},
+      {"path": "sizing.attributeGapPx", "label": "Attribute gap (px)", "type": "text"},
+      {"path": "sizing.reviewPadRem", "label": "Review pad (rem)", "type": "text"},
+      {"path": "sizing.headToolsGapRem", "label": "Head tools gap (rem)", "type": "text"},
+      {"path": "sizing.portraitGapRem", "label": "Portrait gap (rem)", "type": "text"},
+      {"path": "sizing.viewSwitchPadRem", "label": "View switch pad (rem)", "type": "text"},
+      {"path": "sizing.viewSwitchGlyphRem", "label": "View switch glyph (rem)", "type": "text"},
+      {"path": "sizing.choiceCompactPadRem", "label": "Choice compact pad (rem)", "type": "text"},
+      {"path": "sizing.choiceCompactGapRem", "label": "Choice compact gap (rem)", "type": "text"},
+      {"path": "sizing.choiceBarePadRem", "label": "Choice bare pad (rem)", "type": "text"},
+      {"path": "sizing.choiceBareGapRem", "label": "Choice bare gap (rem)", "type": "text"},
+      {"path": "sizing.unfoldPortraitShare", "label": "Unfold portrait share", "type": "text"},
+      {"path": "sizing.unfoldSummaryShare", "label": "Unfold summary share", "type": "text"},
+      {"path": "sizing.unfoldHeightVh", "label": "Unfold height vh", "type": "text"},
+      {"path": "sizing.unfoldMinRem", "label": "Unfold min (rem)", "type": "text"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.categories", "label": "Categories", "type": "list", "itemType": "text"},
+      {"path": "behavior.fitChoicesToPane", "label": "Fit choices to pane", "type": "boolean"},
+      {"path": "behavior.classPreview", "label": "Class preview", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneScreensKnowledgeDoor",
+    "label": "Screens · Knowledge door",
+    "group": "Screens",
+    "file": "content/config/ui/screens/knowledgeDoor.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Knowledge door"}],
+    "fields": [
+      {"type": "heading", "label": "Components / Base", "path": "components.base"},
+      {"path": "components.base.screenClassName", "label": "Screen class name", "type": "text"},
+      {"path": "components.base.titleSize", "label": "Title size", "type": "text"},
+      {"path": "components.base.footSize", "label": "Foot size", "type": "text"},
+      {"path": "components.base.bodyClassName", "label": "Body class name", "type": "text"},
+      {"path": "components.base.listClassName", "label": "List class name", "type": "text"},
+      {"path": "components.base.detailClassName", "label": "Detail class name", "type": "text"},
+      {"path": "components.base.detailLive", "label": "Detail live", "type": "text"},
+      {"path": "components.base.compactListShare", "label": "Compact list share", "type": "number"},
+      {"path": "components.base.compactDetailShare", "label": "Compact detail share", "type": "number"},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.compendium",
+        "label": "Compendium",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.bestiary",
+        "label": "Components / Bestiary",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneScreensPrologue",
+    "label": "Screens · Prologue",
+    "group": "Screens",
+    "file": "content/config/ui/screens/prologue.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Prologue"}],
+    "fields": [
+      {"type": "heading", "label": "Components / Sequence", "path": "components.sequence"},
+      {"path": "components.sequence.schemaVersion", "label": "Schema version", "type": "number"},
+      {"path": "components.sequence.kind", "label": "Kind", "type": "text"},
+      {"path": "components.sequence.revision", "label": "Revision", "type": "text"},
+      {
+        "path": "components.sequence.labels",
+        "label": "Labels",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "components.sequence.slots", "label": "Slots", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.mobileBreakpoint", "label": "Mobile breakpoint", "type": "number"},
+      {
+        "path": "components.sequence.classes",
+        "label": "Components / Sequence / Classes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.sequence.scenes",
+        "label": "Components / Sequence / Scenes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.sequence.presentation",
+        "label": "Components / Sequence / Presentation",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.sequence.palettes",
+        "label": "Components / Sequence / Palettes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.sequence.presets",
+        "label": "Components / Sequence / Presets",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneScreensShop",
+    "label": "Screens · Shop",
+    "group": "Screens",
+    "file": "content/config/ui/screens/shop.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Shop"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing / Rail fraction", "path": "sizing.railFraction"},
+      {"path": "sizing.railFraction.numerator", "label": "Numerator", "type": "number"},
+      {"path": "sizing.railFraction.denominator", "label": "Denominator", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.railMinRem", "label": "Rail min (rem)", "type": "text"},
+      {"path": "sizing.railMaxRem", "label": "Rail max (rem)", "type": "number"},
+      {"path": "sizing.offersFraction", "label": "Offers fraction", "type": "number"},
+      {"path": "sizing.detailMinRem", "label": "Detail min (rem)", "type": "number"},
+      {"path": "sizing.wideMinRem", "label": "Wide min (rem)", "type": "number"},
+      {"path": "sizing.detailMaxFraction", "label": "Detail max fraction", "type": "number"},
+      {
+        "path": "sizing.merchantRows",
+        "label": "Merchant rows",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.gapRem", "label": "Gap (rem)", "type": "number"},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.bookOffers",
+        "label": "Book offers",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      }
+    ]
+  },
+  {
+    "id": "tuneScreensSmith",
+    "label": "Screens · Smith",
+    "group": "Screens",
+    "file": "content/config/ui/screens/smith.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Smith"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.candidatesWidth", "label": "Candidates width", "type": "number"},
+      {"path": "sizing.candidatesMinRem", "label": "Candidates min (rem)", "type": "number"},
+      {"path": "sizing.candidatesMaxRem", "label": "Candidates max (rem)", "type": "number"}
+    ]
+  }
+]
