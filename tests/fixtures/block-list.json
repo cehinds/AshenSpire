@@ -121,7 +121,7 @@
     "wobbleControls": {
       "axis": "SELECT",
       "strength": "INPUT",
-      "loop": "LABEL",
+      "loop": "SPAN",
       "notes": "INPUT"
     },
     "strengthLimits": {

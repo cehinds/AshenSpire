@@ -1681,6 +1681,501 @@
       "$note": "Three-way synced Visual + Programmatic + JSON UI Layout Studio panel (Milestone 4)."
     },
     {
+      "id": "activeTags",
+      "path": "./activeTags.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeAmountField",
+      "path": "./attributeAmountField.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeBulkEdit",
+      "path": "./attributeBulkEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCalcControls",
+      "path": "./attributeCalcControls.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCodeChecks",
+      "path": "./attributeCodeChecks.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCodeSections",
+      "path": "./attributeCodeSections.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeEditorForm",
+      "path": "./attributeEditorForm.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaMenus",
+      "path": "./attributeFormulaMenus.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaOrder",
+      "path": "./attributeFormulaOrder.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaRows",
+      "path": "./attributeFormulaRows.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaView",
+      "path": "./attributeFormulaView.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeGovernedStats",
+      "path": "./attributeGovernedStats.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListActions",
+      "path": "./attributeListActions.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListModel",
+      "path": "./attributeListModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListView",
+      "path": "./attributeListView.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeMigrationReorder",
+      "path": "./attributeMigrationReorder.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeMigrationSources",
+      "path": "./attributeMigrationSources.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRefreshModel",
+      "path": "./attributeRefreshModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleNodeEdit",
+      "path": "./attributeRuleNodeEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTemplates",
+      "path": "./attributeRuleTemplates.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTextLine",
+      "path": "./attributeRuleTextLine.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTools",
+      "path": "./attributeRuleTools.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveModel",
+      "path": "./attributeSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveProblems",
+      "path": "./attributeSaveProblems.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveReply",
+      "path": "./attributeSaveReply.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveUi",
+      "path": "./attributeSaveUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSectionMenus",
+      "path": "./attributeSectionMenus.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSectionUi",
+      "path": "./attributeSectionUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSense",
+      "path": "./attributeSense.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatDialog",
+      "path": "./attributeStatDialog.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatEdit",
+      "path": "./attributeStatEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatPresentation",
+      "path": "./attributeStatPresentation.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatReferences",
+      "path": "./attributeStatReferences.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatSwitches",
+      "path": "./attributeStatSwitches.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTransfer",
+      "path": "./attributeTransfer.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTransferUi",
+      "path": "./attributeTransferUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTriggerFields",
+      "path": "./attributeTriggerFields.js",
+      "enabled": true
+    },
+    {
+      "id": "calcEditHandlers",
+      "path": "./calcEditHandlers.js",
+      "enabled": true
+    },
+    {
+      "id": "calcEditModel",
+      "path": "./calcEditModel.js",
+      "enabled": true
+    },
+    {
+      "id": "calcInlineEdit",
+      "path": "./calcInlineEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "cardCategoryForm",
+      "path": "./cardCategoryForm.js",
+      "enabled": true
+    },
+    {
+      "id": "cardComponentRows",
+      "path": "./cardComponentRows.js",
+      "enabled": true
+    },
+    {
+      "id": "cardTextBoxApply",
+      "path": "./cardTextBoxApply.js",
+      "enabled": true
+    },
+    {
+      "id": "cardTextBoxSync",
+      "path": "./cardTextBoxSync.js",
+      "enabled": true
+    },
+    {
+      "id": "cardViewsSync",
+      "path": "./cardViewsSync.js",
+      "enabled": true
+    },
+    {
+      "id": "cardWordingFiles",
+      "path": "./cardWordingFiles.js",
+      "enabled": true
+    },
+    {
+      "id": "cardWordingSync",
+      "path": "./cardWordingSync.js",
+      "enabled": true
+    },
+    {
+      "id": "contentEdits",
+      "path": "./contentEdits.js",
+      "enabled": true
+    },
+    {
+      "id": "contentUndo",
+      "path": "./contentUndo.js",
+      "enabled": true
+    },
+    {
+      "id": "derivedRulesetStamp",
+      "path": "./derivedRulesetStamp.js",
+      "enabled": true
+    },
+    {
+      "id": "draftAliases",
+      "path": "./draftAliases.js",
+      "enabled": true
+    },
+    {
+      "id": "draftedRecords",
+      "path": "./draftedRecords.js",
+      "enabled": true
+    },
+    {
+      "id": "draftTagNodes",
+      "path": "./draftTagNodes.js",
+      "enabled": true
+    },
+    {
+      "id": "dynamicChoices",
+      "path": "./dynamicChoices.js",
+      "enabled": true
+    },
+    {
+      "id": "faceContextMenu",
+      "path": "./faceContextMenu.js",
+      "enabled": true
+    },
+    {
+      "id": "faceHandles",
+      "path": "./faceHandles.js",
+      "enabled": true
+    },
+    {
+      "id": "faceMoveable",
+      "path": "./faceMoveable.js",
+      "enabled": true
+    },
+    {
+      "id": "faceSelection",
+      "path": "./faceSelection.js",
+      "enabled": true
+    },
+    {
+      "id": "faceSelecto",
+      "path": "./faceSelecto.js",
+      "enabled": true
+    },
+    {
+      "id": "fitFreeze",
+      "path": "./fitFreeze.js",
+      "enabled": true
+    },
+    {
+      "id": "flowOrderList",
+      "path": "./flowOrderList.js",
+      "enabled": true
+    },
+    {
+      "id": "footerMarksSync",
+      "path": "./footerMarksSync.js",
+      "enabled": true
+    },
+    {
+      "id": "galleryReload",
+      "path": "./galleryReload.js",
+      "enabled": true
+    },
+    {
+      "id": "gameContentAppliers",
+      "path": "./gameContentAppliers.js",
+      "enabled": true
+    },
+    {
+      "id": "gameSource",
+      "path": "./gameSource.js",
+      "enabled": true
+    },
+    {
+      "id": "hitReactionActions",
+      "path": "./hitReactionActions.js",
+      "enabled": true
+    },
+    {
+      "id": "imageGate",
+      "path": "./imageGate.js",
+      "enabled": true
+    },
+    {
+      "id": "liveCardTypes",
+      "path": "./liveCardTypes.js",
+      "enabled": true
+    },
+    {
+      "id": "markConfigAdapters",
+      "path": "./markConfigAdapters.js",
+      "enabled": true
+    },
+    {
+      "id": "overlayNodes",
+      "path": "./overlayNodes.js",
+      "enabled": true
+    },
+    {
+      "id": "partFrameApi",
+      "path": "./partFrameApi.js",
+      "enabled": true
+    },
+    {
+      "id": "partPanel",
+      "path": "./partPanel.js",
+      "enabled": true
+    },
+    {
+      "id": "pinToggles",
+      "path": "./pinToggles.js",
+      "enabled": true
+    },
+    {
+      "id": "projectAttributeSense",
+      "path": "./projectAttributeSense.js",
+      "enabled": true
+    },
+    {
+      "id": "projectContentPaths",
+      "path": "./projectContentPaths.js",
+      "enabled": true
+    },
+    {
+      "id": "projectItemPreview",
+      "path": "./projectItemPreview.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnClasses",
+      "path": "./projectOwnClasses.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnedItems",
+      "path": "./projectOwnedItems.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnedItemsApply",
+      "path": "./projectOwnedItemsApply.js",
+      "enabled": true
+    },
+    {
+      "id": "recipeEdits",
+      "path": "./recipeEdits.js",
+      "enabled": false
+    },
+    {
+      "id": "removedRecords",
+      "path": "./removedRecords.js",
+      "enabled": true
+    },
+    {
+      "id": "ruleLinks",
+      "path": "./ruleLinks.js",
+      "enabled": true
+    },
+    {
+      "id": "ruleSaveModel",
+      "path": "./ruleSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "scoreCategories",
+      "path": "./scoreCategories.js",
+      "enabled": true
+    },
+    {
+      "id": "sectionSaveModel",
+      "path": "./sectionSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "selectionModes",
+      "path": "./selectionModes.js",
+      "enabled": true
+    },
+    {
+      "id": "tagListModel",
+      "path": "./tagListModel.js",
+      "enabled": true
+    },
+    {
+      "id": "textRuleSource",
+      "path": "./textRuleSource.js",
+      "enabled": true
+    },
+    {
+      "id": "textSelection",
+      "path": "./textSelection.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerAmountFormula",
+      "path": "./triggerAmountFormula.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerAmountPreview",
+      "path": "./triggerAmountPreview.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerOptionLists",
+      "path": "./triggerOptionLists.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleModel",
+      "path": "./triggerRuleModel.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleNodeEdit",
+      "path": "./triggerRuleNodeEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleTemplateFile",
+      "path": "./triggerRuleTemplateFile.js",
+      "enabled": false
+    },
+    {
+      "id": "triggerRuleTemplateModel",
+      "path": "./triggerRuleTemplateModel.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleTree",
+      "path": "./triggerRuleTree.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerVocabSchema",
+      "path": "./triggerVocabSchema.js",
+      "enabled": true
+    },
+    {
+      "id": "vendorLoader",
+      "path": "./vendorLoader.js",
+      "enabled": true
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

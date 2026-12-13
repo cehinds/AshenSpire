@@ -2088,8 +2088,11 @@ async function selftest() {
       expect: 'prose contains a shortcut reference link',
     },
     {
-      name: 'missing title Settings route', file: 'src/ui/screens/title.js',
-      find: "entry('Settings', 'settings', { id: 'settings' })", replace: "entry('Settings', 'settings', { id: 'settings-missing' })", expect: 'title Settings control is unreachable',
+      name: 'missing title Settings route',
+      file: 'games/ashenspire/ui/settings/titleMenu.json',
+      find: '"id": "settings"',
+      replace: '"id": "settings-missing"',
+      expect: 'title Settings control is unreachable',
     },
     {
       name: 'missing About mount', file: 'src/ui/screens/settings.js',

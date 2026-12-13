@@ -1,0 +1,75 @@
+{
+    "suffixes": {
+        "rows": "/ui/settings/rows.json",
+        "groups": "/ui/settings/groups.json",
+        "device": "/ui/settings/deviceKeys.json",
+        "availability": "/ui/settings/availability.json",
+        "title": "/ui/settings/titleMenu.json",
+        "run": "/ui/settings/runMenu.json",
+        "inspector": "/ui/settings/inspector.json",
+        "screens": "/ui/settings/screenSections.json"
+    },
+    "join": " · ",
+    "families": [
+        "range",
+        "tooltips",
+        "armaments",
+        "hud",
+        "advanced",
+        "wireframes"
+    ],
+    "types": [
+        "action",
+        "button",
+        "toggle",
+        "color",
+        "number",
+        "choice",
+        "range",
+        "text",
+        "colorSwatch",
+        "textarea",
+        "sceneList"
+    ],
+    "titleActions": [
+        "continue",
+        "load",
+        "new",
+        "quick-start",
+        "history",
+        "collection",
+        "bestiary",
+        "profile",
+        "settings",
+        "offline",
+        "quit"
+    ],
+    "controls": [
+        "saveGameControl",
+        "saveQuitControl"
+    ],
+    "panels": [
+        "settings",
+        "controls"
+    ],
+    "sections": [
+        "summary",
+        "state",
+        "history",
+        "abilities",
+        "traits",
+        "lore"
+    ],
+    "words": {
+        "duplicate": "Use a unique name for every entry.",
+        "rows": "Each setting needs a supported type, category, key and valid bounds or a registered row family.",
+        "groups": "Keep a named category and group, one enabled release section, and all filing rules.",
+        "device": "The device keys must be a list of unique names.",
+        "availability": "A rule needs a module and a list of setting keys.",
+        "title": "Use a supported title action and a valid label. Keep at least one visible entry.",
+        "focus": "Use simple class, ID or element names for title focus.",
+        "run": "Map each panel to a registered renderer and use the supported footer controls. Only one visible action may be primary.",
+        "inspector": "Use known inspector sections and unique meter names.",
+        "screens": "Each region needs a unique name, a class selector, a visible switch and an integer order."
+    }
+}

@@ -58,6 +58,7 @@
     "lockOnTip": "Unlock: Properties follows the card you click",
     "lockOffTip": "Lock Properties on {name} while you click other cards",
     "locked": "Properties locked on {name}.",
+    "followEdit": "Properties unlocked to edit {name}.",
     "unlocked": "Properties follows your selection again.",
     "renamed": "Renamed to {name}.",
     "noCard": "Pick a card in the gallery.",

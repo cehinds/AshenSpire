@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { uiConfig } from '../../config/generated/ui.js';
 
 export const targetHudConfig = () => uiConfig.components.combatTargetHud;
@@ -67,7 +68,7 @@ export function createTargetHudDwell({ onChange, delay = targetHudConfig().motio
   };
 }
 
-export const TARGET_HUD_AURA = Object.freeze({ advantage: '#72d78c', neutral: '#e4cd59', disadvantage: '#f07870' });
+export const TARGET_HUD_AURA = Object.freeze({ advantage: UiPaint.TargetHudModel.advantage, neutral: UiPaint.TargetHudModel.neutral, disadvantage: UiPaint.TargetHudModel.disadvantage });
 /** Whether the player can read this intent; an unread one shows no matchup aura. */
 export function IntentReadable(intent)
 {

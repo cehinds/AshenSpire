@@ -1,3 +1,4 @@
+import { PaintText, UiPaint } from '../content/uiPaint.js';
 import { engravedIcon, engravedIconUrl } from './components/engravedIcon.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { alternativeSprite, alternativePlayerId } from './alternativeArt.js';
@@ -168,7 +169,7 @@ export function enemySprite(enemyDef, entity = {}) {
     el.style.cssText = `width:${px(tier.w)};height:${px(tier.h)};border-radius:10px;` +
       `background:var(--panel);border:2px solid ${tint};display:flex;align-items:center;` +
       `justify-content:center;font-size:${px(tier.font)};position:relative;` +
-      `box-shadow:0 ${Math.round(tier.h * 0.08)}px 10px rgba(0,0,0,.5);`;
+      PaintText(UiPaint.assets)`box-shadow:0 ${Math.round(tier.h * 0.08)}px 10px @paint(boxShadow);`;
     el.textContent = enemyDef.name || 'Enemy';
     // The art comes back with the built-in art (a Retry): the sprite is built again.
     markArtPlaceholder(el, () => el.replaceWith(enemySprite(enemyDef, entity)));
@@ -219,7 +220,7 @@ export function enemySprite(enemyDef, entity = {}) {
     : expansion ? assetUrl(`assets/enemies-expansion/${enemyDef.id}.webp`) : original;
   img.alt = enemyDef.name || enemyDef.id;
   img.style.cssText = `width:100%;height:100%;object-fit:contain;` +
-    `filter:var(--combatant-edge, blur(0px)) drop-shadow(0 ${Math.round(tier.h * 0.06)}px 8px rgba(0,0,0,.55));`;
+    PaintText(UiPaint.assets)`filter:var(--combatant-edge, blur(0px)) drop-shadow(0 ${Math.round(tier.h * 0.06)}px 8px @paint(filter));`;
   if (painted) {
     img.dataset.artSource = posed ? 'enemy-poses' : unity ? 'unity' : 'expansion';
     // Align the common foot line without cropping or stretching the frame.
@@ -293,7 +294,7 @@ function sigilMedallion(cx, cy, t, sigil, plainR) {
   const iconUrl = engravedIconUrl(sigil);
   const href = iconUrl?.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return (
-    `<circle cx="${cx}" cy="${cy}" r="8" fill="#14100c" stroke="${t}" stroke-width="1.5"/>` +
+    PaintText(UiPaint.assets)`<circle cx="${cx}" cy="${cy}" r="8" fill="@paint(fill)" stroke="${t}" stroke-width="1.5"/>` +
     // The whole figure is mirrored (styles/ui.css, "the figure faces the viewer").
     // The circle is symmetric and does not care; the GLYPH is text, and mirrored
     // text reads as a rendering fault rather than as a character facing you.
@@ -308,65 +309,65 @@ function sigilMedallion(cx, cy, t, sigil, plainR) {
     // giving four hand-authored viewBoxes a chest anchor apiece. Only the
     // `classic` sprite style and the file:// fallback reach this path.
     `<g transform="translate(${cx * 2},0) scale(-1,1)">` +
-    (href ? `<image href="${href}" x="${cx - 6}" y="${cy - 6}" width="12" height="12"/>` : `<text x="${cx}" y="${cy + 0.5}" font-size="8" fill="#e8dcc0" text-anchor="middle" dominant-baseline="central">${safe}</text>`) +
+    (href ? `<image href="${href}" x="${cx - 6}" y="${cy - 6}" width="12" height="12"/>` : PaintText(UiPaint.assets)`<text x="${cx}" y="${cy + 0.5}" font-size="8" fill="@paint(fill2)" text-anchor="middle" dominant-baseline="central">${safe}</text>`) +
     `</g>`
   );
 }
 
 const CLASS_SVG = {
   // Reaver — armored knight, greatsword held point-down, cape behind.
-  reaver: (t, sigil) => `
+  reaver: (t, sigil) => PaintText(UiPaint.assets)`
     <svg viewBox="0 0 110 140" xmlns="http://www.w3.org/2000/svg" width="110" height="140">
-      <ellipse cx="55" cy="133" rx="28" ry="5" fill="rgba(0,0,0,.45)"/>
-      <path d="M30 48 L24 130 L86 130 L80 48 Q55 40 30 48Z" fill="#20190f"/>
-      <g fill="#3a3226">
+      <ellipse cx="55" cy="133" rx="28" ry="5" fill="@paint(fill3)"/>
+      <path d="M30 48 L24 130 L86 130 L80 48 Q55 40 30 48Z" fill="@paint(fill4)"/>
+      <g fill="@paint(fill5)">
         <path d="M40 56 Q55 48 70 56 L68 118 L42 118Z"/>
         <path d="M36 58 Q31 48 42 46 L46 62Z"/>
         <path d="M74 58 Q79 48 68 46 L64 62Z"/>
       </g>
       <path d="M40 56 Q55 49 70 56" fill="none" stroke="${t}" stroke-width="1.5"/>
-      <path d="M44 26 Q55 12 66 26 Q68 40 55 47 Q42 40 44 26Z" fill="#4a4034" stroke="${t}" stroke-width="1.4"/>
-      <rect x="53" y="28" width="4" height="16" rx="2" fill="#0e0a08"/>
-      <rect x="52.5" y="66" width="5" height="58" rx="1" fill="#b8b0a0"/>
+      <path d="M44 26 Q55 12 66 26 Q68 40 55 47 Q42 40 44 26Z" fill="@paint(fill6)" stroke="${t}" stroke-width="1.4"/>
+      <rect x="53" y="28" width="4" height="16" rx="2" fill="@paint(fill7)"/>
+      <rect x="52.5" y="66" width="5" height="58" rx="1" fill="@paint(fill8)"/>
       <rect x="44" y="64" width="22" height="4" rx="2" fill="${t}"/>
       <circle cx="55" cy="61" r="4" fill="${t}"/>
       ${sigilMedallion(55, 84, t, sigil, 5.5)}
     </svg>`,
   // Starseer — robed mage, wide pointed hat, star-topped staff, sparkles.
-  starseer: (t, sigil) => `
+  starseer: (t, sigil) => PaintText(UiPaint.assets)`
     <svg viewBox="0 0 110 140" xmlns="http://www.w3.org/2000/svg" width="110" height="140">
-      <ellipse cx="55" cy="133" rx="26" ry="5" fill="rgba(0,0,0,.45)"/>
-      <rect x="80" y="30" width="3.5" height="99" rx="1" fill="#6b5d45"/>
+      <ellipse cx="55" cy="133" rx="26" ry="5" fill="@paint(fill9)"/>
+      <rect x="80" y="30" width="3.5" height="99" rx="1" fill="@paint(fill10)"/>
       <path d="M81.7 15 l3.4 7.6 8.3 .8 -6.2 5.6 1.8 8.1 -7.3-4.2 -7.3 4.2 1.8-8.1 -6.2-5.6 8.3-.8z" fill="${t}"/>
-      <path d="M40 60 L30 130 L80 130 L70 60 Q55 54 40 60Z" fill="#2b2547"/>
-      <path d="M40 60 Q55 54 70 60 L66 80 L44 80Z" fill="#3a3358"/>
-      <circle cx="55" cy="50" r="9" fill="#463c2e"/>
-      <path d="M32 40 Q55 5 78 40 Q55 30 32 40Z" fill="#2b2547" stroke="${t}" stroke-width="1.4"/>
+      <path d="M40 60 L30 130 L80 130 L70 60 Q55 54 40 60Z" fill="@paint(fill11)"/>
+      <path d="M40 60 Q55 54 70 60 L66 80 L44 80Z" fill="@paint(fill12)"/>
+      <circle cx="55" cy="50" r="9" fill="@paint(fill13)"/>
+      <path d="M32 40 Q55 5 78 40 Q55 30 32 40Z" fill="@paint(fill14)" stroke="${t}" stroke-width="1.4"/>
       <circle cx="55" cy="12" r="2.6" fill="${t}"/>
       ${sigilMedallion(55, 66, t, sigil, 4.5)}
       <circle cx="29" cy="52" r="1.7" fill="${t}"/>
       <circle cx="40" cy="96" r="1.5" fill="${t}"/>
     </svg>`,
   // Rogue — light leathers, lowered hood, paired short blades.
-  rogue: (t, sigil) => `
+  rogue: (t, sigil) => PaintText(UiPaint.assets)`
     <svg viewBox="0 0 110 140" xmlns="http://www.w3.org/2000/svg" width="110" height="140">
-      <ellipse cx="55" cy="133" rx="25" ry="5" fill="rgba(0,0,0,.45)"/>
-      <path d="M38 58 L31 130 L79 130 L72 58 Q55 51 38 58Z" fill="#202725"/>
-      <path d="M39 58 Q55 52 71 58 L67 82 L43 82Z" fill="#35433f"/>
-      <path d="M42 42 Q55 20 68 42 L66 59 Q55 66 44 59Z" fill="#1b211f" stroke="${t}" stroke-width="1.3"/>
+      <ellipse cx="55" cy="133" rx="25" ry="5" fill="@paint(fill15)"/>
+      <path d="M38 58 L31 130 L79 130 L72 58 Q55 51 38 58Z" fill="@paint(fill16)"/>
+      <path d="M39 58 Q55 52 71 58 L67 82 L43 82Z" fill="@paint(fill17)"/>
+      <path d="M42 42 Q55 20 68 42 L66 59 Q55 66 44 59Z" fill="@paint(fill18)" stroke="${t}" stroke-width="1.3"/>
       <path d="M45 48 Q55 43 65 48" fill="none" stroke="${t}" stroke-width="1.2"/>
-      <path d="M31 72 L48 112" stroke="#c0b7a7" stroke-width="4"/><path d="M79 72 L62 112" stroke="#c0b7a7" stroke-width="4"/>
+      <path d="M31 72 L48 112" stroke="@paint(stroke)" stroke-width="4"/><path d="M79 72 L62 112" stroke="@paint(stroke2)" stroke-width="4"/>
       <path d="M27 68 L36 76 M83 68 L74 76" stroke="${t}" stroke-width="3"/>
       ${sigilMedallion(55, 78, t, sigil, 4)}
     </svg>`,
   // Herald — hooded pilgrim, halo, prayer beads at the waist.
-  herald: (t, sigil) => `
+  herald: (t, sigil) => PaintText(UiPaint.assets)`
     <svg viewBox="0 0 110 140" xmlns="http://www.w3.org/2000/svg" width="110" height="140">
-      <ellipse cx="55" cy="133" rx="26" ry="5" fill="rgba(0,0,0,.45)"/>
+      <ellipse cx="55" cy="133" rx="26" ry="5" fill="@paint(fill19)"/>
       <circle cx="55" cy="30" r="16" fill="none" stroke="${t}" stroke-width="2"/>
-      <path d="M38 64 L30 130 L80 130 L72 64 Q55 58 38 64Z" fill="#2e1f1f"/>
-      <path d="M40 44 Q55 20 70 44 L70 72 Q55 80 40 72Z" fill="#241413"/>
-      <path d="M46 50 Q55 41 64 50 L62 68 Q55 72 48 68Z" fill="#0e0a08"/>
+      <path d="M38 64 L30 130 L80 130 L72 64 Q55 58 38 64Z" fill="@paint(fill20)"/>
+      <path d="M40 44 Q55 20 70 44 L70 72 Q55 80 40 72Z" fill="@paint(fill21)"/>
+      <path d="M46 50 Q55 41 64 50 L62 68 Q55 72 48 68Z" fill="@paint(fill22)"/>
       <path d="M40 44 Q55 20 70 44" fill="none" stroke="${t}" stroke-width="1.4"/>
       <circle cx="55" cy="60" r="3.2" fill="${t}"/>
       ${sigilMedallion(55, 84, t, sigil, 3)}
@@ -449,9 +450,9 @@ export function medallionOverlay(classId, tint, sigil) {
   med.dataset.container = 'size'; // read by the container shim: a browser without container queries drops `container-type` below
   med.style.cssText =
     `position:absolute;left:${anchor.x}%;top:${anchor.y}%;transform:translate(-50%,-50%);`
-    + 'height:7%;aspect-ratio:1;border-radius:50%;background:#14100c;'
+    + PaintText(UiPaint.assets)`height:7%;aspect-ratio:1;border-radius:50%;background:@paint(badgeBackground);`
     + `border:1.5px solid ${tint};box-sizing:border-box;container-type:size;`
-    + 'display:flex;align-items:center;justify-content:center;color:#e8dcc0;';
+    + PaintText(UiPaint.assets)`display:flex;align-items:center;justify-content:center;color:@paint(badgeText);`;
   // The glyph is its own element so the disc can be a size container: a
   // container's own font-size cannot be expressed in its own `cq` units.
   const mark = document.createElement('span');
@@ -778,9 +779,9 @@ export function playerSprite(customization = {}, classId, armourId = 'default', 
   }
   const el = document.createElement('div');
   el.style.cssText =
-    `width:150px;height:190px;flex:0 0 auto;border-radius:10px;background:#2a2418;border:2px solid ${tint};` +
+    PaintText(UiPaint.assets)`width:150px;height:190px;flex:0 0 auto;border-radius:10px;background:@paint(background);border:2px solid ${tint};` +
     'display:flex;align-items:center;justify-content:center;font-size:70px;position:relative;' +
-    `box-shadow:0 10px 12px rgba(0,0,0,.5), inset 0 0 24px rgba(0,0,0,.4);`;
+    PaintText(UiPaint.assets)`box-shadow:0 10px 12px @paint(boxShadow2), inset 0 0 24px @paint(boxShadow3);`;
   el.replaceChildren(engravedIcon(customization.glyph || 'shield') || uiIconText(customization.glyph || 'shield'));
   return el;
 }

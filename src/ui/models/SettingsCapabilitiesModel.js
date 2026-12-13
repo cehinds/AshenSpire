@@ -1,19 +1,35 @@
+import policy from '../../../games/ashenspire/ui/settings/availability.json' with { type: 'json' };
 
-export function activeSettingsProfile(context) {
-  return context?.active?.() || context?.read?.() || null;
+/** Prefer the run's pinned profile when available. */
+export function activeSettingsProfile(context)
+{
+    return context?.active?.() || context?.read?.() || null;
 }
 
-export function settingsRowAvailable(row, profile, nextProfile = null) {
-  if (row.nextRunOnly) profile = nextProfile || profile;
-  if (!profile) return true;
-  const configured = profile.foundation?.mode === 'configured';
-  const modules = profile.modules || {};
-  if (row.coreOnly) return configured && modules.effects?.fixCoreVersion === 1;
-  // Ordered draw is consumed by createRunCombat in both foundations.
-  if (row.key === 'playInDeckOrder') return !!modules.cards;
-  if (row.key === 'mapMode' && modules.routes?.mode === 'configured') return false; // Authored visibility is pinned to this run.
-  if (row.key === 'manaRing') return !configured || !!modules.resources?.include?.includes('mp');
-  if (['armamentsPresentation', 'armamentsPhonePlacement'].includes(row.key)) return !!modules.equipment;
-  if (['mapMode', 'mapZoom', 'shrinePathGlow', 'mapFreePan', 'mapHeaderDensity', 'mapHeaderRelics'].includes(row.key)) return !!modules.routes;
-  return true;
+/** Test a setting against the active profile or its next-run replacement. */
+export function settingsRowAvailable(row, profile, nextProfile = null)
+{
+    const current = row.nextRunOnly ? nextProfile || profile : profile;
+    if (!current)
+    {
+        return true;
+    }
+    const mode = current.foundation?.mode;
+    const modules = current.modules || {};
+    if (row.coreOnly)
+    {
+        const core = policy.coreOnly;
+        return mode === core.mode && modules[core.module]?.[core.field] === core.value;
+    }
+    const rule = policy.rules.find(entry => entry.keys.includes(row.key));
+    if (!rule || (rule.whenMode && mode !== rule.whenMode))
+    {
+        return true;
+    }
+    const target = modules[rule.module];
+    if (!target || (rule.unlessMode && rule.unlessMode === target.mode))
+    {
+        return false;
+    }
+    return !rule.includes || Boolean(target.include?.includes(rule.includes));
 }

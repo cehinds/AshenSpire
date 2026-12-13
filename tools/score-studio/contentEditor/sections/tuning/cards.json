@@ -1,0 +1,144 @@
+[
+  {
+    "id": "tuneCardsBaseCards",
+    "label": "Cards · Base cards",
+    "group": "Cards",
+    "file": "{gameRoot}/packs/base-cards/cards.json",
+    "fixedEntries": true,
+    "entries": [{"each": "cards", "skipKeys": ["$note"]}],
+    "fields": [
+      {
+        "path": "definition",
+        "label": "Card definition",
+        "type": "structured",
+        "layout": "wide",
+        "skipKeys": ["id"]
+      },
+      {"path": "presentation", "label": "Presentation", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCardsBaseGroups",
+    "label": "Cards · Base groups",
+    "group": "Cards",
+    "file": "{gameRoot}/packs/base-cards/groups.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Base groups", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCardsBaseStatuses",
+    "label": "Cards · Base statuses",
+    "group": "Cards",
+    "file": "{gameRoot}/packs/base-cards/statuses.json",
+    "fixedEntries": true,
+    "entries": [{"each": "statuses", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Base statuses", "type": "structured", "layout": "wide", "skipKeys": ["id"]}],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneCardsFaceWording",
+    "label": "Cards · Face wording",
+    "group": "Cards",
+    "file": "{gameRoot}/content/cardFaceTextConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Face wording"}],
+    "fields": [
+      {"path": "defaultOptions", "label": "Default options", "type": "structured", "layout": "wide"},
+      {"path": "templates", "label": "Templates", "type": "structured", "layout": "wide"},
+      {"path": "rules", "label": "Rules", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCardsGenerator",
+    "label": "Cards · Generator",
+    "group": "Cards",
+    "file": "{gameRoot}/content/cardGeneratorConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Generator"}],
+    "fields": [
+      {"path": "tuning", "label": "Tuning", "type": "structured", "layout": "wide"},
+      {"path": "riderSpecs", "label": "Rider specs", "type": "structured", "layout": "wide"},
+      {"path": "templates", "label": "Templates", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCardsMartialEffects",
+    "label": "Cards · Martial effects",
+    "group": "Cards",
+    "file": "{gameRoot}/content/combatExpansionMartialTables.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Martial effects"}],
+    "fields": [{"path": "", "label": "Martial effects", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneCardsMartialOverrides",
+    "label": "Cards · Martial overrides",
+    "group": "Cards",
+    "file": "{gameRoot}/content/combatExpansionMartialOverlay.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Martial overrides", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCardsPoolDefaults",
+    "label": "Cards · Pool defaults",
+    "group": "Cards",
+    "file": "{gameRoot}/content/cardPoolTagTypeDefaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Pool defaults"}],
+    "fields": [
+      {"path": "templates", "label": "Templates", "type": "structured", "layout": "wide"},
+      {"path": "classPresets", "label": "Class presets", "type": "structured", "layout": "wide"},
+      {"path": "fallbackStances", "label": "Fallback stances", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCardsResourceVariants",
+    "label": "Cards · Resource variants",
+    "group": "Cards",
+    "file": "{gameRoot}/packs/base-cards/resourceVariants.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Resource variants", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCardsSpellEffects",
+    "label": "Cards · Spell effects",
+    "group": "Cards",
+    "file": "{gameRoot}/content/combatExpansionCardTables.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Spell effects"}],
+    "fields": [{"path": "", "label": "Spell effects", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneCardsSpellOverrides",
+    "label": "Cards · Spell overrides",
+    "group": "Cards",
+    "file": "{gameRoot}/content/combatExpansionCardOverlay.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Spell overrides", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCardsSpellProfiles",
+    "label": "Cards · Spell profiles",
+    "group": "Cards",
+    "file": "{gameRoot}/content/combatExpansionSpellProfiles.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Spell profiles", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCardsWeaponPackages",
+    "label": "Cards · Weapon packages",
+    "group": "Cards",
+    "file": "{gameRoot}/content/weaponCardPackages.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "package", "label": "Card package", "type": "structured", "layout": "wide"}],
+    "keyField": "weaponId",
+    "labelField": "weaponId"
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "tuneCombatFeatureRanking",
+    "label": "Combat · Feature ranking",
+    "group": "Combat",
+    "file": "{gameRoot}/content/featureReconciler.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Feature ranking"}],
+    "fields": [
+      {"path": "weights", "label": "Weights", "type": "structured", "layout": "wide"},
+      {"path": "profileSwitches", "label": "Profile switches", "type": "structured", "layout": "wide"},
+      {"path": "reasons", "label": "Reasons", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCombatMatchups",
+    "label": "Combat · Matchups",
+    "group": "Combat",
+    "file": "{gameRoot}/content/combatMatchups.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Matchups"}],
+    "fields": [{"path": "", "label": "Matchups", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneCombatNodeEffects",
+    "label": "Combat · Node effects",
+    "group": "Combat",
+    "file": "{gameRoot}/content/nodeEffects.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Node effects", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneCombatSpellTraditions",
+    "label": "Combat · Spell traditions",
+    "group": "Combat",
+    "file": "{gameRoot}/content/spellTraditions.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Spell traditions"}],
+    "fields": [
+      {"path": "traditions", "label": "Traditions", "type": "structured", "layout": "wide"},
+      {"path": "schools", "label": "Schools", "type": "structured", "layout": "wide"},
+      {"path": "offensiveStatuses", "label": "Offensive statuses", "type": "structured", "layout": "wide"},
+      {"path": "classTraditions", "label": "Class traditions", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCombatStanceEffects",
+    "label": "Combat · Stance effects",
+    "group": "Combat",
+    "file": "{gameRoot}/content/stances.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "tooltip", "label": "Tooltip", "type": "text"},
+      {"path": "onEnter", "label": "On entry", "type": "structured", "layout": "wide"},
+      {"path": "hooks", "label": "Hooks", "type": "structured", "layout": "wide"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneCombatStatFeeds",
+    "label": "Combat · Stat feeds",
+    "group": "Combat",
+    "file": "{gameRoot}/content/derivedStatCatalog.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Stat feeds"}],
+    "fields": [
+      {"path": "feedTargets", "label": "Feed targets", "type": "structured", "layout": "wide"},
+      {"path": "floors", "label": "Floors", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCombatTriggerBehavior",
+    "label": "Combat · Trigger behavior",
+    "group": "Combat",
+    "file": "{gameRoot}/content/attributeTriggersConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Trigger behavior"}],
+    "fields": [
+      {"path": "limits", "label": "Limits", "type": "structured", "layout": "wide"},
+      {"path": "spellDetection", "label": "Spell detection", "type": "structured", "layout": "wide"},
+      {"path": "formulas", "label": "Formulas", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneCombatTriggerWording",
+    "label": "Combat · Trigger wording",
+    "group": "Combat",
+    "file": "{gameRoot}/content/triggerRuleText.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Trigger wording"}],
+    "fields": [
+      {"path": "words", "label": "Words", "type": "structured", "layout": "wide"},
+      {"path": "eventWords", "label": "Event words", "type": "structured", "layout": "wide"},
+      {"path": "messages", "label": "Messages", "type": "structured", "layout": "wide"}
+    ]
+  }
+]

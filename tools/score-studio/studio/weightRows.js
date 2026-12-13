@@ -6,7 +6,7 @@ import {
     Clone,
     shippedScoring,
 } from './studioCore.js';
-import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
+import { CARD_KINDS, SCHOOL_CATEGORIES } from './scoreCategories.js';
 import { SetKeywordForm, SetWeightForm } from '../weightExamples.js';
 import { StepFor, SurchargeSwitch } from './weightRowKit.js';
 import {
@@ -265,16 +265,23 @@ function keywordRows(repo)
         );
 }
 
+// Scoring stores the amount to subtract. Controls, resets and staged edits
+// use the signed contribution, just like cost rows and Score parts.
+function rarityDelta(value)
+{
+    return value ? -value : value;
+}
+
 function rarityRows(repo)
 {
     return Object.entries(state.scoring.rarity?.discount || {}).map(([key, value]) => ({
         id: key,
         label: key,
-        val: value,
-        base: repo.rarity?.discount?.[key],
+        val: rarityDelta(value),
+        base: rarityDelta(repo.rarity?.discount?.[key]),
         set: (next) =>
         {
-            state.scoring.rarity.discount[key] = next;
+            state.scoring.rarity.discount[key] = rarityDelta(next);
         },
     }));
 }

@@ -1,0 +1,83 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "map-drowned-coast",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 10,
+    "meter": 4,
+    "seed": 53,
+    "reverb": {
+        "room": 0.95,
+        "damp": 0.5
+    },
+    "gain": 0.9,
+    "bed": "map",
+    "variant": 2,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "beat": 5,
+            "root": 15,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.75,
+            "vel": 0.55,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "cello",
+            "beat": 22,
+            "motif": "forsaken",
+            "root": 12,
+            "stretch": 1,
+            "legato": 1,
+            "unfinished": false,
+            "note": {
+                "vel": 0.56,
+                "rev": 0.55,
+                "pan": 0.15
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 15.5,
+            "beats": 1,
+            "root": 19,
+            "note": {
+                "vel": 0.13,
+                "rev": 0.9,
+                "pan": 0.6,
+                "ring": 9
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 29,
+            "beats": 1,
+            "root": 12,
+            "note": {
+                "vel": 0.12,
+                "rev": 0.9,
+                "pan": -0.45,
+                "ring": 9
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 37.5,
+            "beats": 1,
+            "root": 19,
+            "note": {
+                "vel": 0.09,
+                "rev": 0.9,
+                "pan": 0.55,
+                "ring": 9
+            }
+        }
+    ]
+}

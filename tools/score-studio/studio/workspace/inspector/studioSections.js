@@ -1,6 +1,7 @@
 // The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts), drawn
 // after Card text in the mockup's section chrome: one node under Properties that holds a label
 // and rows per section. The panels' section binding makes each label fold and reorder.
+import layout from '../config/propertyLayout.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { DomTag } from '../../kit/dom.js';
 import { StudioText } from '../../../studioText.js';
@@ -71,6 +72,7 @@ function labelNode(card, sectionId)
     const label = El(DomTag.Div, classes.sectionLabel);
     const name = studioWords([sectionSubPaths.sections, sectionId].join(PATH_SEP));
     label.dataset[sections.attributes.nameData] = name;
+    label.dataset[layout.attributes.sectionId] = sectionId;
     label.append(El(DomTag.Span, '', name));
     const sync = sectionId === UPGRADES_SECTION
         ? UpgradeSyncLink(card)

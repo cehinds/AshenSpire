@@ -1,3 +1,4 @@
+import studioProfileDependencies from './fixtures/studio-profile-dependencies.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ const SANDBOX_PATHS = [
   'games/ashenspire',
   'games/ashenspire/content',
   'tools/base-cards.mjs',
-  'tools/game-config.mjs',
+  ...studioProfileDependencies, 'tools/game-config.mjs',
   'tools/catalog-json.mjs',
   'tools/lib',
   'tools/dirorder.mjs',

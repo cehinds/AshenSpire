@@ -22,18 +22,47 @@ import { applyStatus } from '../src/engine/statuses.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { cardPlainText } from '../src/ui/components/card.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { spellTraditions } from '../src/content/generated/spellTraditions.js';
+import { PrimaryChannelAttribute, FINESSE_CHANNEL, MAGIC_CHANNEL } from '../src/model/attributeCatalog.js';
 
 const profile = Profile.resolveGameProfile('default');
 const registries = Profile.bindGameProfileRegistries(createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)), profile);
 const META = { gameProfileUnlocks: { [profile.id]: { completedRunIds: ['a', 'b', 'c'] } } };
 
-function fight(classId, { ownProfile = profile, attributes = {} } = {}) {
+// The shipped catalog merges INT and WIS into Mind. Exercise the old two-source
+// rule with two active attributes, so each side can still vary independently.
+const arcaneStat = spellTraditions.traditions.arcane.attribute;
+const divineStat = PrimaryChannelAttribute(MAGIC_CHANNEL);
+
+function splitSchools(t)
+{
+    assert.notEqual(arcaneStat, divineStat);
+    const { divine } = spellTraditions.traditions;
+    const original = divine.attribute;
+    t.after(() =>
+    {
+        divine.attribute = original;
+    });
+    divine.attribute = divineStat;
+    return [arcaneStat, divineStat];
+}
+
+function fight(classId, { ownProfile = profile, attributes = {}, schools } = {}) {
   const reg = ownProfile === profile ? registries : Profile.bindGameProfileRegistries(createRegistries(Profile.applyGameProfileToContent(contentBundle, ownProfile)), ownProfile);
   const run = createRunState({ registries: reg, classId, seed: 31, profileMeta: META });
   run.relics = [];
   Object.assign(run.attributes, attributes);
+  if (schools)
+  {
+    run.fixCoreRules = structuredClone(fixCoreRules(run));
+    run.fixCoreRules.ratings.prAttributes = schools;
+  }
   rederivePools(reg, run, 'face colour fixture');
   const combat = createRunCombat({ registries: reg, run, rng: createRng(31), enemyIds: ['wanderingSoldier'] });
+  if (schools)
+  {
+    combat.fixCoreRules.ratings.prAttributes = [...schools];
+  }
   primeAccuracyRolls(combat, { count: 2 });
   dispatch(combat, { type: 'setReactions', enabled: false });
   const enemy = combat.enemies[0];
@@ -98,7 +127,7 @@ test('attributes and gear alone leave a combat number black', () => {
   isolateAttributeColours(world);
   // The static face (run rules) and the live preview agree on core.venomSpray, so the figure carries no mark.
   const live = damageClasses(world, 'core.venomSpray');
-  assert.deepEqual(live, ['black'], 'the always-on Divine WIS bonus is part of the baseline');
+  assert.deepEqual(live, ['black'], 'the always-on Divine bonus is part of the baseline');
   assert.equal(damageClasses(world, 'core.venomSpray').length, 1);
 });
 
@@ -145,13 +174,13 @@ test('a triggered relic effect that raises a hit turns the number green', () => 
 });
 
 for (const [label, cardId, attributes, matching, other] of [
-  ['Arcane', 'cometFragment', { intelligence: 2, wisdom: 8 }, 'intelligence', 'wisdom'],
-  ['Divine', 'blightTouch', { intelligence: 8, wisdom: 2 }, 'wisdom', 'intelligence'],
-  ['shared INT', 'core.cinderDart', { intelligence: 8, wisdom: 2 }, 'intelligence', 'wisdom'],
-  ['shared WIS', 'core.cinderDart', { intelligence: 2, wisdom: 8 }, 'wisdom', 'intelligence'],
-]) test(`${label} faces use their own always-on baseline and colour only relevant fight changes`, () => {
+  ['Arcane', 'cometFragment', { [arcaneStat]: 2, [divineStat]: 8 }, arcaneStat, divineStat],
+  ['Divine', 'blightTouch', { [arcaneStat]: 8, [divineStat]: 2 }, divineStat, arcaneStat],
+  ['shared Arcane higher', 'core.cinderDart', { [arcaneStat]: 8, [divineStat]: 2 }, arcaneStat, divineStat],
+  ['shared Divine higher', 'core.cinderDart', { [arcaneStat]: 2, [divineStat]: 8 }, divineStat, arcaneStat],
+]) test(`${label} faces use their own always-on baseline and colour only relevant fight changes`, t => {
   const ownProfile = unitDamageProfile();
-  const world = fight('starseer', { ownProfile, attributes });
+  const world = fight('starseer', { ownProfile, schools: splitSchools(t), attributes });
   // Unit side/physical scales isolate split rounding; original tests retain full stance/colour coverage.
   isolateAttributeColours(world);
   assert.equal(world.combat.gameProfile.modules.gear.typeEffectsVersion, 1);
@@ -176,20 +205,21 @@ for (const [label, cardId, attributes, matching, other] of [
   assert.deepEqual(reduced.classes, ['down']);
 });
 
-test('live spell power reaches the damage quote and landed hit exactly once', () => {
+test('live spell power reaches the damage quote and landed hit exactly once', t => {
+  const schools = splitSchools(t);
   const cases = [
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, delta: 0 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 9, delta: 3 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'wisdom', boost: 1, delta: 1 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 8, wisdom: 2 }, stat: 'intelligence', boost: 1, delta: 1 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, delta: 1 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 3 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 3, poisePolicy: 'disabled' },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 1, poisePolicy: 'historical' },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, delta: 0 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 9, delta: 3 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: divineStat, boost: 1, delta: 1 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 8, [divineStat]: 2 }, stat: arcaneStat, boost: 1, delta: 1 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, delta: 1 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 3 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 3, poisePolicy: 'disabled' },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 1, poisePolicy: 'historical' },
   ];
   const ownProfile = unitDamageProfile({ stances: { advantageMultiplier: 1, defenseMitigation: 0 } });
   for (const { cardId, attributes, stat, boost, status, delta, poisePolicy } of cases) {
-    const world = fight('starseer', { ownProfile, attributes });
+    const world = fight('starseer', { ownProfile, schools, attributes });
     const { combat, enemy } = world;
     isolateAttributeColours(world);
     if (poisePolicy === 'disabled') combat.fixCoreRules.poise.weaponPoiseEnabled = false;
@@ -215,20 +245,25 @@ test('live spell power reaches the damage quote and landed hit exactly once', ()
   }
 });
 
-test('a genuine incoming Dev profile keeps its max(INT, WIS) face and live colours', () => {
+for (const [higher, lower] of [[arcaneStat, divineStat], [divineStat, arcaneStat]])
+test(`a genuine incoming Dev profile uses the higher attribute (${higher}) on the face and in live colours`, t => {
   const ownProfile = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/dev-profile-6727a255.json.gz', import.meta.url))));
   const hash = ownProfile.hash;
-  const world = fight('starseer', { ownProfile, attributes: { intelligence: 8, wisdom: 2 } });
+  const world = fight('starseer', {
+    ownProfile,
+    schools: splitSchools(t),
+    attributes: { [higher]: 8, [lower]: 2 },
+  });
   assert.equal(world.combat.fixCoreRules.spellTraditionsVersion, undefined);
   // Necrotic's cut and the stance advantage are combat-only; isolate them so only attributes colour the face.
   isolateAttributeColours(world);
   const before = damageFace(world, 'blightTouch');
   assert.equal(before.value, before.baseline);
   assert.deepEqual(before.classes, ['black']);
-  ChangeAttribute(world.combat, world.combat.player, 'wisdom', 2);
+  ChangeAttribute(world.combat, world.combat.player, lower, 2);
   assert.deepEqual(damageClasses(world, 'blightTouch'), ['black'], 'the lower attribute remains below the legacy max');
-  ChangeAttribute(world.combat, world.combat.player, 'intelligence', 4);
-  assert.deepEqual(damageClasses(world, 'blightTouch'), ['up'], 'legacy Decay still gains INT');
+  ChangeAttribute(world.combat, world.combat.player, higher, 4);
+  assert.deepEqual(damageClasses(world, 'blightTouch'), ['up'], 'legacy Decay still gains from the greater attribute');
   assert.equal(ownProfile.hash, hash);
   assert.equal(ownProfile.modules.effects.spellTraditionsVersion, undefined);
 });
@@ -376,7 +411,8 @@ for (const policy of ['current', 'saved attribute rule', 'saved disabled traditi
   assert.notEqual(snapshot.accuracy, rules.accuracy);
   assert.notEqual(snapshot.accuracy.precisionWeights, rules.accuracy.precisionWeights);
   assert.equal(Object.hasOwn(snapshot, 'spellTraditionsVersion'), Object.hasOwn(before, 'spellTraditionsVersion'));
-  const accuracyGain = policy === 'saved attribute rule' ? 5 + 2 * world.combat.player.attributes.dexterity
+  const finesseStat = PrimaryChannelAttribute(FINESSE_CHANNEL, world.registries);
+  const accuracyGain = policy === 'saved attribute rule' ? 5 + 2 * world.combat.player.attributes[finesseStat]
     : policy === 'saved disabled tradition' ? 4 : 1;
   assert.equal(world.combat.gameProfile.modules.gear.typeEffectsVersion, 1);
   assert.equal(world.combat.player.itemProps.gainBonus?.evade, undefined, 'ordinary Light armour has no gain bonus');

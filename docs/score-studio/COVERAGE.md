@@ -1,34 +1,63 @@
 # Score Studio coverage map
 
 How much of AshenSpire can be configured inside Score Studio today, source by source.
-The plan to reach 100% is [COVERAGE-PLAN.md](COVERAGE-PLAN.md).
+The [coverage plan](COVERAGE-PLAN.md) describes the original work breakdown.
 
 ## Summary
 
-- About a quarter of the game is editable in Studio today: 27% by source, 26% by kind.
-- Cards, card rules, mechanics features, decks and wording are well covered.
-- Enemies are half covered: the sheet form lacks AI, behaviour and gear, and the moves the AI actually plays have no form.
-- Encounters, the battlefield and audio have no Studio surface at all.
-- Settings, menus and most of the UI look live in JS, not JSON, so Studio cannot reach them yet.
+The inventory contains **1,072 distinct sources**. Of those, **562 sources in 108 families**
+are scored. All have a structured editing path through Studio. The remaining 510 entries are
+generated artifacts or internal contracts. Multiple game systems can share a file, and an
+individual mechanic can use several files. The [file catalog](settings-sources/catalog.json)
+contains **538 backing documents**. The game and engine still implement the underlying
+algorithms, handlers and renderers in code.
 
-The table counts every config source the game reads, plus the hard-coded JS tables that should be config.
-"By source" weighs every file once.
-"By kind" weighs every rule (a family of like files) once, so 60 enemy sheets weigh as much as one tokens file.
+Start in [All settings](WORKBENCH-GUIDE.md#all-settings). The dedicated editors and 197
+additional tuning sections remain available when you want more context around a change.
 
-## Top 10 gaps by value
+## Finding a control
 
-| # | Gap | Why it matters | Task |
-| --- | --- | --- | --- |
-| 1 | Enemy moves in `games/ashenspire/content/act*Enemies.json` have no form | The AI plays these moves and weights, not the sheet deck | E2 |
-| 2 | Enemy sheet form covers 6 fields | AI hints, behaviour, phases, weaknesses, gear, relics and art are JSON only | E1 |
-| 3 | Enemy AI rules are JS | Retreat offer, repeat cap fallback, move cost and queue size cannot be tuned | E4 |
-| 4 | Encounters have no form | Who you fight, where and how often is not editable | B1 |
-| 5 | Battlefield layout is JS plus formless JSON | Sprite scale, rows, offsets, grid, scenes and environments cannot be set | B3, B4 |
-| 6 | Settings options are a JS table | Options, defaults, choices, order and visibility cannot be set | S1, S2 |
-| 7 | Title menu is JS; in-run menu has no form | Menu entries and their order cannot be set | S3, S4 |
-| 8 | No Modules pane | Which modules run and their settings (29 of 30 modules) cannot be set | G1, G2 |
-| 9 | No Theme pane; about 1,180 raw colours in CSS and JS | Colours and themes cannot be set | U1, U5 |
-| 10 | 35 balance files have no section | Core, poise, XP, levels, rewards, shop, rest and item tunables | C1 |
+In Game content, search by the family and setting names below. Open **Advanced** for nested
+settings such as moves, passive effects and equipment rules.
+
+| Goal | Search for | Example |
+| --- | --- | --- |
+| Tune a new run | Balance | Starting resources, deck size and editing |
+| Tune the game bundle | Core | Combat scaling, intent visibility, enemy turns and health |
+| Change a game module | Modules | Enemy visibility, stagger, reward ranks |
+| Configure runtime defaults | Engine | Enemy progression, sprite defaults, action formulas |
+| Rebalance a fight | Enemies or Encounters | Move weights, roster, floor range |
+| Change rewards | Progression | Card families, events, relics |
+| Adjust visuals | Theme or Controls | Palette, buttons, modal sizing |
+| Set screen behavior | Presentation, Screens or Scenes | Action pacing, shops, combat |
+| Edit templates and rules | Rules, Cards or Combat | Base cards, trigger wording, feature ranking |
+| Tune art and writing | Art or Story | Sprite landmarks, speakers, card lore |
+| Author progression | World, Unlocks or Equipment | Quest chains, gear requirements, lessons |
+| Tune audio | Audio | Music beds, scales, sound layers and aliases |
+
+## Core bundle settings
+
+The Core sections edit existing settings in this game’s core bundle. A game.json override takes
+priority. Other projects using the same bundle inherit the edit unless they override it. Shared
+engine defaults are available in All settings and can affect multiple projects. Check the resolved profile before starting a new run.
+
+## What the totals mean
+
+The generated table below counts each source once. The game folder includes its content JSON.
+A separate discovery rule adds only the content CSV files. A family of similar files contributes
+one vote to the by-kind score. A Partial source contributes half a point, even if several sections
+edit it. This measures access to sources, not the percentage of every field covered.
+
+The scanner resolves editor templates and keyed paths to physical files. It joins game source
+anchors to their configured files through [reviewed mappings](settings-sources/). It checks
+the content service allowlist, strict write policy, document reader and file-specific validators.
+The original classification for each dedicated editor is retained in the specialized field
+of [coverage.json](coverage.json). A library entry without a working binding cannot raise the
+score. A single uncovered scored entry keeps the result under 100%.
+
+Run `node --test tests/settings-library.test.mjs` to exercise every catalog file on temporary
+copies, including typed changes, undo, redo, validation, saving and readback. This measures
+editor access. Gameplay, UI, audio and replay tests remain separate checks.
 
 ## How to read the tables
 
@@ -38,22 +67,22 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 - **None**: no Studio surface.
 - **Generated** and **Internal** rows are not scored: edit the source they are built from, or they are engine contracts.
 - **Size**: S is config only (a new section), M is config plus a small code change, L is a code migration.
-- A source ending in `#name` is a hard-coded JS or CSS table that should become JSON.
+- A source ending in `#name` identifies a code or style feature. The targets field lists its configuration files.
 - Task ids point at [COVERAGE-PLAN.md](COVERAGE-PLAN.md).
 
 ## Regenerate
 
-- `node tools/studio-coverage.mjs` rewrites [coverage.json](coverage.json) and the tables below.
-- `node tools/studio-coverage.mjs --check` fails when a config source matches no rule, a rule says None for a file a Studio section edits, or these files are stale.
+- `node tools/studio-coverage.mjs` rewrites [coverage.json](coverage.json), the All settings catalog and the tables below.
+- `node tools/studio-coverage.mjs --check` fails when a config source matches no rule, a rule says None for a file a Studio section edits, or the score drops below its floor. Add `--check-fresh` to detect stale tables.
 - Rules, roots and the JS tables live in [coverage-rules.json](coverage-rules.json).
-- When a task lands, change its rule's `studio`, `where` and `gap`, then regenerate.
+- When an implementation moves, update its mapping and validate the real consumer before regenerating.
 
-## Not classified with certainty
+## Boundaries
 
 - `engine/ui/**` and `games/ashenspire/ui/screens/*.json` describe components and screens, but no runtime code reads them. They are marked Internal until the owner decides (task U7).
 - `engine/maps/components/*.json` and `games/ashenspire/maps/act*.json` describe node kinds and acts; `routes.json`, the encounter files and `src/content/mapconfig.js` drive play.
 - `games/ashenspire/content/studioDeploy.json` is Studio's own deploy config that the game build reads; counted under Decks.
-- `music/score/*.mjs` compose the soundtrack in code; counted as Audio with no surface (task A3).
+- Score arrangements are editable. Rendering and shipping audio are separate operations.
 - The JS tables listed come from a read of the code; others may exist. `npm run uistrings` and the style-lint baseline count the strings and colours.
 
 ## Tables
@@ -61,178 +90,199 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 <!-- coverage:tables:start -->
 | Area | Sources | Kinds | Full | Partial | Raw | None | By source | By kind |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Settings & menus | 17 | 7 | 0 | 0 | 0 | 17 | 0% | 0% |
-| Game modules | 36 | 5 | 0 | 3 | 0 | 33 | 4% | 30% |
-| UI look | 64 | 11 | 3 | 0 | 0 | 61 | 5% | 18% |
-| Cards | 50 | 11 | 19 | 7 | 0 | 24 | 45% | 41% |
-| Combat rules & mechanics | 162 | 10 | 116 | 13 | 0 | 33 | 76% | 35% |
-| Decks | 11 | 3 | 6 | 2 | 0 | 3 | 64% | 50% |
-| Enemies | 96 | 8 | 1 | 69 | 0 | 26 | 37% | 19% |
-| Encounters & battlefield | 24 | 6 | 1 | 0 | 0 | 23 | 4% | 17% |
-| Map & progression | 47 | 7 | 0 | 3 | 0 | 44 | 3% | 14% |
-| Classes & characters | 36 | 7 | 2 | 4 | 0 | 30 | 11% | 29% |
-| Items & equipment | 30 | 5 | 2 | 2 | 0 | 26 | 10% | 30% |
-| Audio | 27 | 4 | 4 | 0 | 0 | 23 | 15% | 25% |
-| Text | 13 | 3 | 1 | 0 | 0 | 12 | 8% | 33% |
-| All scored areas | 613 | 87 | 155 | 103 | 0 | 355 | 34% | 25% |
+| Settings & menus | 18 | 7 | 18 | 0 | 0 | 0 | 100% | 100% |
+| Game modules | 75 | 11 | 75 | 0 | 0 | 0 | 100% | 100% |
+| UI look | 80 | 16 | 80 | 0 | 0 | 0 | 100% | 100% |
+| Cards | 38 | 9 | 38 | 0 | 0 | 0 | 100% | 100% |
+| Combat rules & mechanics | 117 | 14 | 117 | 0 | 0 | 0 | 100% | 100% |
+| Decks | 6 | 3 | 6 | 0 | 0 | 0 | 100% | 100% |
+| Enemies | 87 | 8 | 87 | 0 | 0 | 0 | 100% | 100% |
+| Encounters & battlefield | 26 | 8 | 26 | 0 | 0 | 0 | 100% | 100% |
+| Map & progression | 27 | 8 | 27 | 0 | 0 | 0 | 100% | 100% |
+| Classes & characters | 19 | 6 | 19 | 0 | 0 | 0 | 100% | 100% |
+| Items & equipment | 22 | 6 | 22 | 0 | 0 | 0 | 100% | 100% |
+| Audio | 37 | 7 | 37 | 0 | 0 | 0 | 100% | 100% |
+| Text | 10 | 5 | 10 | 0 | 0 | 0 | 100% | 100% |
+| All scored areas | 562 | 108 | 562 | 0 | 0 | 0 | 100% | 100% |
 
 ### Settings & menus
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `src/ui/models/SettingsRowsModel.js#SETTINGS_ROWS` | None: hard-coded in JS | Every Settings option, its tab, topic, default, choices and order is a JS table. | Move to content/config/ui/settings/settingsRows.json; Studio section Settings options (reorder, default, choices, shown on/off). | L |
-| `src/ui/screens/settings.js#CATEGORY_ORDER`, `src/ui/screens/settings.js#ADVANCED_GROUPS`, `src/ui/models/AdvancedSettingsGroups.js#filing` (+1 more) | None: hard-coded in JS | Tabs, groups, Advanced sections, release-visible sections and per-row visibility are JS lists and regexes. | Move to content/config/ui/settings/settingsLayout.json; Studio section Settings layout (tab order, groups, visibility rules). | M |
-| `src/model/settingsSync.js#DEVICE_KEYS` | None: hard-coded in JS | Which settings stay on one device is a JS list. | A deviceOnly flag per row in settingsRows.json (S1). | S |
-| `src/ui/screens/title.js#menu` | None: hard-coded in JS | Title menu entries, order and labels are JS; games/ashenspire/ui/screens/title.json lists a different set and nothing reads it. | title.js reads content/config/ui/screens/title.json menu rows; Studio section Title menu (reorder, shown, label key). | M |
-| `src/ui/components/overlay.js#PANELS`, `src/ui/models/MenuModels.js#footer` | None: hard-coded in JS | In-run menu tab panels and the Save Game / Save and Quit footer are JS. | Add panels and footer rows to uiContent.json; edit in the In-run menu section. | S |
-| `content/config/ui/presentation/uiContent.json` | None: no section | Menu tabs, quick-menu rows, bands, node types and act names have no form. | Section In-run menu (reorder rows, band, label key, control). | S |
-| `content/config/ui/presentation/actionPacing.json`, `content/config/ui/presentation/saves.json`, `content/config/ui/presentation/settingsUndo.json` (+4 more) | None: no section | Combat pacing presets, startup gate, settings undo, save slots, tooltip help and confirmation policies have no form. | One section per file (map editor over the file). | S |
+| `games/ashenspire/ui/settings/availability.json`, `games/ashenspire/ui/settings/deviceKeys.json`, `games/ashenspire/ui/settings/groups.json` (+5 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `src/ui/models/SettingsRowsModel.js#SETTINGS_ROWS` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
+| `src/ui/screens/settings.js#CATEGORY_ORDER`, `src/ui/screens/settings.js#ADVANCED_GROUPS`, `src/ui/models/AdvancedSettingsGroups.js#filing` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/model/settingsSync.js#DEVICE_KEYS` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `src/ui/screens/title.js#menu` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/ui/components/overlay.js#PANELS`, `src/ui/models/MenuModels.js#footer` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `content/framework/confirmationPolicies.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
 
 ### Game modules
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/game.json`, `games/ashenspire/presets/core.json` | None: no section | Which modules the game runs, and in which mode, has no form. | Modules pane: one line per module with on/off and mode. | M |
-| `games/ashenspire/bundles/core/bundle.json` | Partial: Game content > Stance rules (modules.stances only) | Settings of the other 29 modules (turn actions, HP scale by tier, formation, intent, rewards, routes...) have no form. | Modules pane: each module's settings drawn from its settings.schema.json, module default shown beside it (defaultFrom). | L |
-| `engine/modules/characters/defaults.json` | Partial: Game content > Enemy levels (enemyLevelScaling only) | Other character module defaults have no form. | Modules pane (G2). | M |
-| `games/ashenspire/modules/stances/defaults.json` | Partial: Game content > Stance rules shows these as defaults | Edits land in the bundle, not here; that is the intended design. | Modules pane (G2). | S |
-| `engine/modules/advanced-ui/defaults.json`, `engine/modules/animation/defaults.json`, `engine/modules/art/defaults.json` (+28 more) | None: no section | Module defaults are the base every game overrides; no form shows them. engine/modules/enemies/defaults.json ai.lowHp* and smashIntoBlockBias are declared but no runtime code reads them. | Modules pane (G2) shows each default beside the game's value; edits go to the bundle. | M |
+| `games/ashenspire/content/features/features.json`, `games/ashenspire/content/features/templates.json`, `games/ashenspire/content/gameFeatures.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/game.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/modules/attribute-variance/defaults.json`, `games/ashenspire/modules/card-pools/defaults.json`, `games/ashenspire/modules/deck-training/defaults.json` (+6 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/settings/advanced-ui.json`, `games/ashenspire/content/settings/art.json`, `games/ashenspire/content/settings/cards.json` (+12 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `engine/modules/grid/gridConfig.json`, `engine/modules/physics-lite/physicsConfig.json`, `engine/modules/transform/transformConfig.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/switches.dev.json`, `games/ashenspire/switches.json`, `games/ashenspire/switches.local.json` (+3 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/presets/core.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/bundles/core/bundle.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
+| `engine/modules/characters/defaults.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/modules/stances/defaults.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `engine/modules/advanced-ui/defaults.json`, `engine/modules/animation/defaults.json`, `engine/modules/art/defaults.json` (+30 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### UI look
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `content/config/ui/tokens.json` | None: no section | The palette, the high-contrast and colour-blind themes, type scale, layers and motion have no form. | Theme pane: colour pickers per palette entry and theme, type and motion rows, live game preview. | M |
-| `content/framework/theme.json` | None: no section | A second palette copy that has drifted from tokens.json (muted, danger). | Build it from tokens.json so the Theme pane is the one authority. | S |
-| `content/config/ui/components/buttons.json`, `content/config/ui/components/card.json`, `content/config/ui/components/categoryNav.json` (+15 more) | None: no section | Component sizes, layers and parts (cards, modals, HUD, tooltips, buttons) have no form. | Folder section UI components (map editor per file, token picker for $var values). | M |
-| `src/content/card-layout.json` | None: edited by tools/card-layers, outside Studio | Card face geometry is edited in a separate tool. | Host the card-layers editor as a Studio pane, or a Card layout section. | M |
-| `content/config/ui/scenes/w4.json`, `content/config/ui/scenes/w4b-map.json`, `content/config/ui/scenes/w4c-dialogue.json` (+6 more) | None: no section | Screen and scene sizing and bands have no form. | Folder section Screens (map editor per file). | S |
-| `content/hud-layout/desktop.json`, `content/hud-layout/mobile.json`, `content/hud-layout/tablet.json` (+1 more) | None: filled from HUD studio exports | HUD values per form factor have no Studio form. | Folder section HUD layout (one entry per form factor, --hud-* rows). | S |
-| `games/ashenspire/content/combatFeel.json`, `games/ashenspire/content/combatFeel.json` | Full: Game content > Combat feel | - | - | - |
-| `content/config/ui/presentation/recipientEffects.json` | Full: Effects tab | - | - | - |
-| `games/ashenspire/content/armouryUi.json`, `games/ashenspire/content/effectScales.json`, `content/config/ui/presentation/actionAnimations.json` (+20 more) | None: no section | Animations, effect anchors and playback, floaters, screen shake and screen layouts have no form. | Folder section Presentation, with the Effects tab preview reused for timing files. | M |
-| `styles#colour literals`, `src/ui#colour literals` | None: hard-coded in CSS and JS | About 918 bare hex colours in styles/*.css (kit.css, combat.css, ui.css lead) and about 259 in src/ui JS bypass tokens.json. | Replace with var(--token) file by file (style-lint baseline only goes down); the Theme pane then reaches them. | L |
-| `src/ui/screens#layout`, `src/ui/models/CombatantInspectorSections.js#INSPECTOR_SECTION_ORDER` | None: hard-coded in JS | About 17 screens (about, bestiary, reward, rest, title, settings, gameover...) keep layout and section order in JS. | One content/config/ui/screens/<screen>.json per screen (sections, order, shown), edited in the Screens section (U3). | L |
+| `src/content/styleColors.json`, `src/content/uiColors.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/armouryUi.json`, `games/ashenspire/content/defeatedArt.json`, `games/ashenspire/content/effectScales.json` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/studio/defaultLayout.json`, `games/ashenspire/studio/layerLocks.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/presentation/actionAnimations.json`, `content/config/ui/presentation/actionPacing.json`, `content/config/ui/presentation/armamentRadial.json` (+25 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/tokens.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/components/buttons.json`, `content/config/ui/components/card.json`, `content/config/ui/components/categoryNav.json` (+15 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/screens/armoury.json`, `content/config/ui/screens/creation.json`, `content/config/ui/screens/knowledgeDoor.json` (+3 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/scenes/w4.json`, `content/config/ui/scenes/w4b-map.json`, `content/config/ui/scenes/w4c-dialogue.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/uiLayoutApiConfig.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/framework/theme.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `src/content/card-layout.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/hud-layout/desktop.json`, `content/hud-layout/mobile.json`, `content/hud-layout/tablet.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/combatFeel.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `content/config/ui/presentation/recipientEffects.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `styles#colour literals`, `src/ui#colour literals` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
+| `src/ui/screens#layout`, `src/ui/models/CombatantInspectorSections.js#INSPECTOR_SECTION_ORDER` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
 
 ### Cards
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/packs/core/cards.json` | Full: Cards tab (inspector, upgrades, art, weights) and Game content > Cards | - | - | - |
-| `games/ashenspire/content/cards/armamentCards.json`, `games/ashenspire/content/cards/colorlessCards.json`, `games/ashenspire/content/cards/combatExpansionNewCards.json` (+13 more) | Full: Game content > Cards: <file>; Cards tab holds edits to these back | Cards tab Save writes only core. and custom. ids. | Let File > Save route class card edits to their source file. | M |
-| `games/ashenspire/packs/core/resourceVariants.json` | Partial: written by Cards tab Save | No direct form for the variants. | Cards tab: a Variants block in the inspector. | S |
-| `games/ashenspire/packs/base-cards/cards.json`, `games/ashenspire/packs/base-cards/groups.json`, `games/ashenspire/packs/base-cards/resourceVariants.json` (+1 more) | None: no section | The base-cards pack has no section. | Sections Cards: base pack (cardFile template) and Base card groups. | S |
-| `games/ashenspire/templates.json` | None: read by New; no editor | The starting points for new cards, enemies and relics cannot be edited. | Section Templates (E7). | S |
-| `games/ashenspire/content/scoring.json`, `games/ashenspire/content/scoring.json` | Full: Game content (Card types, Rarity rules, Custom tags, Card costs, Card art by tag), Weights view, Card icons view | - | - | - |
-| `games/ashenspire/content/actionCosts.json`, `games/ashenspire/content/actionCosts.json` | Partial: Game content > Card limits (CARD_LIMITS only) | ACTION_COST_TABLE, COST_BUDGET, CAST_TAGS, COST_TAGS and DRAWBACK have no form. | Add entries to the Card limits section (map editors). | S |
-| `games/ashenspire/content/cardExposure.csv`, `games/ashenspire/content/familyNodes.csv`, `games/ashenspire/content/nodes.csv` (+1 more) | Partial: Cards toolbar > Subclass lists dialog writes them | Only subclass membership is editable; the rest of each row is not. | CSV table section kind (X4) over each file. | M |
-| `games/ashenspire/content/basicCardProfiles.csv`, `games/ashenspire/content/cardEquipmentExceptions.csv`, `games/ashenspire/content/nodeRelations.csv` (+4 more) | None: no section | The tag tree terms, variables, relations, bindings and basic card profiles have no form. | CSV table section kind (X4) over each file. | M |
-| `games/ashenspire/content/cardManaPolicy.json`, `games/ashenspire/content/cardManaPolicy.json` | None: no section | Upgrade slots and offers, cost tables, mana policy, illustrated card layers and block-break face text have no form. | Balance files section (C1, generic over balance*.json) plus a Card face section for the illustrated card. | S |
-| `games/ashenspire/content/combatExpansionCardOverlay.json`, `games/ashenspire/content/combatExpansionCardTables.json`, `games/ashenspire/content/combatExpansionMartialOverlay.json` (+7 more) | None: named in whereUsed only | Card overlays and expansion tables have no form. | Folder-like section Card overlays (one entry per card id, map editor). | M |
+| `games/ashenspire/content/cardFaceTextConfig.json`, `games/ashenspire/content/cardGeneratorConfig.json`, `games/ashenspire/content/cardPoolTagTypeDefaults.json` (+10 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/cardManaPolicy.json`, `games/ashenspire/packs/core/handRules.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/packs/core/cards.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/cards/armamentCards.json`, `games/ashenspire/content/cards/colorlessCards.json`, `games/ashenspire/content/cards/combatExpansionNewCards.json` (+5 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/packs/core/resourceVariants.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/scoring.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/actionCosts.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/cardExposure.csv`, `games/ashenspire/content/familyNodes.csv`, `games/ashenspire/content/nodes.csv` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/basicCardProfiles.csv`, `games/ashenspire/content/cardEquipmentExceptions.csv`, `games/ashenspire/content/nodeRelations.csv` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### Combat rules & mechanics
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/content/statuses.json`, `games/ashenspire/content/statuses.json` | Partial: Game content > Statuses (name, tooltip, feature link) and Mechanics sections | icon, stackMode, decay, tint, modifiers and thorns only in entry JSON. | Add those fields to the Statuses section. | S |
-| `games/ashenspire/content/keywords.json`, `games/ashenspire/content/keywords.json` | Full: Game content > Keywords | - | - | - |
-| `games/ashenspire/content/features/buildup/bleed.json`, `games/ashenspire/content/features/buildup/bleedResist.json`, `games/ashenspire/content/features/buildup/frost.json` (+111 more) | Full: Game content > Mechanics: <family> (values, parts, rules, saves) | - | - | - |
-| `games/ashenspire/content/features/features.json`, `games/ashenspire/content/features/templates.json`, `games/ashenspire/content/features/features.json` (+1 more) | None: read by the Mechanics panels; no form | The feature parent and the new-feature templates have no form. | Section Feature catalogue. | S |
-| `games/ashenspire/content/featureReconciler.json`, `games/ashenspire/content/featureReconciler.json` | None: no section | The ranking weights and the reason templates src/model/featureReconciler.js reads are tuning values and player-facing text with no form. | A section for the reconciler ranking weights and reason templates. | S |
-| `games/ashenspire/content/combatExpansionMatchups.json`, `games/ashenspire/content/fixCoreMechanics.json`, `games/ashenspire/content/mechanics/guardInteraction.json` (+3 more) | Partial: Game content > Invulnerability and Evade, Counter and Evade, Counter stacks, Mechanics: Guard | attack, smash, defend, evade matchups, status caps, ward and ratings blocks have no form. | Add entries for the remaining blocks. | S |
-| `games/ashenspire/content/combatMatchups.json`, `games/ashenspire/content/mechanics/costGrowth.json`, `games/ashenspire/content/mechanics/protection.json` (+11 more) | None: no section | Matchups, stance defense and reading, stance definitions, spell traditions, cost growth, protection, use limits and node effects have no form. | One section each (map editor; stances.json as an arrayFile with hooks in entry JSON). | M |
-| `src/content/combatStatusRules.js#expansion statuses` | None: hard-coded in JS | Expansion status rows are derived in JS, not authored in statuses.json. | Move the rows to statuses.json; they then show in the Statuses section. | M |
-| `engine/mechanics/combat.accuracy`, `engine/mechanics/combat.actionCosts`, `engine/mechanics/combat.perception` (+9 more) | None: no section | Hand-authored portable mechanics keep their tunable defaults in model.schema.json with no form. | Section Portable mechanics: model defaults as number rows; services stay reviewed JSON. | M |
-| `games/ashenspire/rules/vocab/actions.json`, `games/ashenspire/rules/vocab/conditions.json`, `games/ashenspire/rules/vocab/events.json` (+2 more) | Partial: Inspector > Triggers reads the event words, picker order, presets and hidden effects | The vocabularies have no form of their own: conditions, values and operators are edited as files. | Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7). | M |
+| `games/ashenspire/tuning/actShapes.json`, `games/ashenspire/tuning/battlefield.json`, `games/ashenspire/tuning/bossLocations.json` (+10 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/attributeTriggersConfig.json`, `games/ashenspire/content/combatMatchups.json`, `games/ashenspire/content/derivedStatCatalog.json` (+5 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/dynamicEntryHooks.json`, `games/ashenspire/content/effectGrammarConfig.json`, `games/ashenspire/content/effectLifecycleConfig.json` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/actionFormula.json`, `games/ashenspire/content/attributeMigrationConfig.json`, `games/ashenspire/content/livePools.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/entityModifiers.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/recipes.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/statuses.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/keywords.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/features/buildup/bleed.json`, `games/ashenspire/content/features/buildup/bleedResist.json`, `games/ashenspire/content/features/buildup/frost.json` (+54 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/combatExpansionMatchups.json`, `games/ashenspire/content/fixCoreMechanics.json`, `games/ashenspire/content/mechanics/guardInteraction.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/mechanics/costGrowth.json`, `games/ashenspire/content/mechanics/protection.json`, `games/ashenspire/content/mechanics/useLimit.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `src/content/combatStatusRules.js#expansion statuses` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `engine/mechanics/combat.accuracy`, `engine/mechanics/combat.actionCosts`, `engine/mechanics/combat.perception` (+9 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/rules/vocab/actions.json`, `games/ashenspire/rules/vocab/conditions.json`, `games/ashenspire/rules/vocab/events.json` (+2 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### Decks
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/content/studioDecks.json`, `games/ashenspire/content/studioLoadouts.json`, `games/ashenspire/content/studioDecks.json` (+3 more) | Full: Game content > Starting decks, Card pools; Cards inspector Where it appears; Lists and Decks panes | - | - | - |
-| `games/ashenspire/content/studioDeploy.json`, `games/ashenspire/content/studioDeploy.json` | Partial: Deploy pane reads it | Deploy targets and merge strategy are read, not edited. | Deploy pane: a Targets block. | S |
-| `games/ashenspire/content/startingKits.csv`, `games/ashenspire/content/weaponCardPackages.json`, `games/ashenspire/content/weaponCardPackages.json` | None: no section | Deck minimum and editing rules, starting kits and weapon card packages have no form. | Balance files section (C1) for balanceDeck; CSV table (X4) for startingKits; section Weapon card packages. | S |
+| `games/ashenspire/content/studioDecks.json`, `games/ashenspire/content/studioLoadouts.json`, `games/ashenspire/packs/core/cardPools.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/studioDeploy.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/startingKits.csv` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
 
 ### Enemies
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `engine/modules/enemies/templates/enemy.template.json`, `engine/modules/enemies/templates/enemyCard.template.json`, `engine/modules/enemies/templates/enemyHealCard.template.json` (+2 more) | None: no section | Templates for new enemies, enemy cards, relics and tiers cannot be edited. | Section Templates with one entry per template (shared with games/ashenspire/templates.json). | S |
-| `games/ashenspire/packs/core/characters/alderMaskHarvester.json`, `games/ashenspire/packs/core/characters/ashRevenant.json`, `games/ashenspire/packs/core/characters/ashSilkWeaver.json` (+66 more) | Partial: Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck) | Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON. | Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview. | M |
-| `games/ashenspire/content/act1Enemies.json`, `games/ashenspire/content/act2Enemies.json`, `games/ashenspire/content/act3Enemies.json` (+3 more) | None: no section | The moves the AI actually plays (intent, damage, block, weight, maxConsecutive, SP, delay) and HP ranges have no form. | Section Enemy moves over the three act files (file pattern, X1): one entry per enemy, one line per move. | M |
-| `games/ashenspire/packs/core/enemyCards.json` | Full: Game content > Enemy cards | - | - | - |
-| `games/ashenspire/packs/core/enemyRelics.json` | None: no section | Enemy relics and their attribute modifiers have no form. | Section Enemy relics (arrayFile template). | S |
-| `src/engine/combat.js#weightedMovePick`, `src/engine/combatRoundsAdapter.js#QUEUE_MAX` | None: hard-coded in JS | Move choice rules (retreat offer, weight override, maxConsecutive fallback), MOVE_SP and queue limits are JS. | Move them to engine/modules/enemies settings (ai block); wire or drop the unread lowHp settings; Enemy AI entry in the Modules pane. | M |
-| `src/content/enemyKnowledge.js#tuning`, `games/ashenspire/content/combatIntent.json`, `games/ashenspire/content/combatIntent.json` | None: no section; part hard-coded in JS | Hidden-intent odds and every intent-read and perception number have no form; enemyKnowledge.js keeps them in JS. | Move enemyKnowledge numbers to games/ashenspire/content/balanceEnemyKnowledge.json; section Enemy intent over both. | M |
-| `src/content/enemyExpansion.js#sizes`, `src/content/enemyArt.js#art`, `src/content/enemyStanceSprites.js#sprites` (+6 more) | None: no section; part hard-coded in JS | Enemy art scale, body landmarks and defeated art have no form; sizes, pose clips and stance sprites are JS. | Move the JS tables to JSON; section Enemy art with a sprite preview. | M |
+| `games/ashenspire/content/act1Enemies.json`, `games/ashenspire/content/act2Enemies.json`, `games/ashenspire/content/act3Enemies.json` (+2 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `engine/modules/enemies/templates/enemy.template.json`, `engine/modules/enemies/templates/enemyCard.template.json`, `engine/modules/enemies/templates/enemyHealCard.template.json` (+2 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/packs/core/characters/alderMaskHarvester.json`, `games/ashenspire/packs/core/characters/ashRevenant.json`, `games/ashenspire/packs/core/characters/ashSilkWeaver.json` (+66 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/packs/core/enemyCards.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/packs/core/enemyRelics.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `src/engine/combat.js#weightedMovePick`, `src/engine/combatRoundsAdapter.js#QUEUE_MAX` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/content/enemyKnowledge.js#tuning` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/content/enemyExpansion.js#sizes`, `src/content/enemyArt.js#art`, `src/content/enemyStanceSprites.js#sprites` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### Encounters & battlefield
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/studio/fightSetups.json` | Full: Fight setups list and form; Save as Fight setup in the Playtest sandbox bar | - | - | - |
-| `games/ashenspire/content/marchesEncounters.json`, `games/ashenspire/content/reachEncounters.json`, `games/ashenspire/content/wealdEncounters.json` (+3 more) | None: no section | Encounter groups (enemies, weight, pool, seat, floor band, target band) have no form. | Section Encounters over the three region files (X1), enemies picked from the Enemies section. | S |
-| `games/ashenspire/content/legacyActBosses.json`, `games/ashenspire/content/seats.json`, `games/ashenspire/content/legacyActBosses.json` (+1 more) | None: no section | Seats, seat and boss tier scaling and old-save boss mapping have no form. | Section Seats and tiers. | S |
-| `src/model/advancedConfig.js#PRESENTATION_DEFAULTS`, `src/model/formationLayout.js#FORMATION_DEFAULTS`, `src/content/formationPositioningPresets.js#presets` (+2 more) | None: hard-coded in JS | Sprite scales, spawn rows and columns, row scales, offsets, layers, grid shape and colours, positioning presets, scene themes and stage timings are JS constants. | Move to content/config/ui/presentation/battlefield.json, read through uiConfig. | M |
-| `games/ashenspire/content/locationPresentation.json`, `content/config/ui/presentation/combatFormationModel.json`, `content/config/ui/presentation/combatPoseStates.json` (+3 more) | None: no section | Combat bands and layers, formation model, environments, pose states and which scene each node uses have no form. | Battlefield pane: these files plus battlefield.json (B3) as sections, with a live combat preview in the Play pane. | L |
-| `src/engine/encounters.js#rollEncounter`, `src/engine/actmap.js#boss choice` | None: hard-coded in JS | The no-repeat window (2 encounters) and the boss pick by seat are JS rules. | Move to games/ashenspire/content/balanceEncounters.json; Balance files section. | S |
+| `games/ashenspire/content/eventChoiceHistoryRequirements.json`, `games/ashenspire/content/eventHistoryRequirements.json`, `games/ashenspire/content/locationPresentation.json` (+3 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/combatBackdropOverrides.json`, `games/ashenspire/content/spriteRigOverrides.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/marchesEncounters.json`, `games/ashenspire/content/reachEncounters.json`, `games/ashenspire/content/wealdEncounters.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `content/config/ui/presentation/combatFormationModel.json`, `content/config/ui/presentation/combatPoseStates.json`, `content/config/ui/presentation/environments.json` (+3 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/studio/fightSetups.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/legacyActBosses.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `src/model/advancedConfig.js#PRESENTATION_DEFAULTS`, `src/model/formationLayout.js#FORMATION_DEFAULTS`, `src/content/formationPositioningPresets.js#presets` (+2 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/engine/encounters.js#rollEncounter`, `src/engine/actmap.js#boss choice` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
 
 ### Map & progression
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/packs/core/routes.json` | Partial: Game content > Map rules (19 of 31 keys) | bosses, hiddenTypes, visibleTypes, floorTypes, mapMode, fog rules, firstFloor and start refills only in entry JSON. | Add the remaining fields to Map rules. | S |
-| `src/content/mapconfig.js#mapConfigs`, `games/ashenspire/content/mapActShape.json`, `games/ashenspire/content/mapShapeLimits.json` (+5 more) | None: no section; mapconfig.js drives the shape | Act shape (floors, columns, paths, weights) has no form; maps/act*.json describe acts but mapconfig.js drives them. | Make maps/act*.json the authority read at build; section Acts with the shape fields. | M |
-| `src/content/bossDestinations.js#names` | None: hard-coded in JS | Boss place names are JS. | Rows in uiStrings.csv (Wording) keyed by boss id. | S |
-| `games/ashenspire/packs/core/rewards.json`, `games/ashenspire/packs/core/shops.json` | Partial: Game content > Rewards (class pools only), Shops (class filter, smith chance) | Offer counts, categories, groups, eligibility, price tables, rank-up, card copy and removal only in entry JSON. | Add the remaining fields to the Rewards and Shops sections. | S |
-| `games/ashenspire/content/shops.json`, `games/ashenspire/content/shops.json`, `games/ashenspire/packs/core/rests.json` | None: no section | Rest services, shop kinds and markets, reward and shop stock, smithing, gauntlet and endless scaling have no form. | Section Rests and shops; Balance files section (C1) for the balance files. | S |
-| `games/ashenspire/content/classMastery.csv`, `games/ashenspire/content/classTree.csv`, `games/ashenspire/content/progressionCardFamilies.json` (+19 more) | None: no section | XP, levels, level-up points, skills, class tree and mastery, feats, progression relics, lessons and unlocks have no form. | Progression sections: Balance files (C1) for the balance files, arrayFile sections for the row files, CSV tables (X4) for the CSVs. | M |
-| `games/ashenspire/content/eventChoiceHistoryRequirements.json`, `games/ashenspire/content/eventChoiceIds.json`, `games/ashenspire/content/eventHistoryRequirements.json` (+7 more) | None: no section | Events, their choices and history requirements, and quest chains have no form. | Section Events (one entry per event, choices as lines) and Quest chains. | M |
+| `games/ashenspire/content/progressionFeatUnlocks.json`, `games/ashenspire/content/progressionGearRequirements.json`, `games/ashenspire/content/progressionLessonRecipes.json` (+2 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/events.json`, `games/ashenspire/content/mapActShape.json`, `games/ashenspire/content/mapShapeLimits.json` (+7 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/packs/core/routes.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `src/content/mapconfig.js#mapConfigs`, `games/ashenspire/maps/act1.json`, `games/ashenspire/maps/act2.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `src/content/bossDestinations.js#names` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/packs/core/rewards.json`, `games/ashenspire/packs/core/shops.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/classMastery.csv`, `games/ashenspire/content/classTree.csv`, `games/ashenspire/content/unlocks.csv` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/eventChoiceIds.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### Classes & characters
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/studio/hierarchy.json`, `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/character.json` (+5 more) | None: Gallery, Inspector and Solution Explorer read them; no form edits them | The record kinds (fields, sections, tiles, explorer folders) and the containment rules are hand-written JSON. | Kind editor: kinds, fields, sections and containment rules as records of a kind kind. | M |
-| `games/ashenspire/content/classes.json`, `games/ashenspire/content/classes.json` | Partial: Cards toolbar > Subclass lists dialog | Class fields other than subclass lists have no form. | Section Classes. | S |
-| `games/ashenspire/content/attributes.json`, `games/ashenspire/content/attributes.json` | Full: Game rules > Attributes | - | - | - |
-| `games/ashenspire/content/derivedStatRules.json`, `games/ashenspire/content/derivedStatRules.json` | Partial: Game rules > Stat formulas | The section edits only base, perLevel, min, max and attributeBaseline. The attribute weights, byClass overrides, presentation labels, order and hints, and the defaults have no form. | Add fields to the Stat formulas section for the attribute weights, byClass rows, presentation and defaults. | S |
-| `games/ashenspire/content/entityModifiers.json`, `games/ashenspire/content/entityModifiers.json` | None: no section | defaults.budget (minEffects, maxEffects, maxBudget, requireDrawbackOrCondition) and benefitSignByTarget are tuning values with no form; the target, operator and tag names are engine vocabulary. | A section for the equipment budget defaults and the benefit sign per target. | S |
-| `games/ashenspire/content/attributeRules.json`, `games/ashenspire/content/characterCreation.json`, `games/ashenspire/content/classSkillFeats.json` (+11 more) | None: no section | Player class rows, base stats and level growth, character creation, attribute rules, companions and skill feats have no form (enemy rows of characters.json come from the sheets). | Sections Player characters, Player stats, Character creation, Companions, Skill feats. | M |
-| `games/ashenspire/content/outfits.csv`, `games/ashenspire/content/paintedOutfits.json`, `games/ashenspire/content/sharedOutfitArt.json` (+3 more) | None: no section | Outfits and painted outfit art have no form. | Section Outfits with an art preview. | S |
+| `games/ashenspire/content/attributeRules.json`, `games/ashenspire/content/characterCreation.json`, `games/ashenspire/content/classSkillFeats.json` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/studio/hierarchy.json`, `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/character.json` (+5 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/classes.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/attributes.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/derivedStatRules.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/packs/core/characters.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
 
 ### Items & equipment
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `engine/modules/gear/templates/gearEffectTag.template.json`, `engine/modules/gear/templates/gearItem.template.json`, `engine/modules/gear/templates/gearTypeTag.template.json` (+1 more) | None: no section | Gear item, tag and pool templates cannot be edited. | Section Templates (E7). | S |
-| `games/ashenspire/content/relics.json`, `games/ashenspire/content/relics.json` | Partial: Game content > Relics (name, rarity, text, flavor, passives); Items tab shows them | icon, pool and properties only in entry JSON. | Add the fields to the Relics section. | S |
-| `games/ashenspire/content/itemArtLayers.json`, `games/ashenspire/content/itemArtLayers.json` | Full: Art and layers (item art Save) | - | - | - |
-| `games/ashenspire/content/equipMods.csv`, `games/ashenspire/content/equipSlots.csv`, `games/ashenspire/content/equipTargets.csv` (+5 more) | None: Items tab shows them; no save | Item names, rarity, type, poise, range, traits, slots, grants and requirements are shown but cannot be saved. | Items tab Save: write item edits back to gear.json and the equipment CSVs (like the card Save). | L |
-| `games/ashenspire/content/combatExpansionEquipment.json`, `games/ashenspire/content/consumableBooks.json`, `games/ashenspire/content/consumableTokens.json` (+11 more) | None: no section | Flasks, books, tokens, sigils, item properties, equipment types and their balance have no form. | arrayFile sections for flasks, consumables and sigils; Balance files (C1) for the balance files. | M |
+| `games/ashenspire/content/combatExpansionEquipment.json`, `games/ashenspire/content/itemProperties.json`, `games/ashenspire/packs/core/gear.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/outfits.csv`, `games/ashenspire/content/weapons.csv`, `games/ashenspire/content/consumableBooks.json` (+4 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `engine/modules/gear/templates/gearEffectTag.template.json`, `engine/modules/gear/templates/gearItem.template.json`, `engine/modules/gear/templates/gearTypeTag.template.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/relics.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/itemArtLayers.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/equipMods.csv`, `games/ashenspire/content/equipSlots.csv`, `games/ashenspire/content/equipTargets.csv` (+3 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
 
 ### Audio
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/content/sfxHitTiers.json`, `games/ashenspire/content/sfxVariance.json`, `games/ashenspire/content/sfxHitTiers.json` (+1 more) | Full: Game content > Hit sounds, Hit sound pitch | - | - | - |
-| `games/ashenspire/content/music.json`, `games/ashenspire/content/sfxFamilyIds.json`, `games/ashenspire/content/sfxRecipes.json` (+3 more) | None: no section | Music beds, gains, scales and region music, and sound recipes and families have no form. | Audio pane: sections over these files with a Play button per bed and recipe. | M |
-| `src/ui/audio.js#mixer`, `src/main.js#music per screen`, `src/ui/fx.js#sfx per event` | None: hard-coded in JS | Master gain, voices, fades, synth envelopes, which music plays per screen (about 9 calls) and which sound per event (about 37 calls) are JS. | Move to games/ashenspire/content/audioRouting.json (screen to bed, event to recipe, mixer numbers); edit in the Audio pane. | M |
-| `music/score/_motifs.mjs`, `music/score/boss.mjs`, `music/score/combat.mjs` (+11 more) | None: authored score scripts | The soundtrack is composed in code. | Lift tempo, key, instruments and motif choice per score into JSON; the scores stay code. | L |
+| `src/content/audioRouting.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `music/score/_motifs.json`, `music/score/boss.json`, `music/score/combat.json` (+11 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/sfxFamilyIds.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/music.json`, `games/ashenspire/content/sfxRecipes.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/sfxHitTiers.json`, `games/ashenspire/content/sfxVariance.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `src/ui/audio.js#mixer`, `src/main.js#music per screen`, `src/ui/fx.js#sfx per event` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `music/score/_motifs.mjs`, `music/score/boss.mjs`, `music/score/combat.mjs` (+11 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
 
 ### Text
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/content/combatExpansionLore.json`, `games/ashenspire/content/eventSpeakers.json`, `games/ashenspire/content/preventionTooltips.json` (+7 more) | None: no section | Speakers, event speakers, lore, prevention tooltips and framework terms have no form. | Wording-style sections (wording field type with token preview) per file. | S |
-| `games/ashenspire/content/uiStrings.csv` | Full: Game content > Wording | - | - | - |
-| `src/ui#copy sites`, `src/model#player text` | None: hard-coded in JS | 196 copy sites in src/ui (uistrings baseline) and roughly 400 player-facing strings in src/model and src/content are JS literals. | Move each to a uiStrings.csv row (Wording section), file by file. | L |
+| `games/ashenspire/ui/wording.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `games/ashenspire/content/combatExpansionLore.json`, `games/ashenspire/content/eventSpeakers.json`, `games/ashenspire/content/preventionTooltips.json` (+1 more) | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | M |
+| `games/ashenspire/content/speakers.csv`, `content/framework/terms.json` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | S |
+| `games/ashenspire/content/uiStrings.csv` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | - |
+| `src/ui#copy sites`, `src/model#player text` | Full: All settings | - | Open All settings to browse fields or search by path. Review changes before saving. | L |
 
 ### Generated (edit the source)
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `engine/mechanics/index.json`, `engine/mechanics/camp_physical`, `engine/mechanics/camp_spell` (+267 more) | Generated: tools/mechanics-generate.mjs from statuses.json, features and nodes.csv | - | - | - |
+| `engine/mechanics/index.json`, `engine/mechanics/camp_physical`, `engine/mechanics/camp_spell` (+269 more) | Generated: tools/mechanics-generate.mjs from statuses.json, features and nodes.csv | - | - | - |
 | `games/ashenspire/packs/core/characters/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/character-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
 | `games/ashenspire/assets/catalog.summary.json`, `games/ashenspire/assets/missing.json`, `games/ashenspire/build.summary.json` (+8 more) | Generated: written by the build | - | - | - |
 
@@ -240,11 +290,11 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
-| `games/ashenspire/modules/stances/fields.json`, `engine/modules/advanced-ui/module.json`, `engine/modules/advanced-ui/settings.schema.json` (+62 more) | Internal: module manifest or schema | - | The schemas drive the Modules pane form (G2). | - |
-| `games/ashenspire/content/features/methods.json`, `games/ashenspire/content/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
-| `games/ashenspire/content/combatScaling.json`, `games/ashenspire/content/simpleCombatFlags.json`, `games/ashenspire/content/combatScaling.json` (+1 more) | Internal: engine vocabulary the model reads | - | The names the engine looks rules up by; the rules themselves are edited in Stat formulas and System modules. | - |
+| `games/ashenspire/modules/attribute-variance/module.json`, `games/ashenspire/modules/attribute-variance/settings.schema.json`, `games/ashenspire/modules/card-pools/module.json` (+124 more) | Internal: module manifest or schema | - | The schemas drive the Modules pane form (G2). | - |
+| `games/ashenspire/content/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
+| `games/ashenspire/content/combatScaling.json`, `games/ashenspire/content/simpleCombatFlags.json` | Internal: engine vocabulary the model reads | - | The names the engine looks rules up by; the rules themselves are edited in Stat formulas and System modules. | - |
 | `games/ashenspire/ui/screens/armoury.json`, `games/ashenspire/ui/screens/combat.json`, `games/ashenspire/ui/screens/creation.json` (+40 more) | Internal: validated by ui-validate.mjs; the game does not read them | They describe components and screens but drive nothing; title.json has drifted from the real menu. | Owner decision: make the runtime read them (then a Views pane) or retire them. | L |
 | `engine/maps/components/boss.json`, `engine/maps/components/elite.json`, `engine/maps/components/event.json` (+5 more) | Internal: validated by maps-validate.mjs and exported by build-game | Node kind descriptions; the routes and encounter files drive play. | - | - |
-| `content/framework/assets.json`, `content/framework/entities.json`, `content/framework/mechanics.json` (+32 more) | Internal: engine contract, manifest or catalogue | - | - | - |
+| `content/framework/assets.json`, `content/framework/entities.json`, `content/framework/mechanics.json` (+41 more) | Internal: engine contract, manifest or catalogue | - | - | - |
 
 <!-- coverage:tables:end -->

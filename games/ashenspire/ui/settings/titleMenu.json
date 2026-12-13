@@ -1,0 +1,54 @@
+{
+    "title": "ASHEN SPIRE",
+    "subtitle": "A roguelike deckbuilder",
+    "accessibleName": "Ashen Spire main menu",
+    "focusOrder": [
+        ".slot-continue",
+        ".slot-quick",
+        ".slot-new",
+        "button"
+    ],
+    "entries": [
+        {
+            "action": "continue",
+            "labelId": "common.continue",
+            "className": "slot-continue",
+            "shown": true,
+            "needsSave": true
+        },
+        {
+            "action": "new",
+            "label": "New Game",
+            "id": "new-game",
+            "className": "slot-new",
+            "shown": true,
+            "needsSave": false
+        },
+        {
+            "action": "load",
+            "label": "Load Game",
+            "id": "load-game",
+            "shown": true,
+            "needsSave": true
+        },
+        {
+            "action": "settings",
+            "label": "Settings",
+            "id": "settings",
+            "shown": true,
+            "needsSave": false
+        },
+        {
+            "action": "quit",
+            "label": "Exit",
+            "id": "quit-game",
+            "shown": true,
+            "needsSave": false
+        }
+    ],
+    "icons": {
+        "history": "history",
+        "collection": "compendium",
+        "settings": "settings"
+    }
+}

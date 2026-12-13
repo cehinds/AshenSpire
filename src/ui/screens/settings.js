@@ -1,3 +1,4 @@
+import groups from '../../../games/ashenspire/ui/settings/groups.json' with { type: 'json' };
 import { combatPacingChanges } from '../../model/autoCombatPolicy.js';
 import { MarkSelected, RovingList } from '../selection.js';
 import { settingsRowAvailable, activeSettingsProfile } from '../models/SettingsCapabilitiesModel.js';
@@ -187,101 +188,17 @@ bindSettingsRowHooks({ musicEnabledCondition, artQualityHtml, appliedHtml, tapCo
 export { resolveGraceRefill };
 
 
-// ---- categories: a heading is DERIVED from what is under it (#78) ----------
-//
-// This used to be a hand-written list of six names, and `renderSettings` looked
-// up `SETTINGS_ROWS.filter(r => r.cat === cat)`. A name in that list with no rows and no
-// section rendered a LONE HEADING — the author did the data-driven thing and got
-// a promise with nothing behind it, in silence.
-//
-// So the list is no longer authored. A category EXISTS because something is
-// filed under it: a `cat:` on a row, or a section below. What stays authored is
-// the ORDER, which is a design decision and not derivable — and a name in the
-// order that nothing files under is a defect that fails by name at boot
-// (assertSurfaces, src/ui/surfaces.js), not a heading over nothing.
-//
-// Adding a settings row under a brand-new category needs NO edit here: the
-// heading appears, after the ordered ones, in the order its first row appears.
-//
-// SECTIONS are categories whose contents are code rather than rows.
-// Profile is a title-screen route; Settings no longer duplicates that drawer.
-// About carries the AI-use acknowledgement, rendered from its one home in
-// src/content/aiDisclosure.js — the same text the store page shows (#69).
-//
-// `tip` IS THE ONE THING A SECTION HAS TO WRITE, and it is the honest edge of
-// clause 7 on this screen. A category made of rows derives its tooltip from the
-// rows filed under it — the author writes nothing. A section has no rows to
-// read, so its one sentence is authored here, where its code already is. That
-// is Law 0 clause 2 exactly: a section is a WORD, not a row, and a word costs
-// an edit. Say it out loud rather than pretend the whole screen is free.
-const SECTIONS = {
-  Changelog: { mount: 'set-changelog-mount', needs: null,
-    tip: 'Newest player-visible changes first.' },
-  About: { mount: 'set-about-mount', needs: null,
-    tip: 'Version, credits, and how AI was used to make this game.' },
-};
-
-const ADVANCED_GROUPS = Object.freeze([
-  // ---- ONE HOME PER SETTING (owner, 2026-09-23) ----------------------------
-  //
-  // "a lot of the advanced settings have settings duplicated in multiple
-  // sections making it hard to tell which does what." Sixteen tabs became
-  // thirteen, read top to bottom as: the run's content (opening, character,
-  // combat, hand, defence, rewards, equipment, world), then how it is drawn
-  // (interface, battlefield, layout), then files and diagnostics.
-  //
-  //   Rules      gone — its skills, talents and XP went to Progression, its
-  //              relic values to Equipment, rest / co-op / gauntlet / endless
-  //              to World, costs and deck limits to Combat.
-  //   Gameplay   gone — each preference joined the subject it changes.
-  //   Tuning     gone — the swap-cost rule sits with the swap-cost numbers.
-  //   Card size  folded into Layout with the wireframe and window sizes: every
-  //              "how big is it drawn" control in one tab.
-  //   Debug      folded into Import, export & debug.
-  //
-  // Where two rows still touch one quantity (the tier dial and each stat's
-  // own tier; the legacy poise meter and the ratings breaks; the fallback hand
-  // size and the hand rules) they now share a topic and the row note names
-  // the winner. Rows that moved nothing are retired: off the screen, still
-  // importable.
-  //
-  // A retired tab id resolves through `activeAdvancedGroup`, so a profile that
-  // last had "Rules" open lands on the first tab rather than a blank panel.
-  { id: 'Opening', label: t('settings.group.Opening'), tip: UiFullText('settings.group.Opening') },
-  // Progression, Rewards, Equipment and World went with their rows (owner, 2026-11-20):
-  // Core 2 drew none of them, and their values are authored content now.
-  { id: 'Deck', label: t('settings.group.Deck'), tip: UiFullText('settings.group.Deck') },
-  // The four Range rules moved here from General › Combat (owner, 2026-11-20): they change the
-  // next run's rules, not how a fight looks.
-  { id: 'Range', label: t('settings.group.Range'), tip: UiFullText('settings.group.Range') },
-  // The four map rows, split from Interface (owner, 2026-11-20).
-  { id: 'Map', label: t('settings.group.Map'), tip: UiFullText('settings.group.Map') },
-  { id: 'Interface', label: t('settings.group.Interface'), tip: UiFullText('settings.group.Interface') },
-  { id: 'Text', label: t('settings.group.Text'), tip: UiFullText('settings.group.Text') },
-  { id: 'Export', label: t('settings.group.Export'), tip: UiFullText('settings.group.Export') },
-  // Author and QA dials (owner, 2026-11-20): the wireframe choices, card sizes and their export,
-  // the settings window and the creation shortcut. Dev and test builds only.
-  { id: 'Developer', label: t('settings.group.Developer'), tip: UiFullText('settings.group.Developer') },
-  { id: 'Sync', label: t('settings.group.Sync'), tip: UiFullText('settings.group.Sync') },
-  { id: 'Changelog', label: t('settings.group.Changelog'), tip: UiFullText('settings.group.Changelog') },
-  { id: 'About', label: t('settings.group.About'), tip: UiFullText('settings.group.About') },
-]);
-
-// ---- DEBUG-ONLY SECTIONS (owner, 2026-09-24) --------------------------------
-// "most of the advanced features probably should be locked behind a debug flag
-// that should only appear in dev and test builds. main should not have them."
-// A release build keeps the player-facing parts of Advanced — how the map, HUD,
-// cards and lore text look and confirm — plus Changelog and About. Every
-// tuning, rules, layout, import/export, diagnostics and sync section is shown
-// only where `pageDebug()` is true (src/ui/buildChannel.js says where that is).
-// Stored values are untouched either way: hiding a section changes what is
-// drawn, never what a profile holds.
-// Deck (SPEC §14.1) is a player choice, not tuning: Play in deck order is its
-// one row (the editor's limits are authored in content/deckRules.js). Range is dev and
-// test only (owner, 2026-11-20): release players lose the four rows; the values stay.
-export const RELEASE_ADVANCED_GROUP_IDS = Object.freeze(['Deck', 'Map', 'Interface', 'Text', 'Changelog', 'About']);
-/** Groups with their own mounted panel instead of rows. */
-const MOUNTED_ADVANCED_GROUPS = Object.freeze({ Changelog: 'set-changelog-mount', About: 'set-about-mount', Sync: 'set-sync-mount' });
+const SECTIONS = groups.sections;
+const visibleGroups = groups.advanced.filter(group => group.shown);
+const ADVANCED_GROUPS = Object.freeze(visibleGroups.map(group => ({
+    id: group.id,
+    label: t(group.labelId),
+    tip: UiFullText(group.labelId),
+})));
+export const RELEASE_ADVANCED_GROUP_IDS = Object.freeze(
+    visibleGroups.filter(group => group.release).map(group => group.id),
+);
+const MOUNTED_ADVANCED_GROUPS = Object.freeze(groups.mounts);
 
 /**
  * switchHtml({ label, on, key, attrs }) → a boolean setting as a real checkbox with role="switch" (owner,
@@ -586,20 +503,11 @@ export function storedAdvancedTopic(settings, groupId) {
   return settings?.[`settingsAdvancedSubgroup.${groupId}`];
 }
 
-export const CATEGORY_ORDER = ['General', 'Accessibility', 'Advanced'];
-
-// The groups the General tab's first picker offers, in the order it offers
-// them. ONE HOME: the tab's row filter, the picker, the stored-value migration
-// and Reset-this-group all read this list, and a fifth group is one entry here
-// plus a branch in `generalGroups`. They were four separate `['Display',
-// 'Audio']` literals before Combat existed, which is four places for a fifth
-// group to be forgotten in.
-// Custom sections declare their stored keys for group reset and Reset all.
-// Their controls own validation and persistence rather than ordinary row widgets.
-export const CUSTOM_GENERAL_GROUPS = Object.freeze({
-  'Game rules': Object.freeze(['newGameProfile', 'importedGameProfile']),
-});
-export const GENERAL_GROUPS = ['Display', 'Combat', 'Audio', ...Object.keys(CUSTOM_GENERAL_GROUPS)];
+export const CATEGORY_ORDER = groups.categories;
+export const CUSTOM_GENERAL_GROUPS = Object.freeze(Object.fromEntries(
+    Object.entries(groups.custom).map(([key, names]) => [key, Object.freeze(names)]),
+));
+export const GENERAL_GROUPS = [...groups.general, ...Object.keys(CUSTOM_GENERAL_GROUPS)];
 
 /** The General group a stored value names, or the first one. Never undefined:
  *  a bag written by an older build can hold a group this one dropped. */
@@ -610,7 +518,9 @@ export function generalGroup(settings) {
 
 // W1a names the first category Display, as its id already is. (It read "Game"
 // from f17d9a2e; restoring that is one entry here.)
-const CATEGORY_LABELS = { 'Game rules': t('gameProfile.settings.title') };
+const CATEGORY_LABELS = Object.fromEntries(
+    Object.entries(groups.categoryLabels).map(([category, key]) => [category, t(key)]),
+);
 
 function categoryLabel(cat) {
   return CATEGORY_LABELS[cat] || cat;
@@ -1738,21 +1648,12 @@ function shownCategories(saves) {
 // where it sits instead of matching a pattern by luck. "Effects & pacing" used
 // to catch the Combat rows too; those are `cat: 'Combat'` now, and Title screen
 // is named for the one thing it holds.
-const SETTINGS_TOPIC_LABELS = Object.freeze({
-  interface: () => 'Interface',
-  titleScreen: () => 'Title screen',
-  map: () => t('settings.group.Map'),
-  hud: () => 'HUD',
-  autoCombat: () => t('settings.topic.autoCombat'),
-  animation: () => 'Animation & effects',
-  combatLog: () => t('combat.log.title'),
-  armaments: () => 'Armaments',
-  audio: () => 'Audio',
-  tooltips: () => 'Tooltips',
-  touchGestures: () => 'Touch gestures',
-  readability: () => 'Readability',
-  motionColour: () => 'Motion & colour',
-});
+const SETTINGS_TOPIC_LABELS = Object.freeze(Object.fromEntries(
+    Object.entries(groups.topics).map(([name, topic]) => [
+        name,
+        () => topic.labelId ? t(topic.labelId) : topic.label,
+    ]),
+));
 
 /** SettingsTopicIds() → every topic id a row may name (tests hold each row to it). */
 export function SettingsTopicIds() {

@@ -370,7 +370,10 @@ export function fitIllustratedCards(cards,afterDrop=false) {
       ||row.text.scrollWidth>row.text.clientWidth+1);
   }
   for(const row of rules){
-    for(const [name,value] of Object.entries(RulesBoundStyle(row.textBox)))setStyle(row.text,name,value);
+    const bounds=RulesBoundStyle(row.textBox);
+    // A last-resort line clamp needs its own clipping even when the normal box allows overflow.
+    const style=row.clipped?{...bounds,overflow:row.text.style.overflow}:bounds;
+    for(const [name,value] of Object.entries(style))setStyle(row.text,name,value);
     setStyle(row.layer,'justifyContent',row.overflow?'flex-start':'');
     setData(row.text,'rulesComplete',String(!row.overflow));
     setData(row.face,'rulesOverflow',String(row.overflow));

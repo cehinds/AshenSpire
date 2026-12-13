@@ -1,5 +1,6 @@
 import { wireLayeredEnvironment } from './layeredEnvironment.js';
 import { CombatBackdropInputs, BackdropGridLines, HeldBackdropGrid, BackdropScreenKey } from '../models/CombatBackdropFitModel.js';
+import { battlefield } from '../../config/battleTuning.js';
 import { uiConfig } from '../../config/generated/ui.js';
 import { logicalViewport, CanvasBox, viewViewportBox, matchViewMedia } from '../viewViewport.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
@@ -642,11 +643,11 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
   }
   let inspectTick = 0;
   // Pose animations (attacks, hurt, stance) settle well inside this window.
-  const TRACK_WINDOW_MS = 900;
+  const TRACK_WINDOW_MS = battlefield.tracking.windowMs;
   let trackUntil = 0;
   // A class change can start a pose whose first frames read the same as rest (an eased lunge at 0%), so the
   // early stop waits this long after the latest change before two unmoved frames may end the window.
-  const TRACK_SETTLE_MS = 120;
+  const TRACK_SETTLE_MS = battlefield.tracking.settleMs;
   let trackChangedAt = 0;
   const extendTracking = () => { trackChangedAt = performance.now(); trackUntil = trackChangedAt + TRACK_WINDOW_MS; trackFresh = true; if (!trackingRequest) trackStable = 0; };
   // Tracking only has work while a body actually moves. Each frame compares every figure's painted body with the
@@ -700,7 +701,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     // Follow pose/stance motion only for a bounded window after it changes.
     // Tracking idle breathing every frame forced a full layout read per frame
     // and made combat unplayable on phones; the bob's few pixels are tolerated.
-    trackingRequest = open && (trackStable < 2 || performance.now() - trackChangedAt < TRACK_SETTLE_MS) ? requestAnimationFrame(trackPlayerHud) : 0;
+    trackingRequest = open && (trackStable < battlefield.tracking.stableFrames || performance.now() - trackChangedAt < TRACK_SETTLE_MS) ? requestAnimationFrame(trackPlayerHud) : 0;
   }
   // The battlefield is laid out once when combat mounts and stays fixed (owner, 2026-11-06: "just let everything
   // be static/fixed. No more dynamic adjusting"). Another pass runs only for a frame it has not placed yet, a

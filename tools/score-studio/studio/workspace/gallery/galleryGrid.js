@@ -33,7 +33,7 @@ import {
     RememberTiles,
 } from './galleryTilesKeep.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
-import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
+import { InspectedRecord, PendingSelection } from '../inspector/inspectorState.js';
 import {
     CharacterGalleryFilterBar,
     MatchesCharacterGalleryFilter,
@@ -59,6 +59,23 @@ const settings = {
 };
 const previousIds = new Map();
 let pass = null;
+let preview;
+
+// A direct object link can fall outside the current search or class filter.
+// Preserve the filter and resolve the exception against fresh rows on every redraw.
+export function PreviewFilteredEntry(entry)
+{
+    const previous = preview;
+    preview = entry && (!settings.isShown(entry.kind) || !settings.filterRows([entry], entry.kind).length
+        || (entry.kind === kinds.character && !MatchesCharacterGalleryFilter(entry)))
+        ? { kind: entry.kind, id: entry.id }
+        : null;
+    if (entry && (previous || preview))
+    {
+        RedrawGallery();
+    }
+    return Boolean(preview);
+}
 let flash = {
     kind: null,
     id: null,
@@ -89,13 +106,17 @@ function sharedEntries()
     return pass;
 }
 
-function currentIdOf(kind)
+function currentIdOf(kind, pending = PendingSelection())
 {
+    if (pending)
+    {
+        return pending.kind === kind ? pending.id : null;
+    }
     if (kind === kinds.card)
     {
         return state.selectedCardId;
     }
-    if (kind === kinds.character && ShowsRecord() && InspectedRecord()?.kind === kinds.character)
+    if (InspectedRecord()?.kind === kind)
     {
         return InspectedRecord().id;
     }
@@ -106,13 +127,14 @@ function currentIdOf(kind)
 
 function tileView(mode, columns)
 {
+    const pending = PendingSelection();
     return {
         display: ViewOf(mode),
         columns,
         query: settings.queryOf(),
         flashId: flash.id,
         isChecked: entry => SelectionOf(entry.kind).isSelected(entry.id),
-        isCurrent: entry => currentIdOf(entry.kind) === entry.id,
+        isCurrent: entry => currentIdOf(entry.kind, pending) === entry.id,
     };
 }
 
@@ -189,9 +211,18 @@ export function FillTiles(tiles, kindList, head)
 {
     const isCharacters = kindList.length === 1 && kindList[0] === kinds.character;
     const rawRows = rowsOf(kindList);
-    const rows = isCharacters
+    let rows = isCharacters
         ? rawRows.filter(MatchesCharacterGalleryFilter)
         : rawRows;
+    if (preview && kindList.includes(preview.kind))
+    {
+        const match = row => row.kind === preview.kind && row.id === preview.id;
+        const extra = sharedEntries().find(match);
+        if (extra && !rows.some(match))
+        {
+            rows = [extra, ...rows];
+        }
+    }
     const mode = settings.displayOf(kindList[0]);
     const columns = ListColumnsFor(kindList);
     const view = tileView(mode, columns);
@@ -238,7 +269,7 @@ export function FillSectionHost(host, kind)
     {
         return;
     }
-    if (!settings.isShown(kind))
+    if (!settings.isShown(kind) && preview?.kind !== kind)
     {
         if (host.matches?.(selectors.sectionNode))
         {
@@ -273,7 +304,7 @@ function newIdOfKind(kind, entries)
         : null;
 }
 
-function revealNew(kind, id)
+export function RevealGalleryEntry(kind, id)
 {
     const query = selectors.tileByKey.replace(gallery.selectorTokens.key, CSS.escape(id));
     const tile = [...document.querySelectorAll(query)]
@@ -312,7 +343,7 @@ export function RedrawGallery()
     sectionHosts().forEach(({ host, kind }) => FillSectionHost(host, kind));
     if (flash.id)
     {
-        revealNew(flash.kind, flash.id);
+        RevealGalleryEntry(flash.kind, flash.id);
     }
 }
 

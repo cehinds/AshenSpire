@@ -1,0 +1,234 @@
+{
+    "categories": [
+        "General",
+        "Accessibility",
+        "Advanced"
+    ],
+    "general": [
+        "Display",
+        "Combat",
+        "Audio"
+    ],
+    "custom": {
+        "Game rules": [
+            "newGameProfile",
+            "importedGameProfile"
+        ]
+    },
+    "categoryLabels": {
+        "Game rules": "gameProfile.settings.title"
+    },
+    "topics": {
+        "interface": {
+            "label": "Interface"
+        },
+        "titleScreen": {
+            "label": "Title screen"
+        },
+        "map": {
+            "labelId": "settings.group.Map"
+        },
+        "hud": {
+            "label": "HUD"
+        },
+        "autoCombat": {
+            "labelId": "settings.topic.autoCombat"
+        },
+        "animation": {
+            "label": "Animation & effects"
+        },
+        "combatLog": {
+            "labelId": "combat.log.title"
+        },
+        "armaments": {
+            "label": "Armaments"
+        },
+        "audio": {
+            "label": "Audio"
+        },
+        "tooltips": {
+            "label": "Tooltips"
+        },
+        "touchGestures": {
+            "label": "Touch gestures"
+        },
+        "readability": {
+            "label": "Readability"
+        },
+        "motionColour": {
+            "label": "Motion & colour"
+        }
+    },
+    "advanced": [
+        {
+            "id": "Opening",
+            "labelId": "settings.group.Opening",
+            "release": false,
+            "shown": true
+        },
+        {
+            "id": "Deck",
+            "labelId": "settings.group.Deck",
+            "release": true,
+            "shown": true
+        },
+        {
+            "id": "Range",
+            "labelId": "settings.group.Range",
+            "release": false,
+            "shown": true
+        },
+        {
+            "id": "Map",
+            "labelId": "settings.group.Map",
+            "release": true,
+            "shown": true
+        },
+        {
+            "id": "Interface",
+            "labelId": "settings.group.Interface",
+            "release": true,
+            "shown": true
+        },
+        {
+            "id": "Text",
+            "labelId": "settings.group.Text",
+            "release": true,
+            "shown": true
+        },
+        {
+            "id": "Export",
+            "labelId": "settings.group.Export",
+            "release": false,
+            "shown": true
+        },
+        {
+            "id": "Developer",
+            "labelId": "settings.group.Developer",
+            "release": false,
+            "shown": true
+        },
+        {
+            "id": "Sync",
+            "labelId": "settings.group.Sync",
+            "release": false,
+            "shown": true
+        },
+        {
+            "id": "Changelog",
+            "labelId": "settings.group.Changelog",
+            "release": true,
+            "shown": true
+        },
+        {
+            "id": "About",
+            "labelId": "settings.group.About",
+            "release": true,
+            "shown": true
+        }
+    ],
+    "sections": {
+        "Changelog": {
+            "mount": "set-changelog-mount",
+            "needs": null,
+            "tip": "Newest player-visible changes first."
+        },
+        "About": {
+            "mount": "set-about-mount",
+            "needs": null,
+            "tip": "Version, credits, and how AI was used to make this game."
+        }
+    },
+    "mounts": {
+        "Changelog": "set-changelog-mount",
+        "About": "set-about-mount",
+        "Sync": "set-sync-mount"
+    },
+    "filing": {
+        "defaultSection": "Interface",
+        "sections": {
+            "gameConfig.presentation.settingsWidthPercent": "Developer",
+            "gameConfig.presentation.settingsHeightPercent": "Developer",
+            "uprightGate": "Developer"
+        },
+        "windowed": {
+            "Text": "text",
+            "Interface": "interface",
+            "Export": "export"
+        },
+        "category": "Advanced",
+        "cardSizeModal": "cardSize",
+        "modalTopics": {
+            "Developer": "Layout"
+        },
+        "topicOrder": {
+            "Developer": [
+                "Layout",
+                "QA shortcuts"
+            ]
+        },
+        "direct": [
+            {
+                "property": "wireframeTopic"
+            },
+            {
+                "property": "cardSizeTopic",
+                "label": "Card size"
+            },
+            {
+                "property": "debugTopic",
+                "label": "Diagnostics"
+            },
+            {
+                "property": "textTopic"
+            },
+            {
+                "property": "prologueTopic"
+            }
+        ],
+        "rules": [
+            {
+                "section": "Developer",
+                "keys": [
+                    "creationAutoAdvance"
+                ],
+                "topic": "QA shortcuts"
+            },
+            {
+                "section": "Developer",
+                "topic": "Layout"
+            },
+            {
+                "section": "Map",
+                "topic": "Map"
+            },
+            {
+                "section": "Export",
+                "topic": "Configuration file"
+            },
+            {
+                "section": "Interface",
+                "contains": [
+                    "map",
+                    "walked",
+                    "FlasksOutsideCombat"
+                ],
+                "topic": "Map & HUD"
+            },
+            {
+                "section": "Interface",
+                "contains": [
+                    "holdConfirm",
+                    "rewardCollect",
+                    "controlHints"
+                ],
+                "topic": "Controls"
+            },
+            {
+                "section": "Interface",
+                "topic": "Appearance"
+            }
+        ],
+        "defaultTopic": "General"
+    }
+}

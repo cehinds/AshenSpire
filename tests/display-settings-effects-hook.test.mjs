@@ -49,7 +49,7 @@ test('applying settings sets data-effects for both Effects states and no data-pe
     }
     // The first paint precedes the pack index. Arrival must replace the source
     // URL without waiting for a second settings change.
-    const { ActiveWorld } = await import('../src/ui/uiContent.js');
+    const { ActiveWorld } = await import('../src/ui/worldView.js');
     const { setBuiltInSource } = await import('../src/ui/assetmap.js');
     const { builtInArtArrived } = await import('../src/ui/highResArt.js');
     const scenes = Object.entries(ActiveWorld?.scenes ?? {});

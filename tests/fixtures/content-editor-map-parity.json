@@ -1,5 +1,5 @@
 {
-  "$note": "Sample values for every map field in contentEditor.json, by value type, and the tree each drew before the map options skipKeys, groupType and noteKey existed.",
+  "$note": "Sample values and rendered controls for map fields without skipKeys, groupType or noteKey. Numeric inputs use text for expressions and toggle captions use spans.",
   "valuesByType": {
     "text": {
       "first": "One line",
@@ -60,7 +60,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -85,7 +85,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -118,7 +118,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -143,7 +143,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -176,7 +176,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -201,7 +201,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -234,7 +234,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -259,7 +259,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -948,7 +948,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -984,7 +984,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -1028,7 +1028,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -1064,7 +1064,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -1107,7 +1107,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "4",
               "children": []
@@ -1142,7 +1142,7 @@
               "tag": "input",
               "attributes": {
                 "class": "ce-control",
-                "type": "number"
+                "type": "text"
               },
               "value": "0.5",
               "children": []
@@ -1736,7 +1736,7 @@
               "children": []
             },
             {
-              "tag": "label",
+              "tag": "span",
               "attributes": {
                 "class": "studio-toggle ce-bool-toggle"
               },
@@ -1768,7 +1768,7 @@
               "children": []
             },
             {
-              "tag": "label",
+              "tag": "span",
               "attributes": {
                 "class": "studio-toggle ce-bool-toggle"
               },
@@ -1786,9 +1786,188 @@
           ]
         }
       ]
+    },
+    ".sections.cardWording.fields.reminder.show.byCardType": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "kept on",
+              "children": []
+            },
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "studio-toggle ce-bool-toggle"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "type": "checkbox"
+                  },
+                  "checked": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "switched off",
+              "children": []
+            },
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "studio-toggle ce-bool-toggle"
+              },
+              "children": [
+                {
+                  "tag": "input",
+                  "attributes": {
+                    "type": "checkbox"
+                  },
+                  "checked": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".sections.cardWording.fields.reminder.texts": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "first",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "text"
+              },
+              "value": "One line",
+              "children": []
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control ce-key",
+                "type": "text",
+                "list": ""
+              },
+              "value": "second",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "text"
+              },
+              "value": "card:ember-strike",
+              "children": []
+            },
+            {
+              "tag": "button",
+              "attributes": {
+                "class": "s-btn s-btn-sm ce-remove",
+                "type": "button"
+              },
+              "text": "×",
+              "children": []
+            }
+          ]
+        }
+      ]
     }
   },
-  "newerOptions": ["skipKeys", "groupType", "noteKey", "keysFrom"],
+  "newerOptions": [
+    "skipKeys",
+    "groupType",
+    "noteKey",
+    "keysFrom"
+  ],
   "titles": {
     "headAdd": "a map list hands its Add to the field head"
   },

@@ -1,0 +1,30 @@
+{
+    "label": "Run menu",
+    "panelLabel": "Menu panel",
+    "panels": {
+        "settings": "settings",
+        "controls": "controls"
+    },
+    "footer": {
+        "label": "Run actions",
+        "note": "Progress saves to the active slot.",
+        "size": "medium",
+        "actions": [
+            {
+                "control": "saveGameControl",
+                "label": "Save Game",
+                "shown": true,
+                "primary": true
+            },
+            {
+                "control": "saveQuitControl",
+                "label": "Save and Quit",
+                "shown": true,
+                "primary": false
+            }
+        ]
+    },
+    "saved": "Saved",
+    "savedSlot": "Saved · Slot ",
+    "savedMs": 1500
+}

@@ -1,0 +1,42 @@
+[
+    {
+        "id": "projectSystems",
+        "version": 1,
+        "label": "Project systems",
+        "description": "Configure Studio defaults, providers and history.",
+        "command": "projectSystems",
+        "fields": [],
+        "requires": [],
+        "conflicts": []
+    },
+    {
+        "id": "cardTuning",
+        "version": 1,
+        "label": "Card tuning",
+        "description": "Preview resource adjustments and signed score changes on the inspected card.",
+        "command": "cardTuning",
+        "fields": [],
+        "requires": [],
+        "conflicts": []
+    },
+    {
+        "id": "ruleLab",
+        "version": 1,
+        "label": "Rule Lab",
+        "description": "Edit triggers and replay events in the combat sandbox.",
+        "command": "ruleLab",
+        "fields": [],
+        "requires": [],
+        "conflicts": []
+    },
+    {
+        "id": "worldStyles",
+        "version": 1,
+        "label": "World styles",
+        "description": "Choose a presentation profile and preview saved scenes.",
+        "command": "worldStyles",
+        "fields": [],
+        "requires": [],
+        "conflicts": []
+    }
+]

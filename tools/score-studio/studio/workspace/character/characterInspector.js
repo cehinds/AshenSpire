@@ -2,6 +2,7 @@
 // for both Player characters and Enemies, preserving scroll position across live edits.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ArrangeCharacterGroups } from '../inspector/propertyLayout.js';
 import { DomTag } from '../../kit/dom.js';
 import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
 import { studioRegistries } from '../../studioCore.js';
@@ -242,7 +243,7 @@ export function DrawCharacterInspector(body)
     {
         scrollByCharacter.set(character.id, body.scrollTop);
     }
-    const sectionDefs = buildSectionDefs(character);
+    const sectionDefs = ArrangeCharacterGroups(buildSectionDefs(character));
     let activeTab = activeTabByCharacter.get(character.id) || ALL_TAB;
     if (activeTab !== ALL_TAB && !sectionDefs.some((item) => item.id === activeTab))
     {

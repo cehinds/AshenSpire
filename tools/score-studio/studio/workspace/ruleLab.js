@@ -1,121 +1,54 @@
 import { CustomModal, Modal } from './kit/modal.js';
-import { DomEvent, DomTag } from '../kit/dom.js';
+import { DomAttr, DomEvent, DomTag } from '../kit/dom.js';
 import { El } from './kit/el.js';
 import { MutateSelectedCard, SelectedCardDef } from '../cardEdit.js';
 import { TagChoices } from './inspector/triggerTagChoices.js';
 import { TriggerRowNodes } from './inspector/triggersEditor.js';
 import { TriggerEventChoices } from './inspector/triggersModel.js';
 import { TriggerTemplateChoices, AddTriggerTemplateTo } from './inspector/triggersEdits.js';
-import { Opponents, RuleProblems, RunRules } from './ruleSimulation.js';
-import { Button, CanDiscard, Feedback, Field, Group, Input, Report, Select } from './authorControls.js';
+import { RuleProblems } from './ruleSimulation.js';
+import { DraftDocument } from './systems/document.js';
+import { RuleGraph } from './ruleGraph.js';
+import { RuleBench } from './ruleTrace.js';
+import lab from './ruleLab.json' with { type: 'json' };
+import {
+    Button,
+    CanDiscard,
+    Feedback,
+    Field,
+    Group,
+    Report,
+    Select,
+} from './authorControls.js';
 import config from './authoring.json' with { type: 'json' };
 
-const { classes, words, scenario } = config;
+const { classes, words } = config;
 const codeOf = card => JSON.stringify(card.triggers ?? [], null, config.indent);
-
-function number(value, max)
-{
-    const field = Input(value, config.types.number);
-    field.min = scenario.min;
-    field.max = max;
-    return field;
-}
-
-function trace(view, result)
-{
-    const lines = scenario.trace.map(({ key, label }) =>
-        words[label] + config.space + result.before[key] + config.arrow + result.after[key]);
-    const count = result.fires.length
-        ? words.fired + config.space + result.fires.join(config.separator)
-        : words.noSource;
-    lines.unshift(count);
-    lines.push(result.events.join(config.arrow));
-    if (result.waiting)
-    {
-        lines.push(words.waiting);
-    }
-    Report(view.output, lines.join(config.line));
-}
-
-function simulation(view)
-{
-    const opponents = Opponents();
-    const enemy = Select(opponents, opponents[0]?.value);
-    const hp = number(scenario.hero.hp, scenario.hero.maxHp);
-    const times = number(scenario.repeats, scenario.maxRepeats);
-    const amount = number(scenario.eventAmount, scenario.maxAmount);
-    amount.min = scenario.minAmount;
-    amount.required = true;
-    const run = () =>
-    {
-        if (!hp.reportValidity() || !times.reportValidity() || !amount.reportValidity())
-        {
-            return;
-        }
-        try
-        {
-            trace(view, RunRules(view.card, {
-                event: view.event.value,
-                enemy: enemy.value,
-                hp: hp.valueAsNumber,
-                times: times.valueAsNumber,
-                amount: amount.valueAsNumber,
-            }));
-        }
-        catch (error)
-        {
-            Report(view.output, error.message, true);
-        }
-    };
-    hp.required = times.required = true;
-    view.run = Button(words.test, run, classes.primary);
-    const side = El(DomTag.Div, classes.side);
-    side.append(
-        El(DomTag.Strong, '', words.scenario),
-        Field(words.event, view.event),
-        Field(words.enemy, enemy),
-        Field(words.amount, amount),
-        Group(Field(words.hp, hp), Field(words.times, times)),
-        view.run,
-        view.output,
-        El(DomTag.Paragraph, classes.hint, words.context),
-    );
-    side.addEventListener(DomEvent.Input, () => validate(view));
-    return side;
-}
 
 function revision(view, change)
 {
-    const next = structuredClone(view.card);
+    const next = view.document.read();
     change(next);
     if (codeOf(next) !== codeOf(view.card))
     {
-        view.past.push(view.card);
-        view.future.length = 0;
-        view.card = next;
+        view.document.replace(next);
     }
     refresh(view);
-}
-
-function history(view, source, destination)
-{
-    if (source.length)
-    {
-        destination.push(view.card);
-        view.card = source.pop();
-        refresh(view);
-    }
 }
 
 function validate(view)
 {
     const pending = view.code.value !== codeOf(view.card);
     let issues = [];
+    view.parsed = null;
     try
     {
         const rules = JSON.parse(view.code.value);
         issues = RuleProblems(rules);
-        view.parsed = rules;
+        if (!issues.length)
+        {
+            view.parsed = rules;
+        }
     }
     catch (error)
     {
@@ -123,57 +56,123 @@ function validate(view)
     }
     const invalid = Boolean(issues.length);
     const locked = invalid || pending;
-    view.blocks.inert = pending;
     view.insert.disabled = pending;
-    view.undo.disabled = pending || !view.past.length;
-    view.redo.disabled = pending || !view.future.length;
+    view.undo.disabled = pending || !view.document.canUndo;
+    view.redo.disabled = pending || !view.document.canRedo;
     view.sync.disabled = invalid || !pending;
+    view.format.disabled = invalid;
+    view.guided.disabled = pending;
+    view.graph.disabled = pending;
+    view.pending = pending;
     view.run.disabled = locked || !view.card.triggers?.length;
-    view.confirm.disabled = locked || view.code.value === view.original;
+    view.confirm.disabled = locked || codeOf(view.card) === view.original;
     const message = pending ? words.pending : words.valid;
     Report(view.status, issues.join(config.line) || message, invalid);
     const ready = view.card.triggers?.length ? words.testReady : words.noRules;
+    view.trace.replaceChildren();
     Report(view.output, locked ? words.invalid : ready);
+}
+
+function updateEvent(view, previous)
+{
+    const latest = view.card.triggers?.at(-1)?.on;
+    if (!latest || latest === previous)
+    {
+        return;
+    }
+    view.event.value = latest;
+    if (!view.event.value)
+    {
+        view.event.append(...Select([{ label: latest, value: latest }]).children);
+        view.event.value = latest;
+    }
 }
 
 function refresh(view)
 {
-    const card = view.card;
-    const rows = TriggerRowNodes({
-        record: card,
-        edit: change => revision(view, change),
-        announce: () => {},
-        tagChoices: TagChoices,
-        isolated: true,
-    });
-    view.blocks.replaceChildren(...rows);
-    view.code.value = codeOf(card);
-    const last = card.triggers?.at(-1);
-    if (last)
-    {
-        view.event.value = last.on;
-        if (!view.event.value)
-        {
-            view.event.append(...Select([{ label: last.on, value: last.on }]).children);
-            view.event.value = last.on;
-        }
-    }
+    const previous = view.card?.triggers?.at(-1)?.on;
+    view.card = view.document.read();
+    view.code.value = codeOf(view.card);
+    updateEvent(view, previous);
+    switchView(view, view.mode);
     validate(view);
 }
 
-function source(view)
+function codePanel(view)
 {
-    const details = El(DomTag.Details, classes.group);
-    const sync = () => revision(view, card => { card.triggers = view.parsed; });
-    view.sync = Button(words.refresh, sync);
+    const panel = El(DomTag.Div, lab.classes.code);
+    view.sync = Button(words.refresh, () =>
+    {
+        if (view.parsed)
+        {
+            revision(view, card =>
+            {
+                card.triggers = view.parsed;
+            });
+        }
+    }, classes.primary);
+    view.format = Button(lab.words.format, () =>
+    {
+        view.code.value = JSON.stringify(view.parsed, null, config.indent);
+        validate(view);
+    });
     view.code.spellcheck = false;
     view.code.addEventListener(DomEvent.Input, () => validate(view));
-    details.append(
-        El(DomTag.Summary, '', words.code),
+    panel.append(
         Field(words.source, view.code),
-        Group(view.sync, Button(words.discard, () => refresh(view))),
+        Group(view.sync, view.format, Button(words.discard, () => refresh(view))),
+        El(DomTag.Div, classes.hint, lab.words.codeHelp),
     );
-    return details;
+    return panel;
+}
+
+function switchView(view, selected)
+{
+    view.mode = selected;
+    for (const mode of view.modes)
+    {
+        mode.setAttribute(DomAttr.ariaPressed, String(mode === selected));
+    }
+    const graph = selected === view.graph;
+    view.blocks.classList.toggle(lab.classes.graph, graph);
+    if (selected === view.source)
+    {
+        view.blocks.replaceChildren(view.panel);
+        return;
+    }
+    const edit = change => revision(view, change);
+    try
+    {
+        const rows = graph
+            ? RuleGraph(view.card, edit)
+            : TriggerRowNodes({
+                record: view.card,
+                edit,
+                announce: () => {},
+                tagChoices: TagChoices,
+                isolated: true,
+            });
+        view.blocks.replaceChildren(...rows);
+    }
+    catch (error)
+    {
+        // An unsupported extension node must remain editable and recoverable in source.
+        const hint = [lab.words.drawError, error.message].join(config.line);
+        view.blocks.replaceChildren(El(DomTag.Div, classes.error, hint));
+    }
+}
+
+function modes(view)
+{
+    view.guided = Button(lab.modes.guided, () => switchView(view, view.guided));
+    view.graph = Button(lab.modes.graph, () => switchView(view, view.graph));
+    view.source = Button(lab.modes.source, () => switchView(view, view.source));
+    view.mode = view.guided;
+    view.modes = [view.guided, view.graph, view.source];
+    const bar = Group(...view.modes);
+    bar.classList.add(lab.classes.modes);
+    bar.setAttribute(DomAttr.ariaLabel, lab.words.authoring);
+    return bar;
 }
 
 function toolbar(view)
@@ -181,34 +180,47 @@ function toolbar(view)
     const choices = Select(TriggerTemplateChoices());
     const add = () => revision(view, card => AddTriggerTemplateTo(card, choices.value));
     view.insert = Button(words.addTemplate, add, classes.primary);
-    view.undo = Button(words.undo, () => history(view, view.past, view.future));
-    view.redo = Button(words.redo, () => history(view, view.future, view.past));
+    view.undo = Button(words.undo, () =>
+    {
+        view.document.undo();
+        refresh(view);
+    });
+    view.redo = Button(words.redo, () =>
+    {
+        view.document.redo();
+        refresh(view);
+    });
     return Group(Field(words.template, choices), view.insert, view.undo, view.redo);
 }
 
-function fill(box, card)
+/**
+ * Attach an isolated editor to a Studio surface. Only the host can commit its draft.
+ * @param {HTMLElement} box Surface root.
+ * @param {object} card Selected card.
+ * @returns {object} Read, dismissal and focus hooks for the host.
+ */
+export function BuildRuleLab(box, card)
 {
     const view = {
         original: codeOf(card),
-        card: structuredClone(card),
-        past: [],
-        future: [],
+        document: new DraftDocument(card),
         event: Select(TriggerEventChoices()),
         status: Feedback(),
-        output: Feedback(),
         code: El(DomTag.TextArea, classes.code),
         blocks: El(DomTag.Div, classes.body),
     };
-    box.classList.add(classes.shell);
+    view.panel = codePanel(view);
+    box.classList.add(classes.shell, lab.classes.root);
     const body = El(DomTag.Div, classes.body);
     const split = El(DomTag.Div, classes.split);
-    body.append(toolbar(view), view.blocks, source(view), view.status);
-    split.append(body, simulation(view));
+    body.append(toolbar(view), modes(view), view.blocks, view.status);
+    split.append(body, RuleBench(view, validate));
     box.append(split);
     return {
         read: () => view.card,
         canClose: result => result !== null ||
-            CanDiscard(view, view.code.value !== view.original || codeOf(view.card) !== view.original),
+            CanDiscard(view, view.code.value !== view.original ||
+                codeOf(view.card) !== view.original),
         focus(confirm, cancel)
         {
             view.cancel = cancel;
@@ -231,7 +243,7 @@ export async function OpenRuleLab()
         title: words.lab + config.separator + card.name,
         text: words.intro,
         confirm: words.apply,
-        fill: box => fill(box, card),
+        fill: box => BuildRuleLab(box, card),
     });
     if (!draft)
     {

@@ -21,6 +21,7 @@ import { ReactionGrantsFieldRenderer } from './formKit/reactionGrantsField.js';
 import { PairGridRenderer } from './formKit/pairGrid.js';
 import { TriggersFieldRenderer } from './formKit/triggersField.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
+import { StructuredRenderer } from './formKit/structured.js';
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
 import { MapRenderer } from './mapRenderer.js';
@@ -42,6 +43,7 @@ const RENDERER_TYPES = {
     objects: ObjectsRenderer,
     map: MapRenderer,
     json: JsonRenderer,
+    structured: StructuredRenderer,
     featureValues: FeatureValuesRenderer,
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,

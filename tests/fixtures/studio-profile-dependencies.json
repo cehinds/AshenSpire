@@ -1,0 +1,5 @@
+[
+  "tools/project-overlay-config.mjs",
+  "tools/score-studio",
+  "tools/deploy-lists.json"
+]

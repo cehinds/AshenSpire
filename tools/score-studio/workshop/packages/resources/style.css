@@ -1,0 +1,67 @@
+.resource-lab, .resource-editor, .resource-group, .resource-trace, .resource-field {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    align-content: start;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.resource-lab {
+    width: min(100%, 720px);
+    margin-inline: auto;
+    padding: clamp(10px, 3%, 28px);
+    background: radial-gradient(ellipse at top, #193137, var(--surface) 65%);
+    border-radius: 14px;
+}
+.resource-top, .resource-tools {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+.resource-title, .resource-top .resource-heading, .resource-action strong:first-child {
+    flex: 1 1 70px;
+    min-width: 0;
+}
+.resource-top .resource-heading { font-size: 20px; }
+.resource-heading { margin-block: 4px; font-size: 15px; }
+.resource-value, .resource-score { color: #ffdc94; font-size: 17px; }
+.resource-meter { height: 7px; background: var(--base); border-radius: 8px; overflow: hidden; }
+.resource-running { height: 100%; background: linear-gradient(90deg, #41abac, #a2e9cc); }
+.resource-amount { width: 86px; accent-color: #8ed7c8; }
+.resource-group {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.resource-pair, .resource-triple {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+.resource-triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.resource-field { gap: 4px; font-size: var(--small); color: var(--hint); }
+.resource-editor :is(input,select) { width: 100%; padding-inline: 5px; }
+.resource-editor .resource-group { padding: 9px; gap: 7px; }
+.resource-meta, .resource-trace { font-size: var(--small); color: var(--hint); line-height: 1.55; }
+.resource-add, .resource-inspect, .resource-undo { color: var(--link); border-color: var(--line); }
+.resource-danger, .resource-error, .resource-spend { color: #ffb198; }
+.resource-error:empty { display: none; }
+.resource-action {
+    display: grid;
+    align-content: center;
+    text-align: left;
+    background: var(--lift);
+    border: 1px solid var(--line);
+    padding: 10px;
+    gap: 6px;
+    border-radius: 8px;
+    white-space: normal;
+}
+.resource-action:hover:enabled { border-color: #8ed7c8; }
+.resource-gain, .resource-formula, .resource-log { color: #8ed7c8; }
+.resource-formula, .resource-log { font-family: var(--mono); }
+.resource-log { border-left: 2px solid #8ed7c8; padding-left: 10px; }
+.resource-trace { max-height: 13rem; overflow: auto; }

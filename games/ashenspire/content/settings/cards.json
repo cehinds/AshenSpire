@@ -166,11 +166,24 @@
       "types.{cardType}.scoringKind": "The kind this Card Type is scored as.",
       "flagDefaults.countsAsStance": "Whether playing a card of a category changes the stance.",
       "flagDefaults.frame": "The card frame a category draws; blank uses the type's own look.",
-      "flagDefaults.sigil": "The mark a category wears when neither its face word nor its engine type names one. A category's own sigil is worn first; none prints the face word with no mark.",
       "flagDefaults.showsCornerMarks": "Whether a category's cards show the small marks down the right edge (stance, trait and tag marks).",
       "flagDefaults.showsCategoryRailMark": "Whether a category's cards draw the category's own mark at the top of the right edge. Off when the footer already shows it.",
       "flagDefaults.tint": "A colour token that tints a category's card frame; blank keeps the normal frame.",
-      "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target."
+      "flagDefaults.hidesFields": "The card form fields a category hides besides cost and target.",
+      "flagDefaults.playable": "Whether cards can be played when their type has no override.",
+      "types.{i}.flags.playable": "Whether cards of type {typeName} can be played.",
+      "flagDefaults.hasCost": "Whether cards have a cost when their type has no override.",
+      "types.{i}.flags.hasCost": "Whether cards of type {typeName} have a cost.",
+      "flagDefaults.hasTarget": "Whether cards take a target when their type has no override.",
+      "types.{i}.flags.hasTarget": "Whether cards of type {typeName} take a target.",
+      "flagDefaults.entersDeck": "Whether cards can enter the deck when their type has no override.",
+      "types.{i}.flags.entersDeck": "Whether cards of type {typeName} can enter the deck.",
+      "flagDefaults.entersHand": "Whether cards can enter the hand when their type has no override.",
+      "types.{i}.flags.entersHand": "Whether cards of type {typeName} can enter the hand.",
+      "flagDefaults.entersRewards": "Whether cards can appear in rewards when their type has no override.",
+      "types.{i}.flags.entersRewards": "Whether cards of type {typeName} can appear in rewards.",
+      "flagDefaults.entersShops": "Whether cards can appear in shops when their type has no override.",
+      "types.{i}.flags.entersShops": "Whether cards of type {typeName} can appear in shops."
     }
   },
   "balanceCardSigils": {

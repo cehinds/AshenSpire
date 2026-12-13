@@ -343,13 +343,19 @@ function sourceOf(spec, def, deps)
         : basics.ownSource;
 }
 
+/** The configured field name, regardless of whether the current card supports it. */
+export function CardFieldLabel(id)
+{
+    return textOf(`${id}.label`);
+}
+
 function rowOf(spec, def, deps)
 {
     const own = FieldValue(spec.id, def, deps);
     return {
         id: spec.id,
         kind: spec.kind,
-        label: textOf(`${spec.id}.label`),
+        label: CardFieldLabel(spec.id),
         tip: textOf(`${spec.id}.tip`),
         value: own.value,
         text: own.text,

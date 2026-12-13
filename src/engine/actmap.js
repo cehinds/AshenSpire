@@ -22,6 +22,7 @@ import { gameModule, gameContent } from '../model/gameProfile.js';
 //
 // Headless: pure function of (registries, rng, act) — no DOM, no storage.
 
+import { actShapes, encounterRules } from '../config/battleTuning.js';
 import { generateActMap, assignBossDestinations } from './mapgen.js';
 import { resolveUnknownNode } from './encounters.js';
 import { applyRunShape } from '../model/floorplan.js';
@@ -41,6 +42,32 @@ import {
   NARROW_MIN_LANES,
 } from '../../engine/kernel/routeBranchShapes.js';
 import { RouteShapeOf } from '../model/routeShape.js';
+
+// Saved nodes retain their original encounter. Restrictions apply at generation time only.
+function bossCandidates(registries, fit)
+{
+    const blocked = encounterRules.excludedBossIdsBySeat[fit.seat] ?? [];
+    return registries.encounters.all().filter(encounter =>
+        encounter.pool === 'boss' && encounterFitsSeat(encounter, fit)
+        && (encounterRules.includeFinalTierGuest || encounter.seat !== null)
+        && !blocked.includes(encounter.id));
+}
+
+function chooseBoss(rng, pool)
+{
+    return encounterRules.shuffleBosses ? rng.pick('map', pool) : pool[0];
+}
+
+function orderedBosses(rng, pool)
+{
+    return encounterRules.shuffleBosses ? rng.shuffle('map', pool) : pool;
+}
+
+function tierRules(tier)
+{
+    const overrides = actShapes.tiers[tier];
+    return overrides?.enabled ? overrides : null;
+}
 
 /**
  * buildActMap(registries, rng, act, mapShape, { history }) → mapGraph
@@ -77,7 +104,7 @@ export function buildActMap(registries, rng, seat, tier, mapShape = null, { hist
   registries.seats.get(seat); // an unknown seat throws by name here, before any draw
   if (registries.gameProfile?.foundation.mode === 'configured' && !gameModule(registries, 'routes')) return buildGameProfileActivities(registries, rng, seat, tier);
   if (gameModule(registries, 'routes')?.mode === 'configured') return buildGameProfileActMap(registries, rng, seat, tier, { history });
-  const authored = registries.mapConfig(tier);
+  const authored = { ...registries.mapConfig(tier), ...tierRules(tier)?.classic };
   const shaped = applyRunShape(authored, mapShape, MAP_SHAPE_LIMITS);
   if (shaped.errors.length) {
     throw new Error(`buildActMap: this run's map shape does not resolve — ${
@@ -96,11 +123,11 @@ export function buildActMap(registries, rng, seat, tier, mapShape = null, { hist
   // the columns each destination lands in are the columns it always landed in
   // (§13.6: the Valkyrie row keeps its place in reach.js for exactly this).
   const fit = { seat, tier, finalTier: finalTier(registries) };
-  const pool = registries.encounters.all().filter((encounter) => encounter.pool === 'boss' && encounterFitsSeat(encounter, fit));
+  const pool = bossCandidates(registries, fit);
   if (!pool.length) throw new Error(`buildActMap: seat '${seat}' has no boss encounters`);
   // Every available slot has a different destination. When a narrow custom
   // map cannot fit the pool, choose a seeded subset without replacement.
-  const selected = pool.length > map.columns ? rng.shuffle('map', pool).slice(0, map.columns) : pool;
+  const selected = pool.length > map.columns ? orderedBosses(rng, pool).slice(0, map.columns) : pool;
   return assignBossDestinations(map, selected.map((encounter) => ({
     encounterId: encounter.id,
     label: bossDestinationLabel(registries, encounter.id),
@@ -181,7 +208,8 @@ function hasPinnedDepth(pinnedFloors, type, isActiveAt)
 // Configured length counts depths, not the alternatives offered at each depth.
 // Mandatory rest depths merge every lane, so every route visits each rest once.
 export function buildGameProfileActMap(registries, rng, seat, tier, { history = [] } = {}) {
-  const rules = gameContent(registries, 'routes');
+  const base = gameContent(registries, 'routes');
+  const rules = base && { ...base, ...tierRules(tier)?.routes };
   if (!rules || tier < 1 || tier > rules.acts) throw new Error('Configured route tier is out of range');
   const count = rules.prebossNodes;
   const columns = rules.branchColumns;
@@ -261,9 +289,9 @@ export function buildGameProfileActMap(registries, rng, seat, tier, { history = 
     }
     layers.push(layer);
   }
-  const pool = registries.encounters.all().filter(enc => enc.pool === 'boss' && encounterFitsSeat(enc, { seat, tier, finalTier: rules.acts }));
+  const pool = bossCandidates(registries, { seat, tier, finalTier: rules.acts });
   if (!pool.length) throw new Error(`Configured route has no boss for ${seat}/${tier}`);
-  const boss = rng.pick('map', pool);
+  const boss = chooseBoss(rng, pool);
   nodes.boss = { id: 'boss', floor: count + 1, col: (columns - 1) / 2, type: 'boss', actualType: 'boss', next: [], encounterId: boss.id, label: bossDestinationLabel(registries, boss.id) };
   layers.push(['boss']);
   for (let depth = 0; depth < layers.length - 1; depth++) {
@@ -290,10 +318,22 @@ export function buildGameProfileActMap(registries, rng, seat, tier, { history = 
  * L = clamp(floor(2 * branchColumns / b), 1, branchColumns): 3 lanes for b 1-2, 2 for b 3, 1 for b 4-5. That caps the board at
  * 2 * branchColumns columns (6 today), the widest the 390 px map frames with free pan, while a lone branch keeps the old width.
  */
-const REMERGE_PERCENT = 18;
-const FORK_PERCENT = 40;
-const NARROW_PERCENT = 25;
-const OPENING_BRANCH_WIDTH_PERCENT = 50;
+const {
+    remergePercent: REMERGE_PERCENT,
+    forkPercent: FORK_PERCENT,
+    narrowPercent: NARROW_PERCENT,
+    openingBranchWidthPercent: OPENING_BRANCH_WIDTH_PERCENT,
+    forwardPercent,
+} = actShapes.defaultBranching;
+
+for (const [key, value] of Object.entries(actShapes.defaultBranching))
+{
+    if (!Number.isFinite(value) || value < 0 || value > 100)
+    {
+        throw new RangeError(key);
+    }
+}
+
 // Per-branch lane occupancy: { [floor]: { lo, hi } } (contiguous lanes, branch-local), plus the fork/narrow edges that make the tree.
 function drawBranchShape(
   rng,
@@ -404,7 +444,7 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
   const shopsPerBranch = rules.shopsPerBranch ?? 0;
   if (!Number.isInteger(shopsPerBranch) || shopsPerBranch < 0 || shopsPerBranch > 1 || (shopsPerBranch > 0 && !alternatives.includes('shop'))) throw new Error('Invalid configured shopsPerBranch');
   if (!Number.isInteger(maxBranches) || maxBranches < 1 || maxBranches > 5) throw new Error('Invalid configured maxBranches');
-  const pool = registries.encounters.all().filter(enc => enc.pool === 'boss' && encounterFitsSeat(enc, { seat, tier, finalTier: rules.acts }));
+  const pool = bossCandidates(registries, { seat, tier, finalTier: rules.acts });
   if (!pool.length) throw new Error(`Configured route has no boss for ${seat}/${tier}`);
   // Rest depths (restGap / restFloorSpread): drawn first, one set per act, shared by every branch. Absent keys draw nothing.
   const restGap = rules.restGap ?? null;
@@ -426,7 +466,7 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
   const branchSpread = rules.branchSpread ?? 0;
   if (typeof branchSpread !== 'number' || !(branchSpread >= 0)) throw new Error('Invalid configured branchSpread');
   const branchCount = rng.int('map', 1, Math.min(maxBranches, pool.length));
-  const bosses = rng.shuffle('map', pool).slice(0, branchCount);
+  const bosses = orderedBosses(rng, pool).slice(0, branchCount);
   const lanes = BranchLaneCount(laneColumns, branchCount);
   const total = branchCount * lanes;
   // branchSpread (V spread): branch k's centre moves away from the board centre in proportion to depth, so the branches fan apart.
@@ -625,7 +665,7 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
   }
   else for (let floor = 2; floor < count; floor++) {
     for (let k = 0; k < branchCount; k++) {
-      const hit = rng.chance('map', REMERGE_PERCENT), pick = rng.int('map', 0, Math.max(0, lanes - 2)), forward = rng.chance('map', 50);
+      const hit = rng.chance('map', REMERGE_PERCENT), pick = rng.int('map', 0, Math.max(0, lanes - 2)), forward = rng.chance('map', forwardPercent);
       const pairs = [];
       for (let j = 0; j + 1 < lanes; j++) if ([floor, floor + 1].every(f => laneAt(k, f, j) && laneAt(k, f, j + 1)) && !(singlePrebossRest && floor + 1 === count)) pairs.push(j);
       if (!hit || !pairs.length) continue;
@@ -657,9 +697,9 @@ export function buildGameProfileActivities(registries, rng, seat, tier) {
   ];
   const ids = definitions.map(row => row.id);
   const fit = { seat, tier, finalTier: gameContent(registries, 'routes')?.acts || registries.seats.all().length };
-  const pool = registries.encounters.all().filter(row => row.pool === 'boss' && encounterFitsSeat(row, fit));
+  const pool = bossCandidates(registries, fit);
   if (!pool.length) throw new Error('Foundation activity requires a valid boss encounter');
-  const boss = rng.pick('map', pool);
+  const boss = chooseBoss(rng, pool);
   const nodes = Object.fromEntries(definitions.map((row, col) => [row.id, { ...row, floor: 1, col, next: ids, ...(row.type === 'boss' ? { encounterId: boss.id } : {}) }]));
   return { activityLauncher: true, nodes, startIds: ids, bossId: 'activityBoss', bossIds: ['activityBoss'], shrineId: nodes.activityRest ? 'activityRest' : null, floors: 1, columns: definitions.length, gameProfileHash: registries.gameProfile.hash };
 }

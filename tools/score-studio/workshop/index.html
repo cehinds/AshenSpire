@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>Game Workshop · Score Studio</title>
+    <link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<main id="workbench" class="workbench">
+    <header class="top">
+        <a id="backToStudio" hidden>← Score Studio</a>
+        <div class="brand">Game Workshop</div>
+        <button id="projects" aria-haspopup="dialog">Projects</button>
+        <input id="projectName" aria-label="Project name" placeholder="Project name" autocomplete="off">
+        <span id="state" class="meta"></span>
+        <div class="tools">
+            <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+            <button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+            <button id="save" class="primary" title="Save to this browser (Ctrl+S)">Save</button>
+            <button id="closeWorkshop" hidden>Close</button>
+        </div>
+    </header>
+    <nav class="mobile" aria-label="Workspace">
+        <button id="showModules">Modules</button>
+        <button id="showPreview">Preview</button>
+        <button id="showSettings">Settings</button>
+    </nav>
+    <aside id="library" class="rail">
+        <div class="head"><h2>Modules</h2><span id="count" class="pill"></span></div>
+        <input id="filter" type="search" placeholder="Find a module" aria-label="Find a module">
+        <div id="list"></div>
+        <div class="rail-foot">
+            <button id="source">Project JSON</button>
+            <button id="download">Export JSON</button>
+        </div>
+    </aside>
+    <section id="preview" class="preview" aria-label="Preview">
+        <div class="head">
+            <h2 id="previewTitle">Live preview</h2>
+            <button id="restart">Restart</button>
+            <button id="play">Play</button>
+            <button id="exit" hidden>Return to editor</button>
+        </div>
+        <div class="stage-wrap">
+            <div id="scenes" class="scenes" role="group" aria-label="Playable scenes"></div>
+            <div id="canvas" class="canvas"></div>
+            <p id="readout" role="status" class="readout"></p>
+        </div>
+    </section>
+    <aside id="inspector" class="inspector">
+        <div class="head"><h2>Inspector</h2><span class="meta" id="version"></span></div>
+        <div id="form"></div>
+    </aside>
+    <footer class="bottom">
+        <div id="status" role="status">Loading installed modules…</div>
+        <button id="revert" hidden>Revert edit</button>
+        <span class="meta">Saved in this browser · Export to share</span>
+        <label class="density"><span>Density</span><select id="density" aria-label="Editor density"></select></label>
+    </footer>
+</main>
+<dialog id="picker" aria-labelledby="pickerTitle">
+    <div class="head"><h2 id="pickerTitle">Projects</h2><button id="done">Close</button></div>
+    <div class="sheet">
+        <div class="tools">
+            <button id="importProject">Import JSON</button>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+            <button id="duplicate">Duplicate current</button>
+            <a href="player.html" target="_blank" rel="noopener">Open player</a>
+        </div>
+        <p id="pickerStatus" class="error" role="alert"></p>
+        <h3>Start from a template</h3><div id="templates" class="cards"></div>
+        <h3>My projects</h3><div id="saved" class="saved"></div>
+        <h3>Studio integration</h3><div id="native"></div>
+    </div>
+</dialog>
+<dialog id="code" aria-labelledby="codeTitle">
+    <div class="head"><h2 id="codeTitle">Project JSON</h2><button id="cancelCode">Cancel</button></div>
+    <div class="sheet">
+        <p class="help">Edit modules and settings. The project ID stays fixed. Apply makes one undoable edit.</p>
+        <textarea id="editor" aria-label="Project JSON" spellcheck="false"></textarea>
+        <p id="diagnosis" class="error" role="alert"></p>
+        <button class="primary" id="apply">Apply JSON</button>
+    </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body></html>

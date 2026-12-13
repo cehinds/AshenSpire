@@ -1,3 +1,4 @@
+import inspector from '../../../games/ashenspire/ui/settings/inspector.json' with { type: 'json' };
 // W1w combatant inspector (CURRENT-SPECIFICATION, Inspector W1w). One ordered,
 // DOM-free projection for the door and the edge tray: summary (HP, intent,
 // defense), current state, previous actions newest first, known abilities,
@@ -9,15 +10,15 @@
 import { t } from '../strings.js';
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 
-export const INSPECTOR_SECTION_ORDER = Object.freeze(['summary', 'state', 'history', 'abilities', 'traits', 'lore']);
+export const INSPECTOR_SECTION_ORDER = Object.freeze(inspector.sectionOrder);
 
 // The side preview's meters, in stack order (owner follow-up: restore the
 // HP/MP/Poise meters the tray lost). HP is shown whenever the subject has it;
 // MP and Poise only when the combatant actually has that pool (max > 0).
-export const INSPECTOR_PREVIEW_METERS = Object.freeze(['HP', 'SP', 'MP', 'Poise', 'Ward']);
+export const INSPECTOR_PREVIEW_METERS = Object.freeze(inspector.previewMeters);
 
 // The inspector's resource rows carry the engine's short labels (they key the meter tone); the player reads the word.
-const RESOURCE_WORDS = Object.freeze({ SP: 'Stamina', MP: 'Mana' });
+const RESOURCE_WORDS = Object.freeze(inspector.resourceWords);
 export function ResourceWord(label) { return RESOURCE_WORDS[label] || label; }
 
 export function previewMeters(resources = []) {
@@ -68,14 +69,14 @@ export function projectCombatantInspector(subject, text = (id) => id) {
   ];
   const abilityList = subject.abilities ?? subject.moveCards ?? subject.skills ?? null;
   const sections = {
-    summary: { title: text('inspector.section.summary'), ...disclose(summary) },
-    state: { title: text('inspector.section.state'), ...disclose(state) },
+    summary: { title: text(inspector.titles.summary), ...disclose(summary) },
+    state: { title: text(inspector.titles.state), ...disclose(state) },
     // History arrives oldest first, as the engine records it.
-    history: { title: text('inspector.section.history'), ...disclose(subject.history == null ? null
-      : [...subject.history].reverse().map((h) => ({ label: h.name, detail: h.detail || '' }))) },
-    abilities: { title: subject.skillLabel || text('inspector.section.abilities'), ...disclose(abilityList == null ? null : abilityList.map((a) => ({ label: a.name || '' }))) },
-    traits: { title: text('inspector.section.traits'), ...disclose(subject.traits == null ? null : subject.traits.map((trait) => ({ label: trait.name, detail: trait.detail || '' }))) },
-    lore: { title: text('inspector.section.lore'), ...disclose(subject.lore == null ? null : subject.lore.map((line) => ({ label: line }))) },
+    history: { title: text(inspector.titles.history), ...disclose(subject.history == null ? null
+      : (inspector.historyNewestFirst ? [...subject.history].reverse() : subject.history).map((h) => ({ label: h.name, detail: h.detail || '' }))) },
+    abilities: { title: subject.skillLabel || text(inspector.titles.abilities), ...disclose(abilityList == null ? null : abilityList.map((a) => ({ label: a.name || '' }))) },
+    traits: { title: text(inspector.titles.traits), ...disclose(subject.traits == null ? null : subject.traits.map((trait) => ({ label: trait.name, detail: trait.detail || '' }))) },
+    lore: { title: text(inspector.titles.lore), ...disclose(subject.lore == null ? null : subject.lore.map((line) => ({ label: line }))) },
   };
   return Object.freeze({
     preview: Object.freeze({

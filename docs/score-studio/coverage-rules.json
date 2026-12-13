@@ -1,6 +1,30 @@
 {
   "$note": "Hand-written classification for tools/studio-coverage.mjs. The first rule whose match fits a source wins. Statuses: Full (structured controls for nearly every field), Partial (some fields; the rest only through the entry JSON view), Raw (only as entry JSON text), None (no Studio surface), Generated (built from another source; edit that one), Internal (engine contract, catalogue or Studio's own file). Sizes: S config only, M config plus a small code change or several sections, L code migration. task names the COVERAGE-PLAN.md task that closes the gap.",
   "settings": {
+    "library": {
+      "catalog": "docs/score-studio/settings-sources/catalog.json",
+      "links": [
+        "docs/score-studio/settings-sources/menus.json",
+        "docs/score-studio/settings-sources/battle.json",
+        "docs/score-studio/settings-sources/audio.json",
+        "docs/score-studio/settings-sources/screens.json",
+        "docs/score-studio/settings-sources/colors.json",
+        "docs/score-studio/settings-sources/wording.json"
+      ],
+      "mechanics": "mechanicsAuthored",
+      "portable": [
+        "model.schema.json",
+        "mechanic.json",
+        "service.json"
+      ],
+      "title": "All settings",
+      "stage": "Full",
+      "direct": "Direct runtime import",
+      "music": "Re-render music",
+      "separator": " · ",
+      "gap": "",
+      "surface": "Open All settings to browse fields or search by path. Review changes before saving."
+    },
     "contentEditor": "tools/score-studio/contentEditor/contentEditor.json",
     "output": "docs/score-studio/coverage.json",
     "floor": "docs/score-studio/coverage-floor.json",
@@ -140,7 +164,6 @@
     {
       "root": "games/ashenspire/content",
       "extensions": [
-        ".json",
         ".csv"
       ],
       "recursive": true
@@ -231,6 +254,7 @@
     {
       "root": "music/score",
       "extensions": [
+        ".json",
         ".mjs"
       ]
     }
@@ -340,6 +364,673 @@
     }
   ],
   "rules": [
+    {"id":"runtimePaint","match":["src/content/styleColors.json","src/content/uiColors.json"],"area":"UI look","studio":"None","where":"Runtime palette"},
+    {"id":"runtimeWording","match":"games/ashenspire/ui/wording.json","area":"Text","studio":"None","where":"Wording overrides"},
+    {"id":"runtimeSettings","match":"games/ashenspire/ui/settings/*.json","area":"Settings & menus","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeGame","match":"games/ashenspire/tuning/*.json","area":"Combat rules & mechanics","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeSound","match":"src/content/audioRouting.json","area":"Audio","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeScores","match":"music/score/*.json","area":"Audio","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {
+      "id": "tablesArt",
+      "area": "UI look",
+      "match": [
+        "games/ashenspire/content/defeatedArt.json",
+        "games/ashenspire/content/enemyBodyLandmarks.json",
+        "games/ashenspire/content/paintedOutfits.json",
+        "games/ashenspire/content/sharedOutfitArt.json",
+        "games/ashenspire/content/armouryUi.json",
+        "games/ashenspire/content/enemyStateArt.json",
+        "games/ashenspire/content/effectScales.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Art",
+      "gap": "Artwork, placement and effect scales have controls. Asset import and new mappings require separate tools.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "tablesCards",
+      "area": "Cards",
+      "match": [
+        "games/ashenspire/content/cardFaceTextConfig.json",
+        "games/ashenspire/content/cardGeneratorConfig.json",
+        "games/ashenspire/content/cardPoolTagTypeDefaults.json",
+        "games/ashenspire/content/combatExpansionCardTables.json",
+        "games/ashenspire/content/combatExpansionMartialTables.json",
+        "games/ashenspire/content/combatExpansionCardOverlay.json",
+        "games/ashenspire/content/combatExpansionMartialOverlay.json",
+        "games/ashenspire/content/combatExpansionSpellProfiles.json",
+        "games/ashenspire/packs/base-cards/resourceVariants.json",
+        "games/ashenspire/packs/base-cards/groups.json",
+        "games/ashenspire/packs/base-cards/statuses.json",
+        "games/ashenspire/packs/base-cards/cards.json",
+        "games/ashenspire/content/weaponCardPackages.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Cards",
+      "gap": "Edit existing definitions and variants. Creating linked records still needs a dedicated workflow.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "C3"
+    },
+    {
+      "id": "tablesCombat",
+      "area": "Combat rules & mechanics",
+      "match": [
+        "games/ashenspire/content/combatMatchups.json",
+        "games/ashenspire/content/spellTraditions.json",
+        "games/ashenspire/content/stances.json",
+        "games/ashenspire/content/nodeEffects.json",
+        "games/ashenspire/content/attributeTriggersConfig.json",
+        "games/ashenspire/content/triggerRuleText.json",
+        "games/ashenspire/content/featureReconciler.json",
+        "games/ashenspire/content/derivedStatCatalog.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Combat",
+      "gap": "Existing values can be tuned. New operators and rule identifiers still need engine support.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "R4"
+    },
+    {
+      "id": "tablesWorld",
+      "area": "Encounters & battlefield",
+      "match": [
+        "games/ashenspire/content/seats.json",
+        "games/ashenspire/content/locationPresentation.json",
+        "games/ashenspire/packs/core/rests.json",
+        "games/ashenspire/content/eventChoiceHistoryRequirements.json",
+        "games/ashenspire/content/eventHistoryRequirements.json",
+        "games/ashenspire/content/questChains.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > World",
+      "gap": "Region, seat and encounter settings have controls. Cross-references still need manual checks.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "B4"
+    },
+    {
+      "id": "tablesStory",
+      "area": "Text",
+      "match": [
+        "games/ashenspire/content/combatExpansionLore.json",
+        "games/ashenspire/content/eventSpeakers.json",
+        "games/ashenspire/content/preventionTooltips.json",
+        "games/ashenspire/content/progressionCardLore.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Story",
+      "gap": "Edit the existing lines and speakers. Adding new entries requires a separate authoring workflow.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "T1"
+    },
+    {
+      "id": "tablesUnlocks",
+      "area": "Map & progression",
+      "match": [
+        "games/ashenspire/content/progressionFeatUnlocks.json",
+        "games/ashenspire/content/progressionRelicUnlocks.json",
+        "games/ashenspire/content/progressionUnlockRows.json",
+        "games/ashenspire/content/progressionGearRequirements.json",
+        "games/ashenspire/content/progressionLessonRecipes.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Unlocks",
+      "gap": "Edit existing unlock requirements and lesson grades. Adding new records still needs a dedicated workflow.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "M4"
+    },
+    {
+      "id": "tablesEquipment",
+      "area": "Items & equipment",
+      "match": [
+        "games/ashenspire/packs/core/gear.json",
+        "games/ashenspire/content/combatExpansionEquipment.json",
+        "games/ashenspire/content/itemProperties.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Equipment",
+      "gap": "Existing modifiers and properties have controls. Assignment and dependency checks need more work.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "C1"
+    },
+    {
+      "id": "tablesRules",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/content/gameFeatures.json",
+        "games/ashenspire/content/features/features.json",
+        "games/ashenspire/content/features/templates.json",
+        "games/ashenspire/templates.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Rules",
+      "gap": "Selected templates and behavior defaults have controls. Other identifiers and schema definitions are left to the engine.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "tablesSound",
+      "area": "Audio",
+      "match": [
+        "games/ashenspire/content/sfxFamilyIds.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Audio",
+      "gap": "The family list has controls. Renaming a family does not update its references.",
+      "surface": "Add contextual pickers, previews and validation for these entries.",
+      "size": "M",
+      "task": "A1"
+    },
+    {
+      "id": "configuredModules",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/game.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > System modules and Features",
+      "gap": "Only selected switches and module flags have controls.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "G1"
+    },
+    {
+      "id": "moduleOverrides",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/modules/attribute-variance/defaults.json",
+        "games/ashenspire/modules/card-pools/defaults.json",
+        "games/ashenspire/modules/deck-training/defaults.json",
+        "games/ashenspire/modules/enemy-relics/defaults.json",
+        "games/ashenspire/modules/enemy-visibility/defaults.json",
+        "games/ashenspire/modules/heal-rules/defaults.json",
+        "games/ashenspire/modules/posture/defaults.json",
+        "games/ashenspire/modules/reward-ranks/defaults.json",
+        "games/ashenspire/modules/stagger/defaults.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Modules",
+      "gap": "Individual defaults are editable. Inheritance and bundle overrides need a comparison view.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "moduleBalance",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/content/settings/advanced-ui.json",
+        "games/ashenspire/content/settings/art.json",
+        "games/ashenspire/content/settings/cards.json",
+        "games/ashenspire/content/settings/defenses.json",
+        "games/ashenspire/content/settings/effects.json",
+        "games/ashenspire/content/settings/enemies.json",
+        "games/ashenspire/content/settings/equipment.json",
+        "games/ashenspire/content/settings/progression.json",
+        "games/ashenspire/content/settings/resources.json",
+        "games/ashenspire/content/settings/rest.json",
+        "games/ashenspire/content/settings/rewards.json",
+        "games/ashenspire/content/settings/routes.json",
+        "games/ashenspire/content/settings/shops.json",
+        "games/ashenspire/content/settings/stagger.json",
+        "games/ashenspire/content/settings/stances.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Balance and the existing keyed settings sections",
+      "gap": "Controls edit one table in a module at a time. Deep rule branches still need dedicated forms.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "C1"
+    },
+    {
+      "id": "modulePhysics",
+      "area": "Game modules",
+      "match": [
+        "engine/modules/grid/gridConfig.json",
+        "engine/modules/physics-lite/physicsConfig.json",
+        "engine/modules/transform/transformConfig.json"
+      ],
+      "studio": "None",
+      "where": "No section",
+      "gap": "No Studio form for component defaults.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "environmentSwitches",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/switches.json",
+        "games/ashenspire/switches.*.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "Build overrides are outside the game settings forms.",
+      "surface": "Compare effective switches by environment.",
+      "size": "M",
+      "task": "G1"
+    },
+    {
+      "id": "layoutMetadata",
+      "area": "UI look",
+      "match": [
+        "games/ashenspire/studio/defaultLayout.json",
+        "games/ashenspire/studio/layerLocks.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "No source form for the default workspace and locks.",
+      "surface": "Add a layout and lock policy editor.",
+      "size": "M",
+      "task": "U1"
+    },
+    {
+      "id": "featureCatalog",
+      "area": "Game modules",
+      "match": [
+        "games/ashenspire/content/gameFeatures.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "The game feature catalog differs from the switches in game.json.",
+      "surface": "Add a feature catalog form.",
+      "size": "M",
+      "task": "G1"
+    },
+    {
+      "id": "grammarCatalog",
+      "area": "Combat rules & mechanics",
+      "match": [
+        "games/ashenspire/content/attributeTriggersConfig.json",
+        "games/ashenspire/content/dynamicEntryHooks.json",
+        "games/ashenspire/content/effectGrammarConfig.json",
+        "games/ashenspire/content/effectLifecycleConfig.json",
+        "games/ashenspire/content/formulaEngineConfig.json",
+        "games/ashenspire/content/triggerArguments.json",
+        "games/ashenspire/content/triggerRuleShapeConfig.json",
+        "games/ashenspire/content/triggerRuleText.json",
+        "src/content/cardEffectComponents.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "Grammar definitions and identifiers have no dedicated form.",
+      "surface": "Show allowed terms, usages and validation before a rename.",
+      "size": "M",
+      "task": "R4"
+    },
+    {
+      "id": "generatorCatalog",
+      "area": "Cards",
+      "match": [
+        "games/ashenspire/content/cardFaceTextConfig.json",
+        "games/ashenspire/content/cardGeneratorConfig.json",
+        "games/ashenspire/content/cardPoolTagTypeDefaults.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "Card generator and formatting defaults lack a source form.",
+      "surface": "Add generation and wording settings.",
+      "size": "M",
+      "task": "C3"
+    },
+    {
+      "id": "customStatCatalog",
+      "area": "Classes & characters",
+      "match": [
+        "games/ashenspire/content/derivedStatCatalog.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "Stat definitions are separate from the catalog.",
+      "surface": "Expose feed targets and constraints.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "artOverrides",
+      "area": "Encounters & battlefield",
+      "match": [
+        "games/ashenspire/content/combatBackdropOverrides.json",
+        "games/ashenspire/content/spriteRigOverrides.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "Default rules are editable separately. Per-scene overrides have no Game content form.",
+      "surface": "Add an override inspector.",
+      "size": "M",
+      "task": "B4"
+    },
+    {
+      "id": "audioFamilies",
+      "area": "Audio",
+      "match": [
+        "games/ashenspire/content/sfxFamilyIds.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "The sound layer editor does not rename families.",
+      "surface": "Add reference-aware family renaming.",
+      "size": "M",
+      "task": "A1"
+    },
+    {
+      "id": "audioLayers",
+      "area": "Audio",
+      "match": [
+        "games/ashenspire/content/music.json",
+        "games/ashenspire/content/sfxRecipes.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Audio",
+      "gap": "Music, layers and existing aliases have controls. Creating layers and routing events remain separate.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "A1"
+    },
+    {
+      "id": "encounterForms",
+      "area": "Encounters & battlefield",
+      "match": [
+        "games/ashenspire/content/marchesEncounters.json",
+        "games/ashenspire/content/reachEncounters.json",
+        "games/ashenspire/content/wealdEncounters.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Encounters",
+      "gap": "Edit enemy lists, weight and ranges. Pool assignment and seat routing remain separate.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "B1"
+    },
+    {
+      "id": "battlefieldForms",
+      "area": "Encounters & battlefield",
+      "match": [
+        "content/config/ui/scenes/w4a-combat.json",
+        "content/config/ui/presentation/combatFormationModel.json",
+        "content/config/ui/presentation/environments.json",
+        "content/config/ui/presentation/combatPoseStates.json",
+        "games/ashenspire/content/backdropRules.json",
+        "games/ashenspire/content/spriteRigRules.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Scenes, Presentation and Engine",
+      "gap": "Base layout, sprite and backdrop values have controls. Nested animation rules still need structured editing.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "B4"
+    },
+    {
+      "id": "presentationForms",
+      "area": "UI look",
+      "match": [
+        "content/config/ui/presentation/actionAnimations.json",
+        "content/config/ui/presentation/actionPacing.json",
+        "content/config/ui/presentation/armamentRadial.json",
+        "content/config/ui/presentation/armouryLayout.json",
+        "content/config/ui/presentation/classArtAnchors.json",
+        "content/config/ui/presentation/combatAura.json",
+        "content/config/ui/presentation/combatEffectAnchors.json",
+        "content/config/ui/presentation/combatEffectDirection.json",
+        "content/config/ui/presentation/combatEffectPlayback.json",
+        "content/config/ui/presentation/combatEffectPresentation.json",
+        "content/config/ui/presentation/combatInspection.json",
+        "content/config/ui/presentation/deckEditorCosts.json",
+        "content/config/ui/presentation/equipmentAnimations.json",
+        "content/config/ui/presentation/floaterStack.json",
+        "content/config/ui/presentation/footerLayout.json",
+        "content/config/ui/presentation/mapPresentation.json",
+        "content/config/ui/presentation/paintedOutfits.json",
+        "content/config/ui/presentation/poseAnimator.json",
+        "content/config/ui/presentation/presentationSequence.json",
+        "content/config/ui/presentation/reaverAttack.json",
+        "content/config/ui/presentation/saves.json",
+        "content/config/ui/presentation/screenLayouts.json",
+        "content/config/ui/presentation/settingsUndo.json",
+        "content/config/ui/presentation/startupGate.json",
+        "content/config/ui/presentation/tooltipHelp.json",
+        "content/config/ui/presentation/tooltipPlacement.json",
+        "content/config/ui/presentation/uiContent.json",
+        "content/config/ui/presentation/hitReactionBlocks.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Presentation and Hit reaction blocks",
+      "gap": "Sizing, pacing and behavior have controls. Some nested sequences and irregular lists still require JSON.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "themeForms",
+      "area": "UI look",
+      "match": [
+        "content/config/ui/tokens.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Theme",
+      "gap": "Palettes have color controls, with type, layer, motion and touch settings under Advanced. Adding new themes needs further work.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "controlForms",
+      "area": "UI look",
+      "match": [
+        "content/config/ui/components/buttons.json",
+        "content/config/ui/components/card.json",
+        "content/config/ui/components/categoryNav.json",
+        "content/config/ui/components/choiceBody.json",
+        "content/config/ui/components/combatTargetHud.json",
+        "content/config/ui/components/dialogueFrame.json",
+        "content/config/ui/components/hud.json",
+        "content/config/ui/components/iconTray.json",
+        "content/config/ui/components/identity.json",
+        "content/config/ui/components/inspect.json",
+        "content/config/ui/components/inspector.json",
+        "content/config/ui/components/modal.json",
+        "content/config/ui/components/pileViewer.json",
+        "content/config/ui/components/possession.json",
+        "content/config/ui/components/rewardOffers.json",
+        "content/config/ui/components/selection.json",
+        "content/config/ui/components/tooltip.json",
+        "content/config/ui/components/workspace.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Controls",
+      "gap": "Selected dimensions and behavior have typed controls. Some nested definitions remain outside the form.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "screenForms",
+      "area": "UI look",
+      "match": [
+        "content/config/ui/screens/armoury.json",
+        "content/config/ui/screens/creation.json",
+        "content/config/ui/screens/knowledgeDoor.json",
+        "content/config/ui/screens/prologue.json",
+        "content/config/ui/screens/shop.json",
+        "content/config/ui/screens/smith.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Screens",
+      "gap": "Selected dimensions and behavior have typed controls. Some nested definitions remain outside the form.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "sceneForms",
+      "area": "UI look",
+      "match": [
+        "content/config/ui/scenes/w4.json",
+        "content/config/ui/scenes/w4b-map.json",
+        "content/config/ui/scenes/w4c-dialogue.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Scenes",
+      "gap": "Selected dimensions and behavior have typed controls. Some nested definitions remain outside the form.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "layoutDefaults",
+      "area": "UI look",
+      "match": [
+        "games/ashenspire/content/uiLayoutApiConfig.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Engine > Layout editor",
+      "gap": "Editor spacing and limits have controls. API definitions stay separate.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "U3"
+    },
+    {
+      "id": "engineTuning",
+      "area": "Combat rules & mechanics",
+      "match": [
+        "games/ashenspire/content/actionFormula.json",
+        "games/ashenspire/content/attributeMigrationConfig.json",
+        "games/ashenspire/content/livePools.json",
+        "games/ashenspire/content/recipeRules.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Engine",
+      "gap": "Rounding, conversion, pool floors and recipe limits have controls. Registry definitions are separate.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "handRules",
+      "area": "Cards",
+      "match": [
+        "games/ashenspire/packs/core/handRules.json",
+        "games/ashenspire/content/cardManaPolicy.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Hand and draw rules and Balance",
+      "gap": "Selected costs and hand rules are editable.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "C1"
+    },
+    {
+      "id": "enemyForms",
+      "area": "Enemies",
+      "match": [
+        "games/ashenspire/content/act1Enemies.json",
+        "games/ashenspire/content/act2Enemies.json",
+        "games/ashenspire/content/act3Enemies.json",
+        "games/ashenspire/content/combatIntent.json",
+        "games/ashenspire/content/levelsConfig.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Enemies, Balance and Engine",
+      "gap": "Combat attributes, move weights, effects and level ranges have controls. Adding or deleting moves still needs a dedicated workflow.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "E2"
+    },
+    {
+      "id": "characterForms",
+      "area": "Classes & characters",
+      "match": [
+        "games/ashenspire/content/characterCreation.json",
+        "games/ashenspire/content/creationModes.json",
+        "games/ashenspire/content/companions.json",
+        "games/ashenspire/content/skillFeats.json",
+        "games/ashenspire/content/classSkillFeats.json",
+        "games/ashenspire/content/attributeRules.json",
+        "games/ashenspire/packs/core/stats.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Character creation checks, Core stat rules and Progression",
+      "gap": "Only selected limits, stats, costs and descriptions have controls.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "G2"
+    },
+    {
+      "id": "equipmentForms",
+      "area": "Items & equipment",
+      "match": [
+        "games/ashenspire/content/consumableBooks.json",
+        "games/ashenspire/content/consumableTokens.json",
+        "games/ashenspire/content/sigils.json",
+        "games/ashenspire/content/flasks.json",
+        "games/ashenspire/content/equipmentTypes.json",
+        "games/ashenspire/content/weapons.csv",
+        "games/ashenspire/content/outfits.csv"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Flasks, Weapons, Armour and Progression",
+      "gap": "Selected descriptions, equipment and economy fields have controls. Complex effects need further work.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "C1"
+    },
+    {
+      "id": "growthForms",
+      "area": "Map & progression",
+      "match": [
+        "games/ashenspire/content/mapActShape.json",
+        "games/ashenspire/content/mapShapeLimits.json",
+        "games/ashenspire/content/rewardSettlementConfig.json",
+        "games/ashenspire/content/shops.json",
+        "games/ashenspire/content/events.json",
+        "games/ashenspire/content/progressionCardFamilies.json",
+        "games/ashenspire/content/progressionFeatRows.json",
+        "games/ashenspire/content/progressionGradeRules.json",
+        "games/ashenspire/content/progressionRelics.json",
+        "games/ashenspire/packs/core/classUnlocks.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Balance, Engine and Progression",
+      "gap": "Selected map, reward, shop, event and progression fields have controls. Event branches and unlock logic need further work.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "C1"
+    },
+    {
+      "id": "modifierForms",
+      "area": "Combat rules & mechanics",
+      "match": [
+        "games/ashenspire/content/entityModifiers.json"
+      ],
+      "studio": "Partial",
+      "where": "Game content > Progression > Entity modifiers",
+      "gap": "Derived pool stats have a list. Modifier vocabulary is separate.",
+      "surface": "Extend the form to the remaining nested settings.",
+      "size": "M",
+      "task": "R4"
+    },
+    {
+      "id": "recipeEditor",
+      "area": "Combat rules & mechanics",
+      "match": [
+        "games/ashenspire/content/recipes.json"
+      ],
+      "studio": "None",
+      "where": "No dedicated form",
+      "gap": "No registered section edits the shared recipe collection.",
+      "surface": "Add a reusable recipe catalog with references and validation.",
+      "size": "M",
+      "task": "R4"
+    },
     {
       "id": "settingsRows",
       "match": "src/ui/models/SettingsRowsModel.js#SETTINGS_ROWS",
@@ -439,7 +1130,7 @@
       "area": "Settings & menus",
       "studio": "None",
       "where": "no section",
-      "gap": "Combat pacing presets, startup gate, settings undo, save slots, tooltip help and confirmation policies have no form.",
+      "gap": "Framework confirmation policies have no form.",
       "surface": "One section per file (map editor over the file).",
       "size": "S",
       "task": "S7"
@@ -473,7 +1164,7 @@
       "area": "Game modules",
       "studio": "None",
       "where": "no section",
-      "gap": "Which modules the game runs, and in which mode, has no form.",
+      "gap": "The core preset has no dedicated editor.",
       "surface": "Modules pane: one line per module with on/off and mode.",
       "size": "M",
       "task": "G1"
@@ -483,9 +1174,9 @@
       "match": "games/ashenspire/bundles/core/bundle.json",
       "area": "Game modules",
       "studio": "Partial",
-      "where": "Game content > Stance rules (modules.stances only)",
-      "gap": "Settings of the other 29 modules (turn actions, HP scale by tier, formation, intent, rewards, routes...) have no form.",
-      "surface": "Modules pane: each module's settings drawn from its settings.schema.json, module default shown beside it (defaultFrom).",
+      "where": "Game content > Core and Stance rules",
+      "gap": "Game bundle fields are editable. Game overrides take priority, while shared engine defaults remain separate.",
+      "surface": "Compare resolved values against game overrides, pack policies and shared defaults.",
       "size": "L",
       "task": "G2"
     },
@@ -550,7 +1241,15 @@
       "match": [
         "engine/modules/*/module.json",
         "engine/modules/*/settings.schema.json",
-        "games/ashenspire/modules/stances/fields.json"
+        "games/ashenspire/modules/stances/fields.json",
+        "engine/modules/*/ops.json",
+        "engine/modules/*/components.schema.json",
+        "engine/modules/*/cases.json",
+        "games/ashenspire/modules/*/ops.json",
+        "games/ashenspire/modules/*/module.json",
+        "games/ashenspire/modules/*/settings.schema.json",
+        "games/ashenspire/settingsMap.json",
+        "games/ashenspire/settingsSchemas/*.schema.json"
       ],
       "area": "Engine contracts and catalogues",
       "studio": "Internal",
@@ -690,7 +1389,7 @@
       "area": "UI look",
       "studio": "None",
       "where": "no section",
-      "gap": "Animations, effect anchors and playback, floaters, screen shake and screen layouts have no form.",
+      "gap": "Armoury defaults and effect scale exclusions have no form.",
       "surface": "Folder section Presentation, with the Effects tab preview reused for timing files.",
       "size": "M",
       "task": "U4"
@@ -1013,7 +1712,7 @@
       "area": "Combat rules & mechanics",
       "studio": "None",
       "where": "no section",
-      "gap": "Matchups, stance defense and reading, stance definitions, spell traditions and node effects have no form.",
+      "gap": "Matchups, stance definitions, spell traditions and node effects have no dedicated forms.",
       "surface": "One section each (map editor; stances.json as an arrayFile with hooks in entry JSON).",
       "size": "M",
       "task": "R2"
@@ -1109,7 +1808,7 @@
       "area": "Decks",
       "studio": "None",
       "where": "no section",
-      "gap": "Deck minimum and editing rules, starting kits and weapon card packages have no form.",
+      "gap": "Starting kits have no section.",
       "surface": "Balance files section (C1) for balanceDeck; CSV table (X4) for startingKits; section Weapon card packages.",
       "size": "S",
       "task": "D1"
@@ -1217,7 +1916,7 @@
       "area": "Enemies",
       "studio": "None",
       "where": "no section; part hard-coded in JS",
-      "gap": "Hidden-intent odds and every intent-read and perception number have no form; enemyKnowledge.js keeps them in JS.",
+      "gap": "Intent reading and perception in enemyKnowledge.js remain in code.",
       "surface": "Move enemyKnowledge numbers to games/ashenspire/content/balanceEnemyKnowledge.json; section Enemy intent over both.",
       "size": "M",
       "task": "E5"
@@ -1235,7 +1934,7 @@
       "area": "Enemies",
       "studio": "None",
       "where": "no section; part hard-coded in JS",
-      "gap": "Enemy art scale, body landmarks and defeated art have no form; sizes, pose clips and stance sprites are JS.",
+      "gap": "Pose selection, sprite frames and some size adjustments remain in runtime code.",
       "surface": "Move the JS tables to JSON; section Enemy art with a sprite preview.",
       "size": "M",
       "task": "E6"
@@ -1262,7 +1961,7 @@
       "area": "Encounters & battlefield",
       "studio": "None",
       "where": "no section",
-      "gap": "Seats, seat and boss tier scaling and old-save boss mapping have no form.",
+      "gap": "Boss mappings for legacy saves have no dedicated section.",
       "surface": "Section Seats and tiers.",
       "size": "S",
       "task": "B2"
@@ -1296,7 +1995,7 @@
       "area": "Encounters & battlefield",
       "studio": "None",
       "where": "no section",
-      "gap": "Combat bands and layers, formation model, environments, pose states and which scene each node uses have no form.",
+      "gap": "Location and scene mapping have no dedicated section.",
       "surface": "Battlefield pane: these files plus battlefield.json (B3) as sections, with a live combat preview in the Play pane.",
       "size": "L",
       "task": "B4"
@@ -1337,7 +2036,7 @@
       "area": "Map & progression",
       "studio": "None",
       "where": "no section; mapconfig.js drives the shape",
-      "gap": "Act shape (floors, columns, paths, weights) has no form; maps/act*.json describe acts but mapconfig.js drives them.",
+      "gap": "Runtime act configuration still lives in mapconfig.js.",
       "surface": "Make maps/act*.json the authority read at build; section Acts with the shape fields.",
       "size": "M",
       "task": "M2"
@@ -1382,7 +2081,7 @@
       "area": "Map & progression",
       "studio": "None",
       "where": "no section",
-      "gap": "Rest services, shop kinds and markets, reward and shop stock, smithing, gauntlet and endless scaling have no form.",
+      "gap": "Rest service definitions have no form.",
       "surface": "Section Rests and shops; Balance files section (C1) for the balance files.",
       "size": "S",
       "task": "M3"
@@ -1400,7 +2099,7 @@
       "area": "Text",
       "studio": "None",
       "where": "no section",
-      "gap": "Speakers, event speakers, lore, prevention tooltips and framework terms have no form.",
+      "gap": "Speaker CSV rows and framework terms have no dedicated section.",
       "surface": "Wording-style sections (wording field type with token preview) per file.",
       "size": "S",
       "task": "T1"
@@ -1424,7 +2123,7 @@
       "area": "Map & progression",
       "studio": "None",
       "where": "no section",
-      "gap": "XP, levels, level-up points, skills, class tree and mastery, feats, progression relics, lessons and unlocks have no form.",
+      "gap": "Mastery, class tree and unlock CSVs have no controls.",
       "surface": "Progression sections: Balance files (C1) for the balance files, arrayFile sections for the row files, CSV tables (X4) for the CSVs.",
       "size": "M",
       "task": "M4"
@@ -1441,7 +2140,7 @@
       "area": "Map & progression",
       "studio": "None",
       "where": "no section",
-      "gap": "Events, their choices and history requirements, and quest chains have no form.",
+      "gap": "Choice IDs are linked to existing event history. Renaming them needs a migration.",
       "surface": "Section Events (one entry per event, choices as lines) and Quest chains.",
       "size": "M",
       "task": "M5"
@@ -1538,7 +2237,7 @@
       "area": "Classes & characters",
       "studio": "None",
       "where": "no section",
-      "gap": "Player class rows, base stats and level growth, character creation, attribute rules, companions and skill feats have no form (enemy rows of characters.json come from the sheets).",
+      "gap": "The complete character pack has no standalone editor.",
       "surface": "Sections Player characters, Player stats, Character creation, Companions, Skill feats.",
       "size": "M",
       "task": "CM3"
@@ -1554,7 +2253,7 @@
       "area": "Classes & characters",
       "studio": "None",
       "where": "no section",
-      "gap": "Outfits and painted outfit art have no form.",
+      "gap": "Painted outfit and shared art mappings have no form.",
       "surface": "Section Outfits with an art preview.",
       "size": "S",
       "task": "K2"
@@ -1613,7 +2312,7 @@
       "area": "Items & equipment",
       "studio": "None",
       "where": "no section",
-      "gap": "Flasks, books, tokens, sigils, item properties, equipment types and their balance have no form.",
+      "gap": "Expansion equipment and item properties have no forms.",
       "surface": "arrayFile sections for flasks, consumables and sigils; Balance files (C1) for the balance files.",
       "size": "M",
       "task": "I2"
@@ -1750,7 +2449,11 @@
         "games/ashenspire/assets/aliases.json",
         "content/framework/assets.json",
         "content/framework/entities.json",
-        "content/framework/mechanics.json"
+        "content/framework/mechanics.json",
+        "games/ashenspire/studio/contentMap.json",
+        "games/ashenspire/content/studioPathRegistry.json",
+        "games/ashenspire/host/commands.json",
+        "games/ashenspire/host/headless.json"
       ],
       "area": "Engine contracts and catalogues",
       "studio": "Internal",

@@ -1,5 +1,8 @@
 // The D header: the card's name, class and type on the left, the view menu, the lock and ⋮ on
 // the right. The name renames the card; class and type are dropdowns; CP follows the score.
+import layout from '../config/propertyLayout.json' with { type: 'json' };
+import { ToggleInspectorLock } from '../gallery/galleryActions.js';
+import { LayoutMenuItems } from './propertyLayout.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import designCfg from '../config/designStudio.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -21,8 +24,8 @@ import {
     CurrentView,
     InspectedCard,
     InspectedKind,
-    LockedCardId,
-    SetLockedCardId,
+    InspectorPin,
+    InspectorTarget,
     ShowsRecord,
 } from './inspectorState.js';
 import { CpChip, PickAndApply, ValueButton } from './inspectorUi.js';
@@ -131,29 +134,22 @@ function viewButton()
 {
     const button = El(DomTag.Button, classes.dView);
     button.append(`${ViewLabel(CurrentView())} `, El(DomTag.Span, classes.caret, glyphs.view));
-    BindMenu(button, ViewMenuItems);
+    BindMenu(button, () => [...LayoutMenuItems(), ...ViewMenuItems()]);
     return markPart(button, parts.view);
 }
 
-function lockButton(card)
+function lockButton(name)
 {
-    const locked = LockedCardId() === card.id;
+    const locked = Boolean(InspectorPin());
     const button = El(DomTag.Button, classes.lock + (locked ? ` ${classes.lockOn}` : ''));
     button.innerHTML = inspector.lockIcon;
     button.setAttribute(DomAttr.ariaPressed, String(locked));
-    button.title = locked
-        ? headerText('lockOnTip')
-        : headerText('lockOffTip', { name: card.name });
+    button.title = locked ? layout.words.lockTip : layout.words.lock + layout.space + name;
+    button.setAttribute(DomAttr.ariaLabel, button.title);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        SetLockedCardId(locked ? null : card.id);
-        WorkspaceToast(
-            locked
-                ? headerText('unlocked')
-                : headerText('locked', { name: card.name }),
-            null,
-        );
+        ToggleInspectorLock(name);
     });
     return markPart(button, parts.lock);
 }
@@ -171,7 +167,7 @@ function rightOf(card, head)
     const right = El(DomTag.Div, classes.dRight);
     if (card)
     {
-        right.append(lockButton(card), moreButton(card, head));
+        right.append(moreButton(card, head));
     }
     return right;
 }
@@ -277,6 +273,12 @@ export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
     const parts = headerParts(head);
+    const target = InspectorTarget();
+    if (target)
+    {
+        const name = parts.identity.querySelector(DomTag.Input)?.value || target.id;
+        parts.right.prepend(lockButton(name));
+    }
     const designButton = inspector.header.showDesignButton
         ? [designQuickButton()]
         : [];

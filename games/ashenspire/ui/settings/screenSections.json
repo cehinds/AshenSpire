@@ -1,0 +1,741 @@
+{
+    "help": "Turn visible off to hide a region. Order is relative to sibling regions on the same screen. Negative values come first. Equal values keep game order. Reload the game to apply.",
+    "screens": {
+        "title": [
+            {
+                "name": "backdrop",
+                "selector": ".title-screen .tower-hall",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "embers",
+                "selector": ".title-screen .ember",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "brand",
+                "selector": ".title-screen .tm-name",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "subtitle",
+                "selector": ".title-screen .tm-sub",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "menu",
+                "selector": ".title-screen .title-menu",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "tagline",
+                "selector": ".title-screen .title-tagline",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "about": [
+            {
+                "name": "introduction",
+                "selector": ".about-ai .about-lead",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "sections",
+                "selector": ".about-ai .about-block",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "copy",
+                "selector": ".about-ai .about-copy",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "version",
+                "selector": ".about-ai .about-debug-version",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "bestiary": [
+            {
+                "name": "list",
+                "selector": ".bestiary .cp-list",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "detail",
+                "selector": ".bestiary .bestiary-detail",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "blacksmith": [
+            {
+                "name": "title",
+                "selector": ".blacksmith-workspace .shop-pane-head",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "services",
+                "selector": ".blacksmith-workspace .shop-body",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".blacksmith-workspace .shop-foot-host",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "characterSheet": [
+            {
+                "name": "ladder",
+                "selector": ".progression-hub .progression-levels",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "track",
+                "selector": ".progression-hub .cs-track-title",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "cadence",
+                "selector": ".progression-hub .cs-cadence",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "skills",
+                "selector": ".progression-hub .progression-track-list",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "combat": [
+            {
+                "name": "field",
+                "selector": ".combat .field",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "turn",
+                "selector": ".combat .turn-ribbon",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "skipHint",
+                "selector": ".combat .turn-skip-hint",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "player",
+                "selector": ".combat .player-zone",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "enemies",
+                "selector": ".combat .enemy-row",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "controls",
+                "selector": ".combat .combat-expansion-controls",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "hand",
+                "selector": ".combat .hand-area",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "compendium": [
+            {
+                "name": "list",
+                "selector": ".compendium:not(.bestiary) .cp-list",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "detail",
+                "selector": ".compendium:not(.bestiary) .cp-detail",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "tags",
+                "selector": ".compendium:not(.bestiary) .inspection-tags",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "controls": [
+            {
+                "name": "heading",
+                "selector": ".controls-pane .as-eyebrow",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "title",
+                "selector": ".controls-pane .as-title-m",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "instructions",
+                "selector": ".controls-pane .as-subtitle",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "bindings",
+                "selector": ".controls-pane .rebind-list",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "customize": [
+            {
+                "name": "titleTools",
+                "selector": ".customize .cz-head-tools",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "classPicker",
+                "selector": ".customize .cc-character-picker",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "stats",
+                "selector": ".customize .cc-stats-side",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "actions",
+                "selector": ".customize .cz-actions",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "navigation",
+                "selector": ".customize .cz-railed",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "deckEditor": [
+            {
+                "name": "header",
+                "selector": ".deck-editor .deck-editor-head",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "curve",
+                "selector": ".deck-editor .deck-editor-curve",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "tools",
+                "selector": ".deck-editor .deck-editor-toolbar",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "panes",
+                "selector": ".deck-editor .deck-editor-panes",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".deck-editor .deck-editor-footer",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "dialogue": [
+            {
+                "name": "scene",
+                "selector": ".dialogue-screen .dialogue-scene",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "portraits",
+                "selector": ".dialogue-screen .dialogue-portraits",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "context",
+                "selector": ".dialogue-screen .dialogue-context",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "responses",
+                "selector": ".dialogue-screen .dialogue-responses",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".dialogue-screen .dialogue-foot",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "draft": [
+            {
+                "name": "heading",
+                "selector": ".draft .as-eyebrow",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "title",
+                "selector": ".draft .as-title-l",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "summary",
+                "selector": ".draft .as-subtitle",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "offers",
+                "selector": ".draft .draft-grid",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "equipment": [
+            {
+                "name": "identity",
+                "selector": ".armoury-character .character-summary",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "art",
+                "selector": ".armoury-character .armoury-sprite-pane",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "stats",
+                "selector": ".armoury-character .armoury-stats-summary",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "event": [
+            {
+                "name": "story",
+                "selector": ".event-screen .event-narrative",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "responses",
+                "selector": ".event-screen .event-responses",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "result",
+                "selector": ".event-screen .event-result",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".event-screen .choice-foot",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "gameover": [
+            {
+                "name": "title",
+                "selector": ".gameover .as-title-l",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "reason",
+                "selector": ".gameover .go-cause",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "stats",
+                "selector": ".gameover .stats-table",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "deck",
+                "selector": ".gameover .deck-strip",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "earnings",
+                "selector": ".gameover .go-earned",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "emblem",
+                "selector": ".gameover .go-sigil",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "history": [
+            {
+                "name": "byClass",
+                "selector": ".history-screen .hx-byclass",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "entries",
+                "selector": ".history-screen .hx-row",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "seed",
+                "selector": ".history-screen .hx-seed",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "map": [
+            {
+                "name": "header",
+                "selector": ".mapscreen .map-header",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "tray",
+                "selector": ".mapscreen .map-tray",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "context",
+                "selector": ".mapscreen .map-context",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "navigation",
+                "selector": ".mapscreen .map-tray-pair",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "potions",
+                "selector": ".mapscreen .map-potions",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "profileArchive": [
+            {
+                "name": "info",
+                "selector": ".prof-archive .prof-notice",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "profile",
+                "selector": ".prof-archive .prof-identity",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "records",
+                "selector": ".prof-archive .prof-records",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "status",
+                "selector": ".prof-archive .prof-result",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "profileNotice": [
+            {
+                "name": "intro",
+                "selector": ".profile-notice .lead",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "location",
+                "selector": ".profile-notice .where",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "actions",
+                "selector": ".profile-notice .actions",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "support",
+                "selector": ".profile-notice .support",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "prologue": [
+            {
+                "name": "stage",
+                "selector": ".prologue-screen .prologue-stage",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "text",
+                "selector": ".prologue-screen .prologue-caption",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "controls",
+                "selector": ".prologue-screen .prologue-controls",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "progress",
+                "selector": ".prologue-screen .prologue-progress",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".prologue-screen .prologue-bar",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "prologueSceneEditor": [
+            {
+                "name": "tools",
+                "selector": ".prologue-scene-editor .pse-toolbar",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "workspace",
+                "selector": ".prologue-scene-editor .pse-workspace",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "art",
+                "selector": ".prologue-scene-editor .pse-visual",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "hint",
+                "selector": ".prologue-scene-editor .pse-visual-note",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "rest": [
+            {
+                "name": "recovery",
+                "selector": ".rest-recovery",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "availability",
+                "selector": ".rest-availability",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "choices",
+                "selector": ".rest-choices",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "consequences",
+                "selector": ".rest-consequences",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "reward": [
+            {
+                "name": "offers",
+                "selector": ".reward-menu",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "details",
+                "selector": ".reward-side",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "statPoints",
+                "selector": ".reward-stat-points",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "experience",
+                "selector": ".reward-compact-summary",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "changes",
+                "selector": ".reward-compact-list",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".reward-foot",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "settings": [
+            {
+                "name": "navigation",
+                "selector": ".set-railed .as-rail",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "settings",
+                "selector": ".set-railed .set-panel",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "sectionHeading",
+                "selector": ".set-railed .set-advanced-head",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "topics",
+                "selector": ".set-railed .set-topic-panel",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "shop": [
+            {
+                "name": "heading",
+                "selector": ".merchant-workspace:not(.blacksmith-workspace) .shop-pane-head",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "stock",
+                "selector": ".merchant-workspace:not(.blacksmith-workspace) .shop-body",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "category",
+                "selector": ".merchant-workspace:not(.blacksmith-workspace) .merchant-category-dock",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "footer",
+                "selector": ".merchant-workspace:not(.blacksmith-workspace) .shop-foot-host",
+                "visible": true,
+                "order": 0
+            }
+        ],
+        "smithServices": [
+            {
+                "name": "catalog",
+                "selector": ".mount-service-list",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "heading",
+                "selector": ".smith-data-heading",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "extraction",
+                "selector": ".mount-extract-preview",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "installation",
+                "selector": ".mount-install-preview",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "cards",
+                "selector": ".mount-card-section",
+                "visible": true,
+                "order": 0
+            },
+            {
+                "name": "details",
+                "selector": ".mount-item-detail",
+                "visible": true,
+                "order": 0
+            }
+        ]
+    }
+}

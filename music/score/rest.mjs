@@ -23,30 +23,8 @@
 // no NAMES, nobody is being read tonight.
 // Added layers: cello lead, choir breath (the one extra layer).
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './rest.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'rest';
-const v = 1;
-const g = ingame(context, v);
-
-const s = new Score({ bpm: g.bpm, bars: 7, seed: 17, reverb: { room: 0.93, damp: 0.35 }, gain: 0.9 });
-
-// The floor: the game's own rest bed, the whole loop; the cello bass gentler.
-inGameBeat(s, context, { variant: v, bassVel: 0.55 });
-
-const lead = g.root + 12; // D4
-
-// GOLDBOUGH, once, snuffed out, softly.
-snuffed(s, 1, lead, { stretch: 0.85, vel: 0.52, rev: 0.6 });
-
-// FORSAKEN, once, gently.
-s.line('cello', 15, motif(lead + 2, 'forsaken', { stretch: 0.6 }),
-  { note: { vel: 0.5, rev: 0.55, pan: -0.15, a: 1, r: 3 } });
-
-// The shrine breathing: an open fifth in the choir, two long swells.
-for (const [beat, len] of [[0, 14], [14, 14]])
-  for (const [m, pan] of [[g.root - 12, -0.2], [g.root - 5, 0.2]])
-    s.note('choir', beat, len, m, { vowel: 'oo', vel: 0.12, rev: 0.65, pan, a: 5, r: 5 });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

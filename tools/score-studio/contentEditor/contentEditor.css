@@ -1108,3 +1108,71 @@ body.studio-body .ce-pin-bar[data-pin-edge="top"] { top: 2px; left: 12px; right:
 body.studio-body .ce-pin-bar[data-pin-edge="bottom"] { bottom: 2px; left: 12px; right: 12px; height: 6px; }
 body.studio-body .ce-pin-bar[data-pin-edge="left"] { left: 2px; top: 12px; bottom: 12px; width: 6px; }
 body.studio-body .ce-pin-bar[data-pin-edge="right"] { right: 2px; top: 12px; bottom: 12px; width: 6px; }
+
+/* Nested tuning values stay within one field, even in the narrow inspector. */
+body.studio-body .ce-structure {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-bg);
+  container-type: inline-size;
+}
+body.studio-body .ce-structure-body {
+  max-height: min(42vh, 26rem);
+  overflow: auto;
+  padding-inline: 3px;
+}
+body.studio-body .ce-structure-group > summary {
+  padding: 7px 4px;
+  color: var(--st-text);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+body.studio-body .ce-structure-group > summary:is(:hover, :focus-visible),
+body.studio-body .ce-structure-group[open] > summary {
+  color: var(--st-accent, var(--accent));
+}
+body.studio-body .ce-structure-count,
+body.studio-body .ce-structure-empty {
+  color: var(--st-muted);
+  font-size: 12px;
+  margin-inline-start: 8px;
+}
+body.studio-body .ce-structure-group > :is(.ce-structure-group, .ce-structure-line) {
+  margin-inline-start: 6px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--st-border);
+}
+body.studio-body .ce-structure-line {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 6px;
+  padding-block: 3px;
+}
+body.studio-body .ce-structure-key { color: var(--st-muted); overflow-wrap: anywhere; }
+body.studio-body .ce-structure-line:focus-within .ce-structure-key { color: var(--st-text); }
+body.studio-body .ce-structure-line .ce-color-text { min-width: 0; }
+body.studio-body .ce-structure-line .ce-color-text .ce-control { flex: 1; }
+body.studio-body .ce-structure-item {
+  padding: 6px 0;
+  border-block-end: 1px solid var(--st-border);
+}
+body.studio-body .ce-structure-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@container (max-width: 280px) {
+  body.studio-body .ce-structure-line { grid-template-columns: minmax(0, 1fr); }
+  body.studio-body .ce-structure-group > :is(.ce-structure-group, .ce-structure-line) {
+    margin-inline-start: 2px;
+    padding-inline-start: 4px;
+  }
+}

@@ -1,0 +1,14 @@
+{
+    "enabled": {
+        "musicEnabled": true,
+        "musicVolume": 100,
+        "sfxVolume": 100,
+        "muteAudio": false
+    },
+    "disabled": {
+        "label": "A configured track stays silent when the player disables music at full volume",
+        "disposition": "disabled",
+        "context": "title"
+    },
+    "startupHaptics": "A restored screen stays silent until the first interaction"
+}

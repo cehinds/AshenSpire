@@ -1,0 +1,73 @@
+[
+  {
+    "id": "tuneUnlocksClassUnlocks",
+    "label": "Unlocks · Class unlocks",
+    "group": "Unlocks",
+    "file": "{gameRoot}/content/progressionUnlockRows.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "classId", "label": "Class", "type": "text"},
+      {"path": "level", "label": "Level", "type": "number"}
+    ],
+    "keyField": "ref",
+    "labelField": "ref"
+  },
+  {
+    "id": "tuneUnlocksFeatUnlocks",
+    "label": "Unlocks · Feat unlocks",
+    "group": "Unlocks",
+    "file": "{gameRoot}/content/progressionFeatUnlocks.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "classId", "label": "Class", "type": "text"},
+      {"path": "level", "label": "Level", "type": "number"}
+    ],
+    "keyField": "ref",
+    "labelField": "ref"
+  },
+  {
+    "id": "tuneUnlocksGearRequirements",
+    "label": "Unlocks · Gear requirements",
+    "group": "Unlocks",
+    "file": "{gameRoot}/content/progressionGearRequirements.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "classId", "label": "Class", "type": "text"},
+      {"path": "level", "label": "Level", "type": "number"},
+      {"path": "requiredExistingUnlock", "label": "Prerequisite", "type": "text"}
+    ],
+    "keyField": "ref",
+    "labelField": "ref"
+  },
+  {
+    "id": "tuneUnlocksLessons",
+    "label": "Unlocks · Lessons",
+    "group": "Unlocks",
+    "file": "{gameRoot}/content/progressionLessonRecipes.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "abilityRank", "label": "Ability rank", "type": "number"},
+      {"path": "grades", "label": "Lesson grades", "type": "structured", "layout": "wide"}
+    ],
+    "keyField": "id",
+    "labelField": "id"
+  },
+  {
+    "id": "tuneUnlocksRelicUnlocks",
+    "label": "Unlocks · Relic unlocks",
+    "group": "Unlocks",
+    "file": "{gameRoot}/content/progressionRelicUnlocks.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "classId", "label": "Class", "type": "text"},
+      {"path": "level", "label": "Level", "type": "number"}
+    ],
+    "keyField": "ref",
+    "labelField": "ref"
+  }
+]

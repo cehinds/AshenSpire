@@ -6,6 +6,7 @@ import { BOSS_LOCATIONS } from '../../../src/content/bossDestinations.js';
 import { ActiveAttributes } from '../../../src/model/attributeCatalog.js';
 import { ProjectAttributeSense } from '../studio/projectAttributeSense.js';
 import { ActiveCatalog } from '../../../src/model/activeCatalog.js';
+import { EnemyIdleArt } from '../studio/workspace/character/characterSprites.js';
 import { studioRegistries } from '../studio/studioCore.js';
 import ENEMIES_CFG from './enemiesSection.json' with { type: 'json' };
 
@@ -120,14 +121,14 @@ export function EnemyArtCandidates(sheet, config = ENEMIES_CFG)
     {
         return [art];
     }
-    const candidates = config.artPatterns.map((pattern) => FillTemplate(pattern, { art }));
-    if (sheet?.id && sheet.id !== art)
+    const keys = sheet?.id && sheet.id !== art ? [art, sheet.id] : [art];
+    const candidates = keys.flatMap(id =>
     {
-        for (const pattern of config.artPatterns)
-        {
-            candidates.push(FillTemplate(pattern, { art: sheet.id }));
-        }
-    }
+        const idle = EnemyIdleArt(id);
+        return idle
+            ? [idle]
+            : config.artPatterns.map(pattern => FillTemplate(pattern, { art: id }));
+    });
     return [...new Set(candidates)];
 }
 

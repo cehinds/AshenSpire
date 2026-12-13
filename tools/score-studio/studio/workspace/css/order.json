@@ -1,5 +1,5 @@
 {
-  "$note": "Mockup CSS port, verbatim: copied rules keep the mockup formatting (single-line rules, K&R braces), so the CODE-STYLE brace rule does not apply to these files. Lines are 1-based numbers in docs/design/mockup/studio-workspace-mockup.html. The CSS body is lines 5-1158; lines 4 and 1159 are the style tags. Files are contiguous ranges in original order; never regroup, because the mockup overrides rules far apart. The rewrites listed here are the only edits.",
+  "$note": "Mockup CSS port, verbatim: copied rules keep the mockup formatting (single-line rules, K&R braces), so the CODE-STYLE brace rule does not apply to these files. Lines are 1-based numbers in docs/design/mockup/studio-workspace-mockup.html. The CSS body is lines 5-1158; lines 4 and 1159 are the style tags. Files are contiguous ranges in original order; never regroup, because the mockup overrides rules far apart. Rewrites track changed mockup lines. Additions mark inclusive file line ranges added after the port. Extensions follow the original sheets in link order.",
   "source": "docs/design/mockup/studio-workspace-mockup.html",
   "first": 5,
   "last": 1158,
@@ -46,7 +46,13 @@
       "file": "10-frame-controls.css",
       "from": 50,
       "to": 185,
-      "$note": "Frame, one control system, flat buttons, dock guide, split, pill, badge."
+      "$note": "Frame, one control system, flat buttons, dock guide, split, pill, badge.",
+      "additions": [
+        {
+          "start": 32,
+          "end": 32
+        }
+      ]
     },
     {
       "file": "20-topbar.css",
@@ -64,7 +70,17 @@
       "file": "40-inspector.css",
       "from": 328,
       "to": 372,
-      "$note": "Right column, card head, field rows, section labels, chips, line rows."
+      "$note": "Right column, card head, field rows, section labels, chips, line rows.",
+      "additions": [
+        {
+          "start": 45,
+          "end": 122
+        },
+        {
+          "start": 124,
+          "end": 124
+        }
+      ]
     },
     {
       "file": "50-deploy-pane.css",
@@ -76,19 +92,37 @@
       "file": "60-menus.css",
       "from": 418,
       "to": 463,
-      "$note": "Menus and the filter popover."
+      "$note": "Menus and the filter popover.",
+      "additions": [
+        {
+          "start": 30,
+          "end": 30
+        }
+      ]
     },
     {
       "file": "70-dock-zones.css",
       "from": 464,
       "to": 551,
-      "$note": "Zones, zone splitters, tab strips, edge tabs, flyouts, nodes, float window, drag chips."
+      "$note": "Zones, zone splitters, tab strips, edge tabs, flyouts, nodes, float window, drag chips.",
+      "additions": [
+        {
+          "start": 68,
+          "end": 76
+        }
+      ]
     },
     {
       "file": "72-overlays-tiles.css",
       "from": 552,
       "to": 662,
-      "$note": "Toasts, modals, pickers, effect rows, new tile, tile modes, table, D head."
+      "$note": "Toasts, modals, pickers, effect rows, new tile, tile modes, table, D head.",
+      "additions": [
+        {
+          "start": 21,
+          "end": 22
+        }
+      ]
     },
     {
       "file": "74-playtest-code.css",
@@ -130,7 +164,21 @@
       "file": "95-responsive.css",
       "from": 1131,
       "to": 1158,
-      "$note": "Narrow-screen and phone rules, reduced motion."
+      "$note": "Narrow-screen and phone rules, reduced motion.",
+      "additions": [
+        {
+          "start": 1,
+          "end": 52
+        },
+        {
+          "start": 60,
+          "end": 70
+        },
+        {
+          "start": 91,
+          "end": 204
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -295,6 +343,54 @@
       "line": 639,
       "before": "  .as-table .tile .check, .as-table .tile .more { top: 50%; transform: translateY(-50%); }",
       "after": "  .as-table .tile > .check, .as-table .tile > .more { top: 50%; transform: translateY(-50%); }"
+    },
+    {
+      "file": "10-frame-controls.css",
+      "line": 110,
+      "before": "  .ctl:hover { border-color: #3a4152; }",
+      "after": "  .ctl:hover:not(:disabled) { border-color: #3a4152; }"
+    },
+    {
+      "file": "10-frame-controls.css",
+      "line": 113,
+      "before": "  .ctl.ghost:hover { border-color: var(--line); background: var(--raised); }",
+      "after": "  .ctl.ghost:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }"
+    },
+    {
+      "file": "10-frame-controls.css",
+      "line": 121,
+      "before": "  button.ctl:hover, label.ctl:hover, button.ctl.is-open { background: var(--raised); border-color: #3a4152; }",
+      "after": "  button.ctl:hover:not(:disabled), label.ctl:hover, button.ctl.is-open { background: var(--raised); border-color: #3a4152; }"
+    },
+    {
+      "file": "10-frame-controls.css",
+      "line": 123,
+      "before": "  button.ctl.primary:hover, button.ctl.primary.is-open { background: var(--accent-soft); border-color: var(--accent); }",
+      "after": "  button.ctl.primary:hover:not(:disabled), button.ctl.primary.is-open { background: var(--accent-soft); border-color: var(--accent); }"
+    },
+    {
+      "file": "10-frame-controls.css",
+      "line": 125,
+      "before": "  button.ctl.run:hover, button.ctl.run.is-open { background: var(--green-soft); border-color: rgba(63, 178, 127, .55); }",
+      "after": "  button.ctl.run:hover:not(:disabled), button.ctl.run.is-open { background: var(--green-soft); border-color: rgba(63, 178, 127, .55); }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 649,
+      "before": "  .node-head .custom.d-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px; }",
+      "after": "  /* The title shrinks first; every control after it stays on the same line however many there are */\n  .node-head .custom.d-head {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr);\n    grid-auto-flow: column;\n    grid-auto-columns: auto;\n    align-items: center;\n    gap: 4px;\n  }"
+    },
+    {
+      "file": "95-responsive.css",
+      "line": 1155,
+      "before": "    .zone.auto-hidden .flyout, .zone.has-strip .flyout { position: relative; inset: auto; width: auto; height: 420px; transform: none; display: none; }",
+      "after": "    /* A stacked dock opens below its tabs. Override the desktop offsets on both side docks. */\n    :is(#zone-left, #zone-right, #zone-bottom):is(.auto-hidden, .has-strip) > .flyout {\n      position: relative;\n      inset: auto;\n      width: auto;\n      height: 420px;\n      transform: none;\n    }\n    .zone.auto-hidden .flyout, .zone.has-strip .flyout { display: none; }"
     }
+  ],
+  "extensions": [
+    "95-systems.css",
+    "96-world.css",
+    "97-rule-lab.css",
+    "98-property-layout.css"
   ]
 }

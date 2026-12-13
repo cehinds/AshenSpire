@@ -1,0 +1,260 @@
+[
+  {
+    "id": "tuneActionFormula",
+    "label": "Engine · Action formulas",
+    "group": "Engine",
+    "file": "{gameRoot}/content/actionFormula.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Action formulas"}],
+    "fields": [
+      {
+        "path": "defaultRounding",
+        "label": "Default rounding",
+        "type": "select",
+        "options": ["floor", "round", "ceil"]
+      },
+      {"path": "defaultLevel", "label": "Default level", "type": "number"},
+      {
+        "path": "derivedStats",
+        "label": "Derived stats",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "engineVariables",
+        "label": "Engine variables",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneAttributeMigrationConfig",
+    "label": "Engine · Attribute conversion",
+    "group": "Engine",
+    "file": "{gameRoot}/content/attributeMigrationConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Attribute conversion"}],
+    "fields": [
+      {"path": "planName", "label": "Plan name", "type": "text"},
+      {
+        "path": "defaultPolicy",
+        "label": "Default policy",
+        "type": "select",
+        "options": ["max", "sum", "average", "weighted", "reset"]
+      },
+      {
+        "path": "recordPresets",
+        "label": "Record presets",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "defaultFiveToFourMigration",
+        "label": "Default five to four migration",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBackdropRules",
+    "label": "Engine · Backdrop defaults",
+    "group": "Engine",
+    "file": "{gameRoot}/content/backdropRules.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Backdrop defaults"}],
+    "fields": [
+      {"path": "defaults.x", "label": "X", "type": "number"},
+      {"path": "defaults.y", "label": "Y", "type": "number"},
+      {"path": "defaults.width", "label": "Width", "type": "number"},
+      {"path": "defaults.height", "label": "Height", "type": "number"},
+      {"path": "defaults.floorPercent", "label": "Floor percent", "type": "number"},
+      {"path": "defaults.zoom", "label": "Zoom", "type": "number"},
+      {"path": "defaults.opacity", "label": "Opacity", "type": "number"},
+      {"path": "defaults.scale", "label": "Scale", "type": "number"},
+      {"path": "defaults.offsetX", "label": "Offset x", "type": "number"},
+      {"path": "defaults.offsetY", "label": "Offset y", "type": "number"},
+      {"path": "defaults.parallaxDepth", "label": "Parallax depth", "type": "number"},
+      {"path": "defaults.durationMs", "label": "Duration (ms)", "type": "number"},
+      {"path": "defaults.speedX", "label": "Speed x", "type": "number"},
+      {"path": "defaults.speedY", "label": "Speed y", "type": "number"},
+      {"path": "defaults.repeatX", "label": "Repeat x", "type": "boolean"},
+      {"path": "defaults.repeatY", "label": "Repeat y", "type": "boolean"},
+      {"path": "defaults.tileSize", "label": "Tile size", "type": "number"},
+      {"path": "defaults.weight", "label": "Weight", "type": "number"},
+      {"path": "defaults.visible", "label": "Visible", "type": "boolean"},
+      {"path": "defaults.locked", "label": "Locked", "type": "boolean"},
+      {"path": "defaults.clipToViewport", "label": "Clip to viewport", "type": "boolean"},
+      {"path": "defaults.role", "label": "Role", "type": "text"},
+      {"path": "defaults.stack", "label": "Stack", "type": "text"},
+      {"path": "defaults.motionMode", "label": "Motion mode", "type": "text"},
+      {"path": "defaults.layerPrefix", "label": "Layer prefix", "type": "text"},
+      {"path": "bounds", "label": "Bounds", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "parallax", "label": "Parallax", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneLevelsConfig",
+    "label": "Engine · Enemy progression",
+    "group": "Engine",
+    "file": "{gameRoot}/content/levelsConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Enemy progression"}],
+    "fields": [
+      {"path": "defaultAct", "label": "Default act", "type": "number"},
+      {"path": "defaultActCount", "label": "Default act count", "type": "number"},
+      {"path": "defaultFloor", "label": "Default floor", "type": "number"},
+      {"path": "defaultLevel", "label": "Default level", "type": "number"},
+      {"path": "defaultPool", "label": "Default pool", "type": "text"},
+      {"path": "elitePool", "label": "Elite pool", "type": "text"},
+      {"path": "bossPool", "label": "Boss pool", "type": "text"},
+      {"path": "defaultSeed", "label": "Default seed", "type": "number"},
+      {"path": "defaultHpMult", "label": "Default HP mult", "type": "number"},
+      {"path": "defaultDamageMult", "label": "Default damage mult", "type": "number"},
+      {"path": "levelsPerActStep", "label": "Levels per act step", "type": "number"},
+      {"path": "floorsPerLevelStep", "label": "Floors per level step", "type": "number"},
+      {"path": "minEnemyCountFallback", "label": "Min enemy count fallback", "type": "number"},
+      {"path": "maxEnemyCountFallback", "label": "Max enemy count fallback", "type": "number"},
+      {"path": "minFightsPerPoint", "label": "Min fights per point", "type": "number"},
+      {"path": "maxFightsPerPoint", "label": "Max fights per point", "type": "number"},
+      {
+        "path": "fallbackStats",
+        "label": "Fallback stats",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "fallbackPerLevel",
+        "label": "Fallback per level",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "crBands", "label": "Cr bands", "type": "structured", "layout": "wide", "advanced": true},
+      {
+        "path": "compositionStrategies",
+        "label": "Composition strategies",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "curveFloors",
+        "label": "Curve floors",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneUiLayoutApiConfig",
+    "label": "Engine · Layout editor",
+    "group": "Engine",
+    "file": "{gameRoot}/content/uiLayoutApiConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Layout editor"}],
+    "fields": [
+      {"path": "gridSnapPx", "label": "Grid snap (px)", "type": "number"},
+      {"path": "defaultBreakpoint", "label": "Default breakpoint", "type": "text"},
+      {"path": "defaultPaddingPx", "label": "Default padding (px)", "type": "number"},
+      {"path": "minResizePx", "label": "Min resize (px)", "type": "number"},
+      {"path": "maxUndoHistory", "label": "Max undo history", "type": "number"},
+      {
+        "path": "defaultRegionRules",
+        "label": "Default region rules",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "defaultRegionGeometry",
+        "label": "Default region geometry",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneRecipeRules",
+    "label": "Engine · Recipe limits",
+    "group": "Engine",
+    "file": "{gameRoot}/content/recipeRules.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Recipe limits"}],
+    "fields": [{"path": "maxDepth", "label": "Max depth", "type": "number"}]
+  },
+  {
+    "id": "tuneRewardSettlementConfig",
+    "label": "Engine · Reward defaults",
+    "group": "Engine",
+    "file": "{gameRoot}/content/rewardSettlementConfig.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Reward defaults"}],
+    "fields": [
+      {"path": "chargeStep", "label": "Charge step", "type": "number"},
+      {"path": "minCount", "label": "Min count", "type": "number"},
+      {"path": "defaultStampAct", "label": "Default stamp act", "type": "number"},
+      {"path": "defaultStampFloor", "label": "Default stamp floor", "type": "number"},
+      {"path": "defaultFightsWon", "label": "Default fights won", "type": "number"},
+      {"path": "defaultFlaskAmount", "label": "Default flask amount", "type": "number"},
+      {"path": "defaultXpAmount", "label": "Default XP amount", "type": "number"},
+      {"path": "defaultFeatAmount", "label": "Default feat amount", "type": "number"},
+      {"path": "defaultPool", "label": "Default pool", "type": "text"},
+      {"path": "bossPool", "label": "Boss pool", "type": "text"},
+      {"path": "defaultRarity", "label": "Default rarity", "type": "text"},
+      {"path": "defaults", "label": "Defaults", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "formulas", "label": "Formulas", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneSpriteRigRules",
+    "label": "Engine · Sprite defaults",
+    "group": "Engine",
+    "file": "{gameRoot}/content/spriteRigRules.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Sprite defaults"}],
+    "fields": [
+      {"path": "defaults.combatScale", "label": "Combat scale", "type": "number"},
+      {"path": "defaults.poseScale", "label": "Pose scale", "type": "number"},
+      {"path": "defaults.frameScale", "label": "Frame scale", "type": "number"},
+      {"path": "defaults.anchorX", "label": "Anchor x", "type": "number"},
+      {"path": "defaults.anchorY", "label": "Anchor y", "type": "number"},
+      {"path": "defaults.offsetX", "label": "Offset x", "type": "number"},
+      {"path": "defaults.offsetY", "label": "Offset y", "type": "number"},
+      {"path": "defaults.durationMs", "label": "Duration (ms)", "type": "number"},
+      {"path": "defaults.minFrameMs", "label": "Min frame (ms)", "type": "number"},
+      {"path": "defaults.weight", "label": "Weight", "type": "number"},
+      {"path": "defaults.poseType", "label": "Pose type", "type": "text"},
+      {"path": "defaults.lockIdlePixelScale", "label": "Lock idle pixel scale", "type": "boolean"},
+      {"path": "defaults.usePaintedEquipment", "label": "Use painted equipment", "type": "boolean"},
+      {"path": "defaults.isContact", "label": "Is contact", "type": "boolean"},
+      {"path": "bounds", "label": "Bounds", "type": "structured", "layout": "wide", "advanced": true},
+      {
+        "path": "posePresets",
+        "label": "Pose presets",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneLivePools",
+    "label": "Engine · Stat pools",
+    "group": "Engine",
+    "file": "{gameRoot}/content/livePools.json",
+    "fixedEntries": true,
+    "entries": [{"each": "fedPools"}],
+    "fields": [{"path": "floor", "label": "Minimum held", "type": "number"}],
+    "keyField": "pool",
+    "labelField": "pool"
+  }
+]

@@ -1,3 +1,4 @@
+import { UiPaint } from '../content/uiPaint.js';
 import { approvedCardArt } from './layeredCardArt.js';
 import { ApplyCardArtOverrides, ApplyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
@@ -10,17 +11,17 @@ import { combatProfileFor } from '../model/combatCardProfile.js';
 export const CARD_ART_MANEUVERS = Object.freeze(['attack', 'smash', 'counter', 'evade', 'sweep', 'defend']);
 // Presentation only: these palettes do not introduce damage schools or rules.
 export const CARD_ART_ELEMENTS = Object.freeze(Object.fromEntries(Object.entries({
-  wind: { variant: 1, color: '#c8e3df', glow: '#81b5af', motif: 'wisps', filter: '' },
+  wind: { variant: 1, color: UiPaint.cardArtComposition.windColor, glow: UiPaint.cardArtComposition.windGlow, motif: 'wisps', filter: '' },
   // Force is green, the Alteration family (owner, 2026-11-18); it keeps its own rings motif.
-  force: { variant: 4, color: '#b2e6cf', glow: '#60b59e', motif: 'rings', filter: 'hue-rotate(27deg)' },
-  fire: { variant: 2, color: '#ffc17e', glow: '#ee7237', motif: 'embers', filter: '' },
-  lightning: { variant: 3, color: '#fff0a2', glow: '#ddbb4e', motif: 'bolts', filter: '' },
-  earth: { variant: 5, color: '#d2b486', glow: '#a17e42', motif: 'shards', filter: 'hue-rotate(-65deg) saturate(.6)' },
-  frost: { variant: 1, color: '#c0edff', glow: '#72b7d7', motif: 'crystals', filter: '' },
-  psychic: { variant: 4, color: '#eebcfa', glow: '#c974d7', motif: 'ripples', filter: 'hue-rotate(24deg)' },
-  alteration: { variant: 5, color: '#b2e6cf', glow: '#60b59e', motif: 'orbits', filter: 'hue-rotate(27deg)' },
-  divine: { variant: 3, color: '#fff4d6', glow: '#dcc492', motif: 'rays', filter: 'saturate(.45) brightness(1.06)' },
-  necrotic: { variant: 5, color: '#c2d2a1', glow: '#779368', motif: 'wisps', filter: 'hue-rotate(-28deg) saturate(.55)' },
+  force: { variant: 4, color: UiPaint.cardArtComposition.forceColor, glow: UiPaint.cardArtComposition.forceGlow, motif: 'rings', filter: 'hue-rotate(27deg)' },
+  fire: { variant: 2, color: UiPaint.cardArtComposition.fireColor, glow: UiPaint.cardArtComposition.fireGlow, motif: 'embers', filter: '' },
+  lightning: { variant: 3, color: UiPaint.cardArtComposition.lightningColor, glow: UiPaint.cardArtComposition.lightningGlow, motif: 'bolts', filter: '' },
+  earth: { variant: 5, color: UiPaint.cardArtComposition.earthColor, glow: UiPaint.cardArtComposition.earthGlow, motif: 'shards', filter: 'hue-rotate(-65deg) saturate(.6)' },
+  frost: { variant: 1, color: UiPaint.cardArtComposition.frostColor, glow: UiPaint.cardArtComposition.frostGlow, motif: 'crystals', filter: '' },
+  psychic: { variant: 4, color: UiPaint.cardArtComposition.psychicColor, glow: UiPaint.cardArtComposition.psychicGlow, motif: 'ripples', filter: 'hue-rotate(24deg)' },
+  alteration: { variant: 5, color: UiPaint.cardArtComposition.alterationColor, glow: UiPaint.cardArtComposition.alterationGlow, motif: 'orbits', filter: 'hue-rotate(27deg)' },
+  divine: { variant: 3, color: UiPaint.cardArtComposition.divineColor, glow: UiPaint.cardArtComposition.divineGlow, motif: 'rays', filter: 'saturate(.45) brightness(1.06)' },
+  necrotic: { variant: 5, color: UiPaint.cardArtComposition.necroticColor, glow: UiPaint.cardArtComposition.necroticGlow, motif: 'wisps', filter: 'hue-rotate(-28deg) saturate(.55)' },
 }).map(([id, row]) => [id, Object.freeze({ id, ...row })])));
 
 const ALIASES = Object.freeze({ alternation: 'alteration', illusion: 'psychic', decay: 'necrotic', cold: 'frost', holy: 'divine', sacred: 'divine', arcane: 'force' });
@@ -36,7 +37,7 @@ const STATUS_MOTIFS = Object.freeze({
   venom: 'wisps', blight: 'wisps', crimsonBlight: 'wisps', necroticBlight: 'wisps', envenom: 'wisps', regen: 'sprouts', strength: 'rays', dexterity: 'orbits',
   invulnerability: 'rings', decoy: 'orbits', concealed: 'wisps', afterimage: 'orbits', prepared: 'rings',
 });
-const STATUS_COLORS = Object.freeze({ drops: '#d87c85', embers: '#e8a06a', crystals: '#a9ddeb', fractures: '#c6ab90', bolts: '#e7d387', shards: '#b4ac82', ripples: '#cba5e3', stars: '#d9c8ec', wisps: '#a3be8e', sprouts: '#afcca0', rays: '#e6cea0', orbits: '#aac5dd', rings: '#c9d2dc' });
+const STATUS_COLORS = Object.freeze({ drops: UiPaint.cardArtComposition.drops, embers: UiPaint.cardArtComposition.embers, crystals: UiPaint.cardArtComposition.crystals, fractures: UiPaint.cardArtComposition.fractures, bolts: UiPaint.cardArtComposition.bolts, shards: UiPaint.cardArtComposition.shards, ripples: UiPaint.cardArtComposition.ripples, stars: UiPaint.cardArtComposition.stars, wisps: UiPaint.cardArtComposition.wisps, sprouts: UiPaint.cardArtComposition.sprouts, rays: UiPaint.cardArtComposition.rays, orbits: UiPaint.cardArtComposition.orbits, rings: UiPaint.cardArtComposition.rings });
 const tagIds = tags => Array.isArray(tags) ? tags.map(tag => typeof tag === 'string' ? tag : tag?.id).filter(id => typeof id === 'string') : [];
 const uniqueIdentity = (tags, prefix) => {
   const ids = [...new Set(tags.filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length)))];

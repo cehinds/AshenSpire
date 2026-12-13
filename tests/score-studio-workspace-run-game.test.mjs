@@ -16,7 +16,8 @@ const frame = {
   src: '',
 };
 
-globalThis.document = { getElementById: () => frame };
+globalThis.addEventListener = () => {};
+globalThis.document = { addEventListener() {}, removeEventListener() {}, getElementById: () => frame };
 globalThis.location = { hostname: 'localhost' };
 globalThis.localStorage = { getItem: () => null, setItem: () => {} };
 

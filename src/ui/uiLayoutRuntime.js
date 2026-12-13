@@ -1,6 +1,7 @@
 // src/ui/uiLayoutRuntime.js — config-driven runtime projection of per-breakpoint UI layout
 // overrides from `uiConfig.presentation.screenLayouts` onto `[data-component]` nodes,
 // plus `window.uiLayout` programmatic API registration.
+import { InstallScreenSections } from './screenSections.js';
 import { uiConfig } from '../config/generated/ui.js';
 import { CreateUiLayoutApi } from '../model/uiLayoutApi.js';
 
@@ -199,6 +200,7 @@ export function InitUiLayoutRuntime(getActiveScreenId = null)
             },
         );
     }
+    InstallScreenSections();
     ApplyRuntimeScreenLayout(resolveScreenId());
     return runtimeApi;
 }

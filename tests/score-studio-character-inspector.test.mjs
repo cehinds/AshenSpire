@@ -1,7 +1,9 @@
 // Unit tests for the unified Character Inspector models: custom character factory, live derived
 // stats + formula breakdowns, sprite resolution, and Character Gallery filters.
-// Uses synthetic fixture ids only (no game card/enemy/class ids).
+// Synthetic fixture ids for overrides and the current pose catalog for portrait coverage.
 import assert from 'node:assert/strict';
+import manifest from '../art-manifest.json' with { type: 'json' };
+import { enemyExpansion } from '../src/content/enemyExpansion.js';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -234,6 +236,12 @@ test('ResolveCharacterPortrait and ResolveCharacterSprites reflect overrides and
         loadout: {},
         sprites: {},
     };
+    for (const id of Object.keys(enemyExpansion))
+    {
+        const portrait = ResolveCharacterPortrait({ id, enemy: true });
+        assert.ok(Object.hasOwn(manifest.assets, portrait.src), portrait.src);
+        assert.equal(CharacterBoxArt({ id, enemy: true }).asset, portrait.src);
+    }
     const missing = ResolveCharacterPortrait(blank);
     assert.equal(missing.missing, true);
 

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "tuneMarchesEncounters",
+    "label": "Encounters · Marches",
+    "group": "Encounters",
+    "file": "{gameRoot}/content/marchesEncounters.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {
+        "path": "weight",
+        "label": "Selection weight",
+        "type": "number",
+        "min": 0,
+        "hint": "Higher weights make this group more likely among eligible encounters."
+      },
+      {"path": "enemies", "label": "Enemy IDs", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Floor band", "path": "floorBand"},
+      {"path": "floorBand.min", "label": "First floor", "type": "number"},
+      {"path": "floorBand.max", "label": "Last floor", "type": "number"},
+      {"type": "heading", "label": "Target band", "path": "targetBand"},
+      {"path": "targetBand.min", "label": "Minimum", "type": "number"},
+      {"path": "targetBand.max", "label": "Maximum", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "id",
+    "listValue": "{pool} / {weight}"
+  },
+  {
+    "id": "tuneReachEncounters",
+    "label": "Encounters · Reach",
+    "group": "Encounters",
+    "file": "{gameRoot}/content/reachEncounters.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {
+        "path": "weight",
+        "label": "Selection weight",
+        "type": "number",
+        "min": 0,
+        "hint": "Higher weights make this group more likely among eligible encounters."
+      },
+      {"path": "enemies", "label": "Enemy IDs", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Floor band", "path": "floorBand"},
+      {"path": "floorBand.min", "label": "First floor", "type": "number"},
+      {"path": "floorBand.max", "label": "Last floor", "type": "number"},
+      {"type": "heading", "label": "Target band", "path": "targetBand"},
+      {"path": "targetBand.min", "label": "Minimum", "type": "number"},
+      {"path": "targetBand.max", "label": "Maximum", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "id",
+    "listValue": "{pool} / {weight}"
+  },
+  {
+    "id": "tuneWealdEncounters",
+    "label": "Encounters · Weald",
+    "group": "Encounters",
+    "file": "{gameRoot}/content/wealdEncounters.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {
+        "path": "weight",
+        "label": "Selection weight",
+        "type": "number",
+        "min": 0,
+        "hint": "Higher weights make this group more likely among eligible encounters."
+      },
+      {"path": "enemies", "label": "Enemy IDs", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Floor band", "path": "floorBand"},
+      {"path": "floorBand.min", "label": "First floor", "type": "number"},
+      {"path": "floorBand.max", "label": "Last floor", "type": "number"},
+      {"type": "heading", "label": "Target band", "path": "targetBand"},
+      {"path": "targetBand.min", "label": "Minimum", "type": "number"},
+      {"path": "targetBand.max", "label": "Maximum", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "id",
+    "listValue": "{pool} / {weight}"
+  }
+]

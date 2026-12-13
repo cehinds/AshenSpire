@@ -17,10 +17,10 @@ import * as Rounds from '../src/engine/combatRoundsAdapter.js';
 
 const ENEMY = 'wanderingSoldier';
 const base = createRegistries(contentBundle);
-// The fixture soldier carries Dexterity 4 and Constitution 4: a pool of 3 (ENEMY_SP_ROW base 1, +1, +1), so the pool's
-// spending rules have room to show. The shipped soldier is a 1-SP minion (owner, 2026-10-13).
+// The fixture soldier carries Agility 4 and Constitution 4: a pool of 3 (ENEMY_SP_ROW base 1, +1, +1), so the pool's
+// spending rules have room to show. The shipped soldier gains its second SP from gear.
 const POOL = 3;
-const FIXTURE_STATS = { strength: 6, dexterity: 4, constitution: 4, wisdom: 2, intelligence: 2 };
+const FIXTURE_STATS = { might: 6, agility: 4, constitution: 4, mind: 2 };
 
 // wanderingSoldier with a smash move added (tagged maneuver:smash, so it costs 2) and an optional per-enemy pool.
 function registriesWith({ pool, extraMoves } = {}) {
@@ -60,11 +60,11 @@ test('a move costs SP from the table by its stance; an untagged move costs the 1
 });
 
 test('the enemy pool is its stats, and a fixture spPool overrides it', () => {
-  assert.equal(Rounds.enemyPool(base.enemies.get(ENEMY)), 2, 'the shipped soldier is a 2-SP minion (Dexterity 4; owner 2026-10-13: harder normals)');
+  assert.equal(Rounds.enemyPool(base.enemies.get(ENEMY)), 2, 'the shipped soldier is a 2-SP minion (1 base plus 1 equipment)');
   assert.equal(Rounds.enemyPool(registriesWith().enemies.get(ENEMY)), POOL, 'the fixture soldier');
-  assert.equal(Rounds.enemyPool({ attributes: { dexterity: 8, constitution: 8 } }), 1 + 2 + 2, 'dexterity and constitution weigh 0.25 each');
-  assert.equal(Rounds.enemyPool({ attributes: { dexterity: 8 }, equipmentSp: 1 }), 1 + 2 + 1, 'equipment SP adds on top');
-  assert.equal(Rounds.enemyPool({ attributes: { strength: 20 } }), 1, 'strength is not on the SP row');
+  assert.equal(Rounds.enemyPool({ attributes: { agility: 8, constitution: 8 } }), 1 + 2 + 2, 'agility and constitution weigh 0.25 each');
+  assert.equal(Rounds.enemyPool({ attributes: { agility: 8 }, equipmentSp: 1 }), 1 + 2 + 1, 'equipment SP adds on top');
+  assert.equal(Rounds.enemyPool({ attributes: { might: 20 } }), 1, 'might is not on the SP row');
   assert.equal(Rounds.enemyPool({ spPool: 4 }), 4);
   assert.equal(Rounds.enemyPool({ spPool: 0 }), 0, 'a zero pool is a real override');
 });

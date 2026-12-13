@@ -10,6 +10,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { ChangedFieldIds } from './basicsChanges.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
 import { ShownFormFieldIds } from '../../cardCategoryForm.js';
+import { CardScoreSnapshot } from './fieldContribution.js';
 import { FieldWeightChip } from './fieldWeightChip.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { AddLink, PickAndApply } from './inspectorUi.js';
@@ -67,16 +68,16 @@ function sourceDot(cell, changed)
     return dot;
 }
 
-function weightColumn(row)
+function weightColumn(row, card, snapshot)
 {
     const chip = row.weight
-        ? FieldWeightChip(row)
+        ? FieldWeightChip(row, card, snapshot)
         : El(DomTag.Span, classes.weight);
     Object.assign(chip.style, basics.weightColumn.style);
     return chip;
 }
 
-function fieldCell(card, row, changed)
+function fieldCell(card, row, changed, snapshot)
 {
     const cell = El(DomTag.Span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
@@ -93,7 +94,12 @@ function fieldCell(card, row, changed)
         event.stopPropagation();
         removeField(row.id, row.label);
     });
-    cell.append(sourceDot(cell, changed), fieldDropdown(card, row), weightColumn(row), remove);
+    cell.append(
+        sourceDot(cell, changed),
+        fieldDropdown(card, row),
+        weightColumn(row, card, snapshot),
+        remove,
+    );
     return cell;
 }
 
@@ -118,7 +124,7 @@ function rowOf(chunk, card, layout, changed)
     {
         const key = El(DomTag.Span, classes.key, row.label);
         key.title = row.tip;
-        line.append(key, fieldCell(card, row, changed.has(row.id)));
+        line.append(key, fieldCell(card, row, changed.has(row.id), layout.snapshot));
     });
     return line;
 }
@@ -197,7 +203,7 @@ export function FillBasicsSection(rows, label, card)
     }
     DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
     const shown = BasicsRows(card, ShownFormFieldIds(card, ShownFieldIds()));
-    const layout = layoutOf();
+    const layout = { ...layoutOf(), snapshot: CardScoreSnapshot(card) };
     const changed = ChangedFieldIds(card, shown.map((row) => row.id));
     chunksOf(shown, layout.columns).forEach(
         (chunk) => rows.append(rowOf(chunk, card, layout, changed)),

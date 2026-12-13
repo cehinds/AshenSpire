@@ -1,3 +1,4 @@
+import { UiPaint } from '../content/uiPaint.js';
 // The traveller and ground shadow are one transparent layer. The extra canvas
 // area preserves the shadow when the layer is moved, scaled, or exported.
 export const CHARACTER_LAYER_HEIGHT = 1.32;
@@ -51,7 +52,7 @@ export function paintPrologueCharacter(canvas, image, strength = .7) {
   const contact = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
   contact.addColorStop(0, `rgba(0,0,0,${strength})`);
   contact.addColorStop(.4, `rgba(0,0,0,${strength * .7})`);
-  contact.addColorStop(1, 'rgba(0,0,0,0)');
+  contact.addColorStop(1, UiPaint.prologueCharacter.color);
   ctx.fillStyle = contact;
   ctx.fillRect(-1, -1, 2, 2);
   ctx.restore();

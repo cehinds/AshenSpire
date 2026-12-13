@@ -1,0 +1,127 @@
+{
+    "$note": "Editor kit for the standalone workshop example. Editable settings come from its package manifests.",
+    "strings": {
+        "instructions": "Light every lantern. Each switch flips itself and its horizontal and vertical neighbors.",
+        "corners": "Light every lantern. Each switch flips itself and its diagonal neighbors.",
+        "all": "Light every lantern. Each switch flips itself and all eight surrounding neighbors.",
+        "crossMode": "Cross paths",
+        "cornersMode": "Diagonal paths",
+        "allMode": "All paths",
+        "progress": "{lit} of {total} lit",
+        "moves": "Moves",
+        "victory": "All lanterns lit in {count} moves.",
+        "singleVictory": "All lanterns lit in one move.",
+        "position": "Row {row}, column {col}",
+        "hint": "Hint",
+        "suggest": "Switch the marked lantern. Row {row}, column {col}.",
+        "restart": "Restart",
+        "undo": "Undo",
+        "board": "Lantern switches. Move with the arrow keys. Press Enter or Space to switch.",
+        "polite": "polite",
+        "group": "group",
+        "switched": "Switched row {row}, column {col} · {progress}",
+        "undone": "Move undone · {progress}",
+        "restarted": "Garden restarted · {progress}"
+    },
+    "classes": {
+        "game": "garden-game",
+        "top": "garden-top",
+        "mode": "garden-mode",
+        "title": "garden-title",
+        "instructions": "garden-instructions",
+        "board": "garden-board",
+        "tile": "garden-tile",
+        "lamp": "garden-lamp",
+        "lit": "garden-lit",
+        "affected": "garden-affected",
+        "marked": "garden-marked",
+        "stats": "garden-stats",
+        "moves": "garden-moves",
+        "progress": "garden-progress",
+        "tools": "garden-tools",
+        "hint": "garden-hint",
+        "undo": "garden-undo",
+        "restart": "garden-restart",
+        "complete": "garden-complete"
+    },
+    "css": {
+        "columns": "--garden-cols",
+        "glow": "--garden-light",
+        "edge": "--garden-edge"
+    },
+    "tokens": {
+        "row": "{row}",
+        "col": "{col}",
+        "count": "{count}",
+        "lit": "{lit}",
+        "total": "{total}",
+        "progress": "{progress}"
+    },
+    "motions": {
+        "ArrowLeft": [
+            -1,
+            0
+        ],
+        "ArrowRight": [
+            1,
+            0
+        ],
+        "ArrowUp": [
+            0,
+            -1
+        ],
+        "ArrowDown": [
+            0,
+            1
+        ]
+    },
+    "offsets": {
+        "origin": [
+            [
+                0,
+                0
+            ]
+        ],
+        "edges": [
+            [
+                0,
+                -1
+            ],
+            [
+                0,
+                1
+            ],
+            [
+                -1,
+                0
+            ],
+            [
+                1,
+                0
+            ]
+        ],
+        "corners": [
+            [
+                -1,
+                -1
+            ],
+            [
+                1,
+                -1
+            ],
+            [
+                -1,
+                1
+            ],
+            [
+                1,
+                1
+            ]
+        ]
+    },
+    "shuffle": {
+        "multiplier": 48271,
+        "modulus": 2147483647,
+        "$note": "Park–Miller constants for deterministic board shuffles."
+    }
+}

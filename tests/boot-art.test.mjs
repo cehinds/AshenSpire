@@ -606,7 +606,7 @@ test('no image error handler in src/ui swaps or removes art without marking it (
   const assets = readFileSync(new URL('../src/ui/assets.js', import.meta.url), 'utf8');
   assert.match(assets, /markArtPlaceholder\(el, \(\) => el\.replaceWith\(enemySprite\(enemyDef, entity\)\)\);/);
   assert.match(assets, /markArtPlaceholder\(el, \(\) => \{ const again = classSprite\(/);
-  assert.match(assets, /markArtPlaceholder\(icon, \(\) => \{ const again = relicIcon\(relic\);/);
+  assert.match(assets, /markArtPlaceholder\(icon, \(\) => \{ const again = retry\(\);/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /whenNoOverlay\(\(\) => \{[\s\S]{0,400}restoreArtPlaceholders\(document\);/, 'main runs the pass once nothing is open');
 });

@@ -2,9 +2,9 @@
 
 :root {
   /* Hit floaters (owner, 2026-11-14): Block white, Poise yellow, HP red. */
-  --floater-block: #fff;
-  --floater-poise: #ffd34d;
-  --floater-hp: #ff4a4a;
+  --floater-block: var(--paint-base-floaterBlock,#fff);
+  --floater-poise: var(--paint-base-floaterPoise,#ffd34d);
+  --floater-hp: var(--paint-base-floaterHp,#ff4a4a);
   --accent-rgb: 201, 162, 39; /* --gold as rgb, for glow/halo alpha (swapped by accent theme) */
   /* THE TAP-TARGET FLOOR, and it has one home because it is one fact.
      Sunna's ruling under Law 4 (#37): "a floor of N device px measured after
@@ -136,7 +136,7 @@
 
 /* Accessibility: high contrast raises text/line contrast by swapping colour tokens (body.hi-contrast in
    styles/tokens.generated.css, from tokens.json color.themes.hiContrast). */
-body.hi-contrast .set-note, body.hi-contrast .card .ctext { color: #cdbf9e; }
+body.hi-contrast .set-note, body.hi-contrast .card .ctext { color: var(--paint-base-bodyHiContrastSetNoteColor,#cdbf9e); }
 
 /* Accessibility: Text size is set on the root element (main.js
    applyDisplaySettings → html font-size %) and owns readable text metrics only.
@@ -226,8 +226,8 @@ html, body { overscroll-behavior: none; }
    up never overflows, scaling down still fills. (vh ignores zoom, which is what
    used to overflow.) */
 body {
-  background: radial-gradient(ellipse 60% 40% at 70% 10%, rgba(201, 162, 39, 0.06), transparent),
-    linear-gradient(#16110c, var(--bg));
+  background: radial-gradient(ellipse 60% 40% at 70% 10%, var(--paint-base-bodyBackground,rgba(201, 162, 39, 0.06)), transparent),
+    linear-gradient(var(--paint-base-bodyBackground2,#16110c), var(--bg));
   color: var(--parchment);
   font-family: var(--font-body);
   font-size: 1.4rem;
@@ -303,7 +303,7 @@ button {
 .bar > .fill { position: absolute; inset: 0; right: auto; transition: width 200ms; }
 .bar > .label {
   position: relative; z-index: 1; text-align: center; font-size: 1rem;
-  line-height: 1; padding: 0.2rem 0; color: var(--parchment); text-shadow: 0 1px 2px #000;
+  line-height: 1; padding: 0.2rem 0; color: var(--parchment); text-shadow: 0 1px 2px var(--paint-base-barLabelTextShadow,#000);
 }
 
 /* ---------- screen transitions (every mount fades in) ---------- */

@@ -1,6 +1,7 @@
 // tests/hud-layout-css.test.mjs — the HUD layout token pipeline
 // (docs/hud-layout-tokens.md): content/hud-layout/*.json → tools/hud-layout-css.mjs
 // → styles/hud-layout.generated.css, its consumers, and the form-factor decider.
+import { PaletteFallback } from './helpers/paletteFallback.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -122,7 +123,7 @@ test('every default reproduces the pre-pipeline literal at its consumer', () => 
     if (token.default === PER_CONSUMER) {
       for (const { file, fallback } of token.consumers) {
         assert.ok(fallback, `${token.name}: a per-consumer default names each consumer's literal`);
-        assert.ok(read(file).includes(`var(${token.name}, ${fallback})`), `${file} reads var(${token.name}, ${fallback})`);
+        assert.ok(PaletteFallback(read(file)).includes(`var(${token.name}, ${fallback})`), `${file} reads var(${token.name}, ${fallback})`);
       }
     } else {
       assert.equal(token.default, PRE_PIPELINE[token.name], `${token.name} default`);

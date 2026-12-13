@@ -165,6 +165,12 @@
     ],
     "Tools": [
       { "section": "pinnedTools" },
+      { "action": "workspaceDesk" },
+        { "action": "settingsLibrary" },
+      { "action": "projectHealth" },
+      { "action": "workshop" },
+      { "action": "projectSystems" },
+      { "action": "cardTuning" },
       { "action": "ruleLab" },
       { "action": "worldStyles" },
       "-",

@@ -24,33 +24,8 @@
 // Added layers: cello lead, and one extra layer at a time — the bell, then the
 // choir hum in its place (never both at once). The earlier harp is gone.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './shop.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'shop';
-const v = 1;
-const g = ingame(context, v);
-
-const s = new Score({ bpm: g.bpm, meter: 3, bars: 13, seed: 41, reverb: { room: 0.9, damp: 0.45 }, gain: 0.9 });
-
-// The floor: the game's own shop bed, the whole loop.
-inGameBeat(s, context, { variant: v });
-
-// The censer: one small bell a beat, swinging L/R, the outer swing a hair lower.
-const censer = (from, to) => {
-  for (let b = from; b < to; b++) {
-    const left = b % 2 === 0;
-    s.note('bell', b, 1, left ? g.root + 24 : g.root + 22, { vel: left ? 0.07 : 0.055, rev: 0.7, pan: left ? -0.45 : 0.45, ring: 4 });
-  }
-};
-censer(0, 15);
-censer(28, s.beats);
-
-// GOLDBOUGH, once, in the relative major, snuffed out; then no lead.
-snuffed(s, 2, g.root + 3, { stretch: 0.75, vel: 0.58 });
-
-// NAMES, hummed and nearly lost, while the censer is still.
-s.line('choir', 15, motif(g.root - 12, 'names', { stretch: 1.5, unfinished: true }),
-  { legato: 1.1, note: { vowel: 'oo', vel: 0.12, rev: 0.7, pan: 0.1, a: 2.5, r: 4 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

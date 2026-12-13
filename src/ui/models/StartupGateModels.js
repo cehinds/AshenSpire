@@ -1,4 +1,4 @@
-import { ActiveWorld } from '../uiContent.js';
+import { ActiveWorld } from '../worldView.js';
 import { behaviorModel } from './BehaviorModel.js';
 import { ComponentModel } from './ComponentModel.js';
 import { UI_COMPONENTS as UI } from './UiComponentId.js';

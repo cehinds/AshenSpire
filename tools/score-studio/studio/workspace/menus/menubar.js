@@ -1,9 +1,15 @@
 // The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
+import { ExtensionCommands } from '../systems/registry.js';
+import library from '../settingsLibrary/library.json' with { type: 'json' };
+import desk from '../desk/desk.json' with { type: 'json' };
+import { InstallDesk, OpenWorkspace, RefreshDesk } from '../desk/desk.js';
+import { OpenWorkshop, StudioTool, WorkshopLabel } from '../../../workshop/bridge.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
+import systems from '../systems/systems.json' with { type: 'json' };
 import { CollectTools } from './toolIndex.js';
 import { FinderRows, InstallFinder } from './toolFinder.js';
 import { StudioText } from '../../../studioText.js';
@@ -87,11 +93,32 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
-    ruleLab: () => ({
+    workspaceDesk: () => ({ label: desk.title, run: OpenWorkspace }),
+    settingsLibrary: () => ({
+        label: library.title,
+        run: async () => (await import('../settingsLibrary/library.js')).OpenSettingsLibrary(),
+    }),
+    projectHealth: () => ({
+        label: desk.health,
+        run: async () => (await import('../health/projectHealth.js')).OpenProjectHealth(),
+    }),
+    workshop: () => ({
+        label: WorkshopLabel,
+        run: () => OpenWorkshop(ACTIONS, undefined, RefreshDesk),
+    }),
+    projectSystems: entry => StudioTool(entry.action, {
+        label: systems.words.title,
+        run: async () => (await import('../systems/settingsEditor.js')).OpenSettings(),
+    }),
+    cardTuning: entry => StudioTool(entry.action, {
+        label: systems.words.tune,
+        run: async () => (await import('../systems/cardTuning.js')).OpenTuning(),
+    }),
+    ruleLab: entry => StudioTool(entry.action, {
         label: author.words.lab,
         run: async () => (await import('../ruleLab.js')).OpenRuleLab(),
     }),
-    worldStyles: () => ({
+    worldStyles: entry => StudioTool(entry.action, {
         label: author.words.world,
         run: async () => (await import('../worldStyles.js')).OpenWorldStyles(),
     }),
@@ -163,7 +190,8 @@ export function MenuRowsFor(name)
 function availableTools()
 {
     RefreshCommandStates();
-    return CollectTools(menuMap.menus, (entry) => BuildMenuRows([entry], DEPS), DEPS.text);
+    return CollectTools(menuMap.menus, (entry) => BuildMenuRows([entry], DEPS), DEPS.text)
+        .concat(ExtensionCommands());
 }
 
 function mergedRows()
@@ -185,4 +213,5 @@ export function InstallMenubar()
     });
     BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows);
     ApplyMenuVisibility();
+    InstallDesk(frame, availableTools, id => OpenWorkshop(ACTIONS, id, RefreshDesk));
 }

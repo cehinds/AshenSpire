@@ -6,8 +6,8 @@
     "src/ui/screens/shop.js",
     "src/ui/screens/compendium.js"
   ],
-  "sites": 195,
-  "distinct": 171,
+  "sites": 185,
+  "distinct": 165,
   "files": {
     "src/ui/screens/customize.js": 39,
     "src/ui/components/offlinePlay.js": 20,
@@ -18,7 +18,6 @@
     "src/ui/components/saveSlotSelector.js": 6,
     "src/ui/components/tutorial.js": 6,
     "src/ui/screens/combat.js": 6,
-    "src/ui/models/MenuModels.js": 5,
     "src/ui/screens/controls.js": 5,
     "src/ui/components/mapboard.js": 4,
     "src/ui/components/upright.js": 4,
@@ -26,7 +25,6 @@
     "src/ui/screens/gameover.js": 4,
     "src/ui/components/ashenBlight.js": 3,
     "src/ui/components/debugChrome.js": 3,
-    "src/ui/components/menuComponents.js": 3,
     "src/ui/models/SmithSelectionModel.js": 3,
     "src/ui/screens/equipment.js": 3,
     "src/ui/screens/history.js": 3,
@@ -45,7 +43,6 @@
     "src/ui/components/flask.js": 1,
     "src/ui/components/flickPractice.js": 1,
     "src/ui/components/hudQuickSettings.js": 1,
-    "src/ui/components/overlay.js": 1,
     "src/ui/kit/index.js": 1,
     "src/ui/models/BattlefieldStageModel.js": 1,
     "src/ui/models/HudQuickSettingsModel.js": 1,
@@ -53,7 +50,6 @@
     "src/ui/models/TooltipPlacementModel.js": 1,
     "src/ui/models/VitalsPanelModel.js": 1,
     "src/ui/screens/about.js": 1,
-    "src/ui/screens/map.js": 1,
-    "src/ui/screens/title.js": 1
+    "src/ui/screens/map.js": 1
   }
 }

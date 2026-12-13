@@ -1,19 +1,19 @@
-.prologue-screen{container-type:size;position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(12rem,1fr) auto auto;min-height:100%;height:calc(100 * var(--view-vh, 1dvh));background:var(--prologue-backdrop,#100e0c);color:#eee6d5;overflow:auto}
+.prologue-screen{container-type:size;position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(12rem,1fr) auto auto;min-height:100%;height:calc(100 * var(--view-vh, 1dvh));background:var(--prologue-backdrop,var(--paint-prologue-prologueScreenBackground,#100e0c));color:var(--paint-prologue-prologueScreenColor,#eee6d5);overflow:auto}
 .prologue-stage{position:relative;min-height:0;overflow:hidden;grid-row:1}
 .prologue-plate{position:absolute;inset:0;overflow:hidden;transform-origin:center}
 .prologue-background{width:100%;height:100%;object-fit:cover;display:block}
 .prologue-actor{position:absolute;width:auto;transform:translateX(-50%);pointer-events:none}
 .prologue-wash{position:absolute;inset:0;z-index:1;mix-blend-mode:color;pointer-events:none}
-.prologue-caption{position:relative;z-index:2;padding:var(--prologue-box-padding,1rem) max(1.25rem,env(safe-area-inset-right)) var(--prologue-box-padding,1rem) max(1.25rem,env(safe-area-inset-left));text-align:center;background:linear-gradient(#19150f,#100e0c)}
+.prologue-caption{position:relative;z-index:2;padding:var(--prologue-box-padding,1rem) max(1.25rem,env(safe-area-inset-right)) var(--prologue-box-padding,1rem) max(1.25rem,env(safe-area-inset-left));text-align:center;background:linear-gradient(var(--paint-prologue-prologueCaptionBackground,#19150f),var(--paint-prologue-prologueCaptionBackground2,#100e0c))}
 .prologue-fixed-caption:is(.prologue-layout-caption,.prologue-layout-letterbox) .prologue-caption{box-sizing:border-box;height:calc(var(--prologue-caption-vh,18) * 1cqh);min-height:0;overflow:auto;display:grid;align-content:start}
 /* Middle centres the words in a fixed band, as it does over the art. */
 /* `safe`: a band that still overflows at the readable floor scrolls from its first line, not from a top cut off out of reach. */
 .prologue-fixed-caption:is(.prologue-layout-caption,.prologue-layout-letterbox) .prologue-caption[data-position^=middle]{align-content:center;align-content:safe center}
 .prologue-title{font-size:1.6rem;color:var(--gold);margin:0 0 .4rem;font-weight:normal}
-.prologue-speaker{font-size:1.2rem;letter-spacing:.12em;text-transform:uppercase;color:#c0b39d;margin:.25rem 0}
+.prologue-speaker{font-size:1.2rem;letter-spacing:.12em;text-transform:uppercase;color:var(--paint-prologue-prologueSpeakerColor,#c0b39d);margin:.25rem 0}
 .prologue-dialogue{font-size:1.8rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:65ch;margin:.4rem auto}
 .prologue-location{font-size:2rem;color:var(--gold);margin:.5rem}
-.prologue-progress{font-size:1.2rem;color:#b8ac98;margin:.5rem}
+.prologue-progress{font-size:1.2rem;color:var(--paint-prologue-prologueProgressColor,#b8ac98);margin:.5rem}
 .prologue-controls{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
 .prologue-controls button{min-height:48px}
 .prologue-preview-body{padding:0!important;overflow:auto!important}
@@ -24,20 +24,20 @@
 .prologue-editor-still.prologue-layout-overlay .prologue-caption{grid-row:1}
 .prologue-scene-editor{width:min(calc(calc(96 * var(--view-vw, 1vw)) / var(--ui-zoom,1)),1480px)!important;max-width:calc(calc(96 * var(--view-vw, 1vw)) / var(--ui-zoom,1))!important;height:min(calc(calc(94 * var(--view-vh, 1dvh)) / var(--ui-zoom,1)),1050px)}
 .pse-body{padding:0!important;min-height:0;display:flex;flex-direction:column;overflow:hidden!important}
-.pse-toolbar{display:flex;flex-wrap:wrap;gap:.6rem;padding:.75rem 1rem;background:#18130f;border-bottom:1px solid rgba(220,187,127,.2)}
-.pse-select{display:grid;gap:.22rem;min-width:9rem;flex:1 1 10rem;color:#bfb3a0;font-size:.82rem;letter-spacing:.02em}
-.pse-select select{width:100%;min-height:42px;padding:.4rem .55rem;color:var(--text,#eee6d5);background:#272019;border:1px solid #705a3e;border-radius:5px;font:inherit;font-size:.95rem}
+.pse-toolbar{display:flex;flex-wrap:wrap;gap:.6rem;padding:.75rem 1rem;background:var(--paint-prologue-pseToolbarBackground,#18130f);border-bottom:1px solid var(--paint-prologue-pseToolbarBorderBottom,rgba(220,187,127,.2))}
+.pse-select{display:grid;gap:.22rem;min-width:9rem;flex:1 1 10rem;color:var(--paint-prologue-pseSelectColor,#bfb3a0);font-size:.82rem;letter-spacing:.02em}
+.pse-select select{width:100%;min-height:42px;padding:.4rem .55rem;color:var(--text,var(--paint-prologue-pseSelectSelectColor,#eee6d5));background:var(--paint-prologue-pseSelectSelectBackground,#272019);border:1px solid var(--paint-prologue-pseSelectSelectBorder,#705a3e);border-radius:5px;font:inherit;font-size:.95rem}
 .pse-workspace{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(19rem,.75fr)}
-.pse-visual{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:.75rem;background:radial-gradient(circle at 50% 30%,#282018,#100e0c 75%);overflow:auto}
-.pse-visual-note{align-self:stretch;margin:0;color:#d5c6aa;font-size:.85rem;text-align:center}
-.pse-arrange-bar{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem .8rem;color:#e9d9b9;font-size:.82rem}
+.pse-visual{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:.75rem;background:radial-gradient(circle at 50% 30%,var(--paint-prologue-pseVisualBackground,#282018),var(--paint-prologue-pseVisualBackground2,#100e0c) 75%);overflow:auto}
+.pse-visual-note{align-self:stretch;margin:0;color:var(--paint-prologue-pseVisualNoteColor,#d5c6aa);font-size:.85rem;text-align:center}
+.pse-arrange-bar{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem .8rem;color:var(--paint-prologue-pseArrangeBarColor,#e9d9b9);font-size:.82rem}
 .pse-arrange-toggle,.pse-arrange-step{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
-.pse-arrange-toggle input{accent-color:#d5ae67;width:1rem;height:1rem}
-.pse-arrange-step input{width:3.2rem;padding:.18rem .25rem;border:1px solid #8b704c;border-radius:3px;background:#17120e;color:#fff5e7;text-align:right}
-.pse-project-save{padding:.3rem .55rem;border:1px solid #d5ae67;border-radius:4px;background:#493622;color:#ffdf9b;cursor:pointer}
+.pse-arrange-toggle input{accent-color:var(--paint-prologue-pseArrangeToggleInputAccentColor,#d5ae67);width:1rem;height:1rem}
+.pse-arrange-step input{width:3.2rem;padding:.18rem .25rem;border:1px solid var(--paint-prologue-pseArrangeStepInputBorder,#8b704c);border-radius:3px;background:var(--paint-prologue-pseArrangeStepInputBackground,#17120e);color:var(--paint-prologue-pseArrangeStepInputColor,#fff5e7);text-align:right}
+.pse-project-save{padding:.3rem .55rem;border:1px solid var(--paint-prologue-pseProjectSaveBorder,#d5ae67);border-radius:4px;background:var(--paint-prologue-pseProjectSaveBackground,#493622);color:var(--paint-prologue-pseProjectSaveColor,#ffdf9b);cursor:pointer}
 .pse-project-save[hidden]{display:none}.pse-project-save:disabled{opacity:.6;cursor:wait}
-.pse-project-status{color:#eed6a8}
-.pse-viewport{position:relative;width:100%;aspect-ratio:16/9;min-height:0;max-height:100%;overflow:hidden;box-shadow:0 12px 34px #0009;border:1px solid #796244;background:#100e0c}
+.pse-project-status{color:var(--paint-prologue-pseProjectStatusColor,#eed6a8)}
+.pse-viewport{position:relative;width:100%;aspect-ratio:16/9;min-height:0;max-height:100%;overflow:hidden;box-shadow:0 12px 34px var(--paint-prologue-pseViewportBoxShadow,#0009);border:1px solid var(--paint-prologue-pseViewportBorder,#796244);background:var(--paint-prologue-pseViewportBackground,#100e0c)}
 .pse-viewport.pse-phone{width:auto;height:min(100%,780px);max-width:100%;aspect-ratio:9/19.5;flex:none}
 .pse-viewport .prologue-screen{height:100%;min-height:0;font-size:clamp(.7rem,.calc(9 * var(--view-vw, 1vw)),1rem);overflow:hidden}
 .pse-viewport .prologue-title{font-size:calc(1.6em*var(--prologue-text-scale,1)*var(--prologue-title-scale,1))}
@@ -45,43 +45,43 @@
 .pse-viewport .prologue-dialogue{font-size:calc(1.8em*var(--prologue-text-scale,1))}
 .pse-viewport .prologue-location{font-size:calc(2em*var(--prologue-text-scale,1))}
 .pse-viewport .prologue-caption{padding:clamp(.35rem,calc(1.2 * var(--view-vw, 1vw)),1rem)}
-.pse-inspector{min-height:0;display:flex;flex-direction:column;border-left:1px solid #554330;background:#211a14}
-.pse-mode{padding:.8rem 1rem;border-bottom:1px solid #554330;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.pse-mode-summary{margin:0;color:#e5d8c1;font-size:.92rem;line-height:1.35}
+.pse-inspector{min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--paint-prologue-pseInspectorBorderLeft,#554330);background:var(--paint-prologue-pseInspectorBackground,#211a14)}
+.pse-mode{padding:.8rem 1rem;border-bottom:1px solid var(--paint-prologue-pseModeBorderBottom,#554330);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.pse-mode-summary{margin:0;color:var(--paint-prologue-pseModeSummaryColor,#e5d8c1);font-size:.92rem;line-height:1.35}
 .pse-mode-button{flex:none;min-height:38px!important}
-.pse-tabs{display:flex;flex-wrap:wrap;gap:.35rem;padding:.6rem;border-bottom:1px solid #554330}
-.pse-tab{min-height:38px;padding:.45rem .7rem;border:1px solid #6b5339;border-radius:4px;color:#e7dac2;background:#35291e;cursor:pointer}
-.pse-tab.on{color:#1a120b;background:#d2af74;border-color:#e4c78f}
+.pse-tabs{display:flex;flex-wrap:wrap;gap:.35rem;padding:.6rem;border-bottom:1px solid var(--paint-prologue-pseTabsBorderBottom,#554330)}
+.pse-tab{min-height:38px;padding:.45rem .7rem;border:1px solid var(--paint-prologue-pseTabBorder,#6b5339);border-radius:4px;color:var(--paint-prologue-pseTabColor,#e7dac2);background:var(--paint-prologue-pseTabBackground,#35291e);cursor:pointer}
+.pse-tab.on{color:var(--paint-prologue-pseTabOnColor,#1a120b);background:var(--paint-prologue-pseTabOnBackground,#d2af74);border-color:var(--paint-prologue-pseTabOnBorderColor,#e4c78f)}
 .pse-fields{min-height:0;overflow:auto;padding:.7rem 1rem 1.5rem;display:grid;align-content:start;gap:.75rem}
-.pse-field{display:grid;gap:.3rem;padding:.8rem;border:1px solid #594632;border-radius:7px;background:#2c2119;color:#eee6d5}
+.pse-field{display:grid;gap:.3rem;padding:.8rem;border:1px solid var(--paint-prologue-pseFieldBorder,#594632);border-radius:7px;background:var(--paint-prologue-pseFieldBackground,#2c2119);color:var(--paint-prologue-pseFieldColor,#eee6d5)}
 .pse-field-head{display:flex;align-items:start;justify-content:space-between;gap:.5rem}
 .pse-field-head label{font-weight:600;font-size:.96rem}
-.pse-field small{color:#c5b69e;line-height:1.35;font-size:.82rem}
-.pse-field input:not([type=checkbox]),.pse-field textarea,.pse-field select{width:100%;min-width:0;min-height:40px;padding:.45rem .55rem;border:1px solid #8b704c;border-radius:4px;background:#17120e;color:#fff5e7;font:inherit}
+.pse-field small{color:var(--paint-prologue-pseFieldSmallColor,#c5b69e);line-height:1.35;font-size:.82rem}
+.pse-field input:not([type=checkbox]),.pse-field textarea,.pse-field select{width:100%;min-width:0;min-height:40px;padding:.45rem .55rem;border:1px solid var(--paint-prologue-fieldInputNotTypeCheckboxBorder,#8b704c);border-radius:4px;background:var(--paint-prologue-fieldInputNotTypeCheckboxBackground,#17120e);color:var(--paint-prologue-fieldInputNotTypeCheckboxColor,#fff5e7);font:inherit}
 .pse-field textarea{min-height:5.5rem;resize:vertical;line-height:1.5}
-.pse-field input[type=checkbox]{width:1.4rem;height:1.4rem;accent-color:#d5ae67}
+.pse-field input[type=checkbox]{width:1.4rem;height:1.4rem;accent-color:var(--paint-prologue-pseFieldInputTypeCheckboxAccentColor,#d5ae67)}
 .pse-field input:disabled,.pse-field select:disabled{opacity:.55}
-.pse-follow{border:0;background:none;padding:0;color:#d6b77e;text-decoration:underline;cursor:pointer;font-size:.78rem;text-align:right}
-.pse-follow:disabled{color:#b9ad9c;text-decoration:none;cursor:default}
-.pse-inherited{color:#e8c58d!important}
-.pse-custom{display:flex;align-items:center;gap:.55rem;padding:.7rem .8rem;border:1px solid #9f7742;border-radius:6px;background:#403020;color:#fff1dc;font-weight:600}
-.pse-custom input{width:1.3rem;height:1.3rem;accent-color:#d5ae67}
-.pse-group-help{color:#c5b69e;line-height:1.45}
-.pse-position-slider{width:100%;min-height:32px;accent-color:#d5ae67;cursor:pointer}
+.pse-follow{border:0;background:none;padding:0;color:var(--paint-prologue-pseFollowColor,#d6b77e);text-decoration:underline;cursor:pointer;font-size:.78rem;text-align:right}
+.pse-follow:disabled{color:var(--paint-prologue-pseFollowDisabledColor,#b9ad9c);text-decoration:none;cursor:default}
+.pse-inherited{color:var(--paint-prologue-pseInheritedColor,#e8c58d)!important}
+.pse-custom{display:flex;align-items:center;gap:.55rem;padding:.7rem .8rem;border:1px solid var(--paint-prologue-pseCustomBorder,#9f7742);border-radius:6px;background:var(--paint-prologue-pseCustomBackground,#403020);color:var(--paint-prologue-pseCustomColor,#fff1dc);font-weight:600}
+.pse-custom input{width:1.3rem;height:1.3rem;accent-color:var(--paint-prologue-pseCustomInputAccentColor,#d5ae67)}
+.pse-group-help{color:var(--paint-prologue-pseGroupHelpColor,#c5b69e);line-height:1.45}
+.pse-position-slider{width:100%;min-height:32px;accent-color:var(--paint-prologue-psePositionSliderAccentColor,#d5ae67);cursor:pointer}
 .pse-positioning .prologue-actor{pointer-events:auto;cursor:grab;touch-action:none}
 .pse-dragging .prologue-actor{cursor:grabbing}
 .pse-number-stepper{display:grid;grid-template-columns:2.5rem minmax(0,1fr) 2.5rem;gap:.35rem}
-.pse-number-stepper button{border:1px solid #8b704c;border-radius:4px;background:#493622;color:#ffdf9b;font-size:1.3rem;cursor:pointer}
+.pse-number-stepper button{border:1px solid var(--paint-prologue-pseNumberStepperButtonBorder,#8b704c);border-radius:4px;background:var(--paint-prologue-pseNumberStepperButtonBackground,#493622);color:var(--paint-prologue-pseNumberStepperButtonColor,#ffdf9b);font-size:1.3rem;cursor:pointer}
 .pse-number-stepper button:disabled{opacity:.45;cursor:default}
-.pse-transform-box{position:absolute;z-index:5;box-sizing:border-box;border:1px solid #f2d28c;outline:1px solid #24170d;box-shadow:0 0 0 1px #24170d88,0 0 12px #0008;cursor:move;touch-action:none;background:#f2d28c0a}
+.pse-transform-box{position:absolute;z-index:5;box-sizing:border-box;border:1px solid var(--paint-prologue-pseTransformBoxBorder,#f2d28c);outline:1px solid var(--paint-prologue-pseTransformBoxOutline,#24170d);box-shadow:0 0 0 1px var(--paint-prologue-pseTransformBoxBoxShadow,#24170d88),0 0 12px var(--paint-prologue-pseTransformBoxBoxShadow2,#0008);cursor:move;touch-action:none;background:var(--paint-prologue-pseTransformBoxBackground,#f2d28c0a)}
 .pse-transform-box[hidden]{display:none}
-.pse-transform-dimensions{position:absolute;left:0;bottom:100%;padding:.1rem .25rem;background:#24170de8;color:#ffdf9b;font:600 .68rem/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-.pse-transform-grip{position:absolute;width:12px;height:12px;box-sizing:border-box;border:1px solid #24170d;background:#f2d28c;touch-action:none}
+.pse-transform-dimensions{position:absolute;left:0;bottom:100%;padding:.1rem .25rem;background:var(--paint-prologue-pseTransformDimensionsBackground,#24170de8);color:var(--paint-prologue-pseTransformDimensionsColor,#ffdf9b);font:600 .68rem/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.pse-transform-grip{position:absolute;width:12px;height:12px;box-sizing:border-box;border:1px solid var(--paint-prologue-pseTransformGripBorder,#24170d);background:var(--paint-prologue-pseTransformGripBackground,#f2d28c);touch-action:none}
 .pse-grip-nw{left:-6px;top:-6px;cursor:nwse-resize}.pse-grip-ne{right:-6px;top:-6px;cursor:nesw-resize}
 .pse-grip-sw{left:-6px;bottom:-6px;cursor:nesw-resize}.pse-grip-se{right:-6px;bottom:-6px;cursor:nwse-resize}
 .pse-moving-art .prologue-stage{cursor:grab;touch-action:none}.pse-dragging.pse-moving-art .prologue-stage{cursor:grabbing}
-.pse-show-grid .prologue-stage::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background-image:linear-gradient(to right,#f2d28c3d 1px,transparent 1px),linear-gradient(to bottom,#f2d28c3d 1px,transparent 1px);background-size:var(--pse-grid-step,5%) var(--pse-grid-step,5%)}
-.set-scene-edit{border-color:#c49d62!important;color:#ffdfad!important}
+.pse-show-grid .prologue-stage::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background-image:linear-gradient(to right,var(--paint-prologue-showGridPrologueStageAfterBackgroundImage,#f2d28c3d) 1px,transparent 1px),linear-gradient(to bottom,var(--paint-prologue-showGridPrologueStageAfterBackgroundImage2,#f2d28c3d) 1px,transparent 1px);background-size:var(--pse-grid-step,5%) var(--pse-grid-step,5%)}
+.set-scene-edit{border-color:var(--paint-prologue-setSceneEditBorderColor,#c49d62)!important;color:var(--paint-prologue-setSceneEditColor,#ffdfad)!important}
 .pse-phone .prologue-screen{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
 .pse-phone .prologue-layout-panelLeft .prologue-stage,.pse-phone .prologue-layout-panelRight .prologue-stage,.pse-phone .prologue-layout-overlay .prologue-stage{grid-row:1;grid-column:1}
 .pse-phone .prologue-layout-panelLeft .prologue-caption,.pse-phone .prologue-layout-panelRight .prologue-caption,.pse-phone .prologue-layout-overlay .prologue-caption{grid-row:2;grid-column:1;max-width:none;justify-self:stretch;margin:0}
@@ -90,7 +90,7 @@
   .pse-body{overflow:auto!important}
   .pse-workspace{display:flex;flex:none;flex-direction:column}
   .pse-visual{min-height:min(calc(95 * var(--view-vh, 1dvh)),830px);overflow:visible;justify-content:flex-start}
-  .pse-inspector{flex:none;border-left:0;border-top:1px solid #554330}
+  .pse-inspector{flex:none;border-left:0;border-top:1px solid var(--paint-prologue-pseInspectorBorderTop,#554330)}
   .pse-fields{overflow:visible}
   .pse-viewport{height:auto;width:100%;max-height:none;flex:none}
   .pse-viewport.pse-phone{height:min(calc(85 * var(--view-vh, 1dvh)),740px);width:auto;max-width:100%;aspect-ratio:9/19.5}
@@ -109,7 +109,7 @@
    and whether they are outlined. The stylesheet states the frames; the custom
    properties carry the owner's numbers in. Defaults here match the shipped
    configuration, so a profile that has never touched these renders as before. */
-.prologue-screen{--prologue-text-scale:1;--prologue-text-align:center;--prologue-box:rgba(16,14,12,.72);--prologue-outline-color:#100e0c;--prologue-outline-width:0px;--prologue-fit:cover;--prologue-focus:50% 50%;--prologue-scale:1}
+.prologue-screen{--prologue-text-scale:1;--prologue-text-align:center;--prologue-box:var(--paint-prologue-prologueScreenPrologueBox,rgba(16,14,12,.72));--prologue-outline-color:var(--paint-prologue-prologueScreenPrologueOutlineColor,#100e0c);--prologue-outline-width:0px;--prologue-fit:cover;--prologue-focus:50% 50%;--prologue-scale:1}
 .prologue-background{object-fit:var(--prologue-fit);object-position:var(--prologue-focus);transform:scale(var(--prologue-scale))}
 .prologue-caption{text-align:var(--prologue-text-align)}
 .prologue-title{font-size:calc(1.6rem*var(--prologue-text-scale))}
@@ -125,7 +125,7 @@
 .prologue-screen:not(.prologue-has-box) .prologue-caption{background:transparent;padding-inline:0}
 .prologue-outlined .prologue-title,.prologue-outlined .prologue-speaker,.prologue-outlined .prologue-dialogue,.prologue-outlined .prologue-location,.prologue-outlined .prologue-banner-text{-webkit-text-stroke:var(--prologue-outline-width) var(--prologue-outline-color);paint-order:stroke fill}
 .prologue-banner{position:absolute;left:0;right:0;z-index:3;display:flex;justify-content:center;padding:.6rem 1rem;pointer-events:none;background:transparent}
-.prologue-banner-box .prologue-banner{background:var(--prologue-banner-box);border-block:1px solid #e6c88b55;box-shadow:0 3px 18px #0006}
+.prologue-banner-box .prologue-banner{background:var(--prologue-banner-box);border-block:1px solid var(--paint-prologue-prologueBannerBoxPrologueBannerBorderBlock,#e6c88b55);box-shadow:0 3px 18px var(--paint-prologue-prologueBannerBoxPrologueBannerBoxShadow,#0006)}
 .prologue-banner.banner-top{top:0}
 .prologue-banner.banner-bottom{bottom:0}
 .prologue-banner-text{font-size:calc(1.5rem*var(--prologue-text-scale));letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:center}
@@ -137,7 +137,7 @@
 .prologue-layout-overlay .prologue-caption[data-position^=middle]{align-self:center}
 .prologue-layout-overlay .prologue-caption[data-position$=left]{justify-self:start;max-width:min(46rem,62%)}
 .prologue-layout-overlay .prologue-caption[data-position$=right]{justify-self:end;max-width:min(46rem,62%)}
-.prologue-layout-letterbox .prologue-stage{background:#000}
+.prologue-layout-letterbox .prologue-stage{background:var(--paint-prologue-prologueLayoutLetterboxPrologueStageBackground,#000)}
 .prologue-layout-letterbox .prologue-background{object-fit:contain}
 .prologue-layout-panelLeft,.prologue-layout-panelRight{grid-template-rows:1fr auto;grid-template-columns:minmax(18rem,34%) 1fr}
 .prologue-layout-panelRight{grid-template-columns:1fr minmax(18rem,34%)}
@@ -187,7 +187,7 @@
   .pse-phone .prologue-fixed-caption.prologue-layout-caption .prologue-caption{height:calc(var(--prologue-caption-vh,18) * 1cqh)}
 }
 /* A scene with no painting is a text card: the backdrop, and the words. */
-.prologue-plate-bare{background:#100e0c}
+.prologue-plate-bare{background:var(--paint-prologue-prologuePlateBareBackground,#100e0c)}
 /* The reveal: finished text, the part not yet reached drawn in transparent ink.
    It keeps its space, so nothing reflows as the words arrive, and it keeps its
    place in the accessibility tree, so nothing has to wait for a typewriter. */
@@ -203,11 +203,11 @@
 .set-scene-list{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
 .set-scene{display:grid;grid-template-columns:1.3rem minmax(0,1fr) auto;align-items:center;gap:.5rem .7rem;padding:.7rem .8rem;border:1px solid var(--line-soft);border-radius:6px;background:var(--bg)}
 .set-scene[data-live="0"]{opacity:.65}
-.set-scene-grip{cursor:grab;color:var(--muted, #b8ac98);font-size:1.1rem;line-height:1}
+.set-scene-grip{cursor:grab;color:var(--muted, var(--paint-prologue-setSceneGripColor,#b8ac98));font-size:1.1rem;line-height:1}
 .set-scene-dragging{outline:2px dashed var(--gold);opacity:.9}
 .set-scene-name{grid-column:2;min-width:0;font-weight:600;overflow-wrap:anywhere}
-.set-scene-name em{font-style:normal;color:var(--muted, #b8ac98)}
-.set-scene-at{grid-column:3;font-variant-numeric:tabular-nums;color:var(--muted, #b8ac98);white-space:nowrap}
+.set-scene-name em{font-style:normal;color:var(--muted, var(--paint-prologue-setSceneNameEmColor,#b8ac98))}
+.set-scene-at{grid-column:3;font-variant-numeric:tabular-nums;color:var(--muted, var(--paint-prologue-setSceneAtColor,#b8ac98));white-space:nowrap}
 .set-scene-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:.35rem}
 .set-preset-acts{display:flex;flex-wrap:wrap;gap:.35rem}
 .set-scene-acts .as-btn,.set-preset-acts .as-btn{min-height:40px}
@@ -218,7 +218,7 @@
    The buttons are the FRAME's: a band along the bottom of the screen, under
    the words but never part of them, so a wireframe that floats the text into
    the middle of the picture leaves Continue where a hand expects it. */
-.prologue-bar{grid-row:3;position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:var(--prologue-controls-align,center);padding:.6rem max(1.25rem,env(safe-area-inset-right)) max(.7rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));background:linear-gradient(#15110d,#100e0c);border-top:1px solid rgba(255,255,255,.06)}
+.prologue-bar{grid-row:3;position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:var(--prologue-controls-align,center);padding:.6rem max(1.25rem,env(safe-area-inset-right)) max(.7rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));background:linear-gradient(var(--paint-prologue-prologueBarBackground,#15110d),var(--paint-prologue-prologueBarBackground2,#100e0c));border-top:1px solid var(--paint-prologue-prologueBarBorderTop,rgba(255,255,255,.06))}
 .prologue-bar .prologue-progress{margin:0}
 .prologue-controls{justify-content:var(--prologue-controls-align,center)}
 .prologue-controls-compact .prologue-controls button{min-height:40px;padding-block:.35rem;font-size:.95em}
@@ -226,16 +226,16 @@
 .prologue-controls-text .prologue-caption{padding-bottom:max(var(--prologue-box-padding,1rem),env(safe-area-inset-bottom))}
 /* The picture: four dials in one filter, the mirror, the vignette over it. */
 .prologue-background{filter:var(--prologue-filter,none);transform:scale(var(--prologue-scale,1)) scaleX(var(--prologue-flip,1))}
-.prologue-plate{background:var(--prologue-backdrop,#100e0c)}
+.prologue-plate{background:var(--prologue-backdrop,var(--paint-prologue-prologuePlateBackground,#100e0c))}
 /* The plate is `inset:0` over the whole stage, so IT is what shows beside a
    letterboxed painting — a colour on the stage underneath could never paint. */
-.prologue-layout-letterbox .prologue-plate{background:var(--prologue-letterbox,#000)}
-.prologue-plate::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--prologue-vignette,0);background:radial-gradient(ellipse at center,transparent 45%,#000 120%)}
-.prologue-layout-letterbox .prologue-stage{background:var(--prologue-letterbox,#000)}
+.prologue-layout-letterbox .prologue-plate{background:var(--prologue-letterbox,var(--paint-prologue-prologueLayoutLetterboxProloguePlateBackground,#000))}
+.prologue-plate::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--prologue-vignette,0);background:radial-gradient(ellipse at center,transparent 45%,var(--paint-prologue-prologuePlateAfterBackground,#000) 120%)}
+.prologue-layout-letterbox .prologue-stage{background:var(--prologue-letterbox,var(--paint-prologue-prologueLayoutLetterboxPrologueStageBackground2,#000))}
 /* The words, part by part. */
 .prologue-title{color:var(--prologue-title-color,var(--gold));font-size:calc(1.6rem*var(--prologue-text-scale,1)*var(--prologue-title-scale,1))}
-.prologue-speaker{color:var(--prologue-speaker-color,#c0b39d);font-size:calc(1.2rem*var(--prologue-text-scale,1)*var(--prologue-speaker-scale,1))}
-.prologue-dialogue{color:var(--prologue-dialogue-color,#eee6d5);line-height:var(--prologue-line-height,1.5);letter-spacing:var(--prologue-letter-spacing,0);max-width:var(--prologue-measure,65ch);font-family:var(--prologue-font,var(--font-body))}
+.prologue-speaker{color:var(--prologue-speaker-color,var(--paint-prologue-prologueSpeakerColor2,#c0b39d));font-size:calc(1.2rem*var(--prologue-text-scale,1)*var(--prologue-speaker-scale,1))}
+.prologue-dialogue{color:var(--prologue-dialogue-color,var(--paint-prologue-prologueDialogueColor,#eee6d5));line-height:var(--prologue-line-height,1.5);letter-spacing:var(--prologue-letter-spacing,0);max-width:var(--prologue-measure,65ch);font-family:var(--prologue-font,var(--font-body))}
 .prologue-location{color:var(--prologue-location-color,var(--gold))}
 .prologue-text-waiting .prologue-title,.prologue-text-waiting .prologue-speaker,.prologue-text-waiting .prologue-dialogue,.prologue-text-waiting .prologue-location{visibility:hidden}
 /* The container, in detail: it keeps its spacing whatever it is drawn with. */

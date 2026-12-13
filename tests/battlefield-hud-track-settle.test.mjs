@@ -1,3 +1,4 @@
+import battlefield from '../games/ashenspire/tuning/battlefield.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSourceTextSync } from './helpers/read-source.mjs';
@@ -14,6 +15,7 @@ function loop(effectsAreOff = false) {
   let now = 0, frames = [], x = 0, animations = [];
   const sprite = { getAnimations: () => animations };
   const env = {
+    battlefield,
     performance: { now: () => now },
     requestAnimationFrame: fn => { frames.push(fn); return frames.length; },
     document: { documentElement: { dataset: {} } },

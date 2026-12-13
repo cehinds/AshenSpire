@@ -14,9 +14,9 @@
   "typedText": "chain",
   "placeholder": "{text}",
   "nodesPath": "games/ashenspire/content/nodes.csv",
-  "nodesCsv": "# the tag tree\nid,parentId,label,color,glyph,visibility,priority,domain,aside,blurb\ntrait,,Combat traits,,,,,,,Inspection details.\ntrait:chain,trait,Chain,C9A227,⛓,,,,,Fires when you play a card of the same stance as your last.\n",
-  "draftedId": "trait:chain",
+  "nodesCsv": "# the tag tree\nid,parentId,label,color,glyph,visibility,priority,domain,aside,blurb\ntrait,,Combat traits,,,,,,,Inspection details.\ntrait:fixtureChain,trait,Chain,C9A227,⛓,,,,,Fires when you play a card of the same stance as your last.\n",
+  "draftedId": "trait:fixtureChain",
   "draftedLabel": "Chain",
-  "pickerValue": "tag:trait:chain",
+  "pickerValue": "tag:trait:fixtureChain",
   "rootId": "trait"
 }

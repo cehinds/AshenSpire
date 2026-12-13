@@ -2,8 +2,7 @@
 
 The owner's goal: "I want full control over the game via the tool". Every setting, option, menu,
 colour, component, view, battlefield, character, enemy behaviour, stat, starting card, mechanic and
-engine knob is set in Score Studio. Today about a quarter is (27% by source, 26% by kind); the map
-is [COVERAGE.md](COVERAGE.md). The character and enemy design is
+engine knob is set in Score Studio. The [coverage map](COVERAGE.md) tracks current source and family scores. The character and enemy design is
 [CHARACTER-MODEL.md](CHARACTER-MODEL.md); the rule builder is [RULE-BUILDER.md](RULE-BUILDER.md).
 
 Owner direction (2026-12-05): build new features in the tool; where the tool lacks the

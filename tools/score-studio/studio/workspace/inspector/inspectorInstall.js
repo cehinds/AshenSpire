@@ -1,6 +1,7 @@
 // Puts the inspector in the dock: when the panels draw the D pane and the card sections, this
 // fills their header, rows and views from the selected Studio card. Wire() installs it; the old
 // inspector tells it (through StudioUi) when the card or its edits changed.
+import { ApplyPropertyLayout } from './propertyLayout.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import sections from '../config/sections.json' with { type: 'json' };
 import { StudioUi } from '../../studioState.js';
@@ -89,7 +90,7 @@ function markRecordHidden(node, hidden)
 
 function fillSection(node, sectionId, rows, label)
 {
-    if (IsCharacterInspected())
+    if (IsCharacterInspected() || (showsItem() && !InspectedItemSectionTitle(sectionId)))
     {
         markRecordHidden(node, true);
         return false;
@@ -163,7 +164,8 @@ function sizeSection(sectionNode, sectionId)
 
 function addSplitters(body)
 {
-    const sectionNodes = [...body.querySelectorAll(selectors.eSection)];
+    const sectionNodes = [...body.querySelectorAll(selectors.eSection)]
+        .filter(node => !node.hidden);
     sectionNodes.forEach((sectionNode, index) =>
     {
         const sectionId = sectionNode.dataset.node;
@@ -200,6 +202,7 @@ function drawProperties(node, head)
             DrawStudioSections(body, InspectedCard());
             DrawTransform(body);
         }
+        ApplyPropertyLayout(body);
         addSplitters(body);
         return;
     }

@@ -31,6 +31,12 @@ export function SetGallerySelectedHandler(handler)
     selectedHandler = handler;
 }
 
+/** Updates browsing highlights without invoking editor, code or playtest selection handlers. */
+export function RefreshGalleryHighlight(kind)
+{
+    selectedHandler(kind);
+}
+
 /** Tells the workspace gallery that the active card or item of a kind changed. */
 export function NotifyGallerySelected(kind)
 {

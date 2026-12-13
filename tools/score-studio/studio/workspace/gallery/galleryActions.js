@@ -6,11 +6,26 @@ import { StudioText } from '../../../studioText.js';
 import { CreateLoadout } from '../../../loadoutStore.js';
 import { SelectStudioCard, SelectStudioItem } from '../../cardGallery.js';
 import { RunTileAction } from '../../kit/tileActions.js';
-import { StudioUi } from '../../studioState.js';
+import { state, StudioUi } from '../../studioState.js';
 import { RevealDeployPaneWindow } from '../deploy/deployReveal.js';
 import { DeployPaneState, RedrawDeployNow } from '../deploy/deployState.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
-import { SetCurrentView, ShowInspectedRecord } from '../inspector/inspectorState.js';
+import {
+    DeferBrowse,
+    InspectorPin,
+    InspectorTarget,
+    NotifyInspectorChange,
+    PendingSelection,
+    SelectForEdit,
+    SetCurrentView,
+    SetInspectorPin,
+    ShowInspectedRecord,
+} from '../inspector/inspectorState.js';
+import { PinPolicy } from '../inspector/propertyLayoutModel.js';
+import layout from '../config/propertyLayout.json' with { type: 'json' };
+import { FindRecord } from '../kinds/kindRecords.js';
+import { RefreshGalleryHighlight, RequestGalleryRedraw } from './galleryRedraw.js';
+import { WorkspaceToast } from '../kit/toast.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { CreateRecord } from '../kinds/kindActions.js';
 import sections from '../../gallerySections.json' with { type: 'json' };
@@ -58,6 +73,7 @@ function openListTile(entry)
 function inspectRecord(entry)
 {
     ShowInspectedRecord(entry.kind, entry.id);
+    RefreshGalleryHighlight(entry.kind);
     RevealPane(inspector.ids.properties);
 }
 
@@ -94,14 +110,84 @@ export const NewActions = Object.freeze({
     newCharacter: (base = {}) => newRecordOf(kinds.character, base),
 });
 
-/** Selects a row through its kind's action. */
+/** Selects a gallery row, deferring the editor switch while Properties is pinned. */
 export function SelectEntry(entry)
 {
+    const previous = PendingSelection() ?? InspectorTarget();
+    if (DeferBrowse(entry))
+    {
+        RefreshGalleryHighlight(previous.kind);
+        if (previous.kind !== entry.kind)
+        {
+            RefreshGalleryHighlight(entry.kind);
+        }
+        return;
+    }
     (SelectActions[entry.kind] ?? inspectRecord)(entry);
+    if (previous && previous.kind !== entry.kind)
+    {
+        RefreshGalleryHighlight(previous.kind);
+    }
 }
 
-/** Opens a row for editing: a list shows what it holds, any other row is selected. */
+function exists({ kind, id })
+{
+    if (kind === kinds.card)
+    {
+        return state.cards.some(card => card.id === id);
+    }
+    if (kind === kinds.item)
+    {
+        return state.items.some(item => item.key === id);
+    }
+    return Boolean(FindRecord(kind, id));
+}
+
+function lockFeedback(text)
+{
+    WorkspaceToast(text, null, { coalesceKey: inspector.header.parts.lock });
+}
+
+/** Locks Properties on its current target, or resumes following the gallery. */
+export function ToggleInspectorLock(name)
+{
+    const locked = InspectorPin();
+    const pending = PendingSelection();
+    SetInspectorPin(locked ? null : InspectorTarget());
+    if (pending && exists(pending))
+    {
+        SelectEntry(pending);
+    }
+    NotifyInspectorChange();
+    RequestGalleryRedraw();
+    lockFeedback(locked ? layout.words.follow : layout.words.locked + layout.space + name);
+}
+
+/** Explicit Edit always reveals its target, even across object types or a lock. */
+export function EditEntry(entry)
+{
+    const { wasLocked, changed } = SelectForEdit(
+        entry,
+        SelectEntry,
+        PinPolicy() === layout.pin.retarget,
+    );
+    if (changed)
+    {
+        const name = entry.name ?? entry.id;
+        lockFeedback(InspectorPin()
+            ? layout.words.retarget + layout.space + name
+            : StudioText(inspector.header.followMessage, { name }));
+    }
+    SetCurrentView(inspector.views.default);
+    if (wasLocked)
+    {
+        RequestGalleryRedraw();
+    }
+    RevealPane(inspector.ids.properties);
+}
+
+/** Following a list reference opens its contents in Deploy. */
 export function OpenEntry(entry)
 {
-    (OpenActions[entry.kind] ?? SelectActions[entry.kind] ?? inspectRecord)(entry);
+    (OpenActions[entry.kind] ?? EditEntry)(entry);
 }

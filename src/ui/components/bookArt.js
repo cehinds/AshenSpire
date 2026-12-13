@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { bookArtRecipe, bookArtLayers } from '../../content/bookArt.js';
 import { assetUrl } from '../assetmap.js';
 
@@ -57,7 +58,7 @@ export function renderBookArt(def, { recipe, className = '', resolveAsset = asse
   svg.append(svgNode('image', { href: resolveAsset(paths.base), width: 1000, height: 1000, filter: `url(#${id}-binding)` }));
   // The emblem is a separate painted relief, projected into the cover plane.
   const group = svgNode('g', { transform: 'matrix(1 -.20 .32 .95 206 223)' });
-  if (art.treatment === 'seal') group.append(svgNode('circle', { cx: 250, cy: 255, r: 222, fill: '#201509', 'fill-opacity': '.35', stroke: art.ink, 'stroke-opacity': '.5', 'stroke-width': 5 }));
+  if (art.treatment === 'seal') group.append(svgNode('circle', { cx: 250, cy: 255, r: 222, fill: UiPaint.bookArt.fill, 'fill-opacity': '.35', stroke: art.ink, 'stroke-opacity': '.5', 'stroke-width': 5 }));
   group.append(svgNode('image', { class: 'painted-emblem book-art-symbol', href: resolveAsset(paths.symbol), width: 500, height: 510, filter: `url(#${id}-metal)` }));
   svg.append(group);
   // Optional secondary tooling remains independent of the painted fittings.

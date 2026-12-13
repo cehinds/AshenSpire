@@ -1,0 +1,53 @@
+{
+    "$note": "Scenario boundary and graph editor inputs use the same trigger fixture as Rule Lab.",
+    "record": "Seeded recordings replay the detached draft and locate a changed dispatch",
+    "boundary": "HP predicate follows the live inclusive threshold and reports combat and turn limits",
+    "seedError": "Invalid seeds cannot masquerade as replayable scenarios",
+    "graph": "Graph edits change the shared document and preserve extension fields across undo and JSON",
+    "bench": "The trace steps through real dispatches and a replay stays on the recorded version",
+    "guard": {
+        "p": "hpBelowPct",
+        "of": "owner",
+        "pct": 50
+    },
+    "hp": 50,
+    "above": 51,
+    "seed": 947,
+    "extension": {
+        "mode": "passive",
+        "tint": "mint"
+    },
+    "amount": 7,
+    "roundTrip": "One rule round-trips across Guided, Graph and JSON while invalid edits stay isolated",
+    "triggerSelector": ".trigger-block",
+    "inputSelector": ".rule-amount input",
+    "provider": "Replay requires the recorded combat provider and version",
+    "providerId": "fixtureCardEvents",
+    "example": "A 100 HP hero below half gains block and draws, while exactly half skips both",
+    "exampleNote": "The runtime tests hpBelowPct inclusively. With integer HP and max HP 100, at most 49 expresses strictly below half.",
+    "injured": 42,
+    "lowHealth": {
+        "on": "hpLost",
+        "if": {
+            "p": "hpBelowPct",
+            "of": "owner",
+            "pct": 49
+        },
+        "do": [
+            {
+                "op": "block",
+                "amount": 10,
+                "target": "self"
+            },
+            {
+                "op": "draw",
+                "amount": 1
+            }
+        ]
+    },
+    "events": [
+        "hpLost",
+        "blockGained",
+        "cardDrawn"
+    ]
+}

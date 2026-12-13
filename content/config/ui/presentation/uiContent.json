@@ -334,7 +334,14 @@
             "--world-title": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
             "--world-creation": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
             "--world-reward": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
-            "--world-history": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp"
+            "--world-history": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp",
+            "--world-map": "assets-display/layered/batch-10-location-streets--open-road--backdrop.webp",
+            "--world-combat": "assets-display/layered/batch-10-location-streets--forest-path--backdrop.webp",
+            "--world-shop": "assets-display/layered/batch-10-location-streets--city-street--backdrop.webp",
+            "--world-rest": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "--world-event": "assets-display/layered/batch-10-location-streets--astrologer-chamber--backdrop.webp",
+            "--world-forge": "assets-display/layered/batch-10-location-streets--village-lane--backdrop.webp",
+            "--world-ending": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp"
           },
           "acts": {
             "1": "ACT I: THE STARLIT MARCHES",

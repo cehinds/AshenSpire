@@ -25,24 +25,8 @@
 //               name frozen mid-line, like the river. Air from beat 34.
 // Layers: the game's floor + cello bass, cello lead, choir.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './map-pale-marches.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'map-pale-marches';
-const V = 0;
-
-// 10 bars of 4 = 40 in-game notes = 88 s.
-const s = new Score({ bpm: ingame('map', V).bpm, bars: 10, seed: 29, reverb: { room: 0.94, damp: 0.2 }, gain: 0.9 });
-
-// The floor: the game's own map music, and the cello bass under it.
-inGameBeat(s, 'map', { variant: V });
-
-// The Court Flame's last night: the kingdom, remembered, and put out.
-snuffed(s, 2, 'G4', { stretch: 0.92, vel: 0.55 });
-
-// NAMES in one far choir voice, frozen on its third note.
-const frozen = motif('E4', 'names', { unfinished: true }).slice(0, 3);
-frozen[2][1] = 10;
-s.line('choir', 20, frozen, { legato: 1.05, note: { vowel: 'ah', vel: 0.44, rev: 0.75, pan: 0.2, a: 1.2, r: 2.5 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);
