@@ -1,6 +1,6 @@
 // Which text rule governs a part, whether it also governs parts that are not being edited, and the
 // narrower rule (this section on this card type only) an edit can land on instead.
-import { MatchingRules } from '../ui/components/textRules.js';
+import { SelectTextRules } from './matchingRules.js';
 
 function targetsOf(rule, textRules)
 {
@@ -27,7 +27,7 @@ function sameSet(left, right)
  */
 export function SharedRuleInfo(textRules, sectionId, cardType, selectedIds)
 {
-    const governing = MatchingRules(sectionId, cardType, textRules).at(-1);
+    const governing = SelectTextRules(sectionId, cardType, textRules).at(-1);
     if (!governing)
     {
         return null;

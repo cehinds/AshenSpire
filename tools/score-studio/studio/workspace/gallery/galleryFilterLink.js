@@ -9,7 +9,7 @@ import {
     SubscribeGalleryFilter,
     ViewKey,
 } from './galleryFilterState.js';
-import { ConfigureGallery } from './galleryGrid.js';
+import { ConfigureGallery, PreviewFilteredEntry } from './galleryGrid.js';
 import { RequestGalleryRedraw } from './galleryRedraw.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 
@@ -42,5 +42,9 @@ export function LinkGalleryFilter()
         displayOf: () => DisplayOf(ViewKey()),
         isShown: kind => GalleryFilterState().filter.shown.has(kind),
     });
-    return SubscribeGalleryFilter(RequestGalleryRedraw);
+    return SubscribeGalleryFilter(() =>
+    {
+        PreviewFilteredEntry(null);
+        RequestGalleryRedraw();
+    });
 }

@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { t } from '../strings.js';
 import { setCombatantTargetHud } from './combatantFrame.js';
 import { targetHudConfig, targetHudEnabled, miniHudScale, enemyHudPlacement, createTargetHudDwell, targetHudDesiredIds, targetHudTintIds } from '../models/TargetHudModel.js';
@@ -200,7 +201,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   // re-created, replaced or re-placed. Only a combatant leaving the board (a defeat) removes its panel.
   function createPanel(id, entry) {
     const shell = panelFor(entry); markBuilt(shell);
-    shell.style.setProperty('--combat-matchup-color', entry.auraColor || '#e4cd59');
+    shell.style.setProperty('--combat-matchup-color', entry.auraColor || UiPaint.combatTargetHud.shellAura);
     const info = buildInfo(id, entry); markBuilt(info);
     combat.append(info); infoButtons.set(id, info);
     info.addEventListener('pointerenter', () => { hover = id; refreshDesired(); });
@@ -253,7 +254,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       const shell = record.node, visible = next.has(id);
       setData(shell, 'matchup', entry.matchup || 'neutral');
       setData(shell, 'matchupActive', !!entry.matchupActive && eligible.includes(id));
-      setVar(shell, '--combat-matchup-color', entry.auraColor || '#e4cd59');
+      setVar(shell, '--combat-matchup-color', entry.auraColor || UiPaint.combatTargetHud.compactAura);
       syncActivation(shell, id);
       if (shell.classList.contains('visible') !== visible) shell.classList.toggle('visible', visible);
       // A hidden panel and its Inspect control take no pointer or focus (CSS: visibility), and say so to assistive tech.
@@ -263,7 +264,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       const id = frame.dataset.eid;
       const entry = entries.get(id);
       const matchup = entry?.matchup || 'neutral', active = String(!!entry?.matchupActive && eligible.includes(id));
-      const color = entry?.auraColor || '#e4cd59';
+      const color = entry?.auraColor || UiPaint.combatTargetHud.fallbackAura;
       setData(frame, 'matchup', matchup); setData(frame, 'matchupActive', active); setVar(frame, '--combat-matchup-color', color);
       const toggle = (name, on) => { if (frame.classList.contains(name) !== on) frame.classList.toggle(name, on); };
       toggle('target-hud-candidate', eligible.includes(id));

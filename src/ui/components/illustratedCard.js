@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 // Renders an illustrated playing card face from CARD_COMPONENTS and balance.illustratedCard.
 import { balance } from '../../content/balance.js';
 import { CARD_COMPONENTS } from '../../content/cardComponents.generated.js';
@@ -352,7 +353,7 @@ function buildOverrideFilter(override, baseHue)
   }
   if (Number.isFinite(override?.glowRadius) && override.glowRadius > 0)
   {
-    const color = override.glowColor || '#fff';
+    const color = override.glowColor || UiPaint.illustratedCard.defaultGlow;
     parts.push(`drop-shadow(0 0 ${override.glowRadius}px ${color})`);
   }
   return parts.length ? parts.join(' ') : CSS_NONE;

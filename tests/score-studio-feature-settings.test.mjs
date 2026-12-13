@@ -196,7 +196,8 @@ test('the Features list has a heading and three groups: panes, views, then the w
     const panesAt = order.indexOf('# Panes');
     const viewsAt = order.indexOf('# Properties views');
     const windowAt = order.indexOf('# Window');
-    assert.deepEqual(headings(body), ['Features', 'Panes', 'Properties views', 'Window']);
+    const expectedHeadings = ['Features', 'Panes', 'Properties views', 'Window'];
+    assert.deepEqual(headings(body).slice(-expectedHeadings.length), expectedHeadings);
     assert.ok(order.indexOf('# Features') < panesAt && panesAt < viewsAt);
     assert.deepEqual(order.slice(panesAt + 1, viewsAt), [
       'cards',

@@ -9,17 +9,17 @@
    --ui-zoom, so a 1px line stays 1px on screen at any UI zoom. No glow or halo. */
 
 /* Selection colour: the live green (--selection-color) becomes blue, so green only means advantage. */
-.combat { --selection-color: #4f8fff; }
+.combat { --selection-color: var(--paint-combatVisuals-combatSelectionColor,#4f8fff); }
 
 /* Shadows: a soft dark drop-shadow on each intent glyph and on character art (the outline rule below takes
    precedence on a targeted sprite, so the target outline and the shadow never fight). */
 .combat .intent-icon {
-  filter: drop-shadow(0 calc(2px / var(--ui-zoom,1)) calc(3px / var(--ui-zoom,1)) rgba(0,0,0,.6));
+  filter: drop-shadow(0 calc(2px / var(--ui-zoom,1)) calc(3px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatIntentIconFilter,rgba(0,0,0,.6)));
 }
 /* On the sprite host, so it composes with the art's own filter (the pale edge and the aura are set inline on the img,
    and a rule on the img would lose to them). A targeted sprite's outline below takes over the img's filter. */
 .combat .combatant .sprite {
-  filter: drop-shadow(0 calc(4px / var(--ui-zoom,1)) calc(5px / var(--ui-zoom,1)) rgba(0,0,0,.45));
+  filter: drop-shadow(0 calc(4px / var(--ui-zoom,1)) calc(5px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatCombatantSpriteFilter,rgba(0,0,0,.45)));
 }
 
 /* The live blur halo behind an enemy being aimed at is replaced by the thin outline below (no glow or halo, owner
@@ -30,23 +30,23 @@
 /* Target outline (PREVIEW-PLAN, Screen): 1px, solid, hugging the sprite edge; no glow or halo. The filter lists
    a tight dark shadow first, hugging the sprite (owner, 2026-10-12), then the four coloured 1px edges outermost. */
 .combat [data-target-outline='green'] {
-  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) #000) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) rgba(0,0,0,.9))
-    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 #5ccf6a) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 #5ccf6a)
-    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 #5ccf6a) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 #5ccf6a) !important;
+  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineGreenFilter,#000)) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineGreenFilter2,rgba(0,0,0,.9)))
+    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineGreenFilter3,#5ccf6a)) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineGreenFilter4,#5ccf6a))
+    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineGreenFilter5,#5ccf6a)) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineGreenFilter6,#5ccf6a)) !important;
 }
 .combat [data-target-outline='yellow'] {
-  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) #000) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) rgba(0,0,0,.9))
-    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 #e7c65c) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 #e7c65c)
-    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 #e7c65c) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 #e7c65c) !important;
+  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineYellowFilter,#000)) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineYellowFilter2,rgba(0,0,0,.9)))
+    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineYellowFilter3,#e7c65c)) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineYellowFilter4,#e7c65c))
+    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineYellowFilter5,#e7c65c)) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineYellowFilter6,#e7c65c)) !important;
 }
 .combat [data-target-outline='red'] {
-  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) #000) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) rgba(0,0,0,.9))
-    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 #ef4949) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 #ef4949)
-    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 #ef4949) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 #ef4949) !important;
+  filter: drop-shadow(0 0 calc(1px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineRedFilter,#000)) drop-shadow(0 0 calc(1.5px / var(--ui-zoom,1)) var(--paint-combatVisuals-combatTargetOutlineRedFilter2,rgba(0,0,0,.9)))
+    drop-shadow(calc(1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineRedFilter3,#ef4949)) drop-shadow(calc(-1px / var(--ui-zoom,1)) 0 0 var(--paint-combatVisuals-combatTargetOutlineRedFilter4,#ef4949))
+    drop-shadow(0 calc(1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineRedFilter5,#ef4949)) drop-shadow(0 calc(-1px / var(--ui-zoom,1)) 0 var(--paint-combatVisuals-combatTargetOutlineRedFilter6,#ef4949)) !important;
 }
 
 /* An unread follow-up (?) keeps its purple, in both phases. */
-:root .combat .intent .intent-followup[data-unknown='true'] { color: #c88aeb; }
+:root .combat .intent .intent-followup[data-unknown='true'] { color: var(--paint-combatVisuals-intentIntentFollowupUnknownTrueColor,#c88aeb); }
 
 /* Press-and-hold reads a fighter (playtest 2026-11-17): the phone's own long-press callout, text selection and image drag
    must not take the press first. */
@@ -68,14 +68,14 @@
    so the glyph stays full weight; a tight shadow under it lifts it off busy art. A damage-class icon keeps its own
    coloured outline. */
 :root .combat {
-  --intent-outline: rgb(11 8 5);
+  --intent-outline: var(--paint-combatVisuals-combatIntentOutline,rgb(11 8 5));
   --intent-stroke: calc(2.5px / var(--ui-zoom, 1));
 }
 :root .combat .intent :is(.intent-value, .intent-action-value, .intent-stance, .intent-compact, .intent-damage-scope, .intent-later-turns),
 :root .combat .player-action-intent :is(.intent-action-value, .intent-action) {
   -webkit-text-stroke: var(--intent-stroke) var(--intent-outline);
   paint-order: stroke fill;
-  text-shadow: 0 calc(1px / var(--ui-zoom, 1)) calc(2px / var(--ui-zoom, 1)) rgb(0 0 0 / .8), 0 0 calc(3px / var(--ui-zoom, 1)) rgb(0 0 0 / .65);
+  text-shadow: 0 calc(1px / var(--ui-zoom, 1)) calc(2px / var(--ui-zoom, 1)) var(--paint-combatVisuals-combatIntentIntentValueTextShadow,rgb(0 0 0 / .8)), 0 0 calc(3px / var(--ui-zoom, 1)) var(--paint-combatVisuals-combatIntentIntentValueTextShadow2,rgb(0 0 0 / .65));
 }
 :root .combat .intent:not([data-damage-class]) .intent-icon,
 :root .combat .player-action-intent .intent-icon {
@@ -84,7 +84,7 @@
     drop-shadow(calc(-.8px / var(--ui-zoom, 1)) 0 0 var(--intent-outline))
     drop-shadow(0 calc(.8px / var(--ui-zoom, 1)) 0 var(--intent-outline))
     drop-shadow(0 calc(-.8px / var(--ui-zoom, 1)) 0 var(--intent-outline))
-    drop-shadow(0 calc(2px / var(--ui-zoom, 1)) calc(3px / var(--ui-zoom, 1)) rgb(0 0 0 / .65));
+    drop-shadow(0 calc(2px / var(--ui-zoom, 1)) calc(3px / var(--ui-zoom, 1)) var(--paint-combatVisuals-notDamageClassIntentIconFilter,rgb(0 0 0 / .65)));
 }
 /* Effects off: the glow and blur go, the crisp outline stays. */
 :root[data-effects='off'] .combat .intent :is(.intent-value, .intent-action-value, .intent-stance, .intent-compact, .intent-damage-scope, .intent-later-turns),

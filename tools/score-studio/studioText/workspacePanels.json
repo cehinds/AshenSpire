@@ -84,6 +84,22 @@
       "name": "Default",
       "note": "Inspector on the right, gallery in C, Terminal folded to the bottom edge."
     },
+    "contentStudio": {
+      "name": "Content authoring",
+      "note": "Keep the Gallery and Inspector in view. Fold the side and bottom tools into tabs."
+    },
+    "balanceStudio": {
+      "name": "Balance and decks",
+      "note": "Compare the current deck and its contents beside the Gallery and Inspector."
+    },
+    "visualStudio": {
+      "name": "Visual design",
+      "note": "Open card preview, sprites and backdrops together."
+    },
+    "rulesStudio": {
+      "name": "Game rules",
+      "note": "Open the game data editor and keep the Inspector available."
+    },
     "cardEditing": {
       "$note": "The name and tip of this built-in layout.",
       "name": "Card editing",

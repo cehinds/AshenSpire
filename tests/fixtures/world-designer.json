@@ -1,0 +1,16 @@
+{
+    "coverage": "Each world artwork choice ships in the common pack and every mapped screen has a runnable game preview",
+    "inheritance": "Linked profiles merge individual encounter fields and scene assignments without changing the parent",
+    "reset": "A duplicate of Original can inherit Daybreak, keep local edits and return to the base game",
+    "roundTrip": "The active presentation survives a guarded save and reload, then restores Original without changing unrelated content",
+    "invalid": "Missing assets, broken inheritance, duplicate names and malformed controls cannot reach the writer",
+    "unknown": "not-a-profile",
+    "actor": "The wayfarer",
+    "blurb": "A new road lies ahead.",
+    "ink": "#abcd",
+    "manifest": "art-manifest.json",
+    "css": "styles/player-polish.css",
+    "encoding": "utf8",
+    "absent": "missing-art.webp",
+    "invalidOption": "not-a-setting"
+}

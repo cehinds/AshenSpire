@@ -1,0 +1,59 @@
+{
+    "titles": {
+        "starter": "the Focus starter has a bounded stepper and scores the pre-cost balance",
+        "overflow": "overflow policies, manual bounds and history depth apply without awarding blocked points",
+        "invalid": "invalid resource and formula definitions fail compilation before preview",
+        "overflowScore": "unrepresentable formula scores reject the whole move",
+        "authoring": "author a second resource, reference it in a formula, then export and reload the scenario",
+        "navigation": "filter, navigate to settings, play and undo from the rendered controls"
+    },
+    "expected": {
+        "bounds": [
+            "stepper",
+            0,
+            10
+        ],
+        "start": 4,
+        "score": 10,
+        "trace": "2 × focus(4) = 10",
+        "clamp": "clamp"
+    },
+    "invalid": {
+        "id": "__proto__",
+        "control": "unknown",
+        "variable": "missing",
+        "factor": 1.5
+    },
+    "crossResource": {
+        "name": "Clarity",
+        "id": "clarity",
+        "balance": 7,
+        "score": 16,
+        "primaryIndex": "0",
+        "completion": [
+            "focus",
+            "clarity"
+        ]
+    },
+    "navigation": {
+        "second": {
+            "id": "second",
+            "name": "Second"
+        },
+        "filterIndex": 2,
+        "actionIndex": 3,
+        "score": "Score 10",
+        "undoScore": "Score 0",
+        "reports": 2
+    },
+    "selectors": {
+        "add": ".resource-add",
+        "picker": ".resource-picker",
+        "variable": ".resource-variable",
+        "group": ".resource-group",
+        "inspect": ".resource-inspect",
+        "action": ".resource-action",
+        "score": ".resource-score",
+        "undo": ".resource-undo"
+    }
+}

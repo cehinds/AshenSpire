@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../tools/score-studio/', import.meta.url));
 const IMPORT = /import\s*\{([^}]*)\}\s*from\s*'(\.[^']*\.js)'/g;
 const EXPORT_DECLARATION = /^export\s+(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm;
-const EXPORT_LIST = /^export\s*\{([^}]*)\}/gm;
+const EXPORT_LIST = /(?:^|;)export(?:\s+(?:const|let|var))?\s*\{([^}]*)\}/gm;
 
 function sourceFiles(directory)
 {

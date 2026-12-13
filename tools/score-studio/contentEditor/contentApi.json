@@ -202,6 +202,11 @@
         ]
       },
       {
+        "$note": "Direct runtime imports are read at the next source reload. They do not generate tables or change the game pack manifest.",
+        "pathPattern": "^games/[^/]+/(ui/settings/[^/]+|ui/wording|tuning/[^/]+)\\.json$",
+        "stepLabels": []
+      },
+      {
         "$note": "Any other game file (packs, bundles, modules, Studio fixtures): content-build also compiles the base cards and saved fight setups, then the game packs and the tables that read them.",
         "pathPattern": "^games/[^/]+/.+\\.(json|csv)$",
         "stepLabels": [

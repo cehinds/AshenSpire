@@ -39,6 +39,12 @@ function boot(options = {}) {
   };
   const raw = Object.freeze({ kind: 'raw', classes: [{ id: 'raw', glyph: 'raw' }] });
   Object.assign(context, {
+    gameProfileAuthors: { default: {} },
+    gameFeatures: {},
+    NormalizeRegistry: value => value,
+    SingleFightPlan: () => null,
+    HiddenHudParts: () => [],
+    SetFeatureHiddenHudParts: () => {},
     DEBUG_CHROME_READY: true,
     FightSetupParamName: () => undefined, // main.js reads it before the boot prefix; no fight setup here
     InitUiLayoutRuntime: () => {},

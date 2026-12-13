@@ -23,29 +23,8 @@
 // Added layers: cello lead, choir (the one extra layer). EMBER is no longer
 // quoted here (the organ it lived in is gone).
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './title.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'title';
-const v = 0;
-const g = ingame(context, v);
-
-const s = new Score({ bpm: g.bpm, bars: 8, seed: 3, reverb: { room: 0.9, damp: 0.4 }, gain: 0.9 });
-
-// The floor: the game's own title bed, the whole loop.
-inGameBeat(s, context, { variant: v });
-
-const lead = g.root + 12; // D4
-
-// GOLDBOUGH, once, in the relative major, snuffed out.
-snuffed(s, 1, lead + 3, { stretch: 0.75, vel: 0.58 });
-
-// FORSAKEN, after the silence.
-s.line('cello', 14, motif(lead, 'forsaken', { stretch: 0.5 }),
-  { note: { vel: 0.6, rev: 0.45, pan: -0.15, a: 0.5, r: 1.5 } });
-
-// NAMES, the choir's answer, quiet and unfinished.
-s.line('choir', 21, motif(lead, 'names', { unfinished: true }),
-  { legato: 1.05, note: { vowel: 'ah', vel: 0.2, rev: 0.6, pan: 0.2, a: 1.2, r: 2.5 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

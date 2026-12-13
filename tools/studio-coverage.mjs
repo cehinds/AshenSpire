@@ -18,13 +18,18 @@ import {
 } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { IsEditableContentPath } from './owner/ownerPaths.mjs';
+import { AssertWritable, WriteGuardSettings } from './lib/writeGuard.mjs';
+import { SettingsDocument, SettingsProblems } from './score-studio/studio/workspace/settingsLibrary/document.js';
+import { ResolveSections } from './score-studio/contentEditor/contentConfig.js';
+import { ResolveIncludes } from './score-studio/contentEditor/jsonIncludes.js';
+import { ParseKeyedPath } from './score-studio/contentEditor/keyedPath.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_FILE = 'docs/score-studio/coverage-rules.json';
 const CHECK_FLAG = '--check';
 const FRESH_FLAG = '--check-fresh';
 const RULES_FLAG = '--rules';
-const INCLUDE_KEY = '$include';
 const KIND_FILE = 'file';
 const KIND_FOLDER = 'folder';
 const KIND_CODE = 'code';
@@ -159,48 +164,10 @@ function discoverSources(config)
     return sources;
 }
 
-function resolveIncludes(node, baseFolder)
-{
-    if (Array.isArray(node))
-    {
-        return node.flatMap((item) =>
-        {
-            const resolved = resolveIncludes(item, baseFolder);
-            const spliced = item && item[INCLUDE_KEY] && Array.isArray(resolved);
-            return spliced
-                ? resolved
-                : [resolved];
-        });
-    }
-    if (!node || typeof node !== 'object')
-    {
-        return node;
-    }
-    const own = Object.entries(node).filter(([key]) => key !== INCLUDE_KEY);
-    const resolvedOwn = Object.fromEntries(own.map(([key, value]) => [
-        key,
-        resolveIncludes(value, baseFolder),
-    ]));
-    if (typeof node[INCLUDE_KEY] !== 'string')
-    {
-        return resolvedOwn;
-    }
-    const loaded = resolveIncludes(
-        readJson(posix.join(baseFolder, node[INCLUDE_KEY])),
-        baseFolder,
-    );
-    return Array.isArray(loaded)
-        ? loaded
-        : {
-            ...loaded,
-            ...resolvedOwn,
-        };
-}
-
 function sectionTargets(section)
 {
     return [
-        section.file,
+        ParseKeyedPath(section.file).file,
         section.folder,
         section.filesIn,
     ].filter(Boolean);
@@ -209,11 +176,11 @@ function sectionTargets(section)
 function contentSections(settings)
 {
     const editorFile = settings.contentEditor;
-    const editor = resolveIncludes(
+    const editor = ResolveIncludes(
         readJson(editorFile),
-        posix.dirname(editorFile),
+        (path) => readJson(posix.join(posix.dirname(editorFile), path)),
     );
-    return editor.sections.map((section) => ({
+    return ResolveSections(editor).map((section) => ({
         label: section.label,
         targets: sectionTargets(section),
     }));
@@ -312,6 +279,82 @@ function buildRow(source, context)
     };
 }
 
+// A library file is eligible only when the actual settings document can read it and the
+// owner's content service accepts that exact path. Engine anchors use audited data links.
+function settingsFiles(rows, settings)
+{
+    const policy = settings.library;
+    const links = Object.assign({}, ...policy.links
+        .filter(path => existsSync(join(ROOT, path))).map(readJson));
+    const files = new Map();
+    for (const row of rows)
+    {
+        if (!(row.studio in settings.scores))
+        {
+            continue;
+        }
+        const list = row.rule === policy.mechanics
+            ? policy.portable.map(name => posix.join(row.source, name))
+            : links[row.source] ?? (/\.(csv|json)$/.test(row.source) ? [row.source] : []);
+        if (!list.length)
+        {
+            continue;
+        }
+        for (const path of list)
+        {
+            if (!files.has(path))
+            {
+                const pipeline = /^music\//.test(path) ? policy.music
+                    : path === row.source ? row.pipeline : policy.direct;
+                files.set(path, { path, area: row.area, pipeline, names: new Set() });
+            }
+            const file = files.get(path);
+            for (const name of [row.source, ...row.sections])
+            {
+                if (name !== path)
+                {
+                    file.names.add(name);
+                }
+            }
+        }
+        row.targets = list;
+    }
+    return [...files.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
+        .map(({ names, ...file }) => ({ ...file, keywords: [...names].join(policy.separator) }));
+}
+
+function verifyLibrary(rows, settings, catalog)
+{
+    const accepted = new Set();
+    const { allowedRoots } = WriteGuardSettings(ROOT);
+    for (const { path } of catalog)
+    {
+        if (IsEditableContentPath(path) && existsSync(join(ROOT, path)))
+        {
+            AssertWritable(path, allowedRoots, { root: ROOT });
+            const document = new SettingsDocument(path, readText(path));
+            if (!SettingsProblems(path, document.data).length)
+            {
+                accepted.add(path);
+            }
+        }
+    }
+    for (const row of rows)
+    {
+        if (row.targets?.length && row.targets.every(path => accepted.has(path)))
+        {
+            const policy = settings.library;
+            row.specialized = row.studio;
+            row.studio = policy.stage;
+            row.where = policy.title;
+            row.gap = policy.gap;
+            row.hardCoded = '';
+            row.surface = policy.surface;
+            row.sections = [...new Set([...row.sections, policy.title])];
+        }
+    }
+}
+
 function meanPercent(values)
 {
     if (!values.length)
@@ -319,7 +362,9 @@ function meanPercent(values)
         return null;
     }
     const total = values.reduce((sum, value) => sum + value, 0);
-    return Math.round((total / values.length) * PERCENT);
+    // A single uncovered source must never round up to complete coverage.
+    const percent = Math.round((total / values.length) * PERCENT);
+    return total < values.length ? Math.min(percent, PERCENT - 1) : percent;
 }
 
 // Kind weighting counts each rule once, so 60 enemy sheets weigh as much as one tokens file.
@@ -545,6 +590,8 @@ function compactRow(row)
             : row.kind,
         rule: row.rule,
         studio: row.studio,
+        specialized: row.specialized,
+        targets: row.targets,
         task: row.task,
         sections: row.sections,
         studioRefs: row.studioRefCount,
@@ -554,9 +601,12 @@ function compactRow(row)
 
 function kindRecord(rule, rows)
 {
-    const sources = rows.filter((row) => row.rule === rule.id).length;
+    const id = rule.id;
+    const matches = rows.filter((row) => row.rule === id);
+    const sources = matches.length;
+    rule = matches.find(row => !row.specialized) ?? matches[0] ?? rule;
     return withoutEmpty({
-        rule: rule.id,
+        rule: id,
         area: rule.area,
         studio: rule.studio,
         where: rule.where,
@@ -610,6 +660,9 @@ function buildOutputs(config)
         sources.map((source) => buildRow(source, context)),
         config.rules,
     );
+    const catalog = settingsFiles(rows, settings);
+    const library = JSON.stringify(catalog, null, JSON_INDENT) + LINE_BREAK;
+    verifyLibrary(rows, settings, catalog);
     const summary = summarize(rows, settings);
     const json = coverageJson({
         $note: settings.outputNote,
@@ -627,6 +680,7 @@ function buildOutputs(config)
         rows,
         json,
         markdown,
+        library,
     };
 }
 
@@ -683,6 +737,10 @@ function main()
     const wantsFresh = process.argv.includes(FRESH_FLAG);
     if (process.argv.includes(CHECK_FLAG) || wantsFresh)
     {
+        if (!sameText(readText(config.settings.library.catalog), outputs.library))
+        {
+            problems.push(config.settings.library.catalog);
+        }
         if (wantsFresh)
         {
             problems.push(...staleProblems(outputs, config.settings));
@@ -691,6 +749,7 @@ function main()
         problems.forEach((problem) => console.error(`FAIL ${problem}`));
         process.exit(problems.length ? 1 : 0);
     }
+    writeFileSync(join(ROOT, config.settings.library.catalog), outputs.library);
     writeFileSync(join(ROOT, config.settings.output), outputs.json);
     writeFileSync(join(ROOT, config.settings.markdown), outputs.markdown);
     problems.forEach((problem) => console.warn(`warn ${problem}`));

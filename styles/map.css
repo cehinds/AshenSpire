@@ -32,13 +32,13 @@
    text, it is light. */
 .mapscreen.map-fog .map-vignette {
   position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: radial-gradient(ellipse 78% 58% at 50% 46%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.72) 100%);
+  background: radial-gradient(ellipse 78% 58% at 50% 46%, var(--paint-map-mapscreenMapFogMapVignetteBackground,rgba(0, 0, 0, 0)) 42%, var(--paint-map-mapscreenMapFogMapVignetteBackground2,rgba(0, 0, 0, 0.72)) 100%);
 }
 /* The reduced-motion class already means "less spectacle"; a heavy vignette is
    spectacle for anyone who finds the screen busy, so it lightens rather than
    disappears — the paper still needs an edge. */
 .reduced-motion .mapscreen.map-fog .map-vignette {
-  background: radial-gradient(ellipse 85% 68% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+  background: radial-gradient(ellipse 85% 68% at 50% 46%, var(--paint-map-mapscreenMapFogMapVignetteBackground3,rgba(0, 0, 0, 0)) 55%, var(--paint-map-mapscreenMapFogMapVignetteBackground4,rgba(0, 0, 0, 0.45)) 100%);
 }
 .mapscreen .map-scroll.grabbing { cursor: grabbing; }
 .mapscreen .map-scroll::-webkit-scrollbar { width: 1.2rem; height: 1.2rem; }
@@ -51,19 +51,19 @@
 /* Cartography stays in graph coordinates while the camera moves above it.
    Only the paper extends into the camera's margins. Nodes retain their own
    opaque plates and hit targets over both light parchment and dark terrain. */
-.map-terrain .map-fog-ground .terrain-paper { fill: #c4af85; }
+.map-terrain .map-fog-ground .terrain-paper { fill: var(--paint-map-mapFogGroundTerrainPaperFill,#c4af85); }
 .map-terrain .terrain-detail { opacity: 0.9; }
-.mapscreen .map-scroll[data-terrain='generated'] { background: #c4af85; }
+.mapscreen .map-scroll[data-terrain='generated'] { background: var(--paint-map-mapscreenMapScrollTerrainGeneratedBackground,#c4af85); }
 .mapscreen svg > .map-terrain ~ .map-act-title {
-  fill: #392613; stroke: #d8c49a; stroke-width: 2; paint-order: stroke;
+  fill: var(--paint-map-mapTerrainMapActTitleFill,#392613); stroke: var(--paint-map-mapTerrainMapActTitleStroke,#d8c49a); stroke-width: 2; paint-order: stroke;
 }
 .mapscreen svg > .map-terrain ~ .map-edge {
-  stroke: #775125; stroke-opacity: 1; filter: drop-shadow(0 1px 1px #e2c994);
+  stroke: var(--paint-map-svgMapTerrainMapEdgeStroke,#775125); stroke-opacity: 1; filter: drop-shadow(0 1px 1px var(--paint-map-svgMapTerrainMapEdgeFilter,#e2c994));
 }
-.mapscreen svg > .map-terrain ~ .map-edge.traveled { stroke: #b27c1f; }
-.mapscreen svg > .map-terrain ~ .map-edge.shrine-lane { stroke: #dec46e; }
+.mapscreen svg > .map-terrain ~ .map-edge.traveled { stroke: var(--paint-map-mapTerrainMapEdgeTraveledStroke,#b27c1f); }
+.mapscreen svg > .map-terrain ~ .map-edge.shrine-lane { stroke: var(--paint-map-terrainMapEdgeShrineLaneStroke,#dec46e); }
 .mapscreen.map-fog .map-scroll[data-terrain='generated'] ~ .map-vignette {
-  background: radial-gradient(ellipse at center, transparent 65%, rgba(45, 30, 13, 0.2));
+  background: radial-gradient(ellipse at center, transparent 65%, var(--paint-map-scrollTerrainGeneratedMapVignetteBackground,rgba(45, 30, 13, 0.2)));
 }
 
 /* The map's action buttons belong to its footer flow; the map controls remain
@@ -76,7 +76,7 @@
 
 .map-node { cursor: default; }
 .map-node circle { fill: var(--panel); stroke: var(--map-structure); stroke-width: 2; }
-.map-node text { fill: #8a7a5a; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.map-node text { fill: var(--paint-map-mapNodeTextFill,#8a7a5a); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
 .map-node.elite circle { stroke: var(--blood); }
 .map-node.elite text { fill: var(--ember); }
 .map-node.boss circle { stroke: var(--blood); stroke-width: 3; }
@@ -212,7 +212,7 @@
   left: 50%; right: auto; top: -1.15rem; bottom: auto; transform: translateX(-50%);
   min-width: 0; padding: 0; background: none; border: 0; border-radius: 0;
   font-size: 0.95rem; line-height: 1; color: var(--parchment);
-  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  text-shadow: 0 1px 2px var(--paint-map-potionMiniAsPillRoundTextShadow,#000), 0 0 3px var(--paint-map-potionMiniAsPillRoundTextShadow2,#000);
 }
 .map-potions:has(:focus-visible) .run-potion-minis {
   visibility: visible; transition-delay: var(--potion-focus-delay, 500ms);
@@ -321,7 +321,7 @@ g.map-node:focus:not(:focus-visible) { outline: none; }
   50% { stroke-opacity: 0; transform: scale(var(--halo-peak)); }
   100% { stroke-opacity: 0.55; transform: scale(0.9); }
 }
-.map-node.reachable:hover circle:not(.node-halo) { fill: #2e2517; stroke: var(--gold); }
+.map-node.reachable:hover circle:not(.node-halo) { fill: var(--paint-map-hoverCircleNotNodeHaloFill,#2e2517); stroke: var(--gold); }
 .map-node.reachable text { fill: var(--parchment); }
 
 /* Reduced motion: keep a static, high-contrast highlight, no pulsing. */
@@ -400,7 +400,7 @@ g.map-node:focus:not(:focus-visible) { outline: none; }
    These fallback washes also support the legacy parchment loader. SVG geometry
    follows the board zoom, while detailed terrain remains anchored to the graph. */
 .map-fog-ground rect {
-  fill: var(--fog-parchment, #17130d);
+  fill: var(--fog-parchment, var(--paint-map-mapFogGroundRectFill,#17130d));
 }
 /* THE PLATE IS TEXTURE, NOT COLOUR — it is generated grey (tools/parchment.mjs)
    and `soft-light` is what makes that a promise rather than a hope: a 50% grey
@@ -415,13 +415,13 @@ g.map-node:focus:not(:focus-visible) { outline: none; }
 /* Three acts, three washes. Deliberately close to each other and to the panel
    colour — the ground is meant to read as "nothing legible here", not as a
    feature competing with the nodes drawn on top of it. */
-.map-scroll.parch-1 { --fog-parchment: #17130d; }
-.map-scroll.parch-2 { --fog-parchment: #14140f; }
-.map-scroll.parch-3 { --fog-parchment: #191009; }
+.map-scroll.parch-1 { --fog-parchment: var(--paint-map-mapScrollParch1FogParchment,#17130d); }
+.map-scroll.parch-2 { --fog-parchment: var(--paint-map-mapScrollParch2FogParchment,#14140f); }
+.map-scroll.parch-3 { --fog-parchment: var(--paint-map-mapScrollParch3FogParchment,#191009); }
 
 /* The lit region gets its warmth from the nodes themselves; the fog gets a
    slight lift so the parchment reads as material rather than as absence. */
-.mapscreen.map-fog .map-scroll { background: var(--fog-parchment, #17130d); }
+.mapscreen.map-fog .map-scroll { background: var(--fog-parchment, var(--paint-map-mapscreenMapFogMapScrollBackground,#17130d)); }
 
 /* A `placed` node — "something is here, you do not know what."
 
@@ -452,17 +452,17 @@ g.map-node:focus:not(:focus-visible) { outline: none; }
 /* Engraved fog and outlined vector roads stay readable at every detail tier. */
 .map-detail-surface, .map-detail-tiles { pointer-events:none; }
 .mapscreen .map-route-outline {
-  stroke:#29251a; stroke-width:var(--map-route-outline-width,6px); stroke-linecap:round; stroke-dasharray:none; fill:none; opacity:.95;
+  stroke:var(--paint-map-mapscreenMapRouteOutlineStroke,#29251a); stroke-width:var(--map-route-outline-width,6px); stroke-linecap:round; stroke-dasharray:none; fill:none; opacity:.95;
 }
 /* filter:none drops the pale drop-shadow (0 1px 1px #e2c994) the older terrain-road rule above gives every
    road. Under the dark outline it reached ~4px below the road's centre, past the 6px outline's 3px half-width,
    and on snow that halo read 1.09:1 (tools/contrast-audit.mjs, untraveled road). The outline is the road's edge now. */
 .mapscreen svg > .map-terrain ~ .map-edge {
-  stroke:#c9b987; stroke-width:var(--map-route-width,3px); stroke-opacity:1; stroke-linecap:round; filter:none;
+  stroke:var(--paint-map-svgMapTerrainMapEdgeStroke2,#c9b987); stroke-width:var(--map-route-width,3px); stroke-opacity:1; stroke-linecap:round; filter:none;
 }
-.mapscreen svg > .map-terrain ~ .map-edge.traveled { stroke:#ead090; }
-.mapscreen svg > .map-terrain ~ .map-edge.shrine-lane { stroke:#ffe39a; stroke-width:3.5px; }
-.mapscreen .map-scroll[data-terrain='generated'] { background:#8b7d61; }
+.mapscreen svg > .map-terrain ~ .map-edge.traveled { stroke:var(--paint-map-mapTerrainMapEdgeTraveledStroke2,#ead090); }
+.mapscreen svg > .map-terrain ~ .map-edge.shrine-lane { stroke:var(--paint-map-terrainMapEdgeShrineLaneStroke2,#ffe39a); stroke-width:3.5px; }
+.mapscreen .map-scroll[data-terrain='generated'] { background:var(--paint-map-mapscreenMapScrollTerrainGeneratedBackground2,#8b7d61); }
 .map-terrain .terrain-detail { opacity:1; }
 
 /* ---- COMPACT MAP CHROME (owner, 2026-10-26) ---------------------------------

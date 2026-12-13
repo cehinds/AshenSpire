@@ -1,64 +1,60 @@
+import groups from '../../../games/ashenspire/ui/settings/groups.json' with { type: 'json' };
 
-// Presentation only: every setting keeps its existing key and value semantics.
-//
-// Core 2 shows the Opening, Deck (Play in deck order), Range, Map, Interface, Text and
-// Export sections, plus Developer on dev and test builds (owner, 2026-11-20: Map split from
-// Interface; Wireframes, card size and the QA shortcut folded into Developer). The model
-// files each row (`advancedGroup`); the exceptions below are the settings-window rows.
-export function advancedSection(row) {
-  if (/^gameConfig\.presentation\.settings(Width|Height)Percent$/.test(row.key) || row.key === 'uprightGate') return 'Developer';
-  return row.advancedGroup || 'Interface';
+const { filing } = groups;
+
+/** Resolve an explicit category override before the model's choice. */
+export function advancedSection(row)
+{
+    if (Object.hasOwn(filing.sections, row.key))
+    {
+        return filing.sections[row.key];
+    }
+    return row.advancedGroup || filing.defaultSection;
 }
 
-// Sections whose every row sits behind one button that opens their own window (owner, 2026-11-20).
-const WINDOWED_SECTIONS = Object.freeze({ Text: 'text', Interface: 'interface', Export: 'export' });
-
-/**
- * AdvancedGroupModal(row) → the id of the settings-group window a row lives in, or null when it
- * is drawn in the panel: a row's own `groupModal`, the card-size rows, or a windowed section.
- */
-export function AdvancedGroupModal(row) {
-  // Ambient effects is an Interface row that the Effects modal also draws (owner: it stays in
-  // Interface), so it goes in the Interface window with its section; other modal rows do not.
-  if (!row || row.retired || (row.modal && row.cat !== 'Advanced')) return null;
-  if (row.groupModal) return row.groupModal;
-  if (row.cardSizeTopic) return 'cardSize';
-  return WINDOWED_SECTIONS[advancedSection(row)] || null;
+/** Return the window a row opens in, or null for an inline row. */
+export function AdvancedGroupModal(row)
+{
+    if (!row || row.retired || (row.modal && row.cat !== filing.category))
+    {
+        return null;
+    }
+    if (row.groupModal)
+    {
+        return row.groupModal;
+    }
+    if (row.cardSizeTopic)
+    {
+        return filing.cardSizeModal;
+    }
+    return filing.windowed[advancedSection(row)] || null;
 }
 
-/** AdvancedRowTopic(row) → the topic a row would have in the panel, ignoring any window it sits in. */
-export function AdvancedRowTopic(row) {
-  return inlineTopic(row, advancedSection(row));
+function inlineTopic(row, section)
+{
+    const direct = filing.direct.find(field => row[field.property]);
+    if (direct)
+    {
+        return direct.label || row[direct.property];
+    }
+    const match = filing.rules.find(rule =>
+        rule.section === section
+        && (!rule.keys || rule.keys.includes(row.key))
+        && (!rule.contains || rule.contains.some(word => row.key?.includes(word))));
+    return match?.topic ?? filing.defaultTopic;
 }
 
-function topic(row, section) {
-  // A row in a window sits where the window's button is drawn: Developer › Layout, or the
-  // windowed section's one topic.
-  if (AdvancedGroupModal(row)) return section === 'Developer' ? 'Layout' : section;
-  return inlineTopic(row, section);
+function topic(row, section)
+{
+    return AdvancedGroupModal(row)
+        ? filing.modalTopics[section] ?? section
+        : inlineTopic(row, section);
 }
 
-function inlineTopic(row, section) {
-  const key = row.key;
-  // A row that names its own topic is filed under it. The Wireframes rows are
-  // generated from one catalogue (models/WireframeChoiceModel.js) whose groups
-  // ARE the topics — Modals, Menus, Scenes — so a fourth family files itself.
-  // `wireframeTopic` is the group's stable id, never its rewordable label.
-  if (row.wireframeTopic) return row.wireframeTopic;
-  if (row.cardSizeTopic) return 'Card size';
-  if (row.debugTopic) return 'Diagnostics';
-  if (row.textTopic) return row.textTopic;
-  if (row.prologueTopic) return row.prologueTopic;
-  if (section === 'Developer') return row.key === 'creationAutoAdvance' ? 'QA shortcuts' : 'Layout';
-  if (section === 'Map') return 'Map';
-  if (section === 'Export') return 'Configuration file';
-  if (section === 'Interface') {
-    // useRestorativeFlasksOutsideCombat: the map's Potions control and the HUD read it.
-    if (/map|walked|FlasksOutsideCombat/.test(key)) return 'Map & HUD';
-    if (/holdConfirm|rewardCollect|controlHints/.test(key)) return 'Controls';
-    return 'Appearance';
-  }
-  return 'General';
+/** Return the topic independent of the window displaying the row. */
+export function AdvancedRowTopic(row)
+{
+    return inlineTopic(row, advancedSection(row));
 }
 
 export function advancedSubgroups(rows, section) {
@@ -80,8 +76,9 @@ export function advancedSubgroups(rows, section) {
     const rank = (id) => (order.indexOf(id) < 0 ? order.length : order.indexOf(id));
     result.sort((a, b) => rank(a.id) - rank(b.id));
   };
-  // Developer: the Layout topic (the Wireframes and Card sizes buttons, the settings window)
-  // first, then the QA shortcuts.
-  if (section === 'Developer') byOrder(['Layout', 'QA shortcuts']);
+  if (Object.hasOwn(filing.topicOrder, section))
+  {
+      byOrder(filing.topicOrder[section]);
+  }
   return result;
 }

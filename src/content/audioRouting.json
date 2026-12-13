@@ -1,0 +1,150 @@
+{
+    "$note": "Choose a bed for each screen. Maps use the regional bed by default. Set map or prologue to a bed name to override it. Effects map event cue IDs to SFX recipe IDs. A family prefix can be redirected to another family. Hit reactions with their own cues use their authored settings.",
+    "screens": {
+        "startup": "title",
+        "title": "title",
+        "prologue": "regional",
+        "map": "regional",
+        "battle": "combat",
+        "encounters": {
+            "elite": "elite",
+            "boss": "boss"
+        },
+        "restSite": "rest",
+        "rest": "rest",
+        "blacksmith": "shop",
+        "shop": "shop"
+    },
+    "events": {
+        "travel": "nodeTravel",
+        "death": "youDied",
+        "hit": {
+            "playerHurt": "playerHurt",
+            "hit_light": "hit_light",
+            "hit_medium": "hit_medium",
+            "hit_heavy": "hit_heavy"
+        },
+        "beat": {
+            "turnStinger": "turnStinger",
+            "deckShuffle": "deckShuffle",
+            "cardDraw": "cardDraw",
+            "cardDiscard": "cardDiscard"
+        },
+        "blocked": {
+            "block": "block"
+        },
+        "damageDealt": {
+            "block": "block"
+        },
+        "blockGained": {
+            "block": "block"
+        },
+        "healed": {
+            "heal": "heal"
+        },
+        "procBurst": {
+            "procBurst": "procBurst"
+        },
+        "combatAvoidanceResolved": {
+            "cardDraw": "cardDraw"
+        },
+        "attackEvaded": {
+            "cardDraw": "cardDraw"
+        },
+        "blockBroken": "hit_heavy",
+        "barrierBroken": "block",
+        "wardBroken": "procBurst",
+        "poiseBroken": "hit_heavy",
+        "enemyInterrupted": "stagger",
+        "playerStaggered": "stagger",
+        "enemyStaggered": {
+            "stagger": "stagger"
+        },
+        "enemyDied": {
+            "enemyDeath": "enemyDeath"
+        },
+        "stanceEntered": {
+            "stance": "stance"
+        },
+        "relicTriggered": {
+            "relic": "relic"
+        }
+    },
+    "mixer": {
+        "$note": "Levels use non-negative linear gain. Envelope times and fade times are in seconds. Frequencies are in Hz. Exponential ramp floors must be positive.",
+        "master": 0.9,
+        "voiceLimit": 8,
+        "dedupeSeconds": 0.04,
+        "fade": 0.6,
+        "muteFade": 0.3,
+        "releaseTail": 0.05,
+        "cleanupDelayMs": 120,
+        "synthTail": 0.02,
+        "floor": 0.0001,
+        "tone": {
+            "wave": "sine",
+            "peak": 0.6,
+            "attack": 0.02,
+            "attackShare": 0.3
+        },
+        "noise": {
+            "peak": 0.5,
+            "highpass": 400,
+            "lowpass": 6000
+        },
+        "drone": {
+            "wave": "sawtooth",
+            "secondWave": "sawtooth",
+            "cutoff": 700,
+            "detuneFactor": 1.005,
+            "level": 0.12,
+            "attack": 1.5,
+            "modulationRate": 0.07,
+            "modulationDepth": 260,
+            "rootDivisor": 2
+        },
+        "note": {
+            "wave": "triangle",
+            "level": 0.16,
+            "attack": 0.08,
+            "release": 1.8,
+            "stop": 1.9,
+            "pan": 0.1,
+            "reverb": 0.35,
+            "defaultLift": 3,
+            "skipCycle": 2,
+            "skipDegrees": 2,
+            "octaveCycle": 4,
+            "octaveFactor": 2
+        },
+        "harmony": {
+            "wave": "sine",
+            "level": 0.07,
+            "ratio": 1.4983,
+            "period": 3,
+            "offset": 1,
+            "attack": 0.12,
+            "release": 1.6,
+            "stop": 1.7,
+            "pan": 0.2,
+            "reverb": 0.4
+        },
+        "pulse": {
+            "wave": "sine",
+            "minimumMs": 420,
+            "beatsPerStep": 2,
+            "rootDivisor": 2,
+            "targetDivisor": 3,
+            "slide": 0.18,
+            "level": 0.22,
+            "attack": 0.02,
+            "release": 0.32,
+            "stop": 0.36,
+            "pan": 0,
+            "reverb": 0.1
+        }
+    },
+    "familySeparator": "_",
+    "octave": 2,
+    "semitones": 12
+}

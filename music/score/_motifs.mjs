@@ -37,121 +37,242 @@
 // pairs for Score.line(). Keep quotations literal enough to recognise; vary
 // rhythm and register, not the intervals.
 
-import { n } from '../../tools/score/compose.mjs';
-
-const SHAPES = {
-  // step up a semitone, hold, fall a tritone, rest on the root
-  ember: [[0, 2], [1, 3], [-5, 3], [0, 4]],
-  // descending minor line from the fifth; the full form ends on the root
-  names: [[7, 2], [5, 2], [3, 2], [2, 2], [0, 4]],
-  // open fifth, lift a minor third, settle on the fifth
-  forsaken: [[0, 3], [7, 3], [10, 2], [7, 4]],
-  // a noble rise in the major: root, third, fifth, sixth, reaching for the
-  // octave — the last note is where the flame is pinched out (see snuffed()).
-  goldbough: [[0, 2], [4, 1], [7, 2], [9, 1], [7, 1], [11, 2]],
-};
-
-/**
- * motif('D3', 'ember') → [[midi, beats], ...].
- * opts.stretch multiplies durations; opts.unfinished drops the last note
- * (NAMES everywhere but victory).
- */
-export function motif(root, which, { stretch = 1, unfinished = false } = {}) {
-  const r = n(root);
-  const shape = SHAPES[which];
-  if (!shape) throw new Error(`motif: no motif '${which}'`);
-  const notes = shape.map(([i, b]) => [r + i, b * stretch]);
-  return unfinished ? notes.slice(0, -1) : notes;
-}
-
-export const MOTIFS = Object.keys(SHAPES);
-
-/**
- * snuffed(score, beat, root, opts) — write GOLDBOUGH on the cello, quietly,
- * and pinch it out: every note sings with a normal bow, but the last one (the
- * leading tone, reaching for the octave it never gets) stops dead after
- * `cutAt` of its length with a near-instant release. The octave is never
- * played. Optionally lays a faint ember (the root, two octaves down, very low
- * and dark) under the silence that follows, so the phrase dies into the key.
- * Returns the beat after the cut.
- */
-export function snuffed(score, beat, root, { stretch = 1, vel = 0.42, cutAt = 0.45, ember = true, emberBeats = 8, pan = -0.15, rev = 0.55 } = {}) {
-  const notes = motif(root, 'goldbough', { stretch });
-  let b = beat;
-  notes.forEach(([m, len], i) => {
-    const last = i === notes.length - 1;
-    score.note('cello', b, last ? len * cutAt : len * 0.98, m,
-      { vel: last ? vel * 1.08 : vel, pan, rev, a: 0.3, r: last ? 0.04 : 0.9 });
-    b += last ? len * cutAt : len;
-  });
-  if (ember) score.note('drone', b, emberBeats, n(root) - 24, { vel: 0.22, rev: 0.3, a: 1.5, r: 3, cut: 240 });
-  return b;
-}
-
-// ---- the in-game beat --------------------------------------------------------
-//
-// Owner, 2026-09-26: "cello and bass should be pretty strong with the rhythmic
-// beat of the current in-game music". The in-game (procedural) score is
-// src/content/music.js BEDS + src/ui/audio.js playProcedural: one note every
-// `cadence` ms, degree = scale[(step*lift + (step%2 ? 2 : 0)) % len], up an
-// octave every fourth step, over a drone an octave below the root; battle beds
-// (`pulse: true`) add a low thump twice per note. These helpers read that same
-// table, so the recorded score keeps the game's own tempo, key and walk.
-
+import { n, Score } from '../../tools/score/compose.mjs';
 import { BEDS, SCALES } from '../../src/content/music.js';
+import { AudioMix, AudioStep } from '../../src/content/audioRouting.js';
+import scoreData from './_motifs.json' with { type: 'json' };
 
-const hzToMidi = (hz) => Math.round(69 + 12 * Math.log2(hz / 440));
+const { shapes, cut, floor, limits, tuning, words } = scoreData;
+const { note, harmony, drone, pulse } = AudioMix;
+const hzMidi = hz => tuning.concertMidi
+    + tuning.semitones * Math.log2(hz / tuning.concertPitch);
+export const MOTIFS = Object.keys(shapes);
 
-/** The in-game bed variant for a context (map-* use the map bed). */
-export function ingame(context, variant = 0) {
-  const bed = BEDS[context] ?? BEDS.map;
-  const v = bed.variants[variant % bed.variants.length];
-  return {
-    bpm: 60000 / v.cadence, // one beat = one in-game note
-    root: hzToMidi(v.root),
-    scale: SCALES[v.scale],
-    lift: v.lift || 3,
-    pulse: !!bed.pulse,
-  };
+export function motif(root, which, { stretch = 1, unfinished = false } = {})
+{
+    const shape = shapes[which];
+    if (!Array.isArray(shape) || !shape.length || (unfinished && shape.length === 1))
+    {
+        throw new Error([words.badMotif, which].join());
+    }
+    const notes = shape.map(([offset, beats]) => [n(root) + offset, beats * stretch]);
+    return unfinished
+        ? notes.slice(0, -1)
+        : notes;
 }
 
-const hzMidi = (hz) => 69 + 12 * Math.log2(hz / 440); // exact, fractional
+// Cut the final note short and optionally leave a low ember under the silence.
+export function snuffed(score, beat, root, options = {})
+{
+    const settings = { ...cut, ...options };
+    const { instrument, stretch, vel, pan, rev, tail } = settings;
+    const notes = motif(root, settings.motif, { stretch });
+    let at = beat;
+    notes.forEach(([pitch, length], i) =>
+    {
+        const last = i === notes.length - 1;
+        const gate = last
+            ? settings.cutAt
+            : settings.gate;
+        score.note(instrument, at, length * gate, pitch, {
+            vel: last
+                ? vel * settings.accent
+                : vel,
+            pan,
+            rev,
+            a: settings.attack,
+            r: last
+                ? settings.lastRelease
+                : settings.release,
+        });
+        at += last
+            ? length * settings.cutAt
+            : length;
+    });
+    if (settings.ember)
+    {
+        score.note(tail.instrument, at, settings.emberBeats, n(root) + tail.offset, tail.note);
+    }
+    return at;
+}
 
-/**
- * inGameBeat(score, context, opts) — THE CURRENT BUILD'S MUSIC, as the floor
- * every track stands on (owner: "use the current build of the game as the
- * reference and just build on top of it"). Reproduces src/ui/audio.js
- * playProcedural for one bed variant, note for note: a `gamenote` in the
- * variant's wave every cadence (one beat), degree = scale[(step*lift +
- * (step%2 ? 2 : 0)) % len], an octave up every fourth step, a soft sine a fifth
- * above every third step; the detuned-saw `gamedrone` at root/2 for the whole
- * span; and, for battle beds, a `gamethump` every max(420 ms, cadence/2).
- * Levels keep the engine's own ratios (note 0.16, fifth 0.07, drone 0.12,
- * thump 0.22), scaled by `level`.
- *
- * On top of that floor, `bass: true` (default) adds a strong bowed cello bass
- * note two octaves under the root on every fourth step, the downbeat of the
- * game's four-note cycle. Everything else a track adds is its own.
- * (Older options — inst, vel, down, fifth — are accepted and ignored: the floor
- * is the game's, not the track's.)
- */
-export function inGameBeat(score, context, { variant = 0, from = 0, to = score.beats, level = 1, bass = true, bassVel = 0.62, drone = true, thump = true } = {}) {
-  const bed = BEDS[context] ?? BEDS.map;
-  const v = bed.variants[variant % bed.variants.length];
-  const scale = SCALES[v.scale];
-  const lift = v.lift || 3;
-  const K = 4 * level; // engine gain → note velocity
-  for (let step = 0, b = from; b < to; step++, b++) {
-    const deg = scale[(step * lift + (step % 2 ? 2 : 0)) % scale.length];
-    const oct = step % 4 === 0 ? 2 : 1;
-    const hz = v.root * oct * Math.pow(2, deg / 12);
-    score.note('gamenote', b, 1, hzMidi(hz), { wave: v.wave || 'triangle', vel: 0.16 * K, pan: 0.1, rev: 0.35 });
-    if (step % 3 === 1) score.note('gamenote', b, 1, hzMidi(hz * 1.4983), { wave: 'sine', vel: 0.07 * K, pan: 0.2, rev: 0.4 });
-    if (bass && step % 4 === 0) score.note('cello', b, 3.6, Math.round(hzMidi(v.root)) - 24, { vel: bassVel, pan: -0.15, rev: 0.25, a: 0.12, r: 1.2 });
-  }
-  if (drone && bed.drone !== false) score.note('gamedrone', from, to - from, hzMidi(v.root / 2), { vel: 0.12 * K, pan: 0, rev: 0.15 });
-  if (bed.pulse && thump) {
-    const every = Math.max(420, v.cadence / 2) / v.cadence; // in beats
-    for (let b = from; b < to - 1e-9; b += every) score.note('gamethump', b, every, hzMidi(v.root / 2), { vel: 0.22 * K, pan: 0, rev: 0.1 });
-  }
+function selectedBed(context, variant)
+{
+    const bed = BEDS[context] ?? BEDS.map;
+    const v = bed.variants?.[variant % bed.variants.length];
+    if (!v || !Number.isFinite(v.cadence) || v.cadence <= 0 || !SCALES[v.scale]?.length)
+    {
+        throw new Error([words.badBed, context, variant].join());
+    }
+    return { bed, v };
+}
+
+export function ingame(context, variant = 0)
+{
+    const { bed, v } = selectedBed(context, variant);
+    return {
+        bpm: tuning.millisecondsPerMinute / v.cadence,
+        root: Math.round(hzMidi(v.root)),
+        scale: SCALES[v.scale],
+        lift: v.lift || note.defaultLift,
+        pulse: !!bed.pulse,
+    };
+}
+
+function walk(score, variant, step, beat, gain)
+{
+    const { hz, wave, fifth } = AudioStep(variant, SCALES[variant.scale], step);
+    score.note(floor.instrument, beat, 1, hzMidi(hz), {
+        wave,
+        vel: note.level * gain,
+        pan: note.pan,
+        rev: note.reverb,
+    });
+    if (fifth)
+    {
+        score.note(floor.harmony, beat, 1, hzMidi(hz * harmony.ratio), {
+            wave: harmony.wave,
+            vel: harmony.level * gain,
+            pan: harmony.pan,
+            rev: harmony.reverb,
+        });
+    }
+}
+
+function bassNote(score, variant, beat, vel)
+{
+    const { instrument, beats, offset, pan, rev, a, r } = floor.bass;
+    const pitch = Math.round(hzMidi(variant.root)) + offset;
+    score.note(instrument, beat, beats, pitch, {
+        vel,
+        pan,
+        rev,
+        a,
+        r,
+    });
+}
+
+function heartbeat(score, v, from, to, gain)
+{
+    const every = Math.max(pulse.minimumMs, v.cadence / pulse.beatsPerStep) / v.cadence;
+    if (!Number.isFinite(every) || every < limits.minimumPulseBeats || every <= 0)
+    {
+        throw new Error(words.badPulse);
+    }
+    const pitch = hzMidi(v.root / pulse.rootDivisor);
+    for (let beat = from; beat < to - limits.epsilon; beat += every)
+    {
+        score.note(floor.pulse, beat, every, pitch, {
+            vel: pulse.level * gain,
+            pan: pulse.pan,
+            rev: pulse.reverb,
+        });
+    }
+}
+
+// The recording and the game use the same scale, octave pattern and harmony.
+export function inGameBeat(score, context, options = {})
+{
+    const { variant = 0, from = 0, to = score.beats, level = floor.level } = options;
+    const { bed, v } = selectedBed(context, variant);
+    const gain = floor.scale * level;
+    if (!Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to > limits.beats)
+    {
+        throw new Error(words.badScore);
+    }
+    for (let step = 0, beat = from; beat < to; step++, beat++)
+    {
+        walk(score, v, step, beat, gain);
+        if (options.bass !== false && step % floor.bass.every === 0)
+        {
+            bassNote(score, v, beat, options.bassVel ?? floor.bass.vel);
+        }
+    }
+    if (options.drone !== false && bed.drone !== false)
+    {
+        score.note(floor.drone, from, to - from, hzMidi(v.root / drone.rootDivisor), {
+            vel: drone.level * gain,
+            pan: floor.dronePan,
+            rev: floor.droneRev,
+        });
+    }
+    if (options.thump !== false && bed.pulse)
+    {
+        heartbeat(score, v, from, to, gain);
+    }
+}
+
+function phrase(score, root, part)
+{
+    const { instrument, beat, last } = part;
+    const line = motif(root, part.motif, part).slice(0, part.limit);
+    if (part.holdLast !== undefined)
+    {
+        line.at(-1)[1] = part.holdLast;
+    }
+    for (const [offset, length] of part.append ?? [])
+    {
+        line.push([root + offset, length]);
+    }
+    if (last)
+    {
+        const [pitch, length] = line.pop();
+        const end = score.line(instrument, beat, line, part);
+        score.note(instrument, end, length * last.shorten, pitch, {
+            ...part.note,
+            r: last.release,
+        });
+        return;
+    }
+    score.line(instrument, beat, line, part);
+}
+
+function playPart(score, key, part)
+{
+    const root = key + part.root;
+    if (part.cut)
+    {
+        snuffed(score, part.beat, root, part);
+    }
+    else if (part.motif)
+    {
+        phrase(score, root, part);
+    }
+    else
+    {
+        score.note(part.instrument, part.beat, part.beats, root, part.note);
+    }
+}
+
+export function Arrange(track)
+{
+    if (!Object.hasOwn(BEDS, track.bed) || !Object.hasOwn(BEDS, track.context)
+        || !/^[\w-]+$/.test(track.context))
+    {
+        throw new Error([words.badBed, track.bed].join());
+    }
+    const song = ingame(track.bed, track.variant);
+    const bpm = song.bpm * track.tempoMultiplier;
+    const score = new Score({ ...track, bpm });
+    const seconds = score.beats * tuning.millisecondsPerMinute / bpm / 1000;
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > limits.seconds
+        || !Number.isFinite(track.transpose) || !Number.isFinite(bpm) || bpm <= 0)
+    {
+        throw new Error([words.badScore, track.context].join());
+    }
+    inGameBeat(score, track.bed, { ...track.floor, variant: track.variant });
+    for (const part of track.parts)
+    {
+        playPart(score, song.root, part);
+    }
+    for (const event of score.events)
+    {
+        if (!event.inst || !Number.isFinite(event.beat) || !Number.isFinite(event.beats)
+            || !Number.isFinite(event.midi) || event.beats <= 0)
+        {
+            throw new Error([words.badScore, track.context, event.beat].join());
+        }
+        event.midi += track.transpose;
+    }
+    return score;
 }

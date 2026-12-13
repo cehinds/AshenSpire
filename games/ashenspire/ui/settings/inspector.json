@@ -1,0 +1,30 @@
+{
+    "sectionOrder": [
+        "summary",
+        "state",
+        "history",
+        "abilities",
+        "traits",
+        "lore"
+    ],
+    "previewMeters": [
+        "HP",
+        "SP",
+        "MP",
+        "Poise",
+        "Ward"
+    ],
+    "resourceWords": {
+        "SP": "Stamina",
+        "MP": "Mana"
+    },
+    "titles": {
+        "summary": "inspector.section.summary",
+        "state": "inspector.section.state",
+        "history": "inspector.section.history",
+        "abilities": "inspector.section.abilities",
+        "traits": "inspector.section.traits",
+        "lore": "inspector.section.lore"
+    },
+    "historyNewestFirst": true
+}

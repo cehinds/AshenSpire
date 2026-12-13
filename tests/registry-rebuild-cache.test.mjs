@@ -13,10 +13,10 @@ const end = main.indexOf('\n}\n\n// Dev screenshot hook', start) + 2;
 assert.ok(start >= 0 && end > start, 'production rebuild function is present');
 const production = main.slice(start, end);
 function fixture({ warm = true, authored = { amount: 5 } } = {}) {
-  const calls = { validate: 0, warnings: [], reported: [], options: [] };
+  const calls = { authoredOptions: { game: authored, featureRegistry: {} }, validate: 0, warnings: [], reported: [], options: [] };
   const contentBundle = authored;
   const deps = {
-    createContentValidationCache, contentBundle,
+    createContentValidationCache, contentBundle, gameProfileAuthors: { default: authored }, gameFeatures: {},
     applyGameProfileToContent: (bundle, profile) => ({ ...bundle, profile: structuredClone(profile), ...(profile.invalid ? { invalid: true } : {}) }),
     isConfiguredRun: profile => profile.mode === 'configured',
     configuredContentBundle: (bundle, configuration) => ({ ...bundle, ...configuration }),
@@ -62,7 +62,7 @@ test('the first build of a configured profile validates synchronously, reports a
   const profile = { id: 'core', mode: 'configured', invalid: true };
   assert.throws(() => rebuild({}, profile), /Invalid game profile core/);
   assert.equal(calls.validate, 1);
-  assert.deepEqual(calls.options, [undefined], 'boot validates whole');
+  assert.deepEqual(calls.options, [calls.authoredOptions], 'boot validates whole');
   assert.equal(calls.reported.length, 1); assert.equal(calls.reported[0][0].path, 'amount');
   const ok = fixture({ warm: false });
   ok.rebuild({}, { id: 'core', mode: 'configured' });
@@ -73,7 +73,7 @@ test('the first build of saved legacy settings validates whole, so a failure sti
   const { rebuild, calls } = fixture({ warm: false });
   const fallback = rebuild({ invalid: true }, { id: 'current', mode: 'legacy' });
   assert.equal(fallback.rows.invalid, undefined);
-  assert.deepEqual(calls.options, [undefined, undefined], 'the settings build, then the authored fallback, validate whole');
+  assert.deepEqual(calls.options, [calls.authoredOptions, undefined], 'the settings build, then the authored fallback, validate whole');
   assert.equal(calls.reported.length, 0, 'valid authored content raises no banner: the settings were at fault');
 });
 

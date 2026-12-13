@@ -1,3 +1,4 @@
+import runMenu from '../../../games/ashenspire/ui/settings/runMenu.json' with { type: 'json' };
 import { behaviorModel } from './BehaviorModel.js';
 import { ComponentModel } from './ComponentModel.js';
 import { UI_COMPONENTS as UI } from './UiComponentId.js';
@@ -66,7 +67,7 @@ function menuTabStripModel({ tabs, activeId = '', folded = false }) {
   return ComponentModel(UI.menuTabStrip, {
     variant: folded ? 'folded' : 'visible',
     properties: { folded },
-    accessibility: { role: 'tablist', label: 'Run menu' },
+    accessibility: { role: 'tablist', label: runMenu.label },
     children: tabs.map((tab) => menuTabModel(tab, tab.id === activeId)),
   });
 }
@@ -75,31 +76,34 @@ function menuPanelModel(id = '') {
   return ComponentModel(UI.menuPanel, {
     variant: id,
     properties: { id },
-    accessibility: { role: 'tabpanel', label: id || 'Menu panel' },
+    accessibility: { role: 'tabpanel', label: id || runMenu.panelLabel },
   });
 }
 
-function menuFooterModel() {
-  return ComponentModel(UI.menuFooter, {
-    accessibility: { role: 'contentinfo', label: 'Run actions' },
-    children: [
-      ComponentModel(UI.saveGameControl, {
-        accessibility: { role: 'button', label: 'Save Game' },
-        behaviors: [behaviorModel('save-game', { event: 'click', command: 'save-game' })],
-      }),
-      ComponentModel(UI.saveQuitControl, {
-        accessibility: { role: 'button', label: 'Save and Quit' },
-        behaviors: [behaviorModel('save-quit', { event: 'click', command: 'save-quit-to-title' })],
-      }),
-    ],
-  });
+const commands = {
+    saveGameControl: { component: UI.saveGameControl, behavior: behaviorModel('save-game', { event: 'click', command: 'save-game' }) },
+    saveQuitControl: { component: UI.saveQuitControl, behavior: behaviorModel('save-quit', { event: 'click', command: 'save-quit-to-title' }) },
+};
+
+function menuFooterModel()
+{
+    const { footer } = runMenu;
+    const live = footer.actions.filter(action => action.shown);
+    const buttons = live.map(({ control, label }) => ComponentModel(commands[control].component, {
+        accessibility: { role: 'button', label },
+        behaviors: [commands[control].behavior],
+    }));
+    return ComponentModel(UI.menuFooter, {
+        accessibility: { role: 'contentinfo', label: footer.label },
+        children: buttons,
+    });
 }
 
 export function menuOverlayModel({ tabs, activeId = '', folded = false, mirrored = false }) {
   return ComponentModel(UI.menuOverlay, {
     variant: folded ? 'folded' : (mirrored ? 'mirrored' : 'tabs'),
     properties: { folded, mirrored, activeId },
-    accessibility: { role: 'dialog', label: 'Run menu', modal: true },
+    accessibility: { role: 'dialog', label: runMenu.label, modal: true },
     behaviors: [behaviorModel('close-menu', { event: 'click', command: 'close-menu' })],
     children: [
       menuTabStripModel({ tabs, activeId, folded }),

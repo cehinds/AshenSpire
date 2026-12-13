@@ -11,7 +11,7 @@ import { GateBlockBreakFace } from './blockBreakFace.js';
 import { configuredModule } from './profileModule.js';
 import { CardSpellTraditions, SpellCategory, SpellTraditionLabel } from './spellTraditions.js';
 import { FaceCostProfile } from './faceCosts.js';
-import { evadeStackGainPhrase, fixCoreEnabled } from './fixCoreMechanics.js';
+import { evadeStackGainPhrase, fixCoreEnabled, PrAttributeView } from './fixCoreMechanics.js';
 import { core2MultiHitRulesEnabled } from './core2ActionPolicy.js';
 import { SpellScalingValue, SpellTraditionsActive } from './spellTraditions.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
@@ -1064,6 +1064,19 @@ function channelAttributeValue(attributes, channelId, registries)
     return attributes?.[attributeId] || 0;
 }
 
+// A detached preview carries its saved FixCore rules but no expansion version.
+// Use the same PR source as combat, including a saved maximum over several attributes.
+function legacyMagicValue(attributes, holder, registries)
+{
+    const context = {
+        gameProfile: holder?.gameProfile,
+        fixCoreRules: holder?.fixCoreRules,
+        combatExpansionVersion: holder?.combatExpansionVersion ?? COMBAT_EXPANSION_V2,
+        registries: registries ?? holder?.registries,
+    };
+    return channelAttributeValue(PrAttributeView(context, attributes), MAGIC_ATTRIBUTE_CHANNEL, context.registries);
+}
+
 function faceAttributes(registries, rules)
 {
     if (rules?.faceAttributes)
@@ -1326,9 +1339,11 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         combatProfile: faceProfile,
     });
     const finesseHit = !magicHit && finesseSource;
-    const magicStat = attributes && (prepared ? prepared.traditions : SpellTraditionsActive(holder))
+    const magicStat = !magicHit || !attributes
+        ? 0
+        : (prepared ? prepared.traditions : SpellTraditionsActive(holder))
         ? SpellScalingValue(attributes, { ...def, combatProfile: faceProfile })
-        : channelAttributeValue(attributes, MAGIC_ATTRIBUTE_CHANNEL, registries);
+        : legacyMagicValue(attributes, holder, registries);
     const hitChannel = finesseHit
         ? FINESSE_ATTRIBUTE_CHANNEL
         : PHYSICAL_ATTRIBUTE_CHANNEL;

@@ -1,16 +1,16 @@
 /* Shared combat identity palette. Keep the SVG path authored by its native
    component; this layer supplies only color and the two outline rings. */
 :root {
-  --combat-symbol-outline: #171719;
-  --combat-symbol-gold: #e6c06b;
-  --combat-symbol-silver: #cbd0d7;
-  --combat-symbol-white: #f8f8f6;
-  --combat-symbol-blue-trim: #102f55;
-  --combat-symbol-black-trim: #050609;
-  --combat-symbol-red-trim: #601c28;
-  --combat-symbol-evade-trim: #37393b;
-  --combat-symbol-precision: #e6c06b;
-  --combat-symbol-precision-trim: #4a3a14;
+  --combat-symbol-outline: var(--paint-combatSymbolColors-combatSymbolOutline,#171719);
+  --combat-symbol-gold: var(--paint-combatSymbolColors-combatSymbolGold,#e6c06b);
+  --combat-symbol-silver: var(--paint-combatSymbolColors-combatSymbolSilver,#cbd0d7);
+  --combat-symbol-white: var(--paint-combatSymbolColors-combatSymbolWhite,#f8f8f6);
+  --combat-symbol-blue-trim: var(--paint-combatSymbolColors-combatSymbolBlueTrim,#102f55);
+  --combat-symbol-black-trim: var(--paint-combatSymbolColors-combatSymbolBlackTrim,#050609);
+  --combat-symbol-red-trim: var(--paint-combatSymbolColors-combatSymbolRedTrim,#601c28);
+  --combat-symbol-evade-trim: var(--paint-combatSymbolColors-combatSymbolEvadeTrim,#37393b);
+  --combat-symbol-precision: var(--paint-combatSymbolColors-combatSymbolPrecision,#e6c06b);
+  --combat-symbol-precision-trim: var(--paint-combatSymbolColors-combatSymbolPrecisionTrim,#4a3a14);
 }
 
 /* One mapping drives intent glyphs, card footer glyphs and their type labels. */
@@ -231,7 +231,7 @@
 /* Cinders remains a cream counter with a crisp black keyline. */
 :root .combat .hud-cinders {
   color: var(--parchment);
-  -webkit-text-stroke: .75px #000;
+  -webkit-text-stroke: .75px var(--paint-combatSymbolColors-combatHudCindersWebkitTextStroke,#000);
   paint-order: stroke fill;
 }
 

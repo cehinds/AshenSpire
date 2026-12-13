@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { matchViewMedia } from '../viewViewport.js';
 import { prologueSceneMs, prologueTransitionMs } from '../../model/prologueTiming.js';
 import { paintPrologueCharacter, placePrologueCharacter } from '../prologueCharacter.js';
@@ -250,10 +251,10 @@ export function mountPrologue(host, {settings = {}, run = {}, startScene = 0, pr
     root.style.setProperty('--prologue-text-align', stage.textAlign || 'center');
     root.style.setProperty('--prologue-box', prologueBoxBackground(stage));
     root.style.setProperty('--prologue-caption-vh', String(Number(stage.captionHeightVh) || 18));
-    const bannerHex = /^#([0-9a-f]{6})$/i.exec(stage.bannerBoxColor || '#100e0c')?.[1] || '100e0c';
+    const bannerHex = /^#([0-9a-f]{6})$/i.exec(stage.bannerBoxColor || UiPaint.prologue.bannerHex)?.[1] || UiPaint.prologue.bannerHex.slice(1);
     const bannerRgb = [0, 2, 4].map(index => parseInt(bannerHex.slice(index, index + 2), 16));
     root.style.setProperty('--prologue-banner-box', `rgba(${bannerRgb.join(',')},${Math.max(0, Math.min(1, Number(stage.bannerBoxOpacity ?? 1)))})`);
-    root.style.setProperty('--prologue-outline-color', stage.textOutlineColor || '#100e0c');
+    root.style.setProperty('--prologue-outline-color', stage.textOutlineColor || UiPaint.prologue.textOutlineColor);
     root.style.setProperty('--prologue-outline-width', `${Number(stage.textOutlineWidth) || 0}px`);
     // BARE NUMBERS, because a percentage margin measures the container's WIDTH
     // on both axes — 40% "top and bottom" was 40% of the width, which pushed

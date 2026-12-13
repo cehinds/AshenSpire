@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 // Relationship-aware silhouette rendering for friendly card targets. The
 // headless target rules live below UI in model/friendlyTargets.js so the
 // authoritative engine never depends on DOM-facing modules.
@@ -5,9 +6,9 @@
 import { OutlineTargetSilhouette } from '../performance.js';
 
 export const TARGET_COLORS = Object.freeze({
-  enemy: '#e0463c',
-  self: '#4d94e0',
-  ally: '#49b675',
+  enemy: UiPaint.friendlyTargets.enemy,
+  self: UiPaint.friendlyTargets.self,
+  ally: UiPaint.friendlyTargets.ally,
 });
 
 function tintedClone(spriteWrap, color) {

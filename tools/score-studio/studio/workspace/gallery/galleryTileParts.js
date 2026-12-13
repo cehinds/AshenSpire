@@ -14,7 +14,7 @@ import { SelectionOf } from '../../gallerySelection.js';
 import { MenuButton } from '../kit/components.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
-import { SelectEntry } from './galleryActions.js';
+import { EditEntry, SelectEntry } from './galleryActions.js';
 import { FaceFor } from './galleryFaces.js';
 import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
 import { BoxArtFrame } from '../../boxArt/boxArtView.js';
@@ -58,12 +58,19 @@ function bindSelect(tile, entry)
         }
         SelectEntry(entry);
     });
+    tile.addEventListener(DomEvent.DoubleClick, event =>
+    {
+        if (!event.target.closest(selectors.tileControls))
+        {
+            EditEntry(entry);
+        }
+    });
     tile.addEventListener(DomEvent.KeyDown, event =>
     {
         if (event.target === tile && SELECT_KEYS.has(event.key))
         {
             event.preventDefault();
-            SelectEntry(entry);
+            (event.key === KeyName.Enter ? EditEntry : SelectEntry)(entry);
         }
     });
 }

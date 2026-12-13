@@ -28,26 +28,8 @@
 //               the Spire's foot.
 // Layers: the game's floor + cello bass, cello (lead, then EMBER), choir.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './map-ashen-crown.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'map-ashen-crown';
-const V = 3;
-
-// 10 bars of 4 = 40 in-game notes ≈ 94 s.
-const s = new Score({ bpm: ingame('map', V).bpm, bars: 10, seed: 71, reverb: { room: 0.9, damp: 0.4 }, gain: 0.9 });
-
-// The floor: the game's own map music, and the cello bass under it.
-inGameBeat(s, 'map', { variant: V });
-
-// The kingdom, remembered at the foot of the road, and put out.
-snuffed(s, 2, 'Bb4', { stretch: 0.75, vel: 0.55 });
-
-// EMBER as the procession, on the cello, ahead of you.
-s.line('cello', 16, motif('D4', 'ember', { stretch: 1.25 }), { legato: 1.02, note: { vel: 0.56, rev: 0.5, pan: -0.1, a: 0.6, r: 2 } });
-
-// The choir, silent until now: one NAMES phrase, unfinished.
-s.line('choir', 31, motif('D4', 'names', { unfinished: true }),
-  { legato: 1.05, note: { vowel: 'ah', vel: 0.44, rev: 0.65, pan: 0.15, a: 1.4, r: 3 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

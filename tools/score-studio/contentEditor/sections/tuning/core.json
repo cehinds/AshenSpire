@@ -1,0 +1,387 @@
+[
+  {
+    "id": "tuneCoreFormation",
+    "label": "Core · Battlefield rows",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.formation.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "extraRow.enabled",
+        "label": "Extra row",
+        "type": "boolean",
+        "hint": "The extra row applies to the configured side. The grid option controls the player-facing grid switch. A game override takes priority over this bundle setting."
+      },
+      {
+        "path": "gridOption",
+        "label": "Show grid switch",
+        "type": "boolean",
+        "hint": "The extra row applies to the configured side. The grid option controls the player-facing grid switch. A game override takes priority over this bundle setting."
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreEffects",
+    "label": "Core · Combat scaling",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.effects.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "baseDamageMultiplier",
+        "label": "Base damage",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "playerDamageMultiplier",
+        "label": "Player damage",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "enemyDamageMultiplier",
+        "label": "Enemy damage",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "physicalDamageMultiplier",
+        "label": "Physical damage",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "blockGainMultiplier",
+        "label": "Block gained",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "statusBlockWeight",
+        "label": "Block per Dexterity stack",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "spellPoiseDamageMultiplier",
+        "label": "Spell poise damage",
+        "type": "number",
+        "hint": "Multiplies the configured combat calculation. A factor of 1 leaves it unchanged. A game override takes priority over this bundle setting.",
+        "min": 1,
+        "max": 10,
+        "step": 0.01
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreCards",
+    "label": "Core · Deck editor",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.cards.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "editorWhere",
+        "label": "Available at",
+        "type": "select",
+        "hint": "Deck editing must also be enabled in Balance. A game override takes priority over this bundle setting.",
+        "options": ["strategize", "noncombat", "rest", "restAndShop"],
+        "optionWords": {
+          "strategize": "Strategize",
+          "noncombat": "Outside combat",
+          "rest": "Rest only",
+          "restAndShop": "Rest and shop"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreEnemies",
+    "label": "Core · Enemy turns and health",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.enemies.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "turnActions",
+        "label": "Moves per turn",
+        "type": "select",
+        "hint": "Enemies require Characters. Level-based HP applies to elites and bosses before tier scaling. A game override takes priority over this bundle setting.",
+        "options": ["spPool", "single"],
+        "optionWords": {"spPool": "Spend available SP", "single": "One move"}
+      },
+      {
+        "path": "effectiveLevelHp",
+        "label": "Use level-based HP",
+        "type": "boolean",
+        "hint": "Enemies require Characters. Level-based HP applies to elites and bosses before tier scaling. A game override takes priority over this bundle setting."
+      },
+      {
+        "path": "hpScaleByTier.minion",
+        "label": "Minion HP factor",
+        "type": "number",
+        "hint": "Enemies require Characters. Level-based HP applies to elites and bosses before tier scaling. A game override takes priority over this bundle setting.",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "hpScaleByTier.elite",
+        "label": "Elite HP factor",
+        "type": "number",
+        "hint": "Enemies require Characters. Level-based HP applies to elites and bosses before tier scaling. A game override takes priority over this bundle setting.",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "hpScaleByTier.boss",
+        "label": "Boss HP factor",
+        "type": "number",
+        "hint": "Enemies require Characters. Level-based HP applies to elites and bosses before tier scaling. A game override takes priority over this bundle setting.",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreEquipment",
+    "label": "Core · Equipment upgrades",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.equipment.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "weaponArts",
+        "label": "Weapon arts",
+        "type": "boolean",
+        "hint": "Tier bonuses depend on the gear point policy. Keep stone costs aligned with bonus steps. A game override takes priority over this bundle setting."
+      },
+      {
+        "path": "upgradeBonuses.tierBonusSteps",
+        "label": "Bonus by tier",
+        "type": "structured",
+        "hint": "Tier bonuses depend on the gear point policy. Keep stone costs aligned with bonus steps. A game override takes priority over this bundle setting.",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "upgradeBonuses.tierStoneCosts",
+        "label": "Stones by tier",
+        "type": "structured",
+        "hint": "Tier bonuses depend on the gear point policy. Keep stone costs aligned with bonus steps. A game override takes priority over this bundle setting.",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreResources",
+    "label": "Core · Flask pickups",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.resources.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "chargeFlaskCapacityPerPickup",
+        "label": "Capacity per pickup",
+        "type": "number",
+        "hint": "Changes capacity when a run earns a flask charge pickup. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 1000,
+        "step": 1
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreGear",
+    "label": "Core · Gear budget",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.gear.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "armorBudget.baseline",
+        "label": "Base armor budget",
+        "type": "number",
+        "hint": "Equipment attributes consume points from this budget. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 99,
+        "step": 1
+      },
+      {
+        "path": "armorBudget.perRank",
+        "label": "Budget per rank",
+        "type": "number",
+        "hint": "Equipment attributes consume points from this budget. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 99,
+        "step": 1
+      },
+      {
+        "path": "statPoints.perRank",
+        "label": "Stat points per rank",
+        "type": "number",
+        "hint": "Equipment attributes consume points from this budget. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 9,
+        "step": 1
+      },
+      {
+        "path": "statPoints.poiseMin",
+        "label": "Minimum poise",
+        "type": "number",
+        "hint": "Equipment attributes consume points from this budget. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 9,
+        "step": 1
+      },
+      {
+        "path": "statPoints.attributeBudgetCost",
+        "label": "Attribute cost",
+        "type": "number",
+        "hint": "Equipment attributes consume points from this budget. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 9,
+        "step": 1
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreIntent",
+    "label": "Core · Intent visibility",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.intent.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "reads",
+        "label": "Intent reading",
+        "type": "select",
+        "hint": "Exact reveals the next enemy intent. Rolled uses the hidden intent rules. A game override takes priority over this bundle setting.",
+        "options": ["rolled", "exact"],
+        "optionWords": {"rolled": "Rolled", "exact": "Exact"}
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreProgression",
+    "label": "Core · Level rewards",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.progression.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "cardRanks",
+        "label": "Card ranks",
+        "type": "boolean",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting."
+      },
+      {
+        "path": "characterLevels",
+        "label": "Character levels",
+        "type": "boolean",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting."
+      },
+      {
+        "path": "attributePointsPerLevel",
+        "label": "Attribute points per level",
+        "type": "number",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 1000000,
+        "step": 1
+      },
+      {
+        "path": "classXpMultiplier",
+        "label": "Class XP factor",
+        "type": "number",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "weaponXpMultiplier",
+        "label": "Weapon XP factor",
+        "type": "number",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "path": "characterXpMultiplier",
+        "label": "Character XP factor",
+        "type": "number",
+        "hint": "Character XP and level points need character levels. Rank upgrades also need card ranks. A game override takes priority over this bundle setting.",
+        "min": 0,
+        "max": 10,
+        "step": 0.01
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreReactions",
+    "label": "Core · Reaction controls",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.reactions.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "playerToggle",
+        "label": "Show reaction switch",
+        "type": "boolean",
+        "hint": "When enabled, players can toggle reactions from combat tools. A game override takes priority over this bundle setting."
+      }
+    ]
+  },
+  {
+    "id": "tuneCoreStats",
+    "label": "Core · Stat growth",
+    "group": "Core",
+    "file": "{gameRoot}/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [{"path": "modules.stats.settings", "label": "Bundle defaults"}],
+    "fields": [
+      {
+        "path": "secondaryPolicy",
+        "label": "Secondary attributes",
+        "type": "select",
+        "hint": "Primary only uses the exact attributes listed on the growth row. A game override takes priority over this bundle setting.",
+        "options": ["legacyAdapter", "primaryOnly"],
+        "optionWords": {"legacyAdapter": "Legacy rules", "primaryOnly": "Primary only"}
+      }
+    ]
+  }
+]

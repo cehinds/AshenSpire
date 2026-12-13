@@ -1,3 +1,4 @@
+import { SETTINGS_ROWS } from '../src/ui/models/SettingsRowsModel.js';
 import { uiConfig } from '../src/config/generated/ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -78,7 +79,9 @@ test('a tap on a playable card plays it only when its target is unambiguous (own
   assert.match(wire, /const tap = \(\) => \{[\s\S]*?if \(!affordable\) \{[\s\S]*?return;\s*\}\s*(?:\/\/[^\n]*\n\s*)*if \(oneTapPlays\(\)\) \{ play\(\); return; \}\s*if \(selected !== inst\.instanceId && selfArm !== inst\.instanceId\) \{ select\(\); return; \}/, 'after the unaffordable branch, a tap plays when unambiguous (selected by a hold or not) or selects');
   assert.doesNotMatch(wire, /lastConfirmTap|performance\.now\(\)/, 'no timing window: the tap after the selecting tap carries no timestamp');
   assert.match(wire, /if \(selected !== inst\.instanceId && selfArm !== inst\.instanceId\) \{ select\(\); return; \}\s*(?:\/\/[^\n]*\n\s*)*play\(\);\s*\};/, 'with one-tap off the first tap selects and the NEXT tap on the selected card plays, however long after (owner 14:15)');
-  assert.match(read('../src/ui/models/SettingsRowsModel.js'), /key: 'oneTapPlay', topic: 'readability', def: false/, 'the setting is offered, default off');
+  const oneTap = SETTINGS_ROWS.find(row => row.key === 'oneTapPlay');
+  assert.ok(oneTap && /^readability$/.test(oneTap.topic));
+  assert.equal(oneTap.def, false, 'the setting is offered, default off');
 });
 
 test('One-tap play reads the setting live, so a mid-combat toggle changes the next tap', () => {

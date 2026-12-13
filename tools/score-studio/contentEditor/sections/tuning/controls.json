@@ -1,0 +1,595 @@
+[
+  {
+    "id": "tuneComponentsButtons",
+    "label": "Controls · Buttons",
+    "group": "Controls",
+    "file": "content/config/ui/components/buttons.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Buttons"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.standardHeightRem", "label": "Standard height (rem)", "type": "text"},
+      {
+        "path": "sizing.heightMultipliers",
+        "label": "Height multipliers",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "sizing.sizeWidths", "label": "Size widths", "type": "list", "itemType": "text"},
+      {"path": "sizing.presets", "label": "Presets", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "sizing.minimumReadableRem", "label": "Minimum readable (rem)", "type": "number"},
+      {"path": "sizing.iconSizeRem", "label": "Icon size (rem)", "type": "text"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.gapRem", "label": "Gap (rem)", "type": "number"},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {"path": "components.choice", "label": "Choice", "type": "text"},
+      {"path": "components.footer", "label": "Footer", "type": "text"},
+      {"path": "components.singleFooter", "label": "Single footer", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneComponentsCard",
+    "label": "Controls · Card",
+    "group": "Controls",
+    "file": "content/config/ui/components/card.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Card"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing / Ratio", "path": "sizing.ratio"},
+      {"path": "sizing.ratio.numerator", "label": "Numerator", "type": "number"},
+      {"path": "sizing.ratio.denominator", "label": "Denominator", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.bands", "label": "Bands", "type": "list", "itemType": "number"},
+      {"path": "sizing.shelf", "label": "Shelf", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "sizing.doorReadableMinPx", "label": "Door readable min (px)", "type": "number"},
+      {"type": "heading", "label": "Sizing / Tuning", "path": "sizing.tuning"},
+      {"path": "sizing.tuning.minPx", "label": "Min (px)", "type": "number"},
+      {"path": "sizing.tuning.maxPx", "label": "Max (px)", "type": "number"},
+      {"path": "sizing.tuning.slidered", "label": "Slidered", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Components / Rules face", "path": "components.rulesFace"},
+      {
+        "path": "components.rulesFace.rulesText",
+        "label": "Rules text",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.rulesFace.face",
+        "label": "Face",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior / Dev fixture flavor", "path": "behavior.devFixtureFlavor"},
+      {
+        "path": "behavior.devFixtureFlavor.allowedChannels",
+        "label": "Allowed channels",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "behavior.devFixtureFlavor.prefixes", "label": "Prefixes", "type": "list", "itemType": "text"},
+      {
+        "path": "sizing.levels",
+        "label": "Sizing / Levels",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.fields",
+        "label": "Behavior / Fields",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneComponentsCategoryNav",
+    "label": "Controls · Category nav",
+    "group": "Controls",
+    "file": "content/config/ui/components/categoryNav.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Category nav"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.railMinHostWidthRem", "label": "Rail min host width (rem)", "type": "number"},
+      {"path": "sizing.bodyHeightFraction", "label": "Body height fraction", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.railGapRem", "label": "Rail gap (rem)", "type": "number"},
+      {"path": "positioning.railInsetRem", "label": "Rail inset (rem)", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.hysteresisRem", "label": "Hysteresis (rem)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsChoiceBody",
+    "label": "Controls · Choice body",
+    "group": "Controls",
+    "file": "content/config/ui/components/choiceBody.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Choice body"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.bandMinVh", "label": "Band min vh", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.frameWidthVw", "label": "Frame width vw", "type": "number"},
+      {"path": "sizing.frameHeightVh", "label": "Frame height vh", "type": "number"},
+      {"path": "sizing.headerMinVh", "label": "Header min vh", "type": "text"},
+      {"path": "sizing.footerMinVh", "label": "Footer min vh", "type": "text"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.sideInsetVw", "label": "Side inset vw", "type": "text"},
+      {"path": "positioning.topInsetVh", "label": "Top inset vh", "type": "text"},
+      {"path": "positioning.columnGapVw", "label": "Column gap vw", "type": "number"},
+      {"path": "positioning.rowGapVh", "label": "Row gap vh", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsCombatTargetHud",
+    "label": "Controls · Combat target HUD",
+    "group": "Controls",
+    "file": "content/config/ui/components/combatTargetHud.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat target HUD"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.panelWidthPx", "label": "Panel width (px)", "type": "number"},
+      {"path": "sizing.compactPanelWidthPx", "label": "Compact panel width (px)", "type": "number"},
+      {"path": "sizing.compactBelowPx", "label": "Compact below (px)", "type": "number"},
+      {"path": "sizing.panelHeightPx", "label": "Panel height (px)", "type": "number"},
+      {"path": "sizing.statusHeightPx", "label": "Status height (px)", "type": "number"},
+      {"path": "sizing.fontPx", "label": "Font (px)", "type": "number"},
+      {"path": "sizing.statusIconPx", "label": "Status icon (px)", "type": "number"},
+      {"path": "sizing.crowdedFrom", "label": "Crowded from", "type": "number"},
+      {"path": "sizing.crowdedPanelWidthPx", "label": "Crowded panel width (px)", "type": "number"},
+      {"path": "sizing.crowdedPaddingBlockEm", "label": "Crowded padding block em", "type": "number"},
+      {"path": "sizing.crowdedPaddingInlineEm", "label": "Crowded padding inline em", "type": "number"},
+      {"path": "sizing.narrowCrowdedBelowPx", "label": "Narrow crowded below (px)", "type": "number"},
+      {"path": "sizing.narrowCrowdedFrom", "label": "Narrow crowded from", "type": "number"},
+      {
+        "path": "sizing.narrowCrowdedPanelWidthPx",
+        "label": "Narrow crowded panel width (px)",
+        "type": "number"
+      },
+      {"path": "sizing.narrowCrowdedFontPx", "label": "Narrow crowded font (px)", "type": "number"},
+      {
+        "path": "sizing.narrowCrowdedStatusIconPx",
+        "label": "Narrow crowded status icon (px)",
+        "type": "number"
+      },
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.gapPx", "label": "Gap (px)", "type": "number"},
+      {"path": "positioning.edgeInsetPx", "label": "Edge inset (px)", "type": "number"},
+      {"path": "positioning.topInsetPx", "label": "Top inset (px)", "type": "number"},
+      {"path": "positioning.staggerStepPx", "label": "Stagger step (px)", "type": "number"},
+      {"path": "positioning.loneEnemySide", "label": "Lone enemy side", "type": "text"},
+      {"path": "positioning.crowdedEnemySide", "label": "Crowded enemy side", "type": "text"},
+      {"path": "positioning.enemyLaneSides", "label": "Enemy lane sides", "type": "list", "itemType": "text"},
+      {
+        "path": "positioning.playerLaneSides",
+        "label": "Player lane sides",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "positioning.pinnedMinWidthPx", "label": "Pinned min width (px)", "type": "number"},
+      {"path": "positioning.enemyRowMinWidthPx", "label": "Enemy row min width (px)", "type": "number"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.dwellMs", "label": "Dwell (ms)", "type": "number"},
+      {"path": "motion.fadeMs", "label": "Fade (ms)", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.formFactors", "label": "Form factors", "type": "list", "itemType": "text"},
+      {"path": "behavior.enemyTint", "label": "Enemy tint", "type": "text"},
+      {"path": "behavior.playerTint", "label": "Player tint", "type": "text"},
+      {"path": "behavior.candidateTintOpacity", "label": "Candidate tint opacity", "type": "number"},
+      {"path": "behavior.focusedTintOpacity", "label": "Focused tint opacity", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsDialogueFrame",
+    "label": "Controls · Dialogue frame",
+    "group": "Controls",
+    "file": "content/config/ui/components/dialogueFrame.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Dialogue frame"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.portraitShare", "label": "Portrait share", "type": "number"},
+      {"path": "sizing.sceneMinRem", "label": "Scene min (rem)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsHud",
+    "label": "Controls · HUD",
+    "group": "Controls",
+    "file": "content/config/ui/components/hud.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "HUD"}],
+    "fields": [
+      {"type": "heading", "label": "Layering", "path": "layering"},
+      {"path": "layering.layers", "label": "Layers", "type": "map", "valueType": "boolean", "fixedKeys": true},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.potions",
+        "label": "Potions",
+        "type": "map",
+        "valueType": "boolean",
+        "fixedKeys": true
+      }
+    ]
+  },
+  {
+    "id": "tuneComponentsIconTray",
+    "label": "Controls · Icon tray",
+    "group": "Controls",
+    "file": "content/config/ui/components/iconTray.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Icon tray"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.iconRem", "label": "Icon (rem)", "type": "number"},
+      {"path": "sizing.footerPotionIcons", "label": "Footer potion icons", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.iconGapRem", "label": "Icon gap (rem)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsIdentity",
+    "label": "Controls · Identity",
+    "group": "Controls",
+    "file": "content/config/ui/components/identity.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Identity"}],
+    "fields": [
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {
+        "path": "positioning.artworkAnchorByHost",
+        "label": "Artwork anchor by host",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components / Metadata slots", "path": "components.metadataSlots"},
+      {"path": "components.metadataSlots.start", "label": "Start", "type": "text"},
+      {"path": "components.metadataSlots.end", "label": "End", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneComponentsInspect",
+    "label": "Controls · Inspect",
+    "group": "Controls",
+    "file": "content/config/ui/components/inspect.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Inspect"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.sizeRem", "label": "Size (rem)", "type": "text"},
+      {"path": "sizing.labelPx", "label": "Label (px)", "type": "text"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.gapPx", "label": "Gap (px)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsInspector",
+    "label": "Controls · Inspector",
+    "group": "Controls",
+    "file": "content/config/ui/components/inspector.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Inspector"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.previewFraction", "label": "Preview fraction", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsModal",
+    "label": "Controls · Modal",
+    "group": "Controls",
+    "file": "content/config/ui/components/modal.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Modal"}],
+    "fields": [
+      {"type": "heading", "label": "Components", "path": "components"},
+      {"path": "components.base", "label": "Base", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "components.smithOptions",
+        "label": "Smith options",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.smithKeep",
+        "label": "Smith keep",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.cardChoice",
+        "label": "Card choice",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.reactionChoice",
+        "label": "Reaction choice",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.slotChoice",
+        "label": "Slot choice",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components / Confirm", "path": "components.confirm"},
+      {"path": "components.confirm.extends", "label": "Extends", "type": "text"},
+      {"type": "heading", "label": "Components / Choice", "path": "components.choice"},
+      {"path": "components.choice.extends", "label": "Extends", "type": "text"},
+      {"path": "components.choice.gridGapPx", "label": "Grid gap (px)", "type": "number"},
+      {"path": "components.choice.gridGapPhonePx", "label": "Grid gap phone (px)", "type": "number"},
+      {"path": "components.choice.gridRowGapPx", "label": "Grid row gap (px)", "type": "number"},
+      {"path": "components.choice.gridPadTopPx", "label": "Grid pad top (px)", "type": "number"},
+      {"path": "components.choice.optionGapRem", "label": "Option gap (rem)", "type": "number"},
+      {"path": "components.choice.optionGapPhoneRem", "label": "Option gap phone (rem)", "type": "number"},
+      {"path": "components.choice.nameButtonBasisRem", "label": "Name button basis (rem)", "type": "number"},
+      {
+        "path": "components.choice.nameButtonPadBlockRem",
+        "label": "Name button pad block (rem)",
+        "type": "number"
+      },
+      {
+        "path": "components.choice.nameButtonPadInlineRem",
+        "label": "Name button pad inline (rem)",
+        "type": "number"
+      },
+      {
+        "path": "components.choice.nameButtonPadBlockPhoneRem",
+        "label": "Name button pad block phone (rem)",
+        "type": "number"
+      },
+      {
+        "path": "components.choice.nameButtonPadInlinePhoneRem",
+        "label": "Name button pad inline phone (rem)",
+        "type": "number"
+      },
+      {"path": "components.choice.showNameButton", "label": "Show name button", "type": "boolean"},
+      {"type": "heading", "label": "Components / Card upgrade", "path": "components.cardUpgrade"},
+      {"path": "components.cardUpgrade.extends", "label": "Extends", "type": "text"},
+      {
+        "path": "components.reward",
+        "label": "Components / Reward",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.compare",
+        "label": "Components / Compare",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.statUpgrade",
+        "label": "Components / Stat upgrade",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.optionChoice",
+        "label": "Components / Option choice",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.rankUpCard",
+        "label": "Components / Rank up card",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.cardCopyPick",
+        "label": "Components / Card copy pick",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.cardRemovalPick",
+        "label": "Components / Card removal pick",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.discardChoice",
+        "label": "Components / Discard choice",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.itemChoice",
+        "label": "Components / Item choice",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.pileViewer",
+        "label": "Components / Pile viewer",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.deckView",
+        "label": "Components / Deck view",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.drawPile",
+        "label": "Components / Draw pile",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.spentPile",
+        "label": "Components / Spent pile",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneComponentsPileViewer",
+    "label": "Controls · Pile viewer",
+    "group": "Controls",
+    "file": "content/config/ui/components/pileViewer.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Pile viewer"}],
+    "fields": [
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.classes",
+        "label": "Classes",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "components.closeRole", "label": "Close role", "type": "text"},
+      {"path": "components.selectEvent", "label": "Select event", "type": "text"},
+      {"type": "heading", "label": "Components / Ids", "path": "components.ids"},
+      {"path": "components.ids.spentTabPrefix", "label": "Spent tab prefix", "type": "text"},
+      {"path": "components.ids.spentPanel", "label": "Spent panel", "type": "text"},
+      {"type": "heading", "label": "Components / Text keys", "path": "components.textKeys"},
+      {"path": "components.textKeys.countOne", "label": "Count one", "type": "text"},
+      {"path": "components.textKeys.countMany", "label": "Count many", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneComponentsPossession",
+    "label": "Controls · Possession",
+    "group": "Controls",
+    "file": "content/config/ui/components/possession.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Possession"}],
+    "fields": [
+      {"type": "heading", "label": "Components", "path": "components"},
+      {"path": "components.faceLines", "label": "Face lines", "type": "number"},
+      {"path": "components.faceEffects", "label": "Face effects", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneComponentsRewardOffers",
+    "label": "Controls · Reward offers",
+    "group": "Controls",
+    "file": "content/config/ui/components/rewardOffers.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Reward offers"}],
+    "fields": [
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.ids",
+        "label": "Ids",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"type": "heading", "label": "Components / Properties", "path": "components.properties"},
+      {"path": "components.properties.choiceCount", "label": "Choice count", "type": "text"},
+      {"path": "components.properties.pickCount", "label": "Pick count", "type": "text"},
+      {"type": "heading", "label": "Components / Inline confirm", "path": "components.inlineConfirm"},
+      {"path": "components.inlineConfirm.style", "label": "Style", "type": "text"},
+      {"type": "heading", "label": "Components / Button options", "path": "components.buttonOptions"},
+      {"path": "components.buttonOptions.primaryWeight", "label": "Primary weight", "type": "text"},
+      {"path": "components.buttonOptions.exitRole", "label": "Exit role", "type": "text"},
+      {
+        "path": "components.classes",
+        "label": "Components / Classes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.textKeys",
+        "label": "Components / Text keys",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneComponentsSelection",
+    "label": "Controls · Selection",
+    "group": "Controls",
+    "file": "content/config/ui/components/selection.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Selection"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.glowRem", "label": "Glow (rem)", "type": "text"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.revealDelayMs", "label": "Reveal delay (ms)", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneComponentsTooltip",
+    "label": "Controls · Tooltip",
+    "group": "Controls",
+    "file": "content/config/ui/components/tooltip.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Tooltip"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.arrowWidthRem", "label": "Arrow width (rem)", "type": "number"},
+      {"path": "sizing.arrowHeightRem", "label": "Arrow height (rem)", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.arrowInsetRem", "label": "Arrow inset (rem)", "type": "number"},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.wireframeByRung",
+        "label": "Wireframe by rung",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      }
+    ]
+  },
+  {
+    "id": "tuneComponentsWorkspace",
+    "label": "Controls · Workspace",
+    "group": "Controls",
+    "file": "content/config/ui/components/workspace.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Workspace"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.frameWidth", "label": "Frame width", "type": "number"},
+      {"path": "sizing.frameHeight", "label": "Frame height", "type": "number"},
+      {"path": "sizing.railWidth", "label": "Rail width", "type": "number"},
+      {"path": "sizing.railMinRem", "label": "Rail min (rem)", "type": "text"},
+      {"path": "sizing.railMaxRem", "label": "Rail max (rem)", "type": "number"},
+      {"path": "sizing.insetScale", "label": "Inset scale", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.columnGap", "label": "Column gap", "type": "number"},
+      {"path": "positioning.rowGap", "label": "Row gap", "type": "number"}
+    ]
+  }
+]

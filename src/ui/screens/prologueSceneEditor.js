@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { matchViewMedia } from '../viewViewport.js';
 import { openModal } from '../kit/index.js';
 import { mountPrologue } from './prologue.js';
@@ -323,7 +324,7 @@ export function openPrologueSceneEditor(settings, onChange, { sceneId = null, ta
       input.min = row.min; input.max = row.max; input.step = row.step ?? 1;
       input.value = String(value ?? row.def ?? '');
     } else if (row.type === 'colorSwatch' || row.type === 'color') {
-      input = element('input'); input.type = 'color'; input.value = value || '#100e0c';
+      input = element('input'); input.type = 'color'; input.value = value || UiPaint.prologueSceneEditor.defaultBanner;
     } else {
       input = element('input'); input.type = 'checkbox'; input.checked = Boolean(value);
     }

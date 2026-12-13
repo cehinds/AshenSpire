@@ -1,0 +1,8 @@
+{
+    "styles#colour literals": [
+        "src/content/styleColors.json"
+    ],
+    "src/ui#colour literals": [
+        "src/content/uiColors.json"
+    ]
+}

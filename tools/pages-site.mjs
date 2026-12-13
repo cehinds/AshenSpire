@@ -1448,6 +1448,8 @@ export const SCORE_STUDIO_TREES = [
   'tools/score-studio',
   'tools/code-index',
   'docs/score-studio/code-index.json',
+  pagesSiteConfig.settingsCatalog,
+  pagesSiteConfig.wordingSuggestions,
   'buildordinal.json',
   'tests/helpers/test-registry.mjs',
   'tests/checkers',

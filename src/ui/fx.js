@@ -1,3 +1,4 @@
+import { UiPaint } from '../content/uiPaint.js';
 import { HitEventPalette } from './hitEventPalette.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { viewScale, viewViewportBox } from './viewViewport.js';
@@ -14,7 +15,8 @@ import { effectsOff, FxOff } from './performance.js';
 // big hit holds the two figures briefly (content/combatFeel.js); Bleed bursts and
 // Staggers get the loud treatment (they're the theme).
 
-import { sfx } from './sfx.js';
+import { sfx as feedback } from './sfx.js';
+import { AudioEvents, RoutedSounds } from '../content/audioRouting.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
 import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
@@ -1534,6 +1536,7 @@ const hurtsPlayer = (e) => e.targetPlayerId != null || e.targetId === 'player';
 export function playHitSound(e, options) {
   const { residual } = guardHitFloatParts(e);
   if (residual <= 0) return;
+  const sfx = RoutedSounds(feedback, AudioEvents.hit);
   if (hurtsPlayer(e)) sfx.play('playerHurt', options);
   else sfx.play(`hit_${hitTierFor(residual)}`, options);
 }
@@ -1577,6 +1580,7 @@ export function enemyPoiseBroken(e) {
 export function playBeatCues(events, { maxHpFor, stinger = true, turnBuzz = true, damageBuzz = true } = {}) {
   const has = (type) => events.some((e) => e && e.type === type);
   playBeatHaptics(events, { maxHpFor, turnBuzz, damageBuzz });
+  const sfx = RoutedSounds(feedback, AudioEvents.beat);
   if (stinger && has('playerTurnStart')) sfx.play('turnStinger');
   if (has('deckShuffled')) sfx.play('deckShuffle');
   if (has('cardDrawn')) sfx.play('cardDraw');
@@ -1703,27 +1707,27 @@ export function outcomeKindForEvent(e = {}) {
 // (owner, 2026-10-12). Each colour is the status row's own tint in content/statuses.js
 // where it has one; the rest are the owner's fallbacks, listed in the commit message.
 export const STATUS_WORDS = {
-  venom: { colour: '#6fd36f' },
+  venom: { colour: UiPaint.fx.venomColour },
   burn: { colour: 'var(--ember)' },
   bleed: { colour: 'var(--ember)' },
-  bleeding: { colour: '#e0334a' },
-  frost: { colour: '#7fa8c9' },
-  frozen: { colour: '#9fe3ff' },
-  chilled: { colour: '#9fe3ff' },
-  paralysis: { colour: '#ffe14d' },
-  sleep: { colour: '#c7b3ff' },
+  bleeding: { colour: UiPaint.fx.bleedingColour },
+  frost: { colour: UiPaint.fx.frostColour },
+  frozen: { colour: UiPaint.fx.frozenColour },
+  chilled: { colour: UiPaint.fx.chilledColour },
+  paralysis: { colour: UiPaint.fx.paralysisColour },
+  sleep: { colour: UiPaint.fx.sleepColour },
   weak: { colour: 'var(--muted)' },
   vulnerable: { colour: 'var(--grace)' },
-  magicVulnerable: { colour: '#8b7cd6' },
+  magicVulnerable: { colour: UiPaint.fx.magicVulnerableColour },
   frail: { colour: 'var(--muted)' },
-  dazed: { colour: '#ffe14d' },
-  offBalance: { colour: '#d9c9a3' },
-  prone: { colour: '#d9c9a3' },
-  insanity: { colour: '#a06bd0' },
-  madness: { colour: '#a06bd0' },
+  dazed: { colour: UiPaint.fx.dazedColour },
+  offBalance: { colour: UiPaint.fx.offBalanceColour },
+  prone: { colour: UiPaint.fx.proneColour },
+  insanity: { colour: UiPaint.fx.insanityColour },
+  madness: { colour: UiPaint.fx.madnessColour },
   crimsonBlight: { colour: 'var(--rot)' },
-  frostExposed: { colour: '#7fa8c9' },
-  insanityExposed: { colour: '#a06bd0' },
+  frostExposed: { colour: UiPaint.fx.frostExposedColour },
+  insanityExposed: { colour: UiPaint.fx.insanityExposedColour },
 };
 
 /**
@@ -1779,6 +1783,7 @@ function withCallout(parts, e) {
   const said = calloutForEvent(e);
   if (!said) return parts;
   // The BLOCKED word carries its hit sound, so the sound and the word land together.
+  const sfx = RoutedSounds(feedback, AudioEvents.blocked);
   const sound = e.type === 'damageDealt' && said.kind === 'blocked';
   return { ...parts, callout: (ctx) => { callout(ctx.layer, ctx.anchorFor(said.targetId), said.targetId, said.kind); if (sound) sfx.play('block'); } };
 }
@@ -1808,13 +1813,14 @@ function visualFor(e, beatKind, opts) {
 function breakBurst(e, tone, sound) {
   return {
     reaction: (ctx) => {
-      sfx.play(sound);
+      feedback.play(sound);
       spawnFx(ctx.layer, ctx.anchorFor(e.targetId), `fx-shatter ${tone}`, 420);
     },
   };
 }
 
 function baseVisualParts(e, beatKind, { sequential = false } = {}) {
+  const sfx = RoutedSounds(feedback, AudioEvents[e.type]);
   switch (e.type) {
     case 'statusApplied': {
       if (buffGainFor(e) <= 0) return null;
@@ -2012,12 +2018,12 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
         },
       };
     // A Smash's Block break shows as BLOCK BREAK alone: no burst and no sound for it here.
-    case 'blockBroken': return e.smash ? null : breakBurst(e, 'block', 'hit_heavy');
-    case 'barrierBroken': return breakBurst(e, 'barrier', 'block');
-    case 'wardBroken': return breakBurst(e, 'ward', 'procBurst');
-    case 'poiseBroken': return breakBurst(e, 'gold', 'hit_heavy');
-    case 'enemyInterrupted': return breakBurst(e, 'interrupt', 'stagger');
-    case 'playerStaggered': return breakBurst(e, 'gold', 'stagger');
+    case 'blockBroken': return e.smash ? null : breakBurst(e, 'block', AudioEvents.blockBroken);
+    case 'barrierBroken': return breakBurst(e, 'barrier', AudioEvents.barrierBroken);
+    case 'wardBroken': return breakBurst(e, 'ward', AudioEvents.wardBroken);
+    case 'poiseBroken': return breakBurst(e, 'gold', AudioEvents.poiseBroken);
+    case 'enemyInterrupted': return breakBurst(e, 'interrupt', AudioEvents.enemyInterrupted);
+    case 'playerStaggered': return breakBurst(e, 'gold', AudioEvents.playerStaggered);
     case 'enemyStaggered':
       return {
         reaction: (ctx) => {

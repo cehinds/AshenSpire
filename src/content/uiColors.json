@@ -1,0 +1,212 @@
+{
+    "alternativeArt": {
+        "fill": "#fff"
+    },
+    "assets": {
+        "boxShadow": "rgba(0,0,0,.5)",
+        "filter": "rgba(0,0,0,.55)",
+        "fill": "#14100c",
+        "fill2": "#e8dcc0",
+        "fill3": "rgba(0,0,0,.45)",
+        "fill4": "#20190f",
+        "fill5": "#3a3226",
+        "fill6": "#4a4034",
+        "fill7": "#0e0a08",
+        "fill8": "#b8b0a0",
+        "fill9": "rgba(0,0,0,.45)",
+        "fill10": "#6b5d45",
+        "fill11": "#2b2547",
+        "fill12": "#3a3358",
+        "fill13": "#463c2e",
+        "fill14": "#2b2547",
+        "fill15": "rgba(0,0,0,.45)",
+        "fill16": "#202725",
+        "fill17": "#35433f",
+        "fill18": "#1b211f",
+        "stroke": "#c0b7a7",
+        "stroke2": "#c0b7a7",
+        "fill19": "rgba(0,0,0,.45)",
+        "fill20": "#2e1f1f",
+        "fill21": "#241413",
+        "fill22": "#0e0a08",
+        "badgeBackground": "#14100c",
+        "badgeText": "#e8dcc0",
+        "background": "#2a2418",
+        "boxShadow2": "rgba(0,0,0,.5)",
+        "boxShadow3": "rgba(0,0,0,.4)"
+    },
+    "cardArtComposition": {
+        "windColor": "#c8e3df",
+        "windGlow": "#81b5af",
+        "forceColor": "#b2e6cf",
+        "forceGlow": "#60b59e",
+        "fireColor": "#ffc17e",
+        "fireGlow": "#ee7237",
+        "lightningColor": "#fff0a2",
+        "lightningGlow": "#ddbb4e",
+        "earthColor": "#d2b486",
+        "earthGlow": "#a17e42",
+        "frostColor": "#c0edff",
+        "frostGlow": "#72b7d7",
+        "psychicColor": "#eebcfa",
+        "psychicGlow": "#c974d7",
+        "alterationColor": "#b2e6cf",
+        "alterationGlow": "#60b59e",
+        "divineColor": "#fff4d6",
+        "divineGlow": "#dcc492",
+        "necroticColor": "#c2d2a1",
+        "necroticGlow": "#779368",
+        "drops": "#d87c85",
+        "embers": "#e8a06a",
+        "crystals": "#a9ddeb",
+        "fractures": "#c6ab90",
+        "bolts": "#e7d387",
+        "shards": "#b4ac82",
+        "ripples": "#cba5e3",
+        "stars": "#d9c8ec",
+        "wisps": "#a3be8e",
+        "sprouts": "#afcca0",
+        "rays": "#e6cea0",
+        "orbits": "#aac5dd",
+        "rings": "#c9d2dc"
+    },
+    "cardArtLayers": {
+        "fallback": "#c9d2dc"
+    },
+    "enemyStates": {
+        "strength": "#efbb4e",
+        "defense": "#67b5ff",
+        "healing": "#79e89d",
+        "blood": "#ee6473",
+        "frost": "#a3edff",
+        "arcane": "#b393ff",
+        "nature": "#a3cd59",
+        "fire": "#ff9454",
+        "evasion": "#d6e8f2"
+    },
+    "fx": {
+        "venomColour": "#6fd36f",
+        "bleedingColour": "#e0334a",
+        "frostColour": "#7fa8c9",
+        "frozenColour": "#9fe3ff",
+        "chilledColour": "#9fe3ff",
+        "paralysisColour": "#ffe14d",
+        "sleepColour": "#c7b3ff",
+        "magicVulnerableColour": "#8b7cd6",
+        "dazedColour": "#ffe14d",
+        "offBalanceColour": "#d9c9a3",
+        "proneColour": "#d9c9a3",
+        "insanityColour": "#a06bd0",
+        "madnessColour": "#a06bd0",
+        "frostExposedColour": "#7fa8c9",
+        "insanityExposedColour": "#a06bd0"
+    },
+    "itemArtComposition": {
+        "glow": "#c9a227"
+    },
+    "itemArtLayers": {
+        "safeColor": "#c9a227"
+    },
+    "proceduralCardArt": {
+        "physical": "#808080",
+        "magic": "#427ec7",
+        "force": "#b3271b",
+        "blood": "#b3271b",
+        "fire": "#88552f",
+        "lightning": "#e7c63b",
+        "alteration": "#448956",
+        "earth": "#705440",
+        "frost": "#b9deef",
+        "psychic": "#8862bd",
+        "divine": "#e3d4a1",
+        "necrotic": "#68476c",
+        "wind": "#a9d7ce",
+        "fireAndFrost": "#9455c7",
+        "alterationAndLightning": "#9aca35",
+        "primaryGlow": "rgba(255,246,220,0.98)",
+        "secondaryGlow": "rgba(242,211,153,0.95)"
+    },
+    "prologueCharacter": {
+        "color": "rgba(0,0,0,0)"
+    },
+    "recipientEffectSprites": {
+        "stroke": "#fff"
+    },
+    "bookArt": {
+        "fill": "#201509"
+    },
+    "cardCopyOfferCard": {
+        "accent": "#8fb3c9"
+    },
+    "collectibleCard": {
+        "potionAccent": "#87b5d0",
+        "otherAccent": "#d0ac5d"
+    },
+    "combatSigilView": {
+        "glowColor": "#fff"
+    },
+    "combatTargetHud": {
+        "shellAura": "#e4cd59",
+        "compactAura": "#e4cd59",
+        "fallbackAura": "#e4cd59"
+    },
+    "emptyHandCard": {
+        "accent": "#d0ac5d"
+    },
+    "engravedIcon": {
+        "glyphColor": "#d8b976"
+    },
+    "foundationStandin": {
+        "color": "#977e91",
+        "color2": "#b8a17a",
+        "fill": "#161519",
+        "fill2": "#514c56",
+        "fill3": "#726572",
+        "fill4": "#6b616e",
+        "fill5": "#d0b991"
+    },
+    "friendlyTargets": {
+        "enemy": "#e0463c",
+        "self": "#4d94e0",
+        "ally": "#49b675"
+    },
+    "illustratedCard": {
+        "defaultGlow": "#fff"
+    },
+    "mapFog": {
+        "fill": "#302d22",
+        "fill2": "#d6c7a1",
+        "fill3": "#8b7d61",
+        "fill4": "#71664f",
+        "stroke": "#524c3a"
+    },
+    "rankUpOfferCard": {
+        "accent": "#d0ac5d"
+    },
+    "staminaOrb": {
+        "fill": "#f1f1dc"
+    },
+    "CombatLogPaletteModel": {
+        "player": "#7fc4ff",
+        "enemy": "#ff8d83",
+        "background": "#43403d"
+    },
+    "TargetHudModel": {
+        "advantage": "#72d78c",
+        "neutral": "#e4cd59",
+        "disadvantage": "#f07870"
+    },
+    "tooltipReviewScene": {
+        "border": "#806638"
+    },
+    "combat": {
+        "playerAura": "#87caff"
+    },
+    "prologue": {
+        "bannerHex": "#100e0c",
+        "textOutlineColor": "#100e0c"
+    },
+    "prologueSceneEditor": {
+        "defaultBanner": "#100e0c"
+    }
+}

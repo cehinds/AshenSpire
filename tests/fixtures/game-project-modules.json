@@ -1,0 +1,195 @@
+{
+    "titles": {
+        "order": "A shared prerequisite runs before both dependents, including out-of-order projects",
+        "isolation": "Catalog snapshots, defaults, hooks and explicit overrides stay isolated",
+        "toggle": "Enable fills dependencies and disable retains overrides without breaking dependents",
+        "conflict": "A one-way conflict rejects both activation orders without partial changes",
+        "catalog": "The catalog refuses ambiguous names, invalid links, versions and dependency cycles",
+        "fields": "Declarations require unique valid fields, usable bounds and unique choices",
+        "settings": "All field types apply their schema and identify the setting in error messages",
+        "malformed": "Invalid imports, unsafe keys and missing or incompatible modules are diagnosed",
+        "upgrade": "Upgrade runs each trusted migration, including disabled modules, on an isolated copy",
+        "atomic": "Invalid settings, missing migrations and newer modules cannot partially upgrade a project"
+    },
+    "version": 1,
+    "next": 2,
+    "last": 3,
+    "key": "sample.world",
+    "name": "Waves",
+    "alien": "missing",
+    "base": {
+        "id": "demo.board",
+        "label": "Board",
+        "version": 1,
+        "fields": [
+            {
+                "id": "turns",
+                "label": "Turns",
+                "type": "integer",
+                "default": 4,
+                "min": 1,
+                "max": 9
+            },
+            {
+                "id": "enabled",
+                "label": "Visible",
+                "type": "boolean",
+                "default": true
+            },
+            {
+                "id": "title",
+                "label": "Title",
+                "type": "text",
+                "default": "Waves",
+                "min": 1,
+                "max": 8
+            },
+            {
+                "id": "size",
+                "label": "Size",
+                "type": "choice",
+                "default": "small",
+                "options": [
+                    {
+                        "value": "small",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "large",
+                        "label": "Large"
+                    }
+                ]
+            },
+            {
+                "id": "ink",
+                "label": "Ink",
+                "type": "color",
+                "default": "#f9b035"
+            },
+            {
+                "id": "effect",
+                "label": "Effect",
+                "type": "json",
+                "default": {
+                    "frames": [
+                        1,
+                        2
+                    ]
+                }
+            }
+        ],
+        "category": "world",
+        "commands": [
+            "start"
+        ]
+    },
+    "branches": [
+        {
+            "id": "demo.path",
+            "label": "Path",
+            "version": 1,
+            "requires": [
+                {
+                    "id": "demo.board",
+                    "version": 1
+                }
+            ]
+        },
+        {
+            "id": "demo.fog",
+            "label": "Fog",
+            "version": 1,
+            "requires": [
+                {
+                    "id": "demo.board",
+                    "version": 1
+                }
+            ]
+        }
+    ],
+    "head": {
+        "id": "demo.play",
+        "label": "Play",
+        "version": 1,
+        "requires": [
+            {
+                "id": "demo.path",
+                "version": 1
+            },
+            {
+                "id": "demo.fog",
+                "version": 1
+            }
+        ]
+    },
+    "rival": {
+        "id": "demo.pathless",
+        "label": "Pathless",
+        "version": 1,
+        "conflicts": [
+            "demo.path"
+        ]
+    },
+    "probes": {
+        "turns": [
+            0,
+            10,
+            1.1,
+            "2",
+            null
+        ],
+        "enabled": [
+            "true",
+            1
+        ],
+        "title": [
+            "",
+            "Overlong!",
+            true
+        ],
+        "size": [
+            "unknown",
+            1
+        ],
+        "ink": [
+            "blue",
+            "#abc",
+            "ffffff"
+        ]
+    },
+    "overrides": {
+        "turns": 2,
+        "enabled": false,
+        "title": "Moon",
+        "ink": "#000000",
+        "size": "large",
+        "effect": {
+            "frames": []
+        }
+    },
+    "expected": {
+        "turns": 4,
+        "enabled": true,
+        "title": "Waves",
+        "ink": "#f9b035",
+        "size": "small",
+        "effect": {
+            "frames": [
+                1,
+                2
+            ]
+        }
+    },
+    "unsafe": [
+        "__proto__",
+        "constructor",
+        "prototype"
+    ],
+    "invalidField": "other",
+    "badName": "  ",
+    "repeat": " board ",
+    "old": {
+        "ticks": 4
+    },
+    "manifestFormat": 99
+}

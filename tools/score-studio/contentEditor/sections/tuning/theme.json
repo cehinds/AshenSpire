@@ -1,0 +1,37 @@
+[
+  {
+    "id": "tunePalette",
+    "label": "Theme · Palette",
+    "group": "Theme",
+    "file": "content/config/ui/tokens.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Palette"}],
+    "fields": [
+      {
+        "path": "color.palette",
+        "label": "Base colors",
+        "type": "map",
+        "valueType": "colorText",
+        "fixedKeys": true
+      },
+      {
+        "path": "color.themes.hiContrast.colors",
+        "label": "High contrast",
+        "type": "map",
+        "valueType": "colorText",
+        "fixedKeys": true
+      },
+      {
+        "path": "color.themes.cbSafe.colors",
+        "label": "Colorblind mode",
+        "type": "map",
+        "valueType": "colorText",
+        "fixedKeys": true
+      },
+      {"path": "type", "label": "Type", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "layer", "label": "Layer", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "motion", "label": "Motion", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "touch", "label": "Touch", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "tuneArtArmouryLayout",
+    "label": "Art · Armoury layout",
+    "group": "Art",
+    "file": "{gameRoot}/content/armouryUi.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Armoury layout"}],
+    "fields": [{"path": "", "label": "Armoury layout", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneArtDefeatedPoses",
+    "label": "Art · Defeated poses",
+    "group": "Art",
+    "file": "{gameRoot}/content/defeatedArt.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Defeated poses", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneArtDisabledEffectScales",
+    "label": "Art · Disabled effect scales",
+    "group": "Art",
+    "file": "{gameRoot}/content/effectScales.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Disabled effect scales"}],
+    "fields": [{"path": "disabled", "label": "Disabled", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneArtEnemyPoseCounts",
+    "label": "Art · Enemy pose counts",
+    "group": "Art",
+    "file": "{gameRoot}/content/enemyStateArt.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Enemy pose counts"}],
+    "fields": [{"path": "", "label": "Enemy pose counts", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneArtPaintedOutfits",
+    "label": "Art · Painted outfits",
+    "group": "Art",
+    "file": "{gameRoot}/content/paintedOutfits.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Painted outfits", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneArtSharedOutfitArt",
+    "label": "Art · Shared outfit art",
+    "group": "Art",
+    "file": "{gameRoot}/content/sharedOutfitArt.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Shared outfit art", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  },
+  {
+    "id": "tuneArtSpriteLandmarks",
+    "label": "Art · Sprite landmarks",
+    "group": "Art",
+    "file": "{gameRoot}/content/enemyBodyLandmarks.json",
+    "fixedEntries": true,
+    "entries": [{"each": "", "skipKeys": ["$note"]}],
+    "fields": [{"path": "", "label": "Sprite landmarks", "type": "structured", "layout": "wide", "skipKeys": ["id"]}]
+  }
+]

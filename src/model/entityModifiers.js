@@ -2,7 +2,7 @@
 // (weapons, armor, relics, statuses, stances, characters). Zero bespoke item methods.
 import { entityModifiers as config } from '../content/generated/entityModifiers.js';
 import { FeedModifiersOf } from './derivedStatFeeds.js';
-import { DynamicEntryModifiers } from '../engine/dynamicEntryHooks.js';
+import { DynamicEntryModifiers } from './dynamicEntrySources.js';
 import { ResolveModifierStack } from './modifierStack.js';
 import { PassiveDerivedChanges } from './passiveDerivedPools.js';
 

@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const title = readFileSync(new URL('../src/ui/screens/title.js', import.meta.url), 'utf8');
+import { TitleMenuEntries } from '../src/ui/screens/title.js';
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 
 test('Exit is the final primary entry and is unique', () => {
-  const primary = title.match(/entries: \[([\s\S]*?)\n      \],/)[1];
-  assert.match(primary, /entry\('Exit', 'quit', \{ id: 'quit-game' \}\),\s*$/);
-  assert.equal((title.match(/id: 'quit-game'/g) || []).length, 1);
+    const entries = TitleMenuEntries(true);
+    const last = entries.at(-1);
+    assert.match(last.label, /^Exit$/);
+    assert.match(last.attrs.dataset.titleAction, /^quit$/);
+    assert.match(last.attrs.id, /^quit-game$/);
+    assert.equal(entries.filter(row => row.attrs.id === last.attrs.id).length, 1);
 });
 // Run the actual composition-root handler with dependency doubles: a failed
 // save must preserve the live run and use saveNow's existing error/retry door.

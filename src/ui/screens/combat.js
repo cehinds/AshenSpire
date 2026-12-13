@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { SetFaceCostCombat, ReleaseFaceCostCombat } from '../../model/faceCosts.js';
 import { engravedIcon } from '../components/engravedIcon.js';
 import { enemyIntentRead } from '../models/EnemyIntentReadModel.js';
@@ -1532,7 +1533,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       const stancesModule = gameModule(run, 'stances');
       const matchup = triangleMatchup?.matchup
         ?? (matchupActive ? targetHudMatchup(action, intent, stancesModule) : 'neutral');
-      const auraColor = role === 'player' ? '#87caff' : TARGET_HUD_AURA[matchup];
+      const auraColor = role === 'player' ? UiPaint.combat.playerAura : TARGET_HUD_AURA[matchup];
       return { id: entity.id, role, matchup, matchupActive, auraColor, inspect: opener => openCombatantDoor(combatantSubject(role, entity), opener), name: role === 'enemy' ? registries.enemies.get(entity.enemyId).name : run.customization?.name || runClassIdentity(registries, run).name,
         intent, action: role === 'player' ? action : null, key: JSON.stringify([dv(entity), intent, role === 'player' && action, matchup, matchupActive]),
         statusKey: JSON.stringify(statusRows(entity)),

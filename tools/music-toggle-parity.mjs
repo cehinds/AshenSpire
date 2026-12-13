@@ -47,8 +47,8 @@ if (process.argv.includes('--selftest')) {
       },
       {
         name: 'unmute-restarts-disabled-music', file: 'src/ui/audio.js',
-        find: 'if (state.muted || !state.musicEnabled) stopMusic(0.3);',
-        replace: 'if (state.muted) stopMusic(0.3);',
+        find: 'if (state.muted || !state.musicEnabled) stopMusic(mix.muteFade);',
+        replace: 'if (state.muted) stopMusic(mix.muteFade);',
         expectRed: /disable and global mute share the stop-only branch/,
       },
       {
@@ -136,16 +136,19 @@ const manifest = { combat: ['combat.ogg'] };
 globalThis.fetch = async (url) => String(url).endsWith('/manifest.json')
   ? { ok: true, json: async () => manifest }
   : { ok: false };
-const { initAudio, resolveMusicEnabled } = await import('../src/ui/audio.js');
+const { AUDIO_DEFAULTS, initAudio, resolveMusicEnabled } = await import('../src/ui/audio.js');
 const { musicEnabledCondition, settingsRowHtml } = await import('../src/ui/screens/settings.js');
 const { resolveQuickNavMode } = await import('../src/ui/components/quicknav.js');
 const { menuRows } = await import('../src/ui/uiContent.js');
 
-check(resolveMusicEnabled({}) === true, 'absent Music resolves enabled without a volume inference');
+const defaultEnabled = AUDIO_DEFAULTS.musicEnabled !== false;
+check(resolveMusicEnabled({}) === defaultEnabled,
+    'absent Music follows the authored default without a volume inference');
 check(resolveMusicEnabled({ muteMusic: true }) === false && resolveMusicEnabled({ muteMusic: false }) === true,
   'legacy muteMusic profiles migrate to the equivalent Music state');
 check(resolveMusicEnabled({ musicEnabled: false, muteAudio: false }) === false, 'explicit Music off resolves off');
-check(resolveMusicEnabled({ musicEnabled: 'broken' }) === true, 'invalid Music heals through the default resolver');
+check(resolveMusicEnabled({ musicEnabled: 'broken' }) === defaultEnabled,
+    'invalid Music heals through the default resolver');
 check(resolveMusicEnabled({ musicEnabled: true, musicVolume: 0 }) === true, 'volume 0 remains enabled');
 check(/all audio muted/.test(musicEnabledCondition({ musicEnabled: true, muteAudio: true })), 'global mute copy stays distinct from Music off');
 check(/sound effects unchanged/.test(musicEnabledCondition({ musicEnabled: false, muteAudio: false })), 'Music-off copy preserves SFX meaning');
@@ -223,7 +226,7 @@ check(/currentTab === 'settings' && result\?\.changed/.test(overlay)
   && /const dispatchPanel = \(id\) => \{[\s\S]*?panel\(body, ctx\);/.test(overlay),
   'overlay refreshes Settings after a Quick Menu music change');
 check(settingsSource.includes("document.addEventListener('fullscreenerror', onFullscreenError);")
-  && settingsSource.includes('Fullscreen was refused by the browser.'),
+  && settingsSource.includes('const onFullscreenError = () => syncFullscreen(UiFullText(FULLSCREEN_REFUSED_TEXT_ID))'),
   'Settings announces fullscreen refusal');
 check(settingsSource.includes("document.removeEventListener('fullscreenerror', onFullscreenError);"),
   'Settings releases fullscreen listeners');
@@ -232,7 +235,7 @@ check(overlay.includes('onQuit?.();') && main.includes('onQuit: () => {\n      p
 check(audio.includes('if (!state.musicEnabled || state.muted || state.context !== context) return; // Music owns fallback scheduling.'), 'fallback is gated by musicEnabled');
 check(audio.includes('if (!state.musicEnabled || state.muted || state.context !== context) return; // Music owns procedural scheduling.'), 'procedural scheduling is gated by musicEnabled');
 check(audio.includes('else if (state.context && (!wasMusicEnabled || wasMuted !== state.muted)) {'), 're-enable clears same-context no-op before restart');
-check(audio.includes('if (state.muted || !state.musicEnabled) stopMusic(0.3);'), 'disable and global mute share the stop-only branch');
+check(audio.includes('if (state.muted || !state.musicEnabled) stopMusic(mix.muteFade);'), 'disable and global mute share the stop-only branch');
 check(audio.includes('        el.pause();'), 'disabling Music pauses external media');
 check(main.includes('applyDisplaySettings(settings); // sprites, contrast, motion, text size, shake, motif'), 'restore applies the complete settings bag');
 check(main.includes('if (!saves.profileStatus().quarantined) {') && main.includes('initInput({ getSettings: () => activeSettings });'),

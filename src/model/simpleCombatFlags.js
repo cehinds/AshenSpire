@@ -7,6 +7,7 @@ import { simpleCombatFlags as config } from '../content/generated/simpleCombatFl
 
 const { modules: MODULES, settings: SETTINGS, values: VALUES } = config;
 
+export const ENEMY_MODULE = MODULES.enemies;
 export const UPGRADE_MODE_ROLLED = VALUES.upgradeRolled;
 export const UPGRADE_MODE_AUTHORED = VALUES.upgradeAuthored;
 export const ENEMY_TURN_SP_POOL = VALUES.enemySpPool;

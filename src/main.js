@@ -93,7 +93,12 @@ import { CreatePreparedRun } from './services/runBirth.js';
 import { CreateRunPersistence } from './services/runPersistence.js';
 import { openOfflinePlay } from './ui/components/offlinePlay.js';
 import { modalOpen, onModalsClosed } from './ui/modalState.js';
-import { rollEncounter, rollRuneReward, RollDynamicCombatRewards } from './engine/encounters.js';
+import {
+    RememberEncounter,
+    rollEncounter,
+    rollRuneReward,
+    RollDynamicCombatRewards,
+} from './engine/encounters.js';
 import { ApplyDynamicSpoilsToRun } from './model/rewardRules.js';
 import { configuredShopKind, ConfiguredTraderOffersSmith, ConfiguredTraderDock } from './model/gameProfileShopKind.js';
 import { commitGameProfileShopSale } from './model/gameProfileShopSales.js';
@@ -174,6 +179,9 @@ import { anchorLocalBox, clampBox, floatNum as fxFloatNum, playEventCues } from 
 import { sfx, ConnectSfxSink } from './ui/sfx.js';
 import { initAudio, resolveMusicEnabled } from './ui/audio.js';
 import { createHaptics, haptic } from './ui/haptics.js';
+import { InstallWording } from './ui/displayWording.js';
+import { InstallStylePalette } from './content/uiPaint.js';
+import { AudioScreens, AudioEvents } from './content/audioRouting.js';
 import { mapMusicContext } from './content/music.js';
 import { regionForRun } from './model/environmentArt.js';
 import { migrateEffectsSetting } from './ui/performance.js';
@@ -559,6 +567,8 @@ const audio = initAudio(activeSettings);
 // Older WebKit (iOS 15, an iPhone SE 1st gen): repair the stylesheets and add container queries and popovers
 // before the first screen renders. A no-op where the browser has them all (docs/qa/IOS15-COMPAT.md). It sits
 // after the boot-registry prefix that tests/startup-registry-flow.test.mjs evaluates on its own.
+InstallStylePalette(document.documentElement.style);
+InstallWording(document.body);
 InstallLegacyBrowserSafely();
 SetFaceCostRunSource(() => run); // faces read the shell's current run live, so no adoption or refusal path has to tell the model
 SetFaceCostPricer(SpellCostAdjust); // the model layer may not import the engine, so the shell hands it the spell cost rule
@@ -912,7 +922,9 @@ function showPrologue() {
   const settings = { ...saves.loadMeta().settings, ...run.advancedConfigSnapshot?.overrides };
   // The region's map context, so a prologue that keeps its music hands it to
   // showMap() unchanged instead of restarting it.
-  audio.music(mapMusicContext(run.environmentRegionId || regionForRun(run)?.id));
+  audio.music(AudioScreens.prologue === 'regional'
+    ? mapMusicContext(run.environmentRegionId || regionForRun(run)?.id)
+    : AudioScreens.prologue);
   mountPrologue(app, {
     // The opening may take the music with it, scene by scene (Advanced →
     // Opening → Music); `map` above is what it starts over.
@@ -1189,7 +1201,7 @@ function startupInputFamily(forced = '') {
 
 function showStartupGate({ forcedFamily = '' } = {}) {
   if (unmountStartupGate) unmountStartupGate();
-  audio.music('title');
+  audio.music(AudioScreens.startup);
   const family = startupInputFamily(forcedFamily);
   unmountStartupGate = mountStartupGate(app, {
     model: startupGateModel({ inputFamily: family, settings: activeSettings }),
@@ -1307,7 +1319,7 @@ function showCollapsedTitle() {
 
 function showTitle({ skipStartup = false, focusDefault = false, focusCursor = true, reopen = null } = {}) {
   if (showProfileNoticeIfNeeded()) return;
-  audio.music('title');
+  audio.music(AudioScreens.title);
   resetArmouryTraySession();
   xpCombat = null; // a fight belongs to the run that started it; the edit lock must not outlive that run
   run = null;
@@ -2035,7 +2047,9 @@ function showMap(opts) {
     ? run.mapGraph.startIds.find(id => run.mapGraph.nodes[id].type === 'monster') : null;
   const selectedId = typeof opts?.selectedId === 'string' ? opts.selectedId : suggested;
   // The map's music follows the region it stands in (content/music.js).
-  audio.music(mapMusicContext(run.environmentRegionId || regionForRun(run)?.id));
+  audio.music(AudioScreens.map === 'regional'
+    ? mapMusicContext(run.environmentRegionId || regionForRun(run)?.id)
+    : AudioScreens.map);
   mountMap(app, {
     registries,
     run,
@@ -2063,7 +2077,7 @@ function enterNode(nodeId) {
   // A fight is being entered (startFight's one-frame yield): no second travel.
   if (fightEntryPending) return;
   // Re-entering the node the player stands on is not travel, so no travel sound.
-  if (nodeId !== run.mapNodeId) sfx.play('nodeTravel');
+  if (nodeId !== run.mapNodeId) sfx.play(AudioEvents.travel ?? 'nodeTravel');
   const node = run.mapGraph.nodes[nodeId];
   // Travelling to another node ends a left rest site's re-entry (restRevisit.js).
   clearRestRevisitOnTravel(run, nodeId);
@@ -2160,8 +2174,7 @@ function startFightNow(pool, nodeId) {
     ? bossEncounterForNode(registries, run.mapGraph, nodeId, { seat: currentSeat(), tier: run.actNumber })
     : rollEncounter(registries, rng, { pool, seat: currentSeat(), exclude: run.lastEncounters });
   if (pool === 'normal') {
-    run.lastEncounters.push(encounterId);
-    if (run.lastEncounters.length > 2) run.lastEncounters.shift();
+    RememberEncounter(run.lastEncounters, encounterId);
   }
   enterCombat(nodeId, encounterId);
 }
@@ -2182,7 +2195,9 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
   // Game replaces it with an exact committed-turn snapshot below.
   if (!resuming) persistOrWarn(); // a full store must not block the next fight
   const enc = registries.encounters.get(run.combatEntered.encounterId);
-  audio.music(enc.pool === 'boss' ? 'boss' : enc.pool === 'elite' ? 'elite' : 'combat');
+  audio.music(Object.hasOwn(AudioScreens.encounters, enc.pool)
+    ? AudioScreens.encounters[enc.pool]
+    : AudioScreens.battle);
   const cm = combatMods(enc.pool, enc);
   const entryRng = run.combatExpansionVersion === 2 && !savedSnapshot ? createRng(rng.seed, rng.getCounters()) : rng;
   let enemyIds = shotState === 'combat' && shotParams.get('shotReaction') === 'counter' ? ['wanderingSoldier', 'wanderingSoldier'] : enc.enemies;
@@ -2533,7 +2548,7 @@ async function onCombatEnd(result, combat, enc) {
 
   if (result !== 'victory') {
     audio.stopMusic();
-    sfx.play('youDied');
+    sfx.play(AudioEvents.death ?? 'youDied');
     run.hp = 0;
     if (skillProgression) {
       run.combatEntered = null;
@@ -2664,7 +2679,7 @@ let openVisit = null;
 
 function showRest(openPanel = null, locationId = null) {
   if (isConfiguredRun(run) && gameModule(run, 'rest')) {
-    audio.music('rest');
+    audio.music(AudioScreens.restSite);
     const record = openRestRecord(run, { multiUse: false });
     const visit = beginGameProfileRest(run, `${run.actNumber}:${run.mapNodeId}`);
     persist();
@@ -2700,7 +2715,7 @@ function showRest(openPanel = null, locationId = null) {
     return restView;
   }
   if (locationId) restLocationId = locationId;
-  audio.music('rest');
+  audio.music(AudioScreens.rest);
   const healMult = 1;
   // THE PLACE IS A CARRIER (plan phase 7, engine/locations.js): its tags'
   // rules mount for the visit, `arrived` fires here and `rested` when the
@@ -3026,7 +3041,8 @@ function showShop() {
     if (shopStockKind(run.shopStock) !== 'blacksmith') run.shopStock = VisitSiteStock(run, slot, () => blacksmithVisitStock(registries, rng, run, { }));
     // One upgrade roll per visit (upgradeOffer.js): a fresh stock takes the next offer key, a kept one keeps its own.
     StampOfferKey(run, run.shopStock);
-    persist(); audio.music('shop');
+    persist();
+    audio.music(AudioScreens.blacksmith);
     // The Blacksmith stays mounted: a purchase, the Armoury or a flask refreshes its rows in place.
     let smith;
     const refresh = () => smith?.refresh();
@@ -3043,7 +3059,7 @@ function showShop() {
   OpenSiteRecord(run, 'shop');
   const offer = gameProfileShopStock(registries, run, rng, { shopId });
   StampOfferKey(run, run.gameProfileRewardOffers?.[`shop:${shopId}`]); persist();
-  audio.music('shop');
+  audio.music(AudioScreens.shop);
   // The dock holds to the 3-6 options rule, Sell counted, for a stock saved before traders varied too.
   const extraServiceKinds = [
     CARD_COPY_OPTION.kind,

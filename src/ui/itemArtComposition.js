@@ -1,3 +1,4 @@
+import { UiPaint } from '../content/uiPaint.js';
 // src/ui/itemArtComposition.js — declarative layered art composition for weapons, armours, and relics.
 //
 // Mirrors src/ui/cardArtComposition.js: reads authored rules from games/ashenspire/content/itemArtLayers.json
@@ -150,7 +151,7 @@ export function ItemArtComposition(item, { kind = null, registries = null, rules
   if (!item) return null;
   const cfg = layerConfig && Array.isArray(layerConfig.layers) ? layerConfig : shippedItemArtLayers;
   const facts = ItemArtFacts(item, { kind, registries, rules });
-  const rarityTheme = cfg.rarityThemes?.[facts.rarity] || cfg.rarityThemes?.common || { glow: '#c9a227', rimOpacity: 0.16 };
+  const rarityTheme = cfg.rarityThemes?.[facts.rarity] || cfg.rarityThemes?.common || { glow: UiPaint.itemArtComposition.glow, rimOpacity: 0.16 };
   const maxOverlays = Number.isInteger(cfg.maxOverlays) && cfg.maxOverlays > 0 ? cfg.maxOverlays : 3;
   const assets = reviewedCardArtCatalog?.assets || {};
 

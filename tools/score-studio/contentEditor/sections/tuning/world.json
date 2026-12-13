@@ -1,0 +1,69 @@
+[
+  {
+    "id": "tuneWorldChoiceHistory",
+    "label": "World · Choice history",
+    "group": "World",
+    "file": "{gameRoot}/content/eventChoiceHistoryRequirements.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Choice history"}],
+    "fields": [{"path": "", "label": "Choice history", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneWorldEventHistory",
+    "label": "World · Event history",
+    "group": "World",
+    "file": "{gameRoot}/content/eventHistoryRequirements.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Event history"}],
+    "fields": [{"path": "", "label": "Event history", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneWorldLocationScenes",
+    "label": "World · Location scenes",
+    "group": "World",
+    "file": "{gameRoot}/content/locationPresentation.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Location scenes"}],
+    "fields": [
+      {"path": "settings", "label": "Settings", "type": "structured", "layout": "wide"},
+      {"path": "times", "label": "Times", "type": "structured", "layout": "wide"},
+      {"path": "weather", "label": "Weather", "type": "structured", "layout": "wide"},
+      {"path": "profiles", "label": "Profiles", "type": "structured", "layout": "wide"},
+      {"path": "nodeProfiles", "label": "Node profiles", "type": "structured", "layout": "wide"},
+      {"path": "scenes", "label": "Scenes", "type": "structured", "layout": "wide"},
+      {"path": "sceneProfiles", "label": "Scene profiles", "type": "structured", "layout": "wide"}
+    ]
+  },
+  {
+    "id": "tuneWorldQuestChains",
+    "label": "World · Quest chains",
+    "group": "World",
+    "file": "{gameRoot}/content/questChains.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Quest chains"}],
+    "fields": [{"path": "", "label": "Quest chains", "type": "structured", "layout": "wide"}]
+  },
+  {
+    "id": "tuneWorldRegions",
+    "label": "World · Regions",
+    "group": "World",
+    "file": "{gameRoot}/content/seats.json",
+    "fixedEntries": true,
+    "entries": [{"each": "seats", "skipKeys": ["$note"]}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "baseTier", "label": "Base tier", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneWorldRestServices",
+    "label": "World · Rest services",
+    "group": "World",
+    "file": "{gameRoot}/packs/core/rests.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Rest services"}],
+    "fields": [{"path": "", "label": "Rest services", "type": "structured", "layout": "wide"}]
+  }
+]

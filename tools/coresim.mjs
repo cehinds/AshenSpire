@@ -43,7 +43,7 @@ import { createRunCombat, runCombatEnd } from '../src/engine/runCombat.js';
 import { stampCombatPlaysEver, foldCombatPlaysEver } from '../src/model/playsEver.js';
 import { affordableCards, refusalsFor, botControlAction, botCardTargetId } from './simbot.mjs';
 import { buildActMap, bossEncounterForNode, drawSeatOrder } from '../src/engine/actmap.js';
-import { rollEncounter, rollRuneReward } from '../src/engine/encounters.js';
+import { RememberEncounter, rollEncounter, rollRuneReward } from '../src/engine/encounters.js';
 import { seatAtTier, seatTierHpMult, bossTierScale } from '../src/model/seats.js';
 import { applyAfterCombatRecovery } from '../src/model/recoveryRules.js';
 import { applyNodeRefill, refillFlasksAtActChange } from '../src/model/nodeRefill.js';
@@ -448,7 +448,10 @@ export function SimulateRunWithState(ctx, classId, seed, policy, { acts = 1 } = 
         const pool = eff === 'fight' ? 'normal' : eff;
         const encId = pool === 'boss' ? bossEncounterForNode(registries, map, node.id, { seat, tier: act })
           : rollEncounter(registries, rng, { pool, seat, exclude: run.lastEncounters });
-        if (pool === 'normal') { run.lastEncounters.push(encId); if (run.lastEncounters.length > 2) run.lastEncounters.shift(); }
+        if (pool === 'normal')
+        {
+            RememberEncounter(run.lastEncounters, encId);
+        }
         if (pool === 'boss') { rec.hpAtBoss = run.hp; rec.maxHpAtBoss = run.maxHp; }
         const hpIn = run.hp;
         const out = fight(ctx, run, rng, encId, policy);

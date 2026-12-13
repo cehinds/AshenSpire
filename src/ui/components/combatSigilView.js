@@ -1,3 +1,4 @@
+import { UiPaint } from '../../content/uiPaint.js';
 import { ACTION_SIGILS, SCHOOL_SIGILS, TRADITION_SIGILS, mirrorSigil } from '../../content/combatSigils.js';
 import { esc } from './tooltip.js';
 import { t } from '../strings.js';
@@ -83,7 +84,7 @@ function subOverrideStyle(override)
   }
   if (Number.isFinite(override.glowRadius) && override.glowRadius > 0)
   {
-    filters.push(`drop-shadow(0 0 ${override.glowRadius}px ${override.glowColor || '#fff'})`);
+    filters.push(`drop-shadow(0 0 ${override.glowRadius}px ${override.glowColor || UiPaint.combatSigilView.glowColor})`);
   }
   if (filters.length)
   {

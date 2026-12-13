@@ -180,6 +180,9 @@ const FILLERS = Object.freeze({
   // never by its index — the index is the one thing a reorder changes.
   ruleLabel: (c, { parent }) => (parent && (parent.label || parent.id)) || `rule ${c.i}`,
   tag: (c, { parent }) => (parent && parent.tag) || `category ${c.i}`,
+  // A nested flag or width belongs to its enclosing type or view, one level above parent.
+  typeName: (c, { root }) => look(root.cardTypes?.types, c.i)?.name,
+  viewLabel: (c, { root }) => look(root.cardViews?.views, c.i)?.label,
   viewId: (c, { parent }) => (parent && parent.id) || `view ${c.i}`,
   flaskKind: (c, { parent }) => look(balanceWords.flaskKinds, parent && parent.kind) || balanceWords.flaskKinds.hp,
   carrier: (c, { parent, bundle }) => (parent && parent.source === 'relic'
@@ -301,7 +304,7 @@ export function balanceNote(path, { bundle = null, parent = null } = {}) {
       const match = patternFor(key).exec(remaining);
       if (!match) continue;
       const note = asNote(block[key]);
-      return finish({ ...note, text: fill(note.text, { ...match.groups }, { bundle, parent }) });
+      return finish({ ...note, text: fill(note.text, { ...match.groups }, { bundle, parent, root }) });
     }
   }
   return null;

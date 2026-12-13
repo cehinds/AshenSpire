@@ -1,4 +1,4 @@
-import { NODE_TYPES } from '../uiContent.js';
+import { NODE_TYPES } from '../worldView.js';
 
 // W4b: SELECT, THEN ENTER. A pick on a lit node selects it; Enter, or picking
 // the selected node again, travels. Presentation state only: nothing here

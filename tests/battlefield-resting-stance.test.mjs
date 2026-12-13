@@ -74,7 +74,7 @@ test('no intent glyph, nothing is placed', () => {
 });
 
 test('the glyph is hidden until its spot is written, and the door loop no longer anchors it', () => {
-  assert.match(css, /\.player-action-intent:not\(\[data-placed\]\) \{ visibility: hidden; \}/);
+  assert.match(css, /\.player-action-intent:not\(\[data-placed\]\)\s*\{\s*visibility:\s*hidden;\s*\}/);
   assert.doesNotMatch(stage, /\[action, actionRect\]/);
 });
 
@@ -87,5 +87,5 @@ test('the stance chip is not lifted out of the details panel at rest', () => {
 // Coordinator review (2026-10-11): the chip showed an empty slot before its
 // name. Its glyph had no height, so the 100%-tall masked shield painted 0px.
 test('the stance glyph is a sized square, so its shield paints', () => {
-  assert.match(css, /\.stance-chip\[data-meter-row='stance'\] > \.as-glyph \{[^}]*width: 1em; height: 1em;/);
+  assert.match(css, /\.stance-chip\[data-meter-row='stance'\] > \.as-glyph\s*\{[^}]*width:\s*1em;\s*height:\s*1em;/);
 });

@@ -108,7 +108,7 @@ test('tests.yml passes --pending auto only on pull_request and dev pushes, and r
   const yml = readFileSync(new URL('../.github/workflows/tests.yml', import.meta.url), 'utf8');
   const step = yml.slice(yml.indexOf('- name: CHANGELOG receipts run newest first'), yml.indexOf('- name: The ordering check still catches'));
   assert.doesNotMatch(step.split('run: |')[1] || '', /\$\{\{/, 'the run script interpolates an expression');
-  assert.match(step, /pull_request:\*\|push:dev\|push:alternative\/dev\|push:alternative\/\*\/dev\) pending="--pending auto"/);
+  assert.match(step, /pull_request:\*\|push:dev\|push:alternative\/dev\|push:alternative\/\*\/dev\|workflow_dispatch:dev\|workflow_dispatch:alternative\/dev\|workflow_dispatch:alternative\/\*\/dev\) pending="--pending auto"/);
   assert.match(step, /node tools\/verdict\.mjs -- node tools\/about-changelog\.mjs --check-order \$pending/);
   assert.doesNotMatch(step, /EVENT_BEFORE|github\.event\.before/, 'the base is the stamp base, not the event before');
 });

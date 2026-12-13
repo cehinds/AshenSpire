@@ -1,0 +1,58 @@
+{
+    "src/content/combatStatusRules.js#expansion statuses": [
+        "games/ashenspire/tuning/combatStatusRules.json",
+        "games/ashenspire/content/preventionTooltips.json"
+    ],
+    "src/engine/combat.js#weightedMovePick": [
+        "games/ashenspire/tuning/enemyBehavior.json",
+        "engine/modules/enemies/defaults.json"
+    ],
+    "src/engine/combatRoundsAdapter.js#QUEUE_MAX": [
+        "games/ashenspire/tuning/enemyBehavior.json"
+    ],
+    "src/content/enemyKnowledge.js#tuning": [
+        "games/ashenspire/tuning/enemyKnowledge.json"
+    ],
+    "src/content/enemyExpansion.js#sizes": [
+        "games/ashenspire/tuning/enemyExpansion.json"
+    ],
+    "src/content/enemyArt.js#art": [
+        "games/ashenspire/tuning/enemyArt.json"
+    ],
+    "src/content/enemyStanceSprites.js#sprites": [
+        "games/ashenspire/tuning/enemyStances.json",
+        "games/ashenspire/tuning/enemyArt.json"
+    ],
+    "src/model/advancedConfig.js#PRESENTATION_DEFAULTS": [
+        "games/ashenspire/tuning/battlefield.json",
+        "games/ashenspire/tuning/formationLayout.json"
+    ],
+    "src/model/formationLayout.js#FORMATION_DEFAULTS": [
+        "games/ashenspire/tuning/formationLayout.json"
+    ],
+    "src/content/formationPositioningPresets.js#presets": [
+        "games/ashenspire/tuning/formationPositioning.json"
+    ],
+    "src/content/sceneThemes.js#themes": [
+        "games/ashenspire/tuning/sceneThemes.json"
+    ],
+    "src/ui/components/battlefieldStage.js#timings": [
+        "games/ashenspire/tuning/battlefield.json"
+    ],
+    "src/engine/encounters.js#rollEncounter": [
+        "games/ashenspire/tuning/encounterRules.json"
+    ],
+    "src/engine/actmap.js#boss choice": [
+        "games/ashenspire/tuning/encounterRules.json",
+        "games/ashenspire/tuning/actShapes.json"
+    ],
+    "src/content/mapconfig.js#mapConfigs": [
+        "games/ashenspire/tuning/actShapes.json",
+        "games/ashenspire/content/mapActShape.json",
+        "games/ashenspire/content/mapShapeLimits.json",
+        "games/ashenspire/packs/core/routes.json"
+    ],
+    "src/content/bossDestinations.js#names": [
+        "games/ashenspire/tuning/bossLocations.json"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "attributes": [
+        "aria-label",
+        "aria-description",
+        "title",
+        "placeholder",
+        "alt"
+    ],
+    "ignore": "script, style, textarea, code, pre, [contenteditable], [translate=no]",
+    "children": "childList"
+}

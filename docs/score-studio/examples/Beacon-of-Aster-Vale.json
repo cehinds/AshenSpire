@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "game.266a59a7-7e3e-4853-a3c4-1bbcecaffe06",
+  "name": "Beacon of Aster Vale",
+  "modules": [
+    {
+      "id": "resources",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "title": "Raise the Dawn Beacon",
+        "definitions": [
+          {
+            "id": "sunlight",
+            "name": "Sunlight",
+            "min": 0,
+            "max": 10,
+            "start": 6,
+            "control": "stepper",
+            "overflow": "clamp",
+            "actions": [
+              {
+                "name": "Gather light",
+                "delta": 3,
+                "base": 0,
+                "factor": 0,
+                "variable": "sunlight"
+              },
+              {
+                "name": "Light beacon",
+                "delta": -4,
+                "base": 2,
+                "factor": 2,
+                "variable": "crystals"
+              }
+            ]
+          },
+          {
+            "id": "crystals",
+            "name": "Sky crystals",
+            "min": 0,
+            "max": 5,
+            "start": 2,
+            "control": "stepper",
+            "overflow": "clamp",
+            "actions": [
+              {
+                "name": "Grow crystal",
+                "delta": 1,
+                "base": 0,
+                "factor": 0,
+                "variable": "crystals"
+              },
+              {
+                "name": "Prism burst",
+                "delta": -2,
+                "base": 1,
+                "factor": 1,
+                "variable": "sunlight"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

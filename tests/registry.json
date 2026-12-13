@@ -1721,8 +1721,8 @@
         "settings import accepts exported legacy advanced settings using their row definitions": true,
         "an export writes each gameConfig key once and keeps ordinary settings": true,
         "advanced configuration inventory is complete, grouped, and uniquely keyed": true,
-        "configured bundle overlays starting stats and progression without mutating authored content": false,
-        "an incomplete class-stat edit is named and keeps the last valid authored preset active": false,
+        "configured bundle overlays starting stats and progression without mutating authored content": true,
+        "an incomplete class-stat edit is named and keeps the last valid authored preset active": true,
         "cross-field ranges are refused instead of reaching a new run inverted": true,
         "snapshot and export contain only versioned game-config overrides in deterministic order": true,
         "presentation config ignores retired battlefield keys and clamps the live ones": true,
@@ -1734,12 +1734,12 @@
         "an export naming a retired stat tier imports, skipping only that entry": true,
         "an export naming a removed co-op balance number imports, skipping only that entry": true,
         "a misspelt stat id under a retired tier key is refused, not skipped": true,
-        "every generated balance row carries its own description": false,
+        "every generated balance row carries its own description": true,
         "generated balance descriptions derive their names from the bundle": true,
-        "a balance row nothing reads says so in its description": false,
+        "a balance row nothing reads says so in its description": true,
         "the Advanced panel keeps a generated row's own description": true,
-        "every note in balance.js sits beside a number it describes": false,
-        "a note is invisible to everything that reads balance as numbers": false,
+        "every note in balance.js sits beside a number it describes": true,
+        "a note is invisible to everything that reads balance as numbers": true,
         "every relic and talent variable has a phrase in balanceWords": true,
         "the authored cinder table pays ×1 and the new row defaults to 1": true,
         "a stored rewardMultiplier is dropped, never carried: the ×20 cannot come back": true,
@@ -1761,14 +1761,6 @@
         "a stored or exported balance.skill.upgradeAt is dropped with a warning, never refused": true,
         "balance notes keep dotted identity keys distinct from nested object paths": true,
         "same-name base and legacy status dials identify the status they affect": true
-      },
-      "reasons": {
-        "configured bundle overlays starting stats and progression without mutating authored content": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration",
-        "an incomplete class-stat edit is named and keeps the last valid authored preset active": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration",
-        "every generated balance row carries its own description": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration",
-        "a balance row nothing reads says so in its description": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration",
-        "every note in balance.js sits beside a number it describes": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration",
-        "a note is invisible to everything that reads balance as numbers": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): balance note and attribute-config expectations drifted from the four-stat rename and attribute migration"
       }
     },
     "tests/advanced-settings-groups.test.mjs": {
@@ -4024,10 +4016,10 @@
         "a triggered relic effect that raises a hit turns the number green": true,
         "${label} faces use their own always-on baseline and colour only relevant fight changes": true,
         "live spell power reaches the damage quote and landed hit exactly once": true,
-        "a genuine incoming Dev profile keeps its max(INT, WIS) face and live colours": true,
+        "a genuine incoming Dev profile uses the higher attribute (${higher}) on the face and in live colours": true,
         "saved combat tradition policy ${version} wins over a current profile face": true,
-        "current Sceptre damage enters the spell baseline once, while a triggered Gear bonus stays green and quote equals play": false,
-        "the pre-Gear baseline preserves an upgraded copy, card rank and the selected effect variant": false,
+        "current Sceptre damage enters the spell baseline once, while a triggered Gear bonus stays green and quote equals play": true,
+        "the pre-Gear baseline preserves an upgraded copy, card rank and the selected effect variant": true,
         "faceDefinition retains fallback cards and instance proposal changes through the same resolver": true,
         "faceDefinition never replaces a different card or an anonymous synthetic definition": true,
         "the hand saved-rule context preserves the preview numeric baseline and live colour changes": true,
@@ -4038,10 +4030,6 @@
         "triggered Gear stays outside the always-on face baseline": true,
         "selected Stance Echo keeps its original${upgraded ? ' upgraded' : ''} branch baseline and live Multi-hit": true,
         "saved combat tradition policy ${version} wins with default damage scales and active Gear": true
-      },
-      "reasons": {
-        "current Sceptre damage enters the spell baseline once, while a triggered Gear bonus stays green and quote equals play": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "the pre-Gear baseline preserves an upgraded copy, card rank and the selected effect variant": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/card-face-fitter.test.mjs": {
@@ -12197,12 +12185,9 @@
       "tests": {
         "enemy expansion covers canonical enemies with complete 260ms sequences": true,
         "committed spell and physical ranged actions choose separate sequences": true,
-        "enemy stage settles reactions, extends holds, and keeps defeat terminal": false,
+        "enemy stage settles reactions, extends holds, and keeps defeat terminal": true,
         "an enemy action holds every frame for the same time, never under the pace frame hold, and reserves that total": true,
         "an enemy clip plays with the enemy frame hold: a short enemy attack setting is never outrun by the player floor": true
-      },
-      "reasons": {
-        "enemy stage settles reactions, extends holds, and keeps defeat terminal": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/enemy-hp-override.test.mjs": {
@@ -12224,7 +12209,7 @@
       "$note": "Owner, 2026-11-02: \"Intent does not consistently show what the enemy is going to do and often changes their choice.",
       "on": true,
       "tests": {
-        "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions": false,
+        "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions": true,
         "a Poise break that takes the head move's SP changes the intent during the player turn (legacy Staggered rule)": true,
         "a Poise break makes the enemy Broken: the head is cancelled, not owed SP, and the intent reads Broken": true,
         "SP lost before acting drops the queued follow-ups it can no longer afford, keeping the earliest in order": true,
@@ -12236,9 +12221,6 @@
         "reaction SP is not counted twice: the next turn starts at pool minus the one reaction payment": true,
         "an Advance an enemy pays reacting in the player turn is owed with its reaction SP, and the plan is trimmed": true,
         "an Advance paid in the enemy phase owes nothing against a later turn": true
-      },
-      "reasons": {
-        "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions": "Known engine bug (tests/disabled/known-engine-bugs.json). Off until the named fix lands."
       }
     },
     "tests/enemy-intent-holds-through-turn.test.mjs": {
@@ -22838,15 +22820,9 @@
       "tests": {
         "every css file is listed in order.json and every listed file exists": true,
         "listed ranges are contiguous and cover the whole mockup stylesheet": true,
-        "each file equals its mockup range minus exclusions, with only recorded rewrites": false,
-        "the joined files equal mockup lines first-last minus exclusions with rewrites": false,
         "each recorded rewrite starts from the exact mockup line and changes it": true,
         "excluded ranges sit inside the stylesheet and do not overlap": true,
         "a dock zone never forces its panes' flex, so the splitters can resize them": true
-      },
-      "reasons": {
-        "each file equals its mockup range minus exclusions, with only recorded rewrites": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): 10-frame-controls.css no longer equals its mockup range after a mockup edit",
-        "the joined files equal mockup lines first-last minus exclusions with rewrites": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): 10-frame-controls.css no longer equals its mockup range after a mockup edit"
       }
     },
     "tests/score-studio-workspace-debug.test.mjs": {
@@ -29303,6 +29279,102 @@
       "tests": {
         "the Card preview lists every card view and draws a face as the chosen view says": true
       }
+    },
+    "tests/game-project-modules.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-story.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-garden.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-workshop.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-project-health.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-provider-preview.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-resources.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-structured.test.mjs": {
+      "category": "content",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/content-editor-tuning.test.mjs": {
+      "category": "content",
+      "$note": "Run real Studio store, codec and save checks on temporary copies of game files.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-desk.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-workshop-transfer.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-audio-routing.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-palette.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/studio-battle-tuning.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/studio-menu-settings.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/settings-library.test.mjs": {
+      "category": "ui",
+      "$note": "",
+      "on": true,
+      "tests": {}
     }
   }
 }

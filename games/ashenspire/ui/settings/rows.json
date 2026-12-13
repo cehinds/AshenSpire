@@ -1,0 +1,1000 @@
+{
+    "rows": [
+        {
+            "key": "useSprites",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "animation",
+            "def": true,
+            "labelId": "settings.row.useSprites",
+            "noteId": "settings.row.useSprites"
+        },
+        {
+            "key": "combatLogConsole",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "combatLog",
+            "type": "toggle",
+            "def": false,
+            "labelId": "settings.row.combatLogConsole",
+            "noteId": "settings.row.combatLogConsole"
+        },
+        {
+            "key": "combatLogPlayerColor",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "combatLog",
+            "type": "color",
+            "labelId": "settings.row.combatLogPlayerColor",
+            "noteId": "settings.row.combatLogPlayerColor"
+        },
+        {
+            "key": "combatLogEnemyColor",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "combatLog",
+            "type": "color",
+            "labelId": "settings.row.combatLogEnemyColor",
+            "noteId": "settings.row.combatLogEnemyColor"
+        },
+        {
+            "family": "range",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        },
+        {
+            "family": "tooltips",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        },
+        {
+            "key": "fullscreen",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "action",
+            "def": false,
+            "labelId": "settings.row.fullscreen",
+            "noteId": "settings.row.fullscreen"
+        },
+        {
+            "key": "autoCombat",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "labelId": "settings.row.autoCombat",
+            "noteId": "settings.row.autoCombat"
+        },
+        {
+            "key": "combatSpeed",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "type": "number",
+            "step": 0.25,
+            "integer": false,
+            "labelId": "settings.row.combatSpeed",
+            "noteId": "settings.row.combatSpeed"
+        },
+        {
+            "key": "combatPreference",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "type": "choice",
+            "choices": [
+                "offense",
+                "defense"
+            ],
+            "labelId": "settings.row.combatPreference",
+            "noteId": "settings.row.combatPreference"
+        },
+        {
+            "key": "autoCombatSpeed",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "type": "number",
+            "step": 0.25,
+            "integer": false,
+            "labelId": "settings.row.autoCombatSpeed",
+            "noteId": "settings.row.autoCombatSpeed"
+        },
+        {
+            "key": "combatStepPause",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "more": true,
+            "type": "number",
+            "step": 250,
+            "labelId": "settings.row.combatStepPause",
+            "noteId": "settings.row.combatStepPause"
+        },
+        {
+            "key": "animationStepDuration",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "more": true,
+            "type": "number",
+            "step": 25,
+            "labelId": "settings.row.animationStepDuration",
+            "noteId": "settings.row.animationStepDuration"
+        },
+        {
+            "key": "enemyAttackMs",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "more": true,
+            "type": "number",
+            "step": 50,
+            "labelId": "settings.row.enemyAttackMs",
+            "noteId": "settings.row.enemyAttackMs"
+        },
+        {
+            "key": "enemyFloaterIntervalMs",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "more": true,
+            "type": "number",
+            "step": 50,
+            "labelId": "settings.row.enemyFloaterIntervalMs",
+            "noteId": "settings.row.enemyFloaterIntervalMs"
+        },
+        {
+            "key": "combatPacingPreset",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "more": true,
+            "type": "choice",
+            "def": "custom",
+            "choices": [
+                "custom",
+                "mobile-fast"
+            ],
+            "labelId": "settings.row.combatPacingPreset",
+            "noteId": "settings.row.combatPacingPreset"
+        },
+        {
+            "key": "animSpeed",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "autoCombat",
+            "type": "choice",
+            "def": "auto",
+            "choices": [
+                "auto",
+                "slow",
+                "normal",
+                "fast",
+                "instant"
+            ],
+            "labelId": "settings.row.animSpeed",
+            "noteId": "settings.row.animSpeed"
+        },
+        {
+            "key": "effectsMenu",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "animation",
+            "type": "button",
+            "labelId": "settings.row.effects",
+            "noteId": "settings.row.effectsMenu"
+        },
+        {
+            "key": "effects",
+            "shown": true,
+            "cat": "Combat",
+            "modal": "effects",
+            "labelId": "settings.row.effects",
+            "noteId": "settings.row.effects"
+        },
+        {
+            "key": "fxGlow",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "visual",
+            "labelId": "settings.row.fxGlow",
+            "noteId": "settings.row.fxGlow"
+        },
+        {
+            "key": "fxSparks",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "visual",
+            "labelId": "settings.row.fxSparks",
+            "noteId": "settings.row.fxSparks"
+        },
+        {
+            "key": "fxFlash",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "visual",
+            "labelId": "settings.row.fxFlash",
+            "noteId": "settings.row.fxFlash"
+        },
+        {
+            "key": "screenShake",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "visual",
+            "labelId": "settings.row.screenShake",
+            "selfEvident": true,
+            "noteId": "settings.row.screenShake"
+        },
+        {
+            "key": "fxHitStop",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "visual",
+            "labelId": "settings.row.fxHitStop",
+            "noteId": "settings.row.fxHitStop"
+        },
+        {
+            "key": "ambient",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "type": "choice",
+            "def": "normal",
+            "modal": "effects",
+            "modalSection": "visual",
+            "choices": [
+                "off",
+                "low",
+                "normal",
+                "high"
+            ],
+            "labelId": "settings.row.ambient",
+            "noteId": "settings.row.ambient"
+        },
+        {
+            "key": "motionAttack",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "motion",
+            "labelId": "settings.row.motionAttack",
+            "selfEvident": true,
+            "noteId": "settings.row.motionAttack"
+        },
+        {
+            "key": "motionHit",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "motion",
+            "labelId": "settings.row.motionHit",
+            "selfEvident": true,
+            "noteId": "settings.row.motionHit"
+        },
+        {
+            "key": "motionIdle",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "motion",
+            "labelId": "settings.row.motionIdle",
+            "selfEvident": true,
+            "noteId": "settings.row.motionIdle"
+        },
+        {
+            "key": "motionDefeat",
+            "shown": true,
+            "cat": "Combat",
+            "def": true,
+            "modal": "effects",
+            "modalSection": "motion",
+            "labelId": "settings.row.motionDefeat",
+            "selfEvident": true,
+            "noteId": "settings.row.motionDefeat"
+        },
+        {
+            "key": "fxBlur",
+            "shown": true,
+            "cat": "Combat",
+            "type": "choice",
+            "def": "auto",
+            "modal": "effects",
+            "modalSection": "surface",
+            "labelId": "settings.row.fxBlur",
+            "noteId": "settings.row.fxBlur"
+        },
+        {
+            "key": "fxShadows",
+            "shown": true,
+            "cat": "Combat",
+            "type": "choice",
+            "def": "auto",
+            "modal": "effects",
+            "modalSection": "surface",
+            "labelId": "settings.row.fxShadows",
+            "noteId": "settings.row.fxShadows"
+        },
+        {
+            "key": "titleCityHold",
+            "shown": true,
+            "cat": "Display",
+            "topic": "titleScreen",
+            "type": "choice",
+            "labelId": "settings.row.titleCityHold",
+            "noteId": "settings.row.titleCityHold"
+        },
+        {
+            "key": "mapZoom",
+            "shown": true,
+            "cat": "Display",
+            "topic": "map",
+            "type": "choice",
+            "labelId": "settings.row.mapZoom",
+            "noteId": "settings.row.mapZoom"
+        },
+        {
+            "key": "mapMode",
+            "shown": true,
+            "cat": "Display",
+            "topic": "map",
+            "type": "choice",
+            "labelId": "settings.row.mapMode",
+            "noteId": "settings.row.mapMode"
+        },
+        {
+            "key": "creationAutoAdvance",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "def": false,
+            "labelId": "settings.row.creationAutoAdvance",
+            "noteId": "settings.row.creationAutoAdvance"
+        },
+        {
+            "key": "shrinePathGlow",
+            "shown": true,
+            "cat": "Display",
+            "topic": "map",
+            "labelId": "settings.row.shrinePathGlow",
+            "noteId": "settings.row.shrinePathGlow"
+        },
+        {
+            "key": "useRestorativeFlasksOutsideCombat",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "def": true,
+            "labelId": "settings.row.useRestorativeFlasksOutsideCombat",
+            "noteId": "settings.row.useRestorativeFlasksOutsideCombat"
+        },
+        {
+            "key": "walkedFade",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Map",
+            "type": "choice",
+            "def": "half",
+            "choices": [
+                "off",
+                "subtle",
+                "half",
+                "strong"
+            ],
+            "labelId": "settings.row.walkedFade",
+            "noteId": "settings.row.walkedFade"
+        },
+        {
+            "key": "accent",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "def": "gold",
+            "selfEvident": true,
+            "choices": [
+                "gold",
+                "crimson",
+                "frost",
+                "verdant",
+                "violet"
+            ],
+            "labelId": "settings.row.accent",
+            "noteId": "settings.row.accent"
+        },
+        {
+            "key": "artQuality",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "describedBy": "set-artQuality-tier",
+            "labelId": "settings.row.artQuality",
+            "noteId": "settings.row.artQuality"
+        },
+        {
+            "key": "cardArtStyle",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "labelId": "settings.row.cardArtStyle",
+            "noteId": "settings.row.cardArtStyle"
+        },
+        {
+            "key": "viewPreset",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "def": "auto",
+            "dropdown": true,
+            "choices": [
+                "auto",
+                "desktop",
+                "mobile",
+                "widescreen",
+                "tablet"
+            ],
+            "labelId": "settings.row.viewPreset",
+            "noteId": "settings.row.viewPreset"
+        },
+        {
+            "key": "uiScale",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "def": "Auto",
+            "choices": [
+                "Auto",
+                "S",
+                "M",
+                "L",
+                "XL"
+            ],
+            "labelId": "settings.row.uiScale",
+            "noteId": "settings.row.uiScale"
+        },
+        {
+            "key": "cardMotif",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "type": "choice",
+            "labelId": "settings.row.cardMotif",
+            "noteId": "settings.row.cardMotif"
+        },
+        {
+            "key": "cardMotifStrength",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "type": "choice",
+            "def": "normal",
+            "selfEvident": true,
+            "choices": [
+                "subtle",
+                "normal",
+                "strong"
+            ],
+            "labelId": "settings.row.cardMotifStrength",
+            "noteId": "settings.row.cardMotifStrength"
+        },
+        {
+            "key": "loreFace",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Flavor text",
+            "type": "choice",
+            "labelId": "settings.row.loreFace",
+            "noteId": "settings.row.loreFace"
+        },
+        {
+            "key": "loreSize",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Flavor text",
+            "type": "choice",
+            "labelId": "settings.row.loreSize",
+            "noteId": "settings.row.loreSize"
+        },
+        {
+            "key": "loreLeading",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Lore window",
+            "type": "choice",
+            "labelId": "settings.row.loreLeading",
+            "selfEvident": true,
+            "noteId": "settings.row.loreLeading"
+        },
+        {
+            "key": "loreTracking",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Flavor text",
+            "type": "choice",
+            "labelId": "settings.row.loreTracking",
+            "selfEvident": true,
+            "noteId": "settings.row.loreTracking"
+        },
+        {
+            "key": "loreSlant",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Lore window",
+            "type": "choice",
+            "labelId": "settings.row.loreSlant",
+            "selfEvident": true,
+            "noteId": "settings.row.loreSlant"
+        },
+        {
+            "key": "loreIdentitySlant",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Text",
+            "textTopic": "Flavor text",
+            "type": "choice",
+            "labelId": "settings.row.loreIdentitySlant",
+            "selfEvident": true,
+            "noteId": "settings.row.loreIdentitySlant"
+        },
+        {
+            "key": "controlHints",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "def": true,
+            "labelId": "settings.row.controlHints",
+            "noteId": "settings.row.controlHints"
+        },
+        {
+            "key": "mapFreePan",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Map",
+            "labelId": "settings.row.mapFreePan",
+            "noteId": "settings.row.mapFreePan"
+        },
+        {
+            "key": "mapHeaderDensity",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Map",
+            "type": "choice",
+            "def": "compact",
+            "choices": [
+                "comfortable",
+                "compact"
+            ],
+            "labelId": "settings.row.mapHeaderDensity",
+            "noteId": "settings.row.mapHeaderDensity"
+        },
+        {
+            "key": "mapHeaderRelics",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Map",
+            "def": true,
+            "labelId": "settings.row.mapHeaderRelics",
+            "selfEvident": true,
+            "noteId": "settings.row.mapHeaderRelics"
+        },
+        {
+            "key": "mapHeaderSeed",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "def": false,
+            "labelId": "settings.row.mapHeaderSeed",
+            "selfEvident": true,
+            "retired": true,
+            "noteId": "settings.row.mapHeaderSeed"
+        },
+        {
+            "key": "uprightGate",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "def": false,
+            "labelId": "settings.row.uprightGate",
+            "noteId": "settings.row.uprightGate"
+        },
+        {
+            "key": "quickNav",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "choice",
+            "def": "mirror",
+            "choices": [
+                "off",
+                "mirror",
+                "switcher"
+            ],
+            "labelId": "settings.row.quickNav",
+            "noteId": "settings.row.quickNav"
+        },
+        {
+            "key": "downloadSaves",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "id": "settings-download",
+            "type": "button",
+            "labelId": "settings.row.downloadSaves",
+            "noteId": "settings.row.downloadSaves"
+        },
+        {
+            "key": "resetAllSettings",
+            "shown": true,
+            "cat": "Display",
+            "topic": "interface",
+            "type": "button",
+            "labelId": "settings.row.resetAllSettings",
+            "noteId": "settings.row.resetAllSettings"
+        },
+        {
+            "family": "armaments",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        },
+        {
+            "key": "showPlayedCard",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "animation",
+            "def": false,
+            "labelId": "settings.row.showPlayedCard",
+            "noteId": "settings.row.showPlayedCard"
+        },
+        {
+            "key": "manaRing",
+            "shown": true,
+            "cat": "Combat",
+            "topic": "animation",
+            "def": true,
+            "labelId": "settings.manaRing",
+            "noteShortId": "settings.manaRing.note"
+        },
+        {
+            "family": "hud",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        },
+        {
+            "key": "musicEnabled",
+            "shown": true,
+            "cat": "Audio",
+            "topic": "audio",
+            "labelId": "settings.row.musicEnabled"
+        },
+        {
+            "key": "muteAudio",
+            "shown": true,
+            "cat": "Audio",
+            "topic": "audio",
+            "def": false,
+            "positiveWhen": false,
+            "labelId": "settings.row.muteAudio",
+            "noteId": "settings.row.muteAudio"
+        },
+        {
+            "key": "musicVolume",
+            "shown": true,
+            "cat": "Audio",
+            "topic": "audio",
+            "type": "range",
+            "labelId": "settings.row.musicVolume",
+            "selfEvident": true,
+            "noteId": "settings.row.musicVolume"
+        },
+        {
+            "key": "sfxVolume",
+            "shown": true,
+            "cat": "Audio",
+            "topic": "audio",
+            "type": "range",
+            "labelId": "settings.row.sfxVolume",
+            "selfEvident": true,
+            "noteId": "settings.row.sfxVolume"
+        },
+        {
+            "key": "haptics",
+            "shown": true,
+            "cat": "Audio",
+            "topic": "audio",
+            "labelId": "settings.row.haptics",
+            "noteId": "settings.row.haptics"
+        },
+        {
+            "key": "musicFolder",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "debugTopic": true,
+            "type": "text",
+            "def": "",
+            "labelId": "settings.row.musicFolder",
+            "placeholderId": "settings.row.musicFolder.placeholder",
+            "noteId": "settings.row.musicFolder"
+        },
+        {
+            "key": "touchFlickPlay",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "touchGestures",
+            "labelId": "settings.row.touchFlickPlay",
+            "noteId": "settings.row.touchFlickPlay"
+        },
+        {
+            "key": "touchFlickDistance",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "touchGestures",
+            "type": "number",
+            "slider": true,
+            "practice": true,
+            "labelId": "settings.row.touchFlickDistance",
+            "noteId": "settings.row.touchFlickDistance"
+        },
+        {
+            "key": "oneTapPlay",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "readability",
+            "def": false,
+            "labelId": "settings.row.oneTapPlay",
+            "noteId": "settings.row.oneTapPlay"
+        },
+        {
+            "key": "reducedMotion",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "motionColour",
+            "def": false,
+            "labelId": "settings.row.reducedMotion",
+            "noteId": "settings.row.reducedMotion"
+        },
+        {
+            "key": "highContrast",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "readability",
+            "def": true,
+            "labelId": "settings.row.highContrast",
+            "noteId": "settings.row.highContrast"
+        },
+        {
+            "key": "textSize",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "readability",
+            "type": "choice",
+            "def": "Auto",
+            "choices": [
+                "Auto",
+                "S",
+                "L",
+                "XL"
+            ],
+            "labelId": "settings.row.textSize",
+            "noteId": "settings.row.textSize"
+        },
+        {
+            "key": "tapFloor",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "readability",
+            "type": "choice",
+            "labelId": "settings.row.tapFloor",
+            "resizesWhilePressed": true,
+            "noteId": "settings.row.tapFloor"
+        },
+        {
+            "key": "colorblindSafe",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "motionColour",
+            "def": false,
+            "labelId": "settings.row.colorblindSafe",
+            "noteId": "settings.row.colorblindSafe"
+        },
+        {
+            "key": "reduceFlashes",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "motionColour",
+            "def": false,
+            "labelId": "settings.row.reduceFlashes",
+            "noteId": "settings.row.reduceFlashes"
+        },
+        {
+            "key": "readableHeadings",
+            "shown": true,
+            "cat": "Accessibility",
+            "topic": "readability",
+            "def": false,
+            "labelId": "settings.row.readableHeadings",
+            "noteId": "settings.row.readableHeadings"
+        },
+        {
+            "key": "debugMode",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "debugTopic": true,
+            "def": false,
+            "labelId": "settings.row.debugMode",
+            "noteId": "settings.row.debugMode"
+        },
+        {
+            "key": "commandLog",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "debugTopic": true,
+            "type": "button",
+            "btn": "Open",
+            "labelId": "settings.row.commandLog",
+            "noteId": "settings.row.commandLog"
+        },
+        {
+            "key": "holdConfirm",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "type": "choice",
+            "labelId": "settings.row.holdConfirm",
+            "noteId": "settings.row.holdConfirm"
+        },
+        {
+            "key": "rewardCollect",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Interface",
+            "type": "choice",
+            "labelId": "settings.row.rewardCollect",
+            "noteId": "settings.row.rewardCollect"
+        },
+        {
+            "key": "cardWidth_glance",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "cardSizeTopic": true,
+            "type": "number",
+            "slider": true,
+            "labelId": "settings.row.cardWidth_glance",
+            "noteId": "settings.row.cardWidth_glance"
+        },
+        {
+            "key": "cardWidth_glance_mobile",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "cardSizeTopic": true,
+            "type": "number",
+            "slider": true,
+            "labelId": "settings.row.cardWidth_glance_mobile",
+            "noteId": "settings.row.cardWidth_glance_mobile"
+        },
+        {
+            "key": "cardWidth_focus",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "cardSizeTopic": true,
+            "type": "number",
+            "slider": true,
+            "labelId": "settings.row.cardWidth_focus",
+            "noteId": "settings.row.cardWidth_focus"
+        },
+        {
+            "key": "cardWidth_inspect",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "cardSizeTopic": true,
+            "type": "number",
+            "slider": true,
+            "labelId": "settings.row.cardWidth_inspect",
+            "noteId": "settings.row.cardWidth_inspect"
+        },
+        {
+            "key": "cardSizeExport",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Developer",
+            "cardSizeTopic": true,
+            "type": "button",
+            "btnId": "common.copy",
+            "labelId": "settings.row.cardSizeExport",
+            "noteId": "settings.row.cardSizeExport"
+        },
+        {
+            "key": "playInDeckOrder",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Deck",
+            "labelId": "settings.row.playInDeckOrder",
+            "noteId": "settings.row.playInDeckOrder"
+        },
+        {
+            "family": "advanced",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        },
+        {
+            "key": "promptSettingsExport",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "def": true,
+            "labelId": "settings.row.promptSettingsExport",
+            "noteId": "settings.row.promptSettingsExport"
+        },
+        {
+            "key": "gameConfigExport",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "type": "button",
+            "btn": "Export JSON",
+            "labelId": "settings.row.gameConfigExport",
+            "noteId": "settings.row.gameConfigExport"
+        },
+        {
+            "key": "gameConfigImport",
+            "shown": true,
+            "cat": "Advanced",
+            "advancedGroup": "Export",
+            "type": "button",
+            "btn": "Load JSON",
+            "labelId": "settings.row.gameConfigImport",
+            "noteId": "settings.row.gameConfigImport"
+        },
+        {
+            "family": "wireframes",
+            "shown": true,
+            "defaults": {},
+            "order": [],
+            "overrides": {}
+        }
+    ],
+    "messages": {
+        "family": "Unknown settings family",
+        "duplicate": "Duplicate setting",
+        "invalid": "Missing setting key",
+        "badRange": "Invalid settings range"
+    }
+}

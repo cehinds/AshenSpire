@@ -4,7 +4,7 @@
 //
 // A reference resolves when the module is listed in SVG_MODULES, its source file
 // declares `const <NAME>` (exported or not), and <key> is an object key inside
-// that declaration. The check reads the source text; nothing is imported or run.
+// that declaration. Studio-backed marks use the same authored IDs as sigilCatalog.
 
 import { readFileSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
@@ -44,7 +44,13 @@ export function svgRefProblem(ref) {
   if (!m) return `"${ref}" is not svg:<Module>.<NAME>.<key>`;
   const [, mod, name, key] = m;
   if (!Object.hasOwn(SVG_MODULES, mod)) return `"${ref}": module ${mod} is not in SVG_MODULES`;
-  const body = exportBody(sourceText(mod), name);
+  const source = sourceText(mod);
+  if (mod === 'combatSigils' && name === 'ACTION_SIGILS' && source.includes('const ACTION_SIGILS = sigilCatalog(balanceCardSigils.marks)')) {
+    const settings = join(REPO, 'games/ashenspire/content/settings/cards.json');
+    const { marks } = JSON.parse(readFileSync(settings, 'utf8')).balanceCardSigils;
+    return marks.some(row => row.id.toLowerCase() === key) ? '' : '"' + ref + '": unknown action mark ' + key;
+  }
+  const body = exportBody(source, name);
   if (body === null) return `"${ref}": ${name} is not declared in ${SVG_MODULES[mod]}`;
   if (!hasKey(body, key)) return `"${ref}": key ${key} is not inside ${name} in ${SVG_MODULES[mod]}`;
   return '';

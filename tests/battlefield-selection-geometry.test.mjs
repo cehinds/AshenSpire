@@ -2,9 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { SPRITE_VISUAL_REFRESH_EVENT } from '../src/model/spriteRigOverrides.js';
+
+const source = readFileSync(
+    new URL('../src/ui/components/battlefieldStage.js', import.meta.url),
+    'utf8',
+);
 
 test('rebuilding detailed HUD racks preserves reserved artwork headroom', () => {
-  const source = readFileSync(new URL('../src/ui/components/battlefieldStage.js', import.meta.url), 'utf8');
   const start = source.indexOf('      const racked = ');
   const end = source.indexOf('\n      return { slot,', start);
   assert.ok(start >= 0 && end > start, 'the actor headroom calculation exists');
@@ -32,7 +37,6 @@ test('rebuilding detailed HUD racks preserves reserved artwork headroom', () => 
 });
 
 test('a detailed HUD rack rebuild cannot temporarily position a legacy leading host', () => {
-  const source = readFileSync(new URL('../src/ui/components/battlefieldStage.js', import.meta.url), 'utf8');
   const start = source.indexOf('  function centerTargetOverheads() {');
   const end = source.indexOf('\n  function placePlayerHud(', start);
   assert.ok(start >= 0 && end > start, 'the overhead placement pass exists');
@@ -56,7 +60,6 @@ test('a detailed HUD rack rebuild cannot temporarily position a legacy leading h
 });
 
 test('glyph-only detailed selection coalesces overhead placement; inspection and legacy still refit', () => {
-  const source = readFileSync(new URL('../src/ui/components/battlefieldStage.js', import.meta.url), 'utf8');
   const start = source.indexOf('  let overheadRequest = 0;'), end = source.indexOf("  combatHost.addEventListener('combatantselectionchange'", start);
   let serial = 0, overhead = 0, refresh = 0, scheduled = 0;
   const frames = new Map(), field = { isConnected: true }, combatHost = { dataset: { targetHud: 'true' } };
@@ -74,13 +77,23 @@ test('glyph-only detailed selection coalesces overhead placement; inspection and
   // Exercise the production release callback against a still-pending overhead frame.
   const releaseStart = source.indexOf('  const release = () => {', end);
   const releaseEnd = source.indexOf('\n  detachObserver.observe', releaseStart);
-  const noop = () => {}, observer = { disconnect: noop };
+  const noop = () => {};
+  const observer = { disconnect: noop };
+  const onVisualRefresh = () => {};
+  const removed = new Map();
   Object.assign(scope, { releaseBackdrop: noop, releaseLayeredEnvironment: noop, frameRequest: 0, trackingRequest: 0, rackRequest: 0, rackObserver: observer,
     resizeObserver: observer, backdropObserver: observer, backdropRequest: 0, scheduleBackdrop: noop, layoutObserver: observer, poseObserver: observer, bandRowObserver: observer, reducedMedia: null, reducedSettingObserver: observer,
-    reconcileReducedMotion: noop, window: { removeEventListener: noop }, document: {}, fontsLoaded: noop,
+    reconcileReducedMotion: noop,
+    SPRITE_VISUAL_REFRESH_EVENT,
+    onVisualRefresh,
+    window: { removeEventListener: removed.set.bind(removed) },
+    document: {},
+    fontsLoaded: noop,
     detachObserver: observer, releaseActiveStage: null });
   combatHost.removeEventListener = noop;
   const release = runInNewContext(source.slice(start, end) + source.slice(releaseStart, releaseEnd) + '\n({selectionChanged,release})', { ...scope });
   field.isConnected = true; release.selectionChanged(glyph); assert.equal(frames.size, 1);
-  release.release(); assert.equal(frames.size, 0, 'release cancels the overhead RAF');
+  release.release();
+  assert.equal(frames.size, 0, 'release cancels the overhead RAF');
+  assert.equal(removed.get(SPRITE_VISUAL_REFRESH_EVENT), onVisualRefresh);
 });

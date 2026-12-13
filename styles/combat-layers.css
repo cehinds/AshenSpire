@@ -76,7 +76,7 @@
   inset: 0;
   pointer-events: none;
   z-index: var(--combat-layer-fade);
-  background: linear-gradient(180deg, transparent 58%, #17130f 79%);
+  background: linear-gradient(180deg, transparent 58%, var(--paint-combatLayers-formationHasBackdropEnvironmentBeforeBackground,#17130f) 79%);
 }
 :root .combat[data-layout='formation'] > .environment-backdrop::before {
   display: none;
@@ -144,10 +144,10 @@
 :root .combat[data-layout='formation'] .enemy-target-button {
   padding: 0;
   gap: 0;
-  background: #e4c36a0c;
-  border-color: #dfc06e99;
+  background: var(--paint-combatLayers-layoutFormationEnemyTargetButtonBackground,#e4c36a0c);
+  border-color: var(--paint-combatLayers-layoutFormationEnemyTargetButtonBorderColor,#dfc06e99);
   border-radius: 8px;
-  box-shadow: inset 0 0 8px #e4c36a12;
+  box-shadow: inset 0 0 8px var(--paint-combatLayers-layoutFormationEnemyTargetButtonBoxShadow,#e4c36a12);
 }
 :root .combat[data-layout='formation'] .enemy-target-button > span {
   position: absolute;
@@ -163,10 +163,10 @@
   left: 3px;
   font-size: calc(11px / var(--ui-zoom,1));
   color: var(--gold);
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px var(--paint-combatLayers-formationEnemyTargetButtonBeforeTextShadow,#000);
 }
 :root .combat[data-layout='formation'] .enemy-target-button:is(:hover,:focus-visible) {
-  background: #e4c36a20;
+  background: var(--paint-combatLayers-formationEnemyTargetButtonHoverBackground,#e4c36a20);
   outline: 2px solid var(--gold);
   outline-offset: -2px;
 }
@@ -181,8 +181,8 @@
   height: calc(18px / var(--ui-zoom,1));
   line-height: calc(18px / var(--ui-zoom,1));
   font-size: calc(11px / var(--ui-zoom,1));
-  background: var(--hud-panel-bg, #1c1812ef);
-  border: 1px solid #a48743;
+  background: var(--hud-panel-bg, var(--paint-combatLayers-formationEnemyCombatantCardNmBackground,#1c1812ef));
+  border: 1px solid var(--paint-combatLayers-formationEnemyCombatantCardNmBorder,#a48743);
   border-bottom: 0;
   border-radius: var(--hud-panel-radius, 4px) var(--hud-panel-radius, 4px) 0 0;
   text-shadow: var(--hud-text-shadow, none);
@@ -191,8 +191,8 @@
   width: calc(104px / var(--ui-zoom,1));
   box-sizing: border-box;
   padding: calc(3px / var(--ui-zoom,1));
-  background: var(--hud-panel-bg, #1c1812ef);
-  border: 1px solid #a48743;
+  background: var(--hud-panel-bg, var(--paint-combatLayers-formationEnemyCombatantCardMetersBackground,#1c1812ef));
+  border: 1px solid var(--paint-combatLayers-formationEnemyCombatantCardMetersBorder,#a48743);
   border-top: 0;
   border-radius: 0 0 var(--hud-panel-radius, 4px) var(--hud-panel-radius, 4px);
   margin-top: calc(-3px / var(--ui-zoom,1));
@@ -210,10 +210,10 @@
   width: 100%;
   box-sizing: border-box;
   padding: calc(5px / var(--ui-zoom,1));
-  border: 1px solid #a48743;
+  border: 1px solid var(--paint-combatLayers-layoutFormationCombatantMiniHudBorder,#a48743);
   border-radius: 5px;
-  background: #1c1812ef;
-  box-shadow: 0 2px 8px #0007;
+  background: var(--paint-combatLayers-layoutFormationCombatantMiniHudBackground,#1c1812ef);
+  box-shadow: 0 2px 8px var(--paint-combatLayers-layoutFormationCombatantMiniHudBoxShadow,#0007);
 }
 :root .combat[data-layout='formation'] .player .combatant-mini-hud :is([data-meter-row='name'],[data-meter-row='resource'],[data-meter-row='stance']) {
   display: flex !important;
@@ -431,11 +431,11 @@
 }
 
 :root .combat[data-layout='formation'] .player:is(.context-selected,.selected-target) .combatant-mini-hud {
-  background: var(--hud-panel-bg, #1c1812f2);
-  border: 1px solid var(--hud-player-panel-border, #a48743);
+  background: var(--hud-panel-bg, var(--paint-combatLayers-layoutFormationPlayerContextSelectedBackground,#1c1812f2));
+  border: 1px solid var(--hud-player-panel-border, var(--paint-combatLayers-layoutFormationPlayerContextSelectedBorder,#a48743));
   border-radius: var(--hud-panel-radius, 4px);
   padding: 0;
-  box-shadow: var(--hud-panel-shadow, 0 2px 6px #0006);
+  box-shadow: var(--hud-panel-shadow, 0 2px 6px var(--paint-combatLayers-layoutFormationPlayerContextSelectedBoxShadow,#0006));
   min-width: var(--hud-details-min-width, auto);
 }
 /* HUD layout tokens (docs/hud-layout-tokens.md): the details panel's type. Its
@@ -458,7 +458,7 @@
   font-size: var(--hud-details-value-size, var(--combatant-value-text, calc(12px / var(--ui-zoom, 1))));
 }
 :root .combat[data-layout='formation'] .player:is(.context-selected,.selected-target) .combatant-mini-hud [data-meter-row='resource'] .m-value {
-  text-shadow: var(--hud-text-shadow, 0 1px 2px #000);
+  text-shadow: var(--hud-text-shadow, 0 1px 2px var(--paint-combatLayers-layoutFormationPlayerContextSelectedTextShadow,#000));
 }
 :root .combat[data-layout='formation'] .player .combatant-leading > .combatant-info {
   --inspect-box: calc(22px / var(--ui-zoom,1));
@@ -515,10 +515,10 @@
   filter: none;
 }
 :root .combat[data-layout='formation'] .combatant {
-  --combatant-highlight: #ef4949;
+  --combatant-highlight: var(--paint-combatLayers-combatLayoutFormationCombatantCombatantHighlight,#ef4949);
 }
 :root .combat[data-layout='formation'] .combatant.player {
-  --combatant-highlight: #66b8ff;
+  --combatant-highlight: var(--paint-combatLayers-combatLayoutFormationCombatantPlayerCombatantHighlight,#66b8ff);
 }
 :root .combat[data-layout='formation'] .combatant.context-selected .sprite {
   filter: drop-shadow(1px 0 0 var(--combatant-highlight)) drop-shadow(-1px 0 0 var(--combatant-highlight)) drop-shadow(0 1px 2px var(--combatant-highlight));
@@ -646,7 +646,7 @@
   padding: 0;
   min-height: calc(26px / var(--ui-zoom,1));
   height: calc(26px / var(--ui-zoom,1));
-  color: #ffe7ab;
+  color: var(--paint-combatLayers-combatantNotContextSelectedIntentColor,#ffe7ab);
   font-size: calc(16px / var(--ui-zoom,1));
   text-shadow: var(--hud-text-shadow, none);
 }
@@ -661,8 +661,8 @@
 }
 /* HUD layout tokens: the selected intent bubble shares the panel style. */
 :root .combat[data-layout='formation'] .enemy.context-selected .combatant-leading .intent {
-  background-color: var(--hud-panel-bg, #201b15);
-  box-shadow: var(--hud-panel-shadow, inset 0 1px 0 #ffffff36, 0 2px 5px #0009);
+  background-color: var(--hud-panel-bg, var(--paint-combatLayers-contextSelectedCombatantLeadingIntentBackgroundColor,#201b15));
+  box-shadow: var(--hud-panel-shadow, inset 0 1px 0 var(--paint-combatLayers-contextSelectedCombatantLeadingIntentBoxShadow,#ffffff36), 0 2px 5px var(--paint-combatLayers-contextSelectedCombatantLeadingIntentBoxShadow2,#0009));
   border-radius: var(--hud-panel-radius, calc(8px / var(--ui-zoom, 1)));
 }
 :root .combat[data-layout='formation'] .enemy:not(.context-selected) .combatant-card > .nm {
@@ -988,7 +988,7 @@
   text-align: center;
   white-space: nowrap;
   color: var(--parchment);
-  text-shadow: 0 1px 2px rgb(0 0 0 / .9);
+  text-shadow: 0 1px 2px var(--paint-combatLayers-notFooterCompactTruePileTextShadow,rgb(0 0 0 / .9));
 }
 .combat-action-row[data-footer-art]:not([data-footer-compact='true']) :is(.pile, .combat-potions) > .footer-compact-label .footer-compact-line {
   display: block;

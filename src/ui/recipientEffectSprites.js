@@ -1,3 +1,4 @@
+import { PaintText, UiPaint } from '../content/uiPaint.js';
 import { assetUrl, assetsAreInlined, builtInSource } from './assetmap.js';
 import { reducedMotionRequested } from './motion.js';
 import { SETTINGS } from '../content/recipientEffectSettings.js';
@@ -52,7 +53,7 @@ export function RecipientPlaceholderSvg(action = 'skill', targetType = 'target')
     : targetType === 'aoe'
       ? '<path d="M8 18V8H112V18M8 102V112H112V102"/><circle cx="22" cy="100" r="3"/><circle cx="60" cy="100" r="3"/><circle cx="98" cy="100" r="3"/>'
       : '<path d="M7 37V7H37M83 7H113V37M113 83V113H83M37 113H7V83"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${target}${mark}</g></svg>`;
+  return PaintText(UiPaint.recipientEffectSprites)`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke="@paint(stroke)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${target}${mark}</g></svg>`;
 }
 
 function load(url) {

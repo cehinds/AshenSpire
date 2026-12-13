@@ -1,0 +1,304 @@
+[
+  {
+    "id": "tuneAttributeRules",
+    "label": "Progression · Attribute rules",
+    "group": "Progression",
+    "file": "{gameRoot}/content/attributeRules.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Attribute rules"}],
+    "fields": [
+      {"path": "defaultMode", "label": "Default mode", "type": "text"},
+      {"path": "presets", "label": "Presets", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneClassSkillFeats",
+    "label": "Progression · Class skill feats",
+    "group": "Progression",
+    "file": "{gameRoot}/content/classSkillFeats.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "description", "label": "Description", "type": "text"},
+      {"path": "minLevel", "label": "Min level", "type": "number"},
+      {"path": "passive", "label": "Passive", "type": "structured", "layout": "wide", "advanced": true}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneCompanions",
+    "label": "Progression · Companions",
+    "group": "Progression",
+    "file": "{gameRoot}/content/companions.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "blurb", "label": "Blurb", "type": "text"},
+      {"path": "cost", "label": "Cost", "type": "number"},
+      {"path": "combats", "label": "Combats", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneConsumableBooks",
+    "label": "Progression · Consumable books",
+    "group": "Progression",
+    "file": "{gameRoot}/content/consumableBooks.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "blurb", "label": "Blurb", "type": "text"},
+      {"path": "xp", "label": "XP", "type": "number"},
+      {"path": "cost", "label": "Cost", "type": "number"},
+      {"path": "sellValue", "label": "Sell value", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneConsumableTokens",
+    "label": "Progression · Consumable tokens",
+    "group": "Progression",
+    "file": "{gameRoot}/content/consumableTokens.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "blurb", "label": "Blurb", "type": "text"},
+      {"path": "hpPct", "label": "HP %", "type": "number"},
+      {"path": "cost", "label": "Cost", "type": "number"},
+      {"path": "sellValue", "label": "Sell value", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneCreationModes",
+    "label": "Progression · Creation modes",
+    "group": "Progression",
+    "file": "{gameRoot}/content/creationModes.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "label", "label": "Label", "type": "text"},
+      {"path": "baseline", "label": "Baseline", "type": "number"},
+      {"path": "bonusPool", "label": "Bonus pool", "type": "number"},
+      {"path": "minimum", "label": "Minimum", "type": "number"},
+      {"path": "maximum", "label": "Maximum", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "label"
+  },
+  {
+    "id": "tuneEntityModifiers",
+    "label": "Progression · Entity modifiers",
+    "group": "Progression",
+    "file": "{gameRoot}/content/entityModifiers.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Entity modifiers"}],
+    "fields": [
+      {"path": "derivedPoolStats", "label": "Derived pool stats", "type": "list", "itemType": "text"},
+      {"path": "targets", "label": "Targets", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "defaults", "label": "Defaults", "type": "structured", "layout": "wide", "advanced": true},
+      {
+        "path": "reactionGrants",
+        "label": "Reaction grants",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneEquipmentTypes",
+    "label": "Progression · Equipment types",
+    "group": "Progression",
+    "file": "{gameRoot}/content/equipmentTypes.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Equipment types"}],
+    "fields": [
+      {"path": "resistPercent", "label": "Resist percent", "type": "number"},
+      {"path": "themedPercent", "label": "Themed percent", "type": "number"},
+      {
+        "path": "defaultOutfitGroups",
+        "label": "Default outfit groups",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Item poise damage", "path": "itemPoiseDamage"},
+      {"path": "itemPoiseDamage.maul", "label": "Maul", "type": "number"},
+      {"path": "itemPoiseDamage.zweihander", "label": "Zweihander", "type": "number"},
+      {
+        "path": "weaponTypes",
+        "label": "Weapon types",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "armourGroups",
+        "label": "Armour groups",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "themes", "label": "Themes", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneEvents",
+    "label": "Progression · Events",
+    "group": "Progression",
+    "file": "{gameRoot}/content/events.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "art", "label": "Art", "type": "text"},
+      {"path": "text", "label": "Text", "type": "text"},
+      {"path": "choices", "label": "Choices", "type": "structured", "layout": "wide", "advanced": true}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneProgressionCardFamilies",
+    "label": "Progression · Card families",
+    "group": "Progression",
+    "file": "{gameRoot}/content/progressionCardFamilies.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "level", "label": "Level", "type": "number"},
+      {"path": "abilityRank", "label": "Ability rank", "type": "number"},
+      {"path": "grades", "label": "Grades", "type": "structured", "layout": "wide", "advanced": true}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneProgressionFeatRows",
+    "label": "Progression · Feat levels",
+    "group": "Progression",
+    "file": "{gameRoot}/content/progressionFeatRows.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "minLevel", "label": "Min level", "type": "number"}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneProgressionGradeRules",
+    "label": "Progression · Grade rules",
+    "group": "Progression",
+    "file": "{gameRoot}/content/progressionGradeRules.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Grade rules"}],
+    "fields": [
+      {"path": "gradeBudget", "label": "Grade budget", "type": "list", "itemType": "number"},
+      {"path": "areaFamilies", "label": "Area families", "type": "list", "itemType": "text"},
+      {"path": "lessonGradeBlock", "label": "Lesson grade block", "type": "number"},
+      {"path": "lessonGradeBlockBudget", "label": "Lesson grade block budget", "type": "number"},
+      {"path": "lessonGradeBlockRank", "label": "Lesson grade block rank", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneProgressionRelics",
+    "label": "Progression · Relics",
+    "group": "Progression",
+    "file": "{gameRoot}/content/progressionRelics.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "icon", "label": "Icon", "type": "text"},
+      {"path": "textTemplate", "label": "Text template", "type": "text"},
+      {"path": "flavor", "label": "Flavor", "type": "text"},
+      {"path": "passives", "label": "Passives", "type": "structured", "layout": "wide", "advanced": true}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneShops",
+    "label": "Progression · Shops",
+    "group": "Progression",
+    "file": "{gameRoot}/content/shops.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Shops"}],
+    "fields": [
+      {
+        "path": "kindWeights",
+        "label": "Kind weights",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"type": "heading", "label": "Market", "path": "market"},
+      {
+        "path": "market.guaranteedMinimum",
+        "label": "Guaranteed minimum",
+        "type": "number",
+        "hint": "The fewest offerings a market visit lays out. When fewer came up by their chances, the heaviest missing ones are added. At least 2."
+      },
+      {"type": "heading", "label": "Blacksmith", "path": "blacksmith"},
+      {
+        "path": "blacksmith.guaranteedMinimum",
+        "label": "Guaranteed minimum",
+        "type": "number",
+        "hint": "The fewest offerings a blacksmith visit lays out. At least 2."
+      },
+      {"type": "heading", "label": "Master", "path": "master"},
+      {
+        "path": "master.guaranteedMinimum",
+        "label": "Guaranteed minimum",
+        "type": "number",
+        "hint": "The fewest offerings a master visit lays out. At least 2."
+      },
+      {
+        "path": "master.respecRefundPct",
+        "label": "Respec refund %",
+        "type": "number",
+        "hint": "The whole percentage of the XP spent above level 1 that a respec pays into the training pool. It is read between 50 and 75."
+      }
+    ]
+  },
+  {
+    "id": "tuneSigils",
+    "label": "Progression · Sigils",
+    "group": "Progression",
+    "file": "{gameRoot}/content/sigils.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [{"path": "name", "label": "Name", "type": "text"}, {"path": "blurb", "label": "Blurb", "type": "text"}],
+    "keyField": "id",
+    "labelField": "name"
+  },
+  {
+    "id": "tuneSkillFeats",
+    "label": "Progression · Skill feats",
+    "group": "Progression",
+    "file": "{gameRoot}/content/skillFeats.json",
+    "fixedEntries": true,
+    "entries": [{"each": ""}],
+    "fields": [
+      {"path": "name", "label": "Name", "type": "text"},
+      {"path": "description", "label": "Description", "type": "text"},
+      {"path": "minLevel", "label": "Min level", "type": "number"},
+      {"path": "passive", "label": "Passive", "type": "structured", "layout": "wide", "advanced": true}
+    ],
+    "keyField": "id",
+    "labelField": "name"
+  }
+]

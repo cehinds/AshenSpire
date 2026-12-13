@@ -1,0 +1,41 @@
+/* Keep Studio controls outside the preview's authored palette. */
+.world-editor :is(.author-split, .author-group, .world-preview, .world-override) { min-width: 0; }
+.world-editor .world-override {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.world-editor .world-override:has(input[type=text]) { grid-column: 1 / -1; }
+.world-editor .world-scene-active > span { color: var(--accent); font-weight: 600; }
+.world-editor .world-scene-active select { border-color: var(--accent); }
+.world-editor .world-scene-source {
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.world-editor .world-contrast { display: grid; gap: 4px; font-size: 12px; }
+.world-editor .world-contrast > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.world-editor .world-contrast strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.world-editor .world-preview { aspect-ratio: 16 / 9; }
+.world-editor .world-lockup { min-width: 0; padding: 4%; gap: 6px; }
+.world-preview[data-world-light='dusk'] .world-art { filter: brightness(.62); }
+.world-preview[data-world-light='clear'] .world-art { filter: brightness(1.1); }
+.world-preview[data-world-font='serif'] .world-lockup strong { font-family: Georgia, 'Times New Roman', serif; }
+.world-preview[data-world-font='sans'] .world-lockup strong { font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
+.world-editor .author-body .ctl { scroll-margin-block: 18px 85px; }
+@media (max-width: 600px) {
+  .world-editor .world-fields { grid-template-columns: minmax(0, 1fr); }
+  .world-editor .world-lockup { width: 80%; }
+}
+@media (max-height: 660px) {
+  .world-editor .author-side { position: static; }
+  .world-editor .world-preview { aspect-ratio: 2; }
+}
+.world-preview[data-world-menu='right'] .world-lockup { margin-inline: auto 5%; }
+.world-game[data-view='phone'] { width: min(390px, 100%); justify-self: center; }

@@ -1,0 +1,48 @@
+{
+    "coreOnly": {
+        "mode": "configured",
+        "module": "effects",
+        "field": "fixCoreVersion",
+        "value": 1
+    },
+    "rules": [
+        {
+            "keys": [
+                "playInDeckOrder"
+            ],
+            "module": "cards"
+        },
+        {
+            "keys": [
+                "mapMode"
+            ],
+            "module": "routes",
+            "unlessMode": "configured"
+        },
+        {
+            "keys": [
+                "manaRing"
+            ],
+            "module": "resources",
+            "whenMode": "configured",
+            "includes": "mp"
+        },
+        {
+            "keys": [
+                "armamentsPresentation",
+                "armamentsPhonePlacement"
+            ],
+            "module": "equipment"
+        },
+        {
+            "keys": [
+                "mapZoom",
+                "shrinePathGlow",
+                "mapFreePan",
+                "mapHeaderDensity",
+                "mapHeaderRelics"
+            ],
+            "module": "routes"
+        }
+    ]
+}

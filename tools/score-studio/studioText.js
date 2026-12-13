@@ -116,6 +116,16 @@ function studioTextTemplate(key)
         : null;
 }
 
+/**
+ * Resolve an authored control label using the game's active text table.
+ * @param {string} id Key in the game text table.
+ * @returns {string} The short label, or an empty string when missing.
+ */
+export function GameControlLabel(id)
+{
+    return UiFormTemplate(id);
+}
+
 // The uiStrings row named by the prefix and key; a key with no row keeps its studioText word,
 // so switching the source never leaves a label showing its raw key.
 function uiStringsTemplate(key, settings)

@@ -6,6 +6,7 @@
 // changes the answer (D1), and pin how ui/fx.js and styles/combat.css use
 // them. The browser half — that a paused figure really holds — is not here.
 
+import { PaletteFallback } from './helpers/paletteFallback.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -304,7 +305,7 @@ test('a damage float sizes by its share of the target max HP; no max HP keeps th
   assert.equal(fullBlock.fullHit.text, '8');
   assert.doesNotMatch(fullBlock.fullHit.cls, /\bdmg\b/);
   assert.equal(guardHitFloatParts({ amount: 30, blocked: 18 }, 60).damage.cls, 'dmg pct20', 'the tier keys off the HP lost, 12 of 60 (owner, 2026-11-14)');
-  const css = src('styles/combat.css');
+  const css = PaletteFallback(src('styles/combat.css'));
   // One text size for every floater (owner, 2026-11-05): the big-hit tiers differ by weight and colour only.
   assert.match(css, /\.float-num\.heavy, \.float-num\.pct20 \{ font-weight: 900; \}/);
   assert.match(css, /\.float-num\.crit, \.float-num\.pct35 \{ font-weight: 900; color: #ff4a4a; \}/);

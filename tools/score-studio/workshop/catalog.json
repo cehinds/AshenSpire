@@ -1,0 +1,93 @@
+{
+    "version": 1,
+    "packages": [
+        {
+            "source": "./packages/garden/index.js",
+            "style": "./packages/garden/style.css",
+            "group": "Board games"
+        },
+        {
+            "source": "./packages/story/index.js",
+            "style": "./packages/story/style.css",
+            "group": "Interactive fiction"
+        },
+        {
+            "source": "./packages/resources/index.js",
+            "style": "./packages/resources/style.css",
+            "group": "Simulation"
+        },
+        {
+            "source": "./packages/session/index.js",
+            "group": "Shared tools"
+        },
+        {
+            "source": "./packages/ashen/index.js",
+            "group": "Studio integration",
+            "native": true
+        }
+    ],
+    "templates": [
+        {
+            "id": "lantern",
+            "name": "Lantern Garden",
+            "description": "Light a garden with a grid of connected lanterns.",
+            "kind": "Puzzle",
+            "modules": [
+                "garden"
+            ],
+            "focus": "garden"
+        },
+        {
+            "id": "harbor",
+            "name": "The Glass Harbor",
+            "description": "Explore a branching story with a journal of choices.",
+            "kind": "Story",
+            "modules": [
+                "story",
+                "journal"
+            ],
+            "focus": "story"
+        },
+        {
+            "id": "collection",
+            "name": "Twilight Collection",
+            "description": "Combine two playable scenes with a shared activity log.",
+            "kind": "Mixed",
+            "modules": [
+                "garden",
+                "story",
+                "activity"
+            ],
+            "focus": "activity"
+        },
+        {
+            "id": "resources",
+            "name": "Focus training",
+            "description": "Build a resource, test its costs and trace the score of each move.",
+            "kind": "Simulation",
+            "modules": [
+                "resources"
+            ],
+            "focus": "resources"
+        },
+        {
+            "id": "blank",
+            "name": "Untitled project",
+            "kind": "Blank",
+            "description": "Choose modules to build a game from an empty workspace.",
+            "modules": []
+        }
+    ],
+    "native": {
+        "id": "studio.tools",
+        "name": "Studio toolset",
+        "kind": "Studio",
+        "description": "Choose the tools shown in the current game’s Tools menu and tool finder.",
+        "modules": [
+            "projectSystems",
+            "cardTuning",
+            "ruleLab",
+            "worldStyles"
+        ]
+    }
+}

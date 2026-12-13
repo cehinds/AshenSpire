@@ -1,0 +1,84 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "map-hollow-weald",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 9,
+    "meter": 4,
+    "seed": 11,
+    "reverb": {
+        "room": 0.9,
+        "damp": 0.45
+    },
+    "gain": 0.9,
+    "bed": "map",
+    "variant": 3,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "beat": 4,
+            "root": 8,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.75,
+            "vel": 0.55,
+            "ember": false,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "bell",
+            "beat": 16,
+            "beats": 1,
+            "root": 23.78,
+            "note": {
+                "vel": 0.15,
+                "rev": 0.8,
+                "pan": 0.45,
+                "ring": 8
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 17,
+            "beats": 1,
+            "root": 23.78,
+            "note": {
+                "vel": 0.15,
+                "rev": 0.8,
+                "pan": 0.45,
+                "ring": 8
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 18,
+            "beats": 1,
+            "root": 23.78,
+            "note": {
+                "vel": 0.15,
+                "rev": 0.8,
+                "pan": 0.45,
+                "ring": 8
+            }
+        },
+        {
+            "instrument": "cello",
+            "beat": 23,
+            "motif": "forsaken",
+            "root": 12,
+            "stretch": 0.75,
+            "legato": 1,
+            "unfinished": false,
+            "note": {
+                "vel": 0.56,
+                "rev": 0.5,
+                "pan": -0.15
+            }
+        }
+    ]
+}

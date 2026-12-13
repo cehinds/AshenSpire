@@ -394,14 +394,16 @@
       "layerOverrides.limits.contrastMax": "Maximum contrast filter percent.",
       "layerOverrides.limits.glowRadiusMin": "Minimum drop-shadow glow blur radius, in pixels.",
       "layerOverrides.limits.glowRadiusMax": "Maximum drop-shadow glow blur radius, in pixels.",
-      "tintFilters.luminanceWeights.{index}": "sRGB luminance weight for one RGB channel (red, green, blue) in card art tint color matrices.",
       "tintFilters.matrixDecimals": "Decimal places formatted for SVG color-matrix filter entries.",
       "tintFilters.hexRadix": "Numeric base used when parsing hex RGB channels for tint filters.",
       "tintFilters.rgbMax": "Maximum 8-bit RGB channel value for tint normalization.",
       "tintFilters.shortHexLen": "Character count of shorthand RGB hex color codes.",
       "tintFilters.fullHexLen": "Character count of standard 6-digit RGB hex color codes.",
       "tintFilters.channelShift": "Hex character offset between consecutive RGB channels.",
-      "tintFilters.blueOffset": "Hex character offset where the blue channel starts."
+      "tintFilters.blueOffset": "Hex character offset where the blue channel starts.",
+      "tintFilters.luminanceWeights.0": "Red channel contribution to brightness when tinting card art.",
+      "tintFilters.luminanceWeights.1": "Green channel contribution to brightness when tinting card art.",
+      "tintFilters.luminanceWeights.2": "Blue channel contribution to brightness when tinting card art."
     }
   },
   "balanceCardIconRail": {
@@ -685,7 +687,14 @@
           "minSizePt": "The smallest the rules text may shrink to, in the project size unit. Blank uses minScale of the set size.",
           "maxSizePt": "The largest the rules text may grow to when fit behaviour is grow. Blank uses maxScale of the set size.",
           "autoScale": "Whether the rules text resizes when its box is scaled. Off makes the fit behaviour fixed: one size, never changed, overflow clips. On uses fitBehaviour.",
-          "autoScaleWords": "The words a rule fit uses for auto scale: on or off; blank inherits the text box."
+          "autoScaleWords": "The words a rule fit uses for auto scale: on or off; blank inherits the text box.",
+          "padding.all": "Padding inside each edge of the rules text box unless that side has its own value.",
+          "anchoring.fractions.{position}": "Where the {position} anchor sits as a fraction of the length of its axis.",
+          "boxGrow.withBadge": "How far the rules box grows upward as a share of its height when a rank badge is shown.",
+          "boxGrow.withoutBadge": "How far the rules box grows upward as a share of its height on cards without a rank badge.",
+          "layerFit.card.w": "Card width in design units for positioning layers on the card face.",
+          "layerFit.card.h": "Card height in design units for positioning layers on the card face.",
+          "partGap": "Minimum gap between parts of the rules text when the lines move to avoid overlap."
         },
         "boundedBy": "textBox",
         "boundSources": {
@@ -1003,7 +1012,18 @@
         "legacy": "Older Card wording keys that still apply, below any rule: the section, the rule field, the wording group and key, and the words they map to.",
         "targets": "Which keys of a rule name its sections and card types.",
         "fit": "Per-rule fit settings: a rule's fit holds any text box fit field (mode, clamp, boundedBy, lineHeight, horizontalAlign, verticalAlign, anchor, anchorAt, padding, margin, autoScale) and applies to the section named here for the card types the rule names. The most specific rule wins a field and a blank field inherits the text box. grouped lists the fields whose all value resets every side.",
-        "parts": "How the text sections become selectable parts on a card in Score Studio: the Game rules section a click opens and the kind of part."
+        "parts": "How the text sections become selectable parts on a card in Score Studio: the Game rules section a click opens and the kind of part.",
+        "sections.{i}.active": "Enable text styling for the {ruleLabel} section of the card face.",
+        "sections.{i}.scalesSize": "Whether the {ruleLabel} section scales with the rules text size.",
+        "fields.sitsIn.placement": "Treat the position field as a placement rule inside the text box.",
+        "fields.sizePt.size": "Treat the font size field as a measurement in the project text unit.",
+        "sizeUnits.units.{unit}.pxPer": "Design pixels per {unit} when converting a card text size.",
+        "sizeUnits.designWidthPx": "Card width in pixels at which text sizes are measured.",
+        "sizeUnits.roundTo": "Increment used when rounding a converted card text size.",
+        "sizeUnits.standard.{i}": "Size offered at position {ordinal} in the card text size menu.",
+        "sizeUnits.migrateLayerPx": "Reference text size in pixels for converting older card size multipliers.",
+        "sizeUnits.snapStep": "Size increment to snap to when dragging a text scale handle.",
+        "sizeUnits.cardWidthCqw": "Container width units spanning one card for fixed text size calculations."
       },
       "global": {
         "fontFamily": "",
@@ -1537,7 +1557,14 @@
       "selectedZ": "Stacking level of the selected card, so it draws over its neighbours.",
       "css": "The variables on the hand strip that carry these settings to the style sheet.",
       "pin": "How Studio's Pin a hand card keeps a card in the hover or selected look: the attribute it sets on the card.",
-      "tune": "Tune in place: the handles' limits, steps, class names and look, and the section Studio writes the edits to."
+      "tune": "Tune in place: the handles' limits, steps, class names and look, and the section Studio writes the edits to.",
+      "pin.firstCard": "Index of the card to pin first in the hand preview.",
+      "tune.wheelStep": "Change in card scale per wheel step while tuning the hand preview.",
+      "tune.minScale": "Smallest card scale the hand preview allows while tuning.",
+      "tune.maxScale": "Largest card scale the hand preview allows while tuning.",
+      "tune.minLift": "Lowest lift in card heights allowed in the hand preview.",
+      "tune.maxLift": "Highest lift in card heights allowed in the hand preview.",
+      "tune.decimals": "Decimal places kept when tuning card scale and lift in the hand preview."
     }
   },
   "balanceCardViews": {
@@ -1883,7 +1910,11 @@
       "defaults": "What every view takes for a part it inherits: show or hide, and the narrowest face that still shows it (minWidthPx, 0 or blank for any). isDefault only tells Studio this row has no typical width.",
       "views": "Every place a card face is drawn. mount is the value of the view attribute on the holder; level limits the view to cards at that level. parts says show, hide or inherit per part. minWidthPx hides a part on a face narrower than that many pixels. typicalWidthPx is the width the card is usually drawn at, for reading only.",
       "syntax": "The pieces the style rules are written from: how a selector list is split and joined, an attribute test, the not() wrapper, and the shape of a rule and of a narrow-face rule. Change them with the engine, never alone.",
-      "layerStyle": "How a part's own look is written as style rules: the values that mean no change (opaque, normalBlend), the CSS property each key writes, the declaration and separator, the selector that reaches the plane a part sits in, and the blend modes the Layers panel offers."
+      "layerStyle": "How a part's own look is written as style rules: the values that mean no change (opaque, normalBlend), the CSS property each key writes, the declaration and separator, the selector that reaches the plane a part sits in, and the blend modes the Layers panel offers.",
+      "parts.{i}.opacity": "How opaque the {ruleLabel} layer is across card views, from transparent to solid.",
+      "defaults.isDefault": "Mark this set of card layer visibility rules as the default for views.",
+      "views.{i}.typicalWidthPx.{device}": "Reference width in pixels for the {viewLabel} card view on {device}.",
+      "layerStyle.opaque": "Opacity value that leaves the original card layer style unchanged."
     },
     "layerStyle": {
       "opaque": 1,

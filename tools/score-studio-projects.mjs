@@ -17,6 +17,7 @@ import {
 } from './lib/writeGuard.mjs';
 import {
     DefaultProjectId,
+    DefaultProjectRecord,
     IsProjectId,
     ParseProjectRecord,
     ProjectDirectory,
@@ -94,7 +95,7 @@ export function ListStudioProjects(rootDir)
     return summaries;
 }
 
-/** One stored project's record; throws a 404 error when there is none. */
+/** The default project exists before its first save, just as it does in ProjectStore. */
 export function ReadStudioProject(rootDir, id)
 {
     if (!IsProjectId(id))
@@ -103,9 +104,12 @@ export function ReadStudioProject(rootDir, id)
     }
     const pathOf = GuardedRepoPath(rootDir, ProjectsLabel);
     const path = pathOf(relativeFile(id));
-    const record = existsSync(path)
-        ? readRecordOrNull(path)
-        : null;
+    const stored = existsSync(path);
+    if (!stored && id === DefaultProjectId)
+    {
+        return DefaultProjectRecord();
+    }
+    const record = stored ? readRecordOrNull(path) : null;
     if (!record)
     {
         throw refuse(

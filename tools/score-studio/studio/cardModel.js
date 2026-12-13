@@ -15,7 +15,6 @@ import {
     ApplyScoringOverride,
 } from '../../../src/model/combatPower.js';
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
-import { balance } from '../../../src/content/balance.js';
 import { state } from './studioState.js';
 import { CardTypeRows } from './liveCardTypes.js';
 import {
@@ -72,14 +71,12 @@ export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // Martial is the physical camp, Magic the spell camp.
 // Every Card Type is a row of balance.cardTypes (games/ashenspire/content/settings/cards.json#balanceCardTypes).
 export { CardTypeRows };
-// The scoring categories the types are read as, in first-seen order.
-export const CARD_KINDS = Object.freeze([...new Set(balance.cardTypes.types.map(row => row.scoringKind))]);
+export { CARD_KINDS, SCHOOL_CATEGORIES } from './scoreCategories.js';
 const AUTO_BASE_TYPE = modelConfig.types.auto;
 const ATTACK_TYPE = modelConfig.types.attack;
 const SKILL_TYPE = modelConfig.types.skill;
 const SPELL_KIND = modelConfig.types.spell;
 const PLAIN_BASE_TYPES = Object.freeze(modelConfig.types.plain);
-export const SCHOOL_CATEGORIES = Object.freeze(modelConfig.schoolCategories);
 // Maneuvers outside the Card Type list; an Attack pick keeps them.
 const KEPT_ATTACK_MANEUVERS = Object.freeze(modelConfig.keptAttackManeuvers);
 // Each target and the tags that mark it, tested in this order; the single enemy is the default.

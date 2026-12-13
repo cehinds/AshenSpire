@@ -1,0 +1,1128 @@
+[
+  {
+    "id": "tuneMapActShape",
+    "label": "Balance · Act shape",
+    "group": "Balance",
+    "file": "{gameRoot}/content/mapActShape.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Act shape"}],
+    "fields": [
+      {"path": "floors", "label": "Floors", "type": "number"},
+      {"path": "columns", "label": "Columns", "type": "number"},
+      {"path": "pathCount", "label": "Path count", "type": "number"},
+      {"path": "entries", "label": "Entries", "type": "number"},
+      {
+        "path": "typeWeights",
+        "label": "Type weights",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "unknownWeights",
+        "label": "Unknown weights",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Floor rules", "path": "floorRules"},
+      {"path": "floorRules.restBeforeElite", "label": "Rest before elite", "type": "boolean"},
+      {"path": "floorRules.minElites", "label": "Min elites", "type": "number"},
+      {"path": "floorRules.minMerchants", "label": "Min merchants", "type": "number"},
+      {
+        "path": "floorRules.fixed",
+        "label": "Floor rules / Fixed",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "floorRules.noShrineBefore",
+        "label": "Floor rules / No shrine before",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "floorRules.noEliteBefore",
+        "label": "Floor rules / No elite before",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "floorRules.noShrineOn",
+        "label": "Floor rules / No shrine on",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceArcaneExposure",
+    "label": "Balance · Arcane exposure",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/effects.json#balanceArcaneExposure",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Arcane exposure"}],
+    "fields": [
+      {"path": "label", "label": "Label", "type": "text"},
+      {"type": "heading", "label": "School buildup multipliers", "path": "schoolBuildupMultipliers"},
+      {"path": "schoolBuildupMultipliers.magic", "label": "Magic", "type": "number"},
+      {"path": "schoolBuildupMultipliers.arcane", "label": "Arcane", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceBlockBreakFace",
+    "label": "Balance · Block break text",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceBlockBreakFace",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Block break text"}],
+    "fields": [
+      {"path": "fields", "label": "Fields", "type": "list", "itemType": "text"},
+      {"path": "token", "label": "Token", "type": "text"},
+      {"path": "sentenceEnd", "label": "Sentence end", "type": "text"},
+      {"path": "sentencePattern", "label": "Sentence pattern", "type": "text"},
+      {"path": "sentenceFlags", "label": "Sentence flags", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneBalanceBossTiers",
+    "label": "Balance · Boss multipliers",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/enemies.json#balanceBossTiers",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Boss multipliers"}],
+    "fields": [
+      {"type": "heading", "label": "1", "path": "1"},
+      {"path": "1.hp", "label": "HP", "type": "number"},
+      {"path": "1.damage", "label": "Damage", "type": "number"},
+      {"type": "heading", "label": "2", "path": "2"},
+      {"path": "2.hp", "label": "HP", "type": "number"},
+      {"path": "2.damage", "label": "Damage", "type": "number"},
+      {"type": "heading", "label": "3", "path": "3"},
+      {"path": "3.hp", "label": "HP", "type": "number"},
+      {"path": "3.damage", "label": "Damage", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceCosts",
+    "label": "Balance · Card costs",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceCosts",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Card costs"}],
+    "fields": [
+      {"path": "action", "label": "Action", "type": "number"},
+      {"path": "stamina", "label": "Stamina", "type": "number"},
+      {"path": "mana", "label": "Mana", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneCardManaPolicy",
+    "label": "Balance · Card mana",
+    "group": "Balance",
+    "file": "{gameRoot}/content/cardManaPolicy.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Card mana"}],
+    "fields": [
+      {"path": "minimumMana", "label": "Minimum mana", "type": "number"},
+      {"path": "spellCamp", "label": "Spell camp", "type": "text"},
+      {"path": "spellAbilityKind", "label": "Spell ability kind", "type": "text"},
+      {"path": "weaponArtTags", "label": "Weapon art tags", "type": "list", "itemType": "text"},
+      {"path": "excludedSpellTypes", "label": "Excluded spell types", "type": "list", "itemType": "text"},
+      {"path": "equipmentBasicRoles", "label": "Equipment basic roles", "type": "list", "itemType": "text"},
+      {"path": "manaFreeCards", "label": "Mana free cards", "type": "list", "itemType": "text"},
+      {"path": "respectDisabledMana", "label": "Respect disabled mana", "type": "boolean"}
+    ]
+  },
+  {
+    "id": "tuneBalanceCardUpgrades",
+    "label": "Balance · Card upgrades",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceCardUpgrades",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Card upgrades"}],
+    "fields": [
+      {
+        "path": "slots",
+        "label": "Slots",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "offers",
+        "label": "Offers",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "rest",
+        "label": "Rest",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"type": "heading", "label": "Basic rule", "path": "basicRule"},
+      {"path": "basicRule.cantripTag", "label": "Cantrip tag", "type": "text"},
+      {"path": "basicRule.spellTags", "label": "Spell tags", "type": "list", "itemType": "text"},
+      {"path": "basicRule.rarity", "label": "Rarity", "type": "text"},
+      {"type": "heading", "label": "Authored families", "path": "authoredFamilies"},
+      {"path": "authoredFamilies.fallback", "label": "Fallback", "type": "text"},
+      {"type": "heading", "label": "Score reference", "path": "scoreReference"},
+      {"path": "scoreReference.classes", "label": "Classes", "type": "list", "itemType": "text"},
+      {"path": "scoreReference.magicClass", "label": "Magic class", "type": "text"},
+      {"path": "scoreReference.martialClass", "label": "Martial class", "type": "text"},
+      {"path": "scoreReference.magicTag", "label": "Magic tag", "type": "text"},
+      {"path": "scoreReference.physicalSchool", "label": "Physical school", "type": "text"},
+      {
+        "path": "scoreReference.seed",
+        "label": "Seed",
+        "type": "number",
+        "hint": "Seed of the neutral reference run that card scores are measured against."
+      },
+      {
+        "path": "authoredFamilies.opsByFamily",
+        "label": "Authored families / Ops by family",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceClassMastery",
+    "label": "Balance · Class mastery",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/progression.json#balanceClassMastery",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Class mastery"}],
+    "fields": [
+      {"path": "xp", "label": "XP", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "pay", "label": "Pay", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "cycle", "label": "Cycle", "type": "list", "itemType": "text"},
+      {"path": "corePoolShare", "label": "Core pool share", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceRewards",
+    "label": "Balance · Combat rewards",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/rewards.json#balanceRewards",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat rewards"}],
+    "fields": [
+      {
+        "path": "sourceBonuses",
+        "label": "Source bonuses",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "cardChoices", "label": "Card choices", "type": "number"},
+      {"path": "bossRelicChoices", "label": "Boss relic choices", "type": "number"},
+      {"path": "flaskDropBasePct", "label": "Flask drop base %", "type": "number"},
+      {"path": "flaskDropStepPct", "label": "Flask drop step %", "type": "number"},
+      {"type": "heading", "label": "Cinders", "path": "cinders"},
+      {"path": "cinders.normal", "label": "Normal", "type": "list", "itemType": "number"},
+      {"path": "cinders.elite", "label": "Elite", "type": "list", "itemType": "number"},
+      {"path": "cinders.boss", "label": "Boss", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Rarity weights", "path": "rarityWeights"},
+      {
+        "path": "rarityWeights.normal",
+        "label": "Normal",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "rarityWeights.elite",
+        "label": "Elite",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "rarityWeights.boss", "label": "Boss", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"type": "heading", "label": "Element affinity", "path": "elementAffinity"},
+      {
+        "path": "elementAffinity.offerWeightMult",
+        "label": "Offer weight mult",
+        "type": "number",
+        "hint": "How many times likelier an affinity-element card is to be picked, within its rarity, in this class's card rewards."
+      },
+      {"type": "heading", "label": "Card rewards", "path": "cardRewards"},
+      {
+        "path": "cardRewards.afterCombat",
+        "label": "After combat",
+        "type": "map",
+        "valueType": "boolean",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "cardRewards.chancePct",
+        "label": "Chance %",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "cardRewards.onLevelUp",
+        "label": "On level up",
+        "type": "boolean",
+        "hint": "When a fight raises the character level, show a Level Up! button beside the XP bar to choose a bonus card at that fight's rarity odds."
+      },
+      {
+        "path": "cardRewards.onLevelUpMaxPerFight",
+        "label": "On level up max per fight",
+        "type": "number",
+        "hint": "How many level card rows one fight can add, however many levels it gained."
+      },
+      {
+        "path": "elementAffinity.classes",
+        "label": "Element affinity / Classes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "elementAffinity.startingChoice",
+        "label": "Element affinity / Starting choice",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceCounterReturn",
+    "label": "Balance · Counter returns",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/stances.json#balanceCounterReturn",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Counter returns"}],
+    "fields": [
+      {
+        "path": "evasionDefaults",
+        "label": "Evasion defaults",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceDeck",
+    "label": "Balance · Deck size and editing",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceDeck",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Deck size and editing"}],
+    "fields": [
+      {"path": "minimum", "label": "Minimum", "type": "number"},
+      {"path": "minimumStepLevels", "label": "Minimum step levels", "type": "number"},
+      {"path": "minimumPerStep", "label": "Minimum per step", "type": "number"},
+      {"path": "editing", "label": "Editing", "type": "boolean"}
+    ]
+  },
+  {
+    "id": "tuneBalanceHandRules",
+    "label": "Balance · Discard and draw",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceHandRules",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Discard and draw"}],
+    "fields": [
+      {"path": "retain", "label": "Retain", "type": "boolean"},
+      {"path": "shuffleHand", "label": "Shuffle hand", "type": "boolean"},
+      {"path": "promptDiscard", "label": "Prompt discard", "type": "boolean"},
+      {"path": "discardLimit", "label": "Discard limit", "type": "number"},
+      {"path": "replaceDiscards", "label": "Replace discards", "type": "boolean"},
+      {"path": "overflow", "label": "Overflow", "type": "text"},
+      {"path": "reshuffle", "label": "Reshuffle", "type": "boolean"},
+      {"path": "drawMode", "label": "Draw mode", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneBalanceEquipment",
+    "label": "Balance · Equipment",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/equipment.json#balanceEquipment",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Equipment"}],
+    "fields": [
+      {
+        "path": "roleCopies",
+        "label": "Role copies",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "unarmedProfiles",
+        "label": "Unarmed profiles",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "enabled", "label": "Enabled", "type": "boolean"},
+      {"path": "persistence", "label": "Persistence", "type": "text"},
+      {"path": "swapCostKind", "label": "Swap cost kind", "type": "text"},
+      {"path": "swapCost", "label": "Swap cost", "type": "number"},
+      {"path": "swapEndsTurn", "label": "Swap ends turn", "type": "boolean"},
+      {"path": "allowChangesInCombat", "label": "Allow changes in combat", "type": "boolean"},
+      {"path": "swapCostRule", "label": "Swap cost rule", "type": "text"},
+      {"path": "restampHand", "label": "Restamp hand", "type": "boolean"},
+      {"path": "storageSlots", "label": "Storage slots", "type": "number"},
+      {"path": "defaultView", "label": "Default view", "type": "text"},
+      {"path": "narrowDefaultView", "label": "Narrow default view", "type": "text"},
+      {"path": "subject", "label": "Subject", "type": "text"},
+      {"path": "spriteReacts", "label": "Sprite reacts", "type": "text"},
+      {
+        "path": "limits",
+        "label": "Limits",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"type": "heading", "label": "Starting kit discovery", "path": "startingKitDiscovery"},
+      {
+        "path": "startingKitDiscovery.undiscoveredPresentation",
+        "label": "Undiscovered presentation",
+        "type": "text"
+      },
+      {
+        "path": "startingKitDiscovery.receiptLimit",
+        "label": "Receipt limit",
+        "type": "number",
+        "hint": "How many armament-discovery receipts a profile keeps. Past it the oldest are dropped; the discoveries themselves are kept forever."
+      },
+      {"type": "heading", "label": "Starting deck", "path": "startingDeck"},
+      {
+        "path": "startingDeck.enabled",
+        "label": "Enabled",
+        "type": "boolean",
+        "hint": "Compose the starting deck from granted cards plus filler. Off falls back to the fixed role copies above, which must sum to the deck size by hand."
+      },
+      {"path": "startingDeck.sourceOrder", "label": "Source order", "type": "list", "itemType": "text"},
+      {
+        "path": "startingDeck.sources",
+        "label": "Sources",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "startingDeck.oddFillerGoesTo", "label": "Odd filler goes to", "type": "text"},
+      {
+        "path": "startingDeck.defaultStrikeBias",
+        "label": "Default strike bias",
+        "type": "number",
+        "hint": "The filler split for a class with no bias of its own: the share of base cards that are attacks, the rest guards."
+      },
+      {"type": "heading", "label": "Card mounts", "path": "cardMounts"},
+      {"path": "cardMounts.extractableTag", "label": "Extractable tag", "type": "text"},
+      {
+        "path": "startingDeck.global",
+        "label": "Starting deck / Global",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "startingDeck.classes",
+        "label": "Starting deck / Classes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "rarityBonuses",
+        "label": "Rarity bonuses",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "roleSources",
+        "label": "Role sources",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "cardMounts.kinds",
+        "label": "Card mounts / Kinds",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "cardMounts.extraMounts",
+        "label": "Card mounts / Extra mounts",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "swapCostRules",
+        "label": "Swap cost rules",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "swapCostByCategory",
+        "label": "Swap cost by category",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "views", "label": "Views", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "drops", "label": "Drops", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneBalanceXp",
+    "label": "Balance · Experience",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/progression.json#balanceXp",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Experience"}],
+    "fields": [
+      {"path": "combatWin", "label": "Combat win", "type": "number"},
+      {
+        "path": "kill",
+        "label": "Kill",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "killLevelMultiplier", "label": "Kill level multiplier", "type": "number"},
+      {"path": "combatPowerMultiplier", "label": "Combat power multiplier", "type": "number"},
+      {
+        "path": "tierMultiplier",
+        "label": "Tier multiplier",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "fightCurve",
+        "label": "Fight curve",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "quest", "label": "Quest", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceExposure",
+    "label": "Balance · Exposure",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/effects.json#balanceExposure",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Exposure"}],
+    "fields": [
+      {"path": "foldScale", "label": "Fold scale", "type": "number"},
+      {"path": "staggerBreakImpact", "label": "Stagger break impact", "type": "number"},
+      {"path": "siphonRefund", "label": "Siphon refund", "type": "number"},
+      {"path": "siphonRefundMastered", "label": "Siphon refund mastered", "type": "number"},
+      {"path": "siphonMasteryLevel", "label": "Siphon mastery level", "type": "number"},
+      {"path": "overchargeBuildupMult", "label": "Overcharge buildup mult", "type": "number"},
+      {"path": "staggerBreakPoise", "label": "Stagger break poise", "type": "number"},
+      {"path": "resonanceSpreadPct", "label": "Resonance spread %", "type": "number"},
+      {"path": "elementUpgradeBuildup", "label": "Element upgrade buildup", "type": "number"},
+      {"type": "heading", "label": "Default payoff", "path": "defaultPayoff"},
+      {"path": "defaultPayoff.status", "label": "Status", "type": "text"},
+      {
+        "path": "defaultPayoff.value",
+        "label": "Value",
+        "type": "number",
+        "hint": "Magical damage vulnerability after an enemy suffers a magical Stagger, in percent."
+      },
+      {
+        "path": "defaultPayoff.duration",
+        "label": "Duration",
+        "type": "number",
+        "hint": "Turns the default magical Stagger payoff lasts."
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceGauntlet",
+    "label": "Balance · Gauntlet",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/routes.json#balanceGauntlet",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Gauntlet"}],
+    "fields": [
+      {"path": "healPct", "label": "Heal %", "type": "number"},
+      {"path": "rewardChoices", "label": "Reward choices", "type": "number"},
+      {
+        "path": "rarityWeights",
+        "label": "Rarity weights",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      }
+    ]
+  },
+  {
+    "id": "tuneCombatIntent",
+    "label": "Balance · Hidden intent",
+    "group": "Balance",
+    "file": "{gameRoot}/content/combatIntent.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Hidden intent"}],
+    "fields": [
+      {"path": "baseHiddenChance", "label": "Base hidden chance", "type": "number"},
+      {"path": "wisdomReduction", "label": "Wisdom reduction", "type": "number"},
+      {"path": "intelligenceReduction", "label": "Intelligence reduction", "type": "number"},
+      {"path": "minimumHiddenChance", "label": "Minimum hidden chance", "type": "number"},
+      {"path": "maximumHiddenChance", "label": "Maximum hidden chance", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceLevelUp",
+    "label": "Balance · Level rewards",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/progression.json#balanceLevelUp",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Level rewards"}],
+    "fields": [
+      {"path": "pointsPerLevel", "label": "Points per level", "type": "number"},
+      {"path": "attributePointEveryLevels", "label": "Attribute point every levels", "type": "number"},
+      {"path": "rankUpPerLevel", "label": "Rank up per level", "type": "number"},
+      {"path": "maxLevels", "label": "Max levels", "type": "number"},
+      {"path": "offerStatPoints", "label": "Offer stat points", "type": "boolean"},
+      {"path": "offerBonusCard", "label": "Offer bonus card", "type": "boolean"},
+      {"type": "heading", "label": "Character level rewards", "path": "characterLevelRewards"},
+      {
+        "path": "characterLevelRewards.classPrimary",
+        "label": "Class primary",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "characterLevelRewards.classPrimaryAttribute",
+        "label": "Class primary attribute",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "characterLevelRewards.freeAttribute",
+        "label": "Free attribute",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "characterLevelRewards.cardRankUpsPerLevel",
+        "label": "Card rank ups per level",
+        "type": "number",
+        "hint": "Card rank-up credits earned with each character level in a new Core run."
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceMana",
+    "label": "Balance · Mana costs",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/cards.json#balanceMana",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Mana costs"}],
+    "fields": [
+      {"path": "focusManaDiscount", "label": "Focus mana discount", "type": "number"},
+      {"path": "focusItemType", "label": "Focus item type", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneMapShapeLimits",
+    "label": "Balance · Map limits",
+    "group": "Balance",
+    "file": "{gameRoot}/content/mapShapeLimits.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Map limits"}],
+    "fields": [
+      {"path": "minColumns", "label": "Min columns", "type": "number"},
+      {"path": "maxWeight", "label": "Max weight", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceStagger",
+    "label": "Balance · Player stagger",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/stagger.json#balanceStagger",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Player stagger"}],
+    "fields": [
+      {"type": "heading", "label": "Player", "path": "player"},
+      {
+        "path": "player.actionLoss",
+        "label": "Action loss",
+        "type": "number",
+        "hint": "Actions taken off the player's NEXT turn when their Poise meter fills. Only while combat ratings are off; with ratings on, Poise action loss sets this."
+      },
+      {
+        "path": "player.statuses",
+        "label": "Player / Statuses",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBalancePoise",
+    "label": "Balance · Poise",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/defenses.json#balancePoise",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Poise"}],
+    "fields": [
+      {"path": "growthMult", "label": "Growth mult", "type": "number"},
+      {"path": "playerImpactPerHit", "label": "Player impact per hit", "type": "number"},
+      {"path": "onFill", "label": "On fill", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneBalanceProgression",
+    "label": "Balance · Progression",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/progression.json#balanceProgression",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Progression"}],
+    "fields": [
+      {"path": "skillBonusXp", "label": "Skill bonus XP", "type": "number"},
+      {"type": "heading", "label": "Cadence", "path": "cadence"},
+      {"path": "cadence.cards", "label": "Cards", "type": "list", "itemType": "number"},
+      {"path": "cadence.feat", "label": "Feat", "type": "list", "itemType": "number"},
+      {"path": "cadence.armory", "label": "Armory", "type": "list", "itemType": "number"},
+      {"path": "cadence.relic", "label": "Relic", "type": "list", "itemType": "number"},
+      {"path": "cadence.attribute", "label": "Attribute", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Ability", "path": "ability"},
+      {"path": "ability.base", "label": "Base", "type": "number"},
+      {"path": "ability.growthPerLevel", "label": "Growth per level", "type": "number"},
+      {"path": "ability.maxLevel", "label": "Max level", "type": "number"},
+      {"path": "ability.ranksAt", "label": "Ranks at", "type": "list", "itemType": "number"},
+      {"path": "ability.xp", "label": "XP", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "ability.draftSize", "label": "Draft size", "type": "number"},
+      {"path": "ability.intelligenceChance", "label": "Intelligence chance", "type": "number"},
+      {"path": "ability.bonusRankDepth", "label": "Bonus rank depth", "type": "number"},
+      {"type": "heading", "label": "Class skills", "path": "classSkills"},
+      {"path": "classSkills.reaver", "label": "Reaver", "type": "list", "itemType": "text"},
+      {"path": "classSkills.starseer", "label": "Starseer", "type": "list", "itemType": "text"},
+      {"path": "classSkills.rogue", "label": "Rogue", "type": "list", "itemType": "text"},
+      {"path": "classSkills.herald", "label": "Herald", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Class attributes", "path": "classAttributes"},
+      {"path": "classAttributes.reaver", "label": "Reaver", "type": "list", "itemType": "text"},
+      {"path": "classAttributes.starseer", "label": "Starseer", "type": "list", "itemType": "text"},
+      {"path": "classAttributes.rogue", "label": "Rogue", "type": "list", "itemType": "text"},
+      {"path": "classAttributes.herald", "label": "Herald", "type": "list", "itemType": "text"},
+      {"path": "lessons", "label": "Lessons", "type": "structured", "layout": "wide", "advanced": true},
+      {"path": "respec", "label": "Respec", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneBalanceRest",
+    "label": "Balance · Rest and recovery",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/rest.json#balanceRest",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Rest and recovery"}],
+    "fields": [
+      {"path": "hpSmallPct", "label": "HP small %", "type": "number"},
+      {"path": "hpPartialPct", "label": "HP partial %", "type": "number"},
+      {"path": "multiUseShrines", "label": "Multi use shrines", "type": "boolean"},
+      {"type": "heading", "label": "Mana", "path": "mana"},
+      {"path": "mana.mode", "label": "Mode", "type": "text"},
+      {
+        "path": "mana.flat",
+        "label": "Flat",
+        "type": "number",
+        "hint": "Mana a flat-mode rest restores, as a fixed number of points."
+      },
+      {
+        "path": "mana.floorPct",
+        "label": "Floor %",
+        "type": "number",
+        "hint": "The percent of max Mana a floor-mode rest tops you up TO. Already at or above it, you go to full instead."
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceSeatTiers",
+    "label": "Balance · Seat multipliers",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/enemies.json#balanceSeatTiers",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Seat multipliers"}],
+    "fields": [
+      {"path": "1", "label": "1", "type": "number"},
+      {"path": "2", "label": "2", "type": "number"},
+      {"path": "3", "label": "3", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceShop",
+    "label": "Balance · Shop stock and prices",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/shops.json#balanceShop",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Shop stock and prices"}],
+    "fields": [
+      {"path": "cardStock", "label": "Card stock", "type": "number"},
+      {"path": "relicStock", "label": "Relic stock", "type": "number"},
+      {"path": "flaskStock", "label": "Flask stock", "type": "number"},
+      {"path": "armamentStock", "label": "Armament stock", "type": "number"},
+      {"path": "weaponArtStock", "label": "Weapon art stock", "type": "number"},
+      {"path": "weaponArtCost", "label": "Weapon art cost", "type": "list", "itemType": "number"},
+      {"path": "flaskCost", "label": "Flask cost", "type": "list", "itemType": "number"},
+      {"path": "removeBase", "label": "Remove base", "type": "number"},
+      {"path": "removeStep", "label": "Remove step", "type": "number"},
+      {"path": "sellFraction", "label": "Sell fraction", "type": "number"},
+      {"path": "cardSellMultiplier", "label": "Card sell multiplier", "type": "number"},
+      {"path": "sellBack", "label": "Sell back", "type": "boolean"},
+      {"type": "heading", "label": "Armament cost", "path": "armamentCost"},
+      {"path": "armamentCost.common", "label": "Common", "type": "list", "itemType": "number"},
+      {"path": "armamentCost.uncommon", "label": "Uncommon", "type": "list", "itemType": "number"},
+      {"path": "armamentCost.rare", "label": "Rare", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Card cost", "path": "cardCost"},
+      {"path": "cardCost.common", "label": "Common", "type": "list", "itemType": "number"},
+      {"path": "cardCost.uncommon", "label": "Uncommon", "type": "list", "itemType": "number"},
+      {"path": "cardCost.rare", "label": "Rare", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Relic cost", "path": "relicCost"},
+      {"path": "relicCost.common", "label": "Common", "type": "list", "itemType": "number"},
+      {"path": "relicCost.uncommon", "label": "Uncommon", "type": "list", "itemType": "number"},
+      {"path": "relicCost.rare", "label": "Rare", "type": "list", "itemType": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceSigils",
+    "label": "Balance · Sigil effects",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/equipment.json#balanceSigils",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Sigil effects"}],
+    "fields": [
+      {"path": "attuneMax", "label": "Attune max", "type": "number"},
+      {
+        "path": "dropChancePct",
+        "label": "Drop chance %",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Ember sigil", "path": "emberSigil"},
+      {"path": "emberSigil.block", "label": "Block", "type": "number"},
+      {"type": "heading", "label": "Thorn sigil", "path": "thornSigil"},
+      {"path": "thornSigil.bleed", "label": "Bleed", "type": "number"},
+      {"type": "heading", "label": "Tide sigil", "path": "tideSigil"},
+      {"path": "tideSigil.n", "label": "N", "type": "number"},
+      {"path": "tideSigil.draw", "label": "Draw", "type": "number"},
+      {"type": "heading", "label": "Hearth sigil", "path": "hearthSigil"},
+      {"path": "hearthSigil.block", "label": "Block", "type": "number"},
+      {"type": "heading", "label": "Vigil sigil", "path": "vigilSigil"},
+      {"path": "vigilSigil.pct", "label": "%", "type": "number"},
+      {"path": "vigilSigil.block", "label": "Block", "type": "number"},
+      {"type": "heading", "label": "Pyre sigil", "path": "pyreSigil"},
+      {"path": "pyreSigil.block", "label": "Block", "type": "number"},
+      {"type": "heading", "label": "Gravelight sigil", "path": "gravelightSigil"},
+      {"path": "gravelightSigil.pct", "label": "%", "type": "number"},
+      {"path": "gravelightSigil.heal", "label": "Heal", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneBalanceSkill",
+    "label": "Balance · Skill growth",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/progression.json#balanceSkill",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Skill growth"}],
+    "fields": [
+      {
+        "path": "rarityUnlock",
+        "label": "Rarity unlock",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "draftSize", "label": "Draft size", "type": "number"},
+      {"path": "draftsPerCombat", "label": "Drafts per combat", "type": "number"},
+      {"path": "rankMax", "label": "Rank max", "type": "number"},
+      {"path": "rankUpBonusScale", "label": "Rank up bonus scale", "type": "number"},
+      {"path": "flatEvery", "label": "Flat every", "type": "number"},
+      {"path": "attributeEvery", "label": "Attribute every", "type": "number"},
+      {"path": "featEvery", "label": "Feat every", "type": "number"},
+      {"path": "favoredXpMult", "label": "Favored XP mult", "type": "number"},
+      {"type": "heading", "label": "XP", "path": "xp"},
+      {
+        "path": "xp.base",
+        "label": "Base",
+        "type": "number",
+        "hint": "Weapon, armour, focus and dual-wield tracks: XP for the first step and the base used for later increases."
+      },
+      {
+        "path": "xp.linear",
+        "label": "Linear",
+        "type": "boolean",
+        "hint": "Use base + skill level × base × scaler. Off: use base × exponential growth^skill level."
+      },
+      {
+        "path": "xp.multScaler",
+        "label": "Mult scaler",
+        "type": "number",
+        "hint": "Linear XP increase per step as a multiple of the base. At base 100 and scaler 1.3: 100, 230, 360 XP."
+      },
+      {
+        "path": "xp.growth",
+        "label": "Growth",
+        "type": "number",
+        "hint": "Exponential growth per step, used only when the linear curve is off."
+      },
+      {
+        "path": "xp.roundTo",
+        "label": "Round to",
+        "type": "number",
+        "hint": "Those tracks: every step cost is rounded to a multiple of this."
+      },
+      {
+        "path": "xp.maxLevel",
+        "label": "Max level",
+        "type": "number",
+        "hint": "The highest level those tracks reach (SPEC §13.4o: 10, about 100,000 XP); XP past it stays banked."
+      },
+      {
+        "path": "xp.perHit",
+        "label": "Per hit",
+        "type": "number",
+        "hint": "Skill XP for a hit or block a track's card lands on a live target."
+      },
+      {
+        "path": "xp.perWinEquipped",
+        "label": "Per win equipped",
+        "type": "number",
+        "hint": "Skill XP each equipped track earns for a won fight."
+      },
+      {
+        "path": "xp.killMult",
+        "label": "Kill mult",
+        "type": "number",
+        "hint": "Multiplies that win award for the one track that landed the killing blow."
+      },
+      {
+        "path": "xp.impactPerXp",
+        "label": "Impact per XP",
+        "type": "number",
+        "hint": "Impact a heavy-armoured wearer must absorb per point of armour skill XP. Medium armour earns half as fast; light earns none this way."
+      },
+      {
+        "path": "xp.evadeXp",
+        "label": "Evade XP",
+        "type": "number",
+        "hint": "Armour skill XP for evading a hit in light armour. Medium armour earns half."
+      },
+      {
+        "path": "xp.buildupPerXp",
+        "label": "Buildup per XP",
+        "type": "number",
+        "hint": "Arcane Exposure buildup a caster must deal per point of focus skill XP."
+      },
+      {"type": "heading", "label": "Class", "path": "class"},
+      {"path": "class.tierAt", "label": "Tier at", "type": "list", "itemType": "number"},
+      {"path": "class.xp", "label": "Class / Xp", "type": "structured", "layout": "wide", "advanced": true},
+      {
+        "path": "linkedAttributes",
+        "label": "Linked attributes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneBalanceSmithing",
+    "label": "Balance · Smithing",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/rest.json#balanceSmithing",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Smithing"}],
+    "fields": [
+      {
+        "path": "rewardByPool",
+        "label": "Reward by pool",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "rewardChancePct",
+        "label": "Reward chance %",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {
+        "path": "refinedRewardByPool",
+        "label": "Refined reward by pool",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["$note"]
+      },
+      {"path": "services", "label": "Services", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneBalanceStanceReading",
+    "label": "Balance · Stance bonuses",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/stances.json#balanceStanceReading",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Stance bonuses"}],
+    "fields": [
+      {"path": "benefitsVersion", "label": "Benefits version", "type": "number"},
+      {"path": "noBonusMultiplier", "label": "No bonus multiplier", "type": "number"},
+      {"path": "playerKind", "label": "Player kind", "type": "text"},
+      {
+        "path": "stanceAliases",
+        "label": "Stance aliases",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "stances", "label": "Stances", "type": "map", "valueType": "text", "fixedKeys": true},
+      {"path": "hitRange", "label": "Hit range", "type": "map", "valueType": "text", "fixedKeys": true},
+      {"type": "heading", "label": "Face own stance", "path": "faceOwnStance"},
+      {
+        "path": "faceOwnStance.optInKey",
+        "label": "Opt in key",
+        "type": "text",
+        "hint": "The face rules key that asks a card face for its own stance bonus."
+      },
+      {"path": "faceOwnStance.ratingChannels", "label": "Rating channels", "type": "list", "itemType": "text"},
+      {
+        "path": "faceOwnStance.physicalChannel",
+        "label": "Physical channel",
+        "type": "text",
+        "hint": "The rating channel a physical hit reads."
+      },
+      {
+        "path": "faceOwnStance.magicChannel",
+        "label": "Magic channel",
+        "type": "text",
+        "hint": "The rating channel a magic hit reads."
+      },
+      {
+        "path": "faceOwnStance.blockChannel",
+        "label": "Block channel",
+        "type": "text",
+        "hint": "The rating channel Block reads."
+      },
+      {
+        "path": "faceOwnStance.neutralDamage",
+        "label": "Neutral damage",
+        "type": "number",
+        "hint": "The damage multiplier a face uses when it takes no stance bonus."
+      },
+      {
+        "path": "faceOwnStance.neutralBlock",
+        "label": "Neutral block",
+        "type": "number",
+        "hint": "The Block multiplier a face uses when it takes no stance bonus."
+      },
+      {
+        "path": "faceOwnStance.neutralRating",
+        "label": "Neutral rating",
+        "type": "number",
+        "hint": "The rating add a face uses when it takes no stance bonus."
+      },
+      {
+        "path": "faceOwnStance.stagedDamageFactors",
+        "label": "Staged damage factors",
+        "type": "list",
+        "itemType": "text"
+      },
+      {
+        "path": "faceOwnStance.packetDamageFactors",
+        "label": "Packet damage factors",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "faceOwnStance.blockFactors", "label": "Block factors", "type": "list", "itemType": "text"}
+    ]
+  },
+  {
+    "id": "tuneBalanceStanceDefense",
+    "label": "Balance · Stance defense",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/stances.json#balanceStanceDefense",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Stance defense"}],
+    "fields": [
+      {"path": "defensePriority", "label": "Defense priority", "type": "list", "itemType": "text"},
+      {"path": "fallbackAdvantageMultiplier", "label": "Fallback advantage multiplier", "type": "number"},
+      {"type": "heading", "label": "Legacy matchups", "path": "legacyMatchups"},
+      {"path": "legacyMatchups.smash", "label": "Smash", "type": "list", "itemType": "text"},
+      {"path": "legacyMatchups.counter", "label": "Counter", "type": "list", "itemType": "text"},
+      {"path": "legacyMatchups.sweep", "label": "Sweep", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Incoming maneuver aliases", "path": "incomingManeuverAliases"},
+      {"path": "incomingManeuverAliases.casting", "label": "Casting", "type": "text"},
+      {"type": "heading", "label": "Priority maneuver aliases", "path": "priorityManeuverAliases"},
+      {"path": "priorityManeuverAliases.prepared", "label": "Prepared", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneBalanceCore",
+    "label": "Balance · Starting resources",
+    "group": "Balance",
+    "file": "{gameRoot}/content/settings/resources.json#balanceCore",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Starting resources"}],
+    "fields": [
+      {"path": "flaskCapacity", "label": "Flask capacity", "type": "number"},
+      {"path": "flaskSlots", "label": "Flask slots", "type": "number"},
+      {"path": "startingCinders", "label": "Starting cinders", "type": "number"},
+      {"path": "startingDeckSize", "label": "Starting deck size", "type": "number"},
+      {"type": "heading", "label": "Level", "path": "level"},
+      {
+        "path": "level.maxLevelsPerFight",
+        "label": "Max levels per fight",
+        "type": "number",
+        "hint": "The most character levels one fight or quest can raise you; 0 is no cap. XP past the cap is lost, leaving you just short of the next level."
+      },
+      {
+        "path": "flaskGrowth",
+        "label": "Flask growth",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "level.xp", "label": "Level / Xp", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  }
+]

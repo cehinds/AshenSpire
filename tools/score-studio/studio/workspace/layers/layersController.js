@@ -237,7 +237,7 @@ function Draw()
 
 function syncSelectionFromFace()
 {
-    if (!current)
+    if (!current?.model)
     {
         return;
     }
@@ -248,13 +248,19 @@ function syncSelectionFromFace()
 /** Rebuilds the model from the files and the face, then draws. */
 export async function Redraw(reload)
 {
+    if (!current)
+    {
+        return;
+    }
     current.card = InspectedCard() ?? current.card;
     if (!roots.size || !current?.card || (!reload && current.model))
     {
         return;
     }
+    const request = {};
+    current.request = request;
     const model = await BuildLayerModel(current.card, PanelState.viewChoice);
-    if (!model)
+    if (!model || current?.request !== request)
     {
         return;
     }
@@ -308,6 +314,14 @@ export function MountLayers(card, place)
             ? current.model
             : null,
     };
+    if (!current.model)
+    {
+        roots.forEach(root =>
+        {
+            frames.delete(root);
+            root.replaceChildren();
+        });
+    }
     Redraw(true);
     return roots.get(place);
 }

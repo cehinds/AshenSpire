@@ -1,0 +1,251 @@
+{
+    "separator": ".",
+    "wildcard": "*",
+    "join": " · ",
+    "errorLimit": 6,
+    "words": {
+        "required": "Enter a value.",
+        "text": "Enter nonempty text.",
+        "id": "Use an ID with letters, digits, underscores or hyphens.",
+        "flag": "Choose on or off.",
+        "list": "Add at least one entry.",
+        "unique": "Use a list of distinct names.",
+        "positive": "Enter a number greater than zero.",
+        "integer": "Enter a positive whole number.",
+        "natural": "Enter a whole number of zero or greater.",
+        "percent": "Enter a percentage between 0 and 100.",
+        "chance": "Enter a probability between 0 and 1.",
+        "row": "Choose a formation row from A to F.",
+        "column": "Choose a column from 1 to 6.",
+        "bounds": "The lower value must not exceed the upper value.",
+        "lane": "Choose a whole number from 1 to 6.",
+        "width": "Use 2 to 5 branch columns.",
+        "branches": "Use 1 to 5 branches.",
+        "preset": "Choose an existing formation preset.",
+        "profile": "Choose an existing recovery profile.",
+        "pose": "Choose a frame from this set’s pose list.",
+        "stance": "Supply a valid pose for every stance family.",
+        "columns": "Keep formation columns between 1 and 3.",
+        "rows": "Keep formation rows between 1 and 6.",
+        "queue": "Choose 1 to 256 moves per turn.",
+        "rating": "Choose a mastery target between 20 and 50."
+    },
+    "limits": {
+        "percent": 100,
+        "lanes": 6,
+        "columns": 3,
+        "branches": 5,
+        "queue": 256,
+        "minRating": 20,
+        "maxRating": 50
+    },
+    "columnKey": "formationColumns",
+    "rowKey": "formationRows",
+    "schemas": {
+        "actShapes.json": {
+            "flag": [
+                "tiers.*.enabled"
+            ],
+            "integer": [
+                "tiers.*.classic.floors",
+                "tiers.*.classic.columns",
+                "tiers.*.classic.pathCount",
+                "tiers.*.classic.entries",
+                "tiers.*.routes.minimumThreatFloor"
+            ],
+            "branches": [
+                "tiers.*.routes.maxBranches"
+            ],
+            "width": [
+                "tiers.*.routes.branchColumns"
+            ],
+            "chance": [
+                "tiers.*.routes.shopShare"
+            ],
+            "percent": [
+                "defaultBranching.forkPercent",
+                "defaultBranching.narrowPercent",
+                "defaultBranching.remergePercent",
+                "defaultBranching.openingBranchWidthPercent",
+                "defaultBranching.forwardPercent"
+            ]
+        },
+        "battlefield.json": {
+            "integer": [
+                "tracking.windowMs",
+                "tracking.stableFrames"
+            ],
+            "natural": [
+                "tracking.settleMs"
+            ],
+            "positive": [
+                "presentation.playerSpriteScale",
+                "presentation.enemySpriteScale",
+                "presentation.rowAScale",
+                "presentation.rowBScale",
+                "presentation.rowCScale",
+                "presentation.rowDScale",
+                "presentation.rowEScale",
+                "presentation.rowFScale"
+            ],
+            "row": [
+                "presentation.playerSpawnRow",
+                "presentation.enemySpawnRow"
+            ],
+            "column": [
+                "presentation.playerSpawnColumn",
+                "presentation.enemySpawnColumn"
+            ]
+        },
+        "bossLocations.json": {
+            "text": [
+                "*"
+            ]
+        },
+        "combatStatusRules.json": {
+            "integer": [
+                "rules.statuses.*.initialThreshold",
+                "rules.statuses.*.activeThreshold",
+                "rules.statuses.*.cap",
+                "rules.frozen.actionLoss"
+            ],
+            "percent": [
+                "rules.recovery.minimum",
+                "rules.recovery.maximum"
+            ],
+            "list": [
+                "expansionStatuses"
+            ],
+            "text": [
+                "expansionStatuses.*.id",
+                "expansionStatuses.*.name"
+            ],
+            "custom": "status"
+        },
+        "encounterRules.json": {
+            "natural": [
+                "historyWindow"
+            ],
+            "flag": [
+                "useEncounterWeights",
+                "includeFinalTierGuest",
+                "shuffleBosses"
+            ],
+            "unique": [
+                "excludedBossIdsBySeat.*"
+            ]
+        },
+        "enemyArt.json": {
+            "unique": [
+                "poses",
+                "painted",
+                "expansion"
+            ],
+            "id": [
+                "poses.*"
+            ]
+        },
+        "enemyBehavior.json": {
+            "integer": [
+                "fallbackMoveSp"
+            ],
+            "queue": [
+                "queueLimit"
+            ],
+            "flag": [
+                "allowRetreat",
+                "preferRetreatOnlyWhenCrowded",
+                "useRetreatWeight",
+                "fallbackWhenAllMovesRepeat",
+                "situationalWeights"
+            ],
+            "text": [
+                "defendManeuver",
+                "smashManeuver",
+                "healOperation"
+            ]
+        },
+        "enemyExpansion.json": {
+            "positive": [
+                "*.sizes.*.idleWidth",
+                "*.sizes.*.idleHeight",
+                "*.actions.*.*.duration"
+            ],
+            "list": [
+                "*.poses",
+                "*.actions.*"
+            ],
+            "id": [
+                "*.actions.*.*.pose"
+            ],
+            "custom": "clips"
+        },
+        "enemyKnowledge.json": {
+            "flag": [
+                "perception.enabled"
+            ],
+            "integer": [
+                "perception.roundTo",
+                "perception.maxLevel"
+            ],
+            "natural": [
+                "perception.correctPredictionXp"
+            ],
+            "positive": [
+                "perception.base",
+                "perception.growth"
+            ],
+            "chance": [
+                "reads.minimumClue",
+                "reads.maximumClue",
+                "reads.minimumExact",
+                "reads.maximumExact"
+            ],
+            "rating": [
+                "bestiary.encountersToMaster"
+            ],
+            "custom": "knowledge"
+        },
+        "enemyStances.json": {
+            "list": [
+                "families"
+            ],
+            "unique": [
+                "families"
+            ],
+            "id": [
+                "selections.*.*"
+            ],
+            "custom": "stances"
+        },
+        "formationLayout.json": {
+            "list": [
+                "presets",
+                "fields"
+            ],
+            "text": [
+                "presets.*.value",
+                "presets.*.label",
+                "fields.*.label"
+            ],
+            "positive": [
+                "fields.*.step"
+            ],
+            "lane": [
+                "perspectiveLanes"
+            ],
+            "custom": "formation"
+        },
+        "formationPositioning.json": {
+            "list": [
+                "*.presentation.formationGroups"
+            ]
+        },
+        "sceneThemes.json": {
+            "text": [
+                "*.background",
+                "*.floor"
+            ]
+        }
+    }
+}

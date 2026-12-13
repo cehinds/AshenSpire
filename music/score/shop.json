@@ -1,0 +1,362 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "shop",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 13,
+    "meter": 3,
+    "seed": 41,
+    "reverb": {
+        "room": 0.9,
+        "damp": 0.45
+    },
+    "gain": 0.9,
+    "bed": "shop",
+    "variant": 1,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "instrument": "bell",
+            "beat": 0,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 1,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 2,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 3,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 4,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 5,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 6,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 7,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 8,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 9,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 10,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 11,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 12,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 13,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 14,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 28,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 29,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 30,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 31,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 32,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 33,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 34,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 35,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 36,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 37,
+            "beats": 1,
+            "root": 22,
+            "note": {
+                "vel": 0.055,
+                "rev": 0.7,
+                "pan": 0.45,
+                "ring": 4
+            }
+        },
+        {
+            "instrument": "bell",
+            "beat": 38,
+            "beats": 1,
+            "root": 24,
+            "note": {
+                "vel": 0.07,
+                "rev": 0.7,
+                "pan": -0.45,
+                "ring": 4
+            }
+        },
+        {
+            "beat": 2,
+            "root": 3,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.75,
+            "vel": 0.58,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "choir",
+            "beat": 15,
+            "motif": "names",
+            "root": -12,
+            "stretch": 1.5,
+            "legato": 1.1,
+            "unfinished": true,
+            "note": {
+                "vowel": "oo",
+                "vel": 0.12,
+                "rev": 0.7,
+                "pan": 0.1,
+                "a": 2.5,
+                "r": 4
+            }
+        }
+    ]
+}

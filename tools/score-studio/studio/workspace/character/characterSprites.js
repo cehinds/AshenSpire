@@ -419,6 +419,15 @@ function playerPortrait(hydrated, art)
     };
 }
 
+/** Gallery and Game Rules use the same idle pose when an animation set declares one. */
+export function EnemyIdleArt(id)
+{
+    const pose = spriteMap.idlePose;
+    return enemyExpansion[id]?.poses?.includes(pose)
+        ? FillTemplate(assetPatterns.enemyExpansion, { id, pose })
+        : null;
+}
+
 /** Resolves the character's primary portrait image URL (custom data URL, art path, or stock sprite). */
 export function ResolveCharacterPortrait(hydrated)
 {
@@ -452,12 +461,14 @@ export function ResolveCharacterPortrait(hydrated)
     {
         return playerPortrait(hydrated, art);
     }
-    const enemyKey = art || hydrated.id;
-    const unityPath = FillTemplate(assetPatterns.enemyUnity, { id: enemyKey });
+    const id = art || hydrated.id;
+    const src = id
+        ? EnemyIdleArt(id) ?? FillTemplate(assetPatterns.enemyUnity, { id })
+        : strings.empty;
     return {
-        src: unityPath,
-        file: unityPath,
-        missing: !enemyKey,
+        src,
+        file: src,
+        missing: !src,
     };
 }
 

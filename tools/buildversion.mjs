@@ -185,6 +185,7 @@ export const INPUT_ROOTS = Object.freeze(['index.html', 'styles', 'src', 'asset-
  * changing EOL normalization, stamp injection, or directory ordering must move
  * build identity even when the authored game bytes do not.
  */
+const ART_MANIFEST_PATH = 'art-manifest.json';
 export const BUILD_IDENTITY_FILES = Object.freeze([
   'tools/bundle.mjs',
   'tools/card-cutout-assets.mjs',
@@ -208,6 +209,7 @@ export const BUILD_IDENTITY_FILES = Object.freeze([
   //   art-manifest the records a pack is checked against, and canonical bytes
   //   asset-pack   the pack shape: objects/, the indexes, the font sidecar
   //   asset-css    the ASSET_CSS template and the inlined masks
+  'tools/bundle-syntax.json',
   'tools/art-source.mjs',
   'tools/fetch-art.mjs',
   'tools/zip.mjs',
@@ -220,7 +222,7 @@ export const BUILD_IDENTITY_FILES = Object.freeze([
   // executable, but they decide which media a build is made from once it reads
   // the fetched cache, so a bumped pin or a changed record is a new build.
   'art-release.json',
-  'art-manifest.json',
+  ART_MANIFEST_PATH,
 ]);
 
 /**
@@ -1144,7 +1146,7 @@ export function check(root = REPO_ROOT) {
   //     them, so a changed file is a changed manifest is a new digest.
   const outside = [];
   let artIds = new Set();
-  try { artIds = new Set(Object.keys(JSON.parse(src('art-manifest.json')).assets || {})); } catch { /* every art url is then reported outside */ }
+  try { artIds = new Set(Object.keys(JSON.parse(src(ART_MANIFEST_PATH)).assets || {})); } catch { /* every art url is then reported outside */ }
   const contained = (rel) => insideRoots(rel) || artIds.has(rel);
   const index = src('index.html');
   // The quote that opens an href closes it (an inline data: icon carries the

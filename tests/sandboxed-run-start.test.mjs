@@ -21,6 +21,6 @@ test('a denied Web Lock fails the profile write, which is why memory storage mus
 
 test('main.js hands the profile lock only to persistent (localStorage) saves', () => {
   const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(source, /persistentStorage = bootStorage === window\.localStorage/);
+  assert.match(source, /persistentStorage = IsStorageBackedBy\(bootStorage, window\.localStorage\)/);
   assert.match(source, /createBrowserSaveManager\(bootStorage, \{ locks: persistentStorage \? navigator\.locks : null \}\)/);
 });

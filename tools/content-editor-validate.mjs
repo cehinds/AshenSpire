@@ -1,5 +1,6 @@
 // Checks a content file's new text before it is saved, with the same checks the owner's tools use.
 // Which folders have a check is in contentApi.json under validators; nothing is written here.
+import { CheckSettingsFile, IsSettingsFile, ParseKeyedPath } from './lib/gameSettings.mjs';
 import { join } from 'node:path';
 import { catalogOf, loadPack, validateSheet } from './character-sheets.mjs';
 import { CONTENT_API, ApiMessage } from './content-editor-config.mjs';
@@ -22,6 +23,19 @@ function ruleFor(path)
 /** The problems with `text` as the file `path` ([] when it is clean or the file has no check). */
 export function ValidateContentFile(root, path, text)
 {
+    const target = ParseKeyedPath(String(path));
+    if (target.key === undefined && IsSettingsFile(target.file, root))
+    {
+        try
+        {
+            CheckSettingsFile(root, target.file, JSON.parse(text));
+            return { problems: [] };
+        }
+        catch (error)
+        {
+            return { problems: [error.message] };
+        }
+    }
     const rule = ruleFor(String(path));
     if (!rule)
     {

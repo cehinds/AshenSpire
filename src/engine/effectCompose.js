@@ -86,11 +86,11 @@ function childPath(action, effects, index)
     ].join(NESTED.pathSeparator);
 }
 
-function stepsOf(ctx, action, effects, overrides = {})
+function buildSteps(ctx, action, effects, overrides = {})
 {
     const base = { ...action };
     delete base[resumeFlagOf(ctx)];
-    const steps = (effects ?? NONE).map((effect, index) => (
+    return (effects ?? NONE).map((effect, index) => (
         {
             ...base,
             ...overrides,
@@ -102,6 +102,11 @@ function stepsOf(ctx, action, effects, overrides = {})
             effect,
         }
     ));
+}
+
+function stepsOf(ctx, action, effects, overrides = {})
+{
+    const steps = buildSteps(ctx, action, effects, overrides);
     Riders.AttachHeldCharges(ctx, steps);
     return steps;
 }
@@ -198,11 +203,6 @@ function runSteps(ctx, steps, execute)
     });
 }
 
-function runEffects(ctx, action, effects, execute, overrides = {})
-{
-    runSteps(ctx, stepsOf(ctx, action, effects, overrides), execute);
-}
-
 function ownerPiles(ctx, action)
 {
     const owner = action.owner || action.source;
@@ -287,9 +287,51 @@ export function RowGone(ctx, action)
     return !live?.alive;
 }
 
-function runEach(ctx, action, eff, execute)
+function chosenOption(action, eff)
 {
-    const steps = eachRows(ctx, action, eff).flatMap(row => stepsOf(
+    const options = eff.options ?? NONE;
+    return options.find(option => option.id === action.meta?.choice) ?? options[FIRST];
+}
+
+function ifElseList(ctx, action, eff)
+{
+    const holds = Triggers.evalPredicate(ctx, eff.when, predicateContext(action));
+    return holds ? eff.then : eff.else;
+}
+
+function repeatTimes(ctx, action, eff)
+{
+    const asked = Targets.EvalNum(ctx, action, eff.times, FIRST);
+    return Math.min(asked, rulesOf(ctx).maxRepeat);
+}
+
+function chanceList(ctx, action, eff, passes)
+{
+    return passes ? eff.do : eff.else;
+}
+
+function chanceHolds(ctx, action, eff)
+{
+    const rules = rulesOf(ctx);
+    const roll = ctx.rng.float(rules.chanceStream) * rules.chanceScale;
+    return roll < Targets.EvalNum(ctx, action, eff.pct, FIRST);
+}
+
+// The steps each composed op makes, one table for the play and the preview. `make` builds a list's
+// steps: the play's also hands them the card's held charge, the preview's does not.
+const STEPS = {
+    ifElse: (ctx, action, eff, make) => make(ctx, action, ifElseList(ctx, action, eff)),
+    repeat: (ctx, action, eff, make) => Array.from(
+        { length: repeatTimes(ctx, action, eff) },
+        () => make(ctx, action, eff.do),
+    ).flat(),
+    chance: (ctx, action, eff, make, passes) => make(
+        ctx,
+        action,
+        chanceList(ctx, action, eff, passes),
+    ),
+    chooseOne: (ctx, action, eff, make) => make(ctx, action, chosenOption(action, eff)?.do),
+    forEach: (ctx, action, eff, make) => eachRows(ctx, action, eff).flatMap(row => make(
         ctx,
         {
             ...action,
@@ -300,43 +342,40 @@ function runEach(ctx, action, eff, execute)
         },
         eff.do,
         row.overrides,
-    ));
-    runSteps(ctx, steps, execute);
+    )),
+};
+
+/**
+ * The steps a composed effect would run now, in order, without running or charging any of them.
+ * A preview rolls nothing: a chance that can pass is read as passing.
+ */
+export function PlannedChildren(ctx, action, eff)
+{
+    const steps = STEPS[eff.op];
+    if (!steps)
+    {
+        return NONE;
+    }
+    const gated = eff.if && !Triggers.evalPredicate(ctx, eff.if, predicateContext(action));
+    const passes = Targets.EvalNum(ctx, action, eff.pct, FIRST) > FIRST;
+    return gated
+        ? NONE
+        : steps(ctx, action, eff, buildSteps, passes);
 }
 
-function chosenOption(action, eff)
+function runStepsOf(op, execute)
 {
-    const options = eff.options ?? NONE;
-    return options.find(option => option.id === action.meta?.choice) ?? options[FIRST];
+    return (ctx, action, eff) =>
+    {
+        const passes = op === rulesOf(ctx).chanceOp && chanceHolds(ctx, action, eff);
+        runSteps(ctx, STEPS[op](ctx, action, eff, stepsOf, passes), execute);
+    };
 }
 
 /** The handlers of the composed effects, bound to the executor that runs one effect. */
 export function ComposeHandlers(execute)
 {
-    return {
-        ifElse: (ctx, action, eff) =>
-        {
-            const holds = Triggers.evalPredicate(ctx, eff.when, predicateContext(action));
-            runEffects(ctx, action, holds ? eff.then : eff.else, execute);
-        },
-        forEach: (ctx, action, eff) => runEach(ctx, action, eff, execute),
-        repeat: (ctx, action, eff) =>
-        {
-            const asked = Targets.EvalNum(ctx, action, eff.times, FIRST);
-            const times = Math.min(asked, rulesOf(ctx).maxRepeat);
-            const rounds = Array.from({ length: times }, () => stepsOf(ctx, action, eff.do));
-            runSteps(ctx, rounds.flat(), execute);
-        },
-        chance: (ctx, action, eff) =>
-        {
-            const rules = rulesOf(ctx);
-            const roll = ctx.rng.float(rules.chanceStream) * rules.chanceScale;
-            const passes = roll < Targets.EvalNum(ctx, action, eff.pct, FIRST);
-            runEffects(ctx, action, passes ? eff.do : eff.else, execute);
-        },
-        chooseOne: (ctx, action, eff) =>
-        {
-            runEffects(ctx, action, chosenOption(action, eff)?.do, execute);
-        },
-    };
+    return Object.fromEntries(
+        Object.keys(STEPS).map(op => [op, runStepsOf(op, execute)]),
+    );
 }

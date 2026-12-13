@@ -1,0 +1,43 @@
+{
+    "names": [
+        "Every authored style variable resolves to a numeric color and has a fallback",
+        "Every graphic swatch is consumed by a renderer field or tagged SVG segment",
+        "Editing a single style value changes the bound variable and supports undo",
+        "Edited map colors reach SVG while user-provided marker text stays literal",
+        "Palette checks reject markup, invalid color channels and malformed keys before saving"
+    ],
+    "styles": "src/content/styleColors.json",
+    "ui": "src/content/uiColors.json",
+    "sheetFolder": "../styles/",
+    "css": ".css",
+    "rendererFolder": "../src/ui/",
+    "js": ".js",
+    "encoding": "utf8",
+    "root": "../",
+    "name": "base",
+    "property": "--paint-base-floaterHp",
+    "alternate": "#1e73ca",
+    "second": "#cd34fa",
+    "label": "@paint(fill3)",
+    "ref": "UiPaint.",
+    "dot": ".",
+    "values": [
+        "#89f",
+        "#129be5",
+        "#c0ffee22",
+        "rgba(10,20,30,0.5)",
+        "rgb(11 33 55 / 20%)"
+    ],
+    "invalid": [
+        "url(other)",
+        "red;display:none",
+        "<svg>",
+        "#cz1234",
+        "#12",
+        "rgb(2 3)",
+        "rgb(1,2,400)",
+        "rgba(1,2,3,4)",
+        "rgba(1,2,3,,,0.3)"
+    ],
+    "invalidKey": "width"
+}

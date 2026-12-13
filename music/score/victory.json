@@ -1,0 +1,137 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "victory",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 7,
+    "meter": 4,
+    "seed": 89,
+    "reverb": {
+        "room": 0.92,
+        "damp": 0.35
+    },
+    "gain": 0.9,
+    "bed": "victory",
+    "variant": 2,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "instrument": "choir",
+            "beat": 1,
+            "motif": "names",
+            "root": 0,
+            "stretch": 1,
+            "legato": 1.05,
+            "unfinished": false,
+            "note": {
+                "vowel": "ah",
+                "rev": 0.65,
+                "a": 1.2,
+                "r": 3,
+                "vel": 0.28,
+                "pan": 0.15
+            },
+            "holdLast": 6
+        },
+        {
+            "instrument": "choir",
+            "beat": 1,
+            "motif": "names",
+            "root": 12,
+            "stretch": 1,
+            "legato": 1.05,
+            "unfinished": false,
+            "note": {
+                "vowel": "ah",
+                "rev": 0.65,
+                "a": 1.2,
+                "r": 3,
+                "vel": 0.14,
+                "pan": -0.15
+            },
+            "holdLast": 6
+        },
+        {
+            "instrument": "cello",
+            "beat": 9,
+            "motif": "goldbough",
+            "root": 3,
+            "stretch": 1,
+            "legato": 0.98,
+            "unfinished": false,
+            "note": {
+                "vel": 0.62,
+                "rev": 0.5,
+                "pan": -0.15,
+                "a": 0.3,
+                "r": 1
+            },
+            "append": [
+                [
+                    12,
+                    5
+                ]
+            ]
+        },
+        {
+            "instrument": "choir",
+            "beat": 17.5,
+            "beats": 4.5,
+            "root": 3,
+            "note": {
+                "vowel": "ah",
+                "rev": 0.65,
+                "a": 1.5,
+                "r": 3,
+                "vel": 0.14,
+                "pan": -0.2
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 17.5,
+            "beats": 4.5,
+            "root": 7,
+            "note": {
+                "vowel": "ah",
+                "rev": 0.65,
+                "a": 1.5,
+                "r": 3,
+                "vel": 0.14,
+                "pan": 0.05
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 17.5,
+            "beats": 4.5,
+            "root": 10,
+            "note": {
+                "vowel": "ah",
+                "rev": 0.65,
+                "a": 1.5,
+                "r": 3,
+                "vel": 0.14,
+                "pan": 0.2
+            }
+        },
+        {
+            "instrument": "cello",
+            "beat": 23.5,
+            "beats": 4,
+            "root": 12,
+            "note": {
+                "vel": 0.5,
+                "rev": 0.5,
+                "pan": -0.15,
+                "a": 0.8,
+                "r": 2.5
+            }
+        }
+    ]
+}

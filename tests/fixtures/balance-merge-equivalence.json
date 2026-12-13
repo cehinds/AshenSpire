@@ -1,6 +1,6 @@
 {
-    "$note": "The 50 balance stems that MG-F13.1.2 merged into per-module settings files. CI proved the merge changed no value at 740288dd7b1; values are edited in Score Studio since, so none is pinned here.",
-    "expectedCount": 50,
+    "$note": "The balance stems that MG-F13.1.2 merged into per-module settings files. CI proved the merge changed no value at 740288dd7b1; values are edited in Score Studio since, so none is pinned here.",
+    "expectedCount": 54,
     "stems": [
         "balanceArcaneExposure",
         "balanceBlockBreakFace",
@@ -8,8 +8,11 @@
         "balanceCardArt",
         "balanceCardCharge",
         "balanceCardIconRail",
+        "balanceCardSigils",
+        "balanceCardText",
         "balanceCardTypes",
         "balanceCardUpgrades",
+        "balanceCardViews",
         "balanceClassLevelBonus",
         "balanceClassMastery",
         "balanceClassTree",
@@ -24,6 +27,7 @@
         "balanceEquipment",
         "balanceExposure",
         "balanceGauntlet",
+        "balanceHandFeel",
         "balanceHandRules",
         "balanceHudBars",
         "balanceIllustratedCard",

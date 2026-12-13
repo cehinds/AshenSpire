@@ -1,0 +1,329 @@
+[
+  {
+    "id": "tuneScenesW4",
+    "label": "Scenes · Shared layout",
+    "group": "Scenes",
+    "file": "content/config/ui/scenes/w4.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Shared layout"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing / Minimums", "path": "sizing.minimums"},
+      {"path": "sizing.minimums.footerPx", "label": "Footer (px)", "type": "text"},
+      {"path": "sizing.minimums.targetPx", "label": "Target (px)", "type": "text"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.compactBelowPx", "label": "Compact below (px)", "type": "text"},
+      {"type": "heading", "label": "Layering / Plate", "path": "layering.plate"},
+      {"path": "layering.plate.bleedFraction", "label": "Bleed fraction", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneScenesW4acombat",
+    "label": "Scenes · Combat",
+    "group": "Scenes",
+    "file": "content/config/ui/scenes/w4a-combat.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.meterRowRem", "label": "Meter row (rem)", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.bands", "label": "Bands", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "sizing.floorPercent", "label": "Floor percent", "type": "number"},
+      {"path": "sizing.mobileHandReservePx", "label": "Mobile hand reserve (px)", "type": "number"},
+      {"path": "sizing.mobileFieldHandOverlapPx", "label": "Mobile field hand overlap (px)", "type": "number"},
+      {
+        "path": "sizing.desktopHeader",
+        "label": "Desktop header",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "sizing.handToolRowReservePx", "label": "Hand tool row reserve (px)", "type": "number"},
+      {
+        "path": "sizing.compactCombat",
+        "label": "Compact combat",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "sizing.overlay", "label": "Overlay", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"type": "heading", "label": "Sizing / Responsive hand", "path": "sizing.responsiveHand"},
+      {
+        "path": "sizing.responsiveHand.mobile",
+        "label": "Mobile",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "sizing.responsiveHand.tablet",
+        "label": "Tablet",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "sizing.responsiveHand.desktop",
+        "label": "Desktop",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "sizing.responsiveHand.widescreen",
+        "label": "Widescreen",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Sizing / Formation", "path": "sizing.formation"},
+      {"path": "sizing.formation.depth", "label": "Depth", "type": "list", "itemType": "number"},
+      {
+        "path": "sizing.formation.selectedGrowth",
+        "label": "Selected growth",
+        "type": "list",
+        "itemType": "number"
+      },
+      {"path": "sizing.formation.displayScale", "label": "Display scale", "type": "number"},
+      {"path": "sizing.formation.detailReserveRem", "label": "Detail reserve (rem)", "type": "number"},
+      {"path": "sizing.formation.minimumSpritePx", "label": "Minimum sprite (px)", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.hand", "label": "Hand", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "positioning.formation",
+        "label": "Formation",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Positioning / Target layer", "path": "positioning.targetLayer"},
+      {"path": "positioning.targetLayer.offsetPx", "label": "Offset (px)", "type": "number"},
+      {"path": "positioning.targetLayer.offsetMinPx", "label": "Offset min (px)", "type": "number"},
+      {"type": "heading", "label": "Positioning / Overlay", "path": "positioning.overlay"},
+      {"path": "positioning.overlay.defenseGapRem", "label": "Defense gap (rem)", "type": "number"},
+      {"type": "heading", "label": "Positioning / Combatant meters", "path": "positioning.combatantMeters"},
+      {"path": "positioning.combatantMeters.gapPx", "label": "Gap (px)", "type": "number"},
+      {"type": "heading", "label": "Positioning / Footer", "path": "positioning.footer"},
+      {"path": "positioning.footer.gapRem", "label": "Gap (rem)", "type": "number"},
+      {"type": "heading", "label": "Layering", "path": "layering"},
+      {
+        "path": "layering.formation",
+        "label": "Formation",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components / Combatant stack", "path": "components.combatantStack"},
+      {"path": "components.combatantStack.maxRows", "label": "Max rows", "type": "number"},
+      {"type": "heading", "label": "Components / Combatant meters", "path": "components.combatantMeters"},
+      {
+        "path": "components.combatantMeters.selectedOnly",
+        "label": "Selected only",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.shortHostRails", "label": "Short host rails", "type": "boolean"},
+      {"type": "heading", "label": "Behavior / Hand", "path": "behavior.hand"},
+      {"path": "behavior.hand.dragThresholdPx", "label": "Drag threshold (px)", "type": "number"},
+      {
+        "path": "sizing.desktopFooter",
+        "label": "Sizing / Desktop footer",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.hand",
+        "label": "Sizing / Hand",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.targetLayer",
+        "label": "Sizing / Target layer",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.combatantMeters",
+        "label": "Sizing / Combatant meters",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.footer",
+        "label": "Sizing / Footer",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "positioning.overlay.defenseAnchorByRole",
+        "label": "Positioning / Overlay / Defense anchor by role",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "layering.layers",
+        "label": "Layering / Layers",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.overlay",
+        "label": "Components / Overlay",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.hand.playSettle",
+        "label": "Behavior / Hand / Play settle",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneScenesW4bmap",
+    "label": "Scenes · Map",
+    "group": "Scenes",
+    "file": "content/config/ui/scenes/w4b-map.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Map"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing / Header", "path": "sizing.header"},
+      {"path": "sizing.header.heightFraction", "label": "Height fraction", "type": "number"},
+      {"path": "sizing.header.minimumTargetPx", "label": "Minimum target (px)", "type": "text"},
+      {"path": "sizing.header.lineHeightPx", "label": "Line height (px)", "type": "text"},
+      {"path": "sizing.header.lineGapPx", "label": "Line gap (px)", "type": "number"},
+      {"path": "sizing.header.wideMinWidthPx", "label": "Wide min width (px)", "type": "number"},
+      {"path": "sizing.header.narrowRouteLines", "label": "Narrow route lines", "type": "number"},
+      {"type": "heading", "label": "Positioning / Header", "path": "positioning.header"},
+      {"path": "positioning.header.insetPx", "label": "Inset (px)", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.repeatPickDelayMs", "label": "Repeat pick delay (ms)", "type": "number"},
+      {"path": "behavior.tray", "label": "Tray", "type": "map", "valueType": "number", "fixedKeys": true}
+    ]
+  },
+  {
+    "id": "tuneScenesW4cdialogue",
+    "label": "Scenes · Dialogue",
+    "group": "Scenes",
+    "file": "content/config/ui/scenes/w4c-dialogue.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Dialogue"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.compactLineHeight", "label": "Compact line height", "type": "number"},
+      {"path": "vars.titleLineHeight", "label": "Title line height", "type": "number"},
+      {"path": "vars.bandGapRem", "label": "Band gap (rem)", "type": "number"},
+      {"path": "vars.portraitGapPx", "label": "Portrait gap (px)", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.bands", "label": "Bands", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "sizing.bandsCompact",
+        "label": "Bands compact",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "sizing.bandsDesktop",
+        "label": "Bands desktop",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "sizing.floorPercent", "label": "Floor percent", "type": "number"},
+      {"type": "heading", "label": "Sizing / Portrait slot", "path": "sizing.portraitSlot"},
+      {"path": "sizing.portraitSlot.widthVw", "label": "Width vw", "type": "number"},
+      {"path": "sizing.portraitSlot.compactWidthVw", "label": "Compact width vw", "type": "number"},
+      {"type": "heading", "label": "Sizing / Context", "path": "sizing.context"},
+      {"path": "sizing.context.widthVw", "label": "Width vw", "type": "number"},
+      {"path": "sizing.context.captionLines", "label": "Caption lines", "type": "number"},
+      {"path": "sizing.context.captionLineHeight", "label": "Caption line height", "type": "number"},
+      {"path": "sizing.context.titleRem", "label": "Title (rem)", "type": "number"},
+      {"path": "sizing.context.titleLineHeight", "label": "Title line height", "type": "text"},
+      {"path": "sizing.context.textRem", "label": "Text (rem)", "type": "number"},
+      {"path": "sizing.context.paddingRem", "label": "Padding (rem)", "type": "number"},
+      {"path": "sizing.context.gapRem", "label": "Gap (rem)", "type": "text"},
+      {"type": "heading", "label": "Sizing / HUD", "path": "sizing.hud"},
+      {"path": "sizing.hud.compactBelowHeightPx", "label": "Compact below height (px)", "type": "number"},
+      {"type": "heading", "label": "Sizing / Footer", "path": "sizing.footer"},
+      {"path": "sizing.footer.heightVh", "label": "Height vh", "type": "number"},
+      {"type": "heading", "label": "Positioning / Portrait slot", "path": "positioning.portraitSlot"},
+      {"path": "positioning.portraitSlot.insetVw", "label": "Inset vw", "type": "text"},
+      {"path": "positioning.portraitSlot.topOffsetVh", "label": "Top offset vh", "type": "text"},
+      {"type": "heading", "label": "Positioning / Portraits", "path": "positioning.portraits"},
+      {
+        "path": "positioning.portraits.visibleFractionCompact",
+        "label": "Visible fraction compact",
+        "type": "number"
+      },
+      {"path": "positioning.portraits.mirrorNpc", "label": "Mirror npc", "type": "boolean"},
+      {"path": "positioning.portraits.minGapVw", "label": "Min gap vw", "type": "text"},
+      {"path": "positioning.portraits.minGapPx", "label": "Min gap (px)", "type": "text"},
+      {"path": "positioning.portraits.fit", "label": "Fit", "type": "text"},
+      {"path": "positioning.portraits.anchor", "label": "Anchor", "type": "text"},
+      {"path": "positioning.portraits.maxOuterOverflowVw", "label": "Max outer overflow vw", "type": "number"},
+      {"path": "positioning.portraits.minVisibleHeightVh", "label": "Min visible height vh", "type": "number"},
+      {
+        "path": "positioning.portraits.listener",
+        "label": "Listener",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Positioning / Context", "path": "positioning.context"},
+      {"path": "positioning.context.insetVw", "label": "Inset vw", "type": "text"},
+      {"path": "positioning.context.insetVh", "label": "Inset vh", "type": "text"},
+      {"type": "heading", "label": "Positioning / Footer", "path": "positioning.footer"},
+      {"path": "positioning.footer.sideInsetVw", "label": "Side inset vw", "type": "text"},
+      {"path": "positioning.footer.gapVw", "label": "Gap vw", "type": "text"},
+      {"type": "heading", "label": "Layering", "path": "layering"},
+      {"path": "layering.speakerAbove", "label": "Speaker above", "type": "boolean"},
+      {"type": "heading", "label": "Components / Footer", "path": "components.footer"},
+      {"path": "components.footer.actions", "label": "Actions", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.maxVisibleResponses", "label": "Max visible responses", "type": "number"},
+      {"path": "behavior.responseHints", "label": "Response hints", "type": "text"},
+      {
+        "path": "sizing.responses",
+        "label": "Sizing / Responses",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "positioning.portraits.visibleFraction",
+        "label": "Positioning / Portraits / Visible fraction",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "layering.layers",
+        "label": "Layering / Layers",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "motion", "label": "Motion", "type": "structured", "layout": "wide", "advanced": true},
+      {
+        "path": "behavior.responseLayouts",
+        "label": "Behavior / Response layouts",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  }
+]

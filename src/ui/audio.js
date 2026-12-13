@@ -10,6 +10,7 @@
 // and calls `engine.music(context)` as screens mount. The AudioContext starts
 // suspended (autoplay policy) and resumes on the first user gesture.
 
+import { AudioMix as mix, AudioStep } from '../content/audioRouting.js';
 import { balance } from '../content/balance.js';
 import { MUSIC_MANIFEST, SCALES, BEDS, MUSIC_TRACK_FALLBACK } from '../content/music.js';
 import { SFX_MANIFEST, SFX_PITCH_SPREAD, resolveRecipe } from '../content/sfx.js';
@@ -79,7 +80,7 @@ export function initAudio(settings = {}) {
     // Voice cap + per-id dedupe for SFX. `voices` counts live tone/noise nodes
     // (up from start, down in onended); `lastAt` is the audio-clock time each
     // id last played. A cue refused by either is dropped silently.
-    sfxVoices: { voices: 0, max: 8, lastAt: new Map(), dedupeSec: 0.04 },
+    sfxVoices: { voices: 0, max: mix.voiceLimit, lastAt: new Map(), dedupeSec: mix.dedupeSeconds },
     folder: '', // external music folder/URL
     tracks: {}, // context → [track urls] from the folder manifest
     mediaEl: null, // currently-playing external <audio>, if any
@@ -91,7 +92,7 @@ export function initAudio(settings = {}) {
 
   function applyGains() {
     const m = state.muted ? 0 : 1;
-    master.gain.value = 0.9 * m;
+    master.gain.value = mix.master * m;
     musicBus.gain.value = state.musicVol / 100;
     sfxBus.gain.value = state.sfxVol / 100;
   }
@@ -202,20 +203,21 @@ export function initAudio(settings = {}) {
   // `k` is the cue's pitch factor: synthSfx draws it once per cue so the
   // intervals inside a cue (holdCommit's octave, the victory arpeggio) hold
   // while the whole cue transposes; a lone tone() draws its own.
-  function tone({ type = 'sine', freq, to, t0 = 0, dur, peak = 0.6, bus = sfxBus, k = pitchFactor(), gain = 1 }) {
+  function tone({ type = mix.tone.wave, freq, to, t0 = 0, dur, peak = mix.tone.peak,
+    bus = sfxBus, k = pitchFactor(), gain = 1 }) {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
     const start = now() + t0;
     o.frequency.setValueAtTime(freq * k, start);
     if (to != null) o.frequency.exponentialRampToValueAtTime(Math.max(1, to * k), start + dur);
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(peak * gain, start + Math.min(0.02, dur * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    g.gain.setValueAtTime(mix.floor, start);
+    g.gain.exponentialRampToValueAtTime(peak * gain, start + Math.min(mix.tone.attack, dur * mix.tone.attackShare));
+    g.gain.exponentialRampToValueAtTime(mix.floor, start + dur);
     o.connect(g).connect(bus);
     holdVoice(o);
     o.start(start);
-    o.stop(start + dur + 0.02);
+    o.stop(start + dur + mix.synthTail);
   }
 
   // A voice is live from start until its node reports ended.
@@ -227,7 +229,8 @@ export function initAudio(settings = {}) {
     };
   }
 
-  function noise({ dur, peak = 0.5, t0 = 0, hp = 400, lp = 6000, bus = sfxBus, gain = 1 }) {
+  function noise({ dur, peak = mix.noise.peak, t0 = 0, hp = mix.noise.highpass,
+    lp = mix.noise.lowpass, bus = sfxBus, gain = 1 }) {
     const frames = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -243,11 +246,11 @@ export function initAudio(settings = {}) {
     const g = ctx.createGain();
     const start = now() + t0;
     g.gain.setValueAtTime(peak * gain, start);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    g.gain.exponentialRampToValueAtTime(mix.floor, start + dur);
     src.connect(hpF).connect(lpF).connect(g).connect(bus);
     holdVoice(src);
     src.start(start);
-    src.stop(start + dur + 0.02);
+    src.stop(start + dur + mix.synthTail);
   }
 
   // The recipes are content (src/content/sfx.js, #46) — one entry per feedback
@@ -292,7 +295,7 @@ export function initAudio(settings = {}) {
   }
 
   // ---- Music ---------------------------------------------------------------
-  function stopMusic(fade = 0.6) {
+  function stopMusic(fade = mix.fade) {
     if (state.timer) {
       clearInterval(state.timer);
       state.timer = null;
@@ -318,8 +321,8 @@ export function initAudio(settings = {}) {
       try {
         n.gain.gain.cancelScheduledValues(t);
         n.gain.gain.setValueAtTime(n.gain.gain.value, t);
-        n.gain.gain.exponentialRampToValueAtTime(0.0001, t + fade);
-        n.osc.stop(t + fade + 0.05);
+        n.gain.gain.exponentialRampToValueAtTime(mix.floor, t + fade);
+        n.osc.stop(t + fade + mix.releaseTail);
       } catch (e) {
         /* already stopped */
       }
@@ -371,8 +374,8 @@ export function initAudio(settings = {}) {
       // So every voice now stamps the stage with when it will actually be done
       // (`keepAlive`), and the stage outlives the LATER of its own fade and
       // that stamp. `fade` describes the drones; `endsAt` describes everything.
-      const until = Math.max(g.endsAt || 0, t + fade + 0.05);
-      const ms = Math.max(0, (until - t) * 1000) + 120;
+      const until = Math.max(g.endsAt || 0, t + fade + mix.releaseTail);
+      const ms = Math.max(0, (until - t) * 1000) + mix.cleanupDelayMs;
       const timer = setTimeout(() => {
         state.retireTimers.delete(timer);
         try { g.disconnect(); } catch (e) { /* already gone */ }
@@ -456,23 +459,23 @@ export function initAudio(settings = {}) {
     const g = ctx.createGain();
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 700;
-    o.type = 'sawtooth';
-    o2.type = 'sawtooth';
+    lp.frequency.value = mix.drone.cutoff;
+    o.type = mix.drone.wave;
+    o2.type = mix.drone.secondWave;
     o.frequency.value = freq;
-    o2.frequency.value = freq * 1.005; // slight detune = movement
-    g.gain.setValueAtTime(0.0001, now());
-    g.gain.exponentialRampToValueAtTime(gain, now() + 1.5);
+    o2.frequency.value = freq * mix.drone.detuneFactor; // slight detune = movement
+    g.gain.setValueAtTime(mix.floor, now());
+    g.gain.exponentialRampToValueAtTime(gain, now() + mix.drone.attack);
     // slow filter LFO for an evolving pad
     const lfo = ctx.createOscillator();
     const lfoG = ctx.createGain();
-    lfo.frequency.value = 0.07;
-    lfoG.gain.value = 260;
+    lfo.frequency.value = mix.drone.modulationRate;
+    lfoG.gain.value = mix.drone.modulationDepth;
     lfo.connect(lfoG).connect(lp.frequency);
     o.connect(lp);
     o2.connect(lp);
     lp.connect(g).connect(out);
-    keepAlive(out, now() + 1.5); // the drone's own ramp-in; stopMusic extends it
+    keepAlive(out, now() + mix.drone.attack); // the drone's own ramp-in; stopMusic extends it
     o.start();
     o2.start();
     lfo.start();
@@ -571,40 +574,38 @@ export function initAudio(settings = {}) {
     // Every voice below carries its own RAW peak and meets the bed's level at
     // one shared stage — see bedGain().
     const out = bedGain(bed);
-    if (bed.drone) drone(variant.root / 2, 0.12, out);
+    if (bed.drone) drone(variant.root / mix.drone.rootDivisor, mix.drone.level, out);
     const scale = SCALES[variant.scale];
-    const lift = variant.lift || 3;
+    const { note, harmony, pulse } = mix;
     let step = 0;
     const playNote = () => {
-      const deg = scale[(step * lift + (step % 2 ? 2 : 0)) % scale.length];
-      const oct = step % 4 === 0 ? 2 : 1;
-      const freq = variant.root * oct * Math.pow(2, deg / 12);
+      const { hz, wave, fifth } = AudioStep(variant, scale, step, mix);
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = variant.wave || 'triangle';
-      o.frequency.value = freq;
+      o.type = wave;
+      o.frequency.value = hz;
       const t = now();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      g.gain.setValueAtTime(mix.floor, t);
+      g.gain.exponentialRampToValueAtTime(note.level, t + note.attack);
+      g.gain.exponentialRampToValueAtTime(mix.floor, t + note.release);
       o.connect(g).connect(out);
-      keepAlive(out, t + 1.9);
+      keepAlive(out, t + note.stop);
       o.start(t);
-      o.stop(t + 1.9);
+      o.stop(t + note.stop);
       // Every few notes, lay a soft harmony a perfect fifth above — adds body
       // and variety without a second melodic line to manage.
-      if (step % 3 === 1) {
+      if (fifth) {
         const h = ctx.createOscillator();
         const hg = ctx.createGain();
-        h.type = 'sine';
-        h.frequency.value = freq * 1.4983; // ~perfect fifth
-        hg.gain.setValueAtTime(0.0001, t);
-        hg.gain.exponentialRampToValueAtTime(0.07, t + 0.12);
-        hg.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+        h.type = harmony.wave;
+        h.frequency.value = hz * harmony.ratio; // ~perfect fifth
+        hg.gain.setValueAtTime(mix.floor, t);
+        hg.gain.exponentialRampToValueAtTime(harmony.level, t + harmony.attack);
+        hg.gain.exponentialRampToValueAtTime(mix.floor, t + harmony.release);
         h.connect(hg).connect(out);
-        keepAlive(out, t + 1.7);
+        keepAlive(out, t + harmony.stop);
         h.start(t);
-        h.stop(t + 1.7);
+        h.stop(t + harmony.stop);
       }
       step++;
     };
@@ -618,20 +619,20 @@ export function initAudio(settings = {}) {
       const thump = () => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        o.type = 'sine';
+        o.type = pulse.wave;
         const t = now();
-        o.frequency.setValueAtTime(variant.root / 2, t);
-        o.frequency.exponentialRampToValueAtTime(variant.root / 3, t + 0.18);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        o.frequency.setValueAtTime(variant.root / pulse.rootDivisor, t);
+        o.frequency.exponentialRampToValueAtTime(variant.root / pulse.targetDivisor, t + pulse.slide);
+        g.gain.setValueAtTime(mix.floor, t);
+        g.gain.exponentialRampToValueAtTime(pulse.level, t + pulse.attack);
+        g.gain.exponentialRampToValueAtTime(mix.floor, t + pulse.release);
         o.connect(g).connect(out);
-        keepAlive(out, t + 0.36);
+        keepAlive(out, t + pulse.stop);
         o.start(t);
-        o.stop(t + 0.36);
+        o.stop(t + pulse.stop);
       };
       thump();
-      state.pulseTimer = setInterval(thump, Math.max(420, variant.cadence / 2));
+      state.pulseTimer = setInterval(thump, Math.max(pulse.minimumMs, variant.cadence / pulse.beatsPerStep));
     }
   }
 
@@ -744,7 +745,7 @@ export function initAudio(settings = {}) {
     if (muteAudio != null) state.muted = !!muteAudio;
     applyGains();
     resume();
-    if (state.muted || !state.musicEnabled) stopMusic(0.3);
+    if (state.muted || !state.musicEnabled) stopMusic(mix.muteFade);
     else if (state.context && (!wasMusicEnabled || wasMuted !== state.muted)) {
       const c = state.context;
       state.context = null;
