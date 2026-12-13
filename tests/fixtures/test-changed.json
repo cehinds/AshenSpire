@@ -1,0 +1,71 @@
+{
+    "name": "Changed checks combine all Git states, deduplicate ownership, respect policy and refuse unsafe selections",
+    "git": {
+        "base": "origin/dev",
+        "sha": "c0ffee",
+        "fork": "f00d",
+        "paths": [
+            "tools/score-studio/studio/workspace/ruleLab.js",
+            "src/engine/encounters.js",
+            "tests/score-studio-rule-graph.test.mjs",
+            "tests/fixtures/score-studio-rule-debugger.json"
+        ],
+        "expected": [
+            "tests/content-expansion-equipment.test.mjs",
+            "tests/score-studio-rule-debugger.test.mjs",
+            "tests/score-studio-rule-graph.test.mjs"
+        ]
+    },
+    "override": [
+        "--list",
+        "--path",
+        "tools\\score-studio\\studio\\workspace\\ruleGraph.js",
+        "tools/score-studio/studio/workspace/ruleGraph.js"
+    ],
+    "expected": [
+        "tools/score-studio/studio/workspace/ruleGraph.js"
+    ],
+    "badArgs": [
+        [
+            "--base",
+            "--list"
+        ],
+        [
+            "--base",
+            "HEAD; bogus"
+        ],
+        [
+            "--base",
+            "HEAD",
+            "package.json"
+        ],
+        [
+            "--path",
+            "--import=module"
+        ],
+        [
+            "../other"
+        ],
+        [
+            "tests/*.test.mjs"
+        ],
+        [
+            "--new-option"
+        ],
+        [
+            "--path"
+        ],
+        [
+            "--base="
+        ]
+    ],
+    "disabled": "tests/test-registry.test.mjs",
+    "unknown": "custom/outside-zone.cfg",
+    "testPaths": [
+        "tests/fixtures/test-changed.json",
+        "tests/test-changed.test.mjs",
+        "tools/workspace-dev/ws-test.mjs"
+    ],
+    "testFile": "tests/test-changed.test.mjs",
+    "reason": "Disabled selection exercise"
+}

@@ -18,6 +18,443 @@
     "failMarker": "✖ ",
     "failListHeading": "failing tests:"
   },
+  "changed": {
+    "$note": "Review the first matching route per changed path. Changed Node tests always select themselves, including untracked tests. A matching fixture also selects its owner. Enabled checks run once per plan.",
+    "base": "origin/dev",
+    "flags": {
+      "changed": "--changed",
+      "base": "--base",
+      "list": "--list",
+      "path": "--path",
+      "separator": "--",
+      "prefix": "-",
+      "assign": "=",
+      "usage": "npm run test:changed -- [--list] [--base <ref> | [--path] <repo-path> ...]"
+    },
+    "git": {
+      "program": "git",
+      "commit": [
+        "rev-parse",
+        "--verify",
+        "--end-of-options"
+      ],
+      "end": "^{commit}",
+      "ancestor": [
+        "merge-base",
+        "HEAD"
+      ],
+      "changes": [
+        "diff",
+        "--no-ext-diff",
+        "--name-only",
+        "-z",
+        "--no-renames"
+      ],
+      "committed": [
+        "HEAD",
+        "--"
+      ],
+      "staged": [
+        "--cached",
+        "HEAD",
+        "--"
+      ],
+      "working": [
+        "--"
+      ],
+      "untracked": [
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "-z"
+      ],
+      "null": "\u0000",
+      "basePattern": "^[A-Za-z0-9_./][A-Za-z0-9_./~^@-]*$",
+      "io": [
+        "ignore",
+        "pipe",
+        "pipe"
+      ]
+    },
+    "safety": {
+      "separator": "/",
+      "backslash": "\\",
+      "invalidPath": "[\\x00-\\x1f\\x7f*?\\[\\]{}]|(^|/)\\.\\.(/|$)",
+      "testPattern": "^(?:tests|tools|engine|games|\\.github)/.+\\.test\\.mjs$",
+      "fixturePattern": "^tests/fixtures/([^/]+)\\.json$",
+      "fixtureOwners": [
+        "tests/",
+        "tests/score-studio-"
+      ],
+      "suffix": ".test.mjs"
+    },
+    "encoding": "utf8",
+    "outputBytes": 8388608,
+    "run": {
+      "args": [
+        "--test",
+        "--test-reporter=spec",
+        "--test-concurrency=2"
+      ],
+      "timeoutMs": 120000,
+      "passPattern": "^ℹ pass (\\d+)\\s*$",
+      "flags": "m",
+      "maxFiles": 50
+    },
+    "words": {
+      "list": "Selected checks only. Nothing ran.",
+      "unchanged": "No changed files. Nothing ran.",
+      "baseError": "Cannot compare against this ref. Use --base with a local ref or pass file paths.",
+      "argsError": "Invalid options.",
+      "pathError": "Expected a repository path.",
+      "notFound": "Path does not exist.",
+      "fail": "FAILED",
+      "pass": "passed",
+      "empty": "No passing tests were reported.",
+      "partial": "Incomplete coverage. Add a route in tools/workspace-dev/workspaceDev.json or run a relevant suite directly.",
+      "off": "Disabled by test policy",
+      "unmapped": "No direct match",
+      "removed": "Missing or removed test",
+      "elsewhere": "Separate test lane",
+      "direct": "changed test",
+      "fixture": "test fixture",
+      "time": "Time limit reached",
+      "files": "test files",
+      "input": "changes",
+      "fallback": "structural fallback",
+      "selected": "Explicit paths",
+      "disabled": "disabled cases",
+      "sep": " · ",
+      "space": " ",
+      "arrow": " ← ",
+      "line": "\n",
+      "join": ", ",
+      "summary": "Local sample only. Full review checks are unchanged.",
+      "failure": "Test process failed or did not report a summary.",
+      "file": "test file",
+      "path": "change",
+      "reason": "Reasons"
+    },
+    "groups": [
+      {
+        "name": "Studio",
+        "match": "^tests/(?:score-studio-|settings-library|content-editor-)"
+      },
+      {
+        "name": "Repository",
+        "match": "^tests/(?:layering|test-|run-node-|readme-|build|tools-|ci-|version-|json-contracts|asset-)"
+      },
+      {
+        "name": "Game",
+        "match": ".*"
+      }
+    ],
+    "fallback": "tests/layering.test.mjs",
+    "routes": [
+      {
+        "match": "^src/(?:engine/encounter|config/battleTuning)",
+        "why": "encounter generation and state",
+        "tests": [
+          "tests/content-expansion-equipment.test.mjs"
+        ]
+      },
+      {
+        "match": "^src/(?:engine|model)/.*(?:save|Save|[Ss]torage)",
+        "why": "save migration and compatibility",
+        "tests": [
+          "tests/save-migration.test.mjs"
+        ]
+      },
+      {
+        "match": "^src/engine/combat(?:[./]|Snapshot)",
+        "why": "combat execution and recovery",
+        "tests": [
+          "tests/save-quota-long-fight.test.mjs"
+        ]
+      },
+      {
+        "match": "^src/(?:engine|model)/.*(?:[rR]un|[sS]tate|[rR]ng)",
+        "why": "start a real run",
+        "tests": [
+          "tests/quick-start.test.mjs"
+        ]
+      },
+      {
+        "match": "^\\.github/workflows/",
+        "why": "workflow stage policy",
+        "tests": [
+          "tests/ci-stage-placement.test.mjs"
+        ]
+      },
+      {
+        "match": "^tests/(?:fixtures/)?dev-critical\\.",
+        "why": "local test command and registry switches",
+        "tests": [
+          "tests/test-changed.test.mjs",
+          "tests/test-registry.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:tools/workspace-dev/|package(?:-lock)?\\.json$)",
+        "why": "local developer commands",
+        "tests": [
+          "tests/test-changed.test.mjs"
+        ]
+      },
+      {
+        "match": "^tests/(?:registry\\.json|helpers/test-|run-node|disabled)",
+        "why": "runner policy",
+        "tests": [
+          "tests/test-registry.test.mjs",
+          "tests/run-node-lanes.test.mjs"
+        ]
+      },
+      {
+        "match": "^tests/(?:fixtures/.*literal-allowlist|checkers/literalRatchet)",
+        "why": "literal guard",
+        "tests": [
+          "tests/score-studio-no-literals.test.mjs"
+        ]
+      },
+      {
+        "match": "^tests/engine\\.test\\.js$",
+        "why": "core runner contracts",
+        "tests": [
+          "tests/run-node-lanes.test.mjs"
+        ]
+      },
+      {
+        "match": "^README\\.md$",
+        "why": "generated README sections",
+        "tests": [
+          "tests/readme-sync.test.mjs"
+        ]
+      },
+      {
+        "match": "^docs/score-studio/settings-sources/",
+        "why": "settings sources",
+        "tests": [
+          "tests/settings-library.test.mjs"
+        ]
+      },
+      {
+        "match": "^docs/score-studio/",
+        "why": "Studio documentation smoke",
+        "tests": [
+          "tests/score-studio-desk.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:rules/|rule[A-Z])",
+        "why": "rule editing and replay",
+        "tests": [
+          "tests/score-studio-rule-debugger.test.mjs",
+          "tests/score-studio-rule-graph.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:documents/|kit/modal)",
+        "why": "document lifecycle",
+        "tests": [
+          "tests/score-studio-documents.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:balance/|systems/cardTuning)",
+        "why": "balancing workspace",
+        "tests": [
+          "tests/score-studio-balance-workspace.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:inspector/.*(?:esigner|ropertyLayout|nspectorState|nspectorUi|nspectorInstall|ections|Section|choiceRows))",
+        "why": "inspector layout and editing",
+        "tests": [
+          "tests/score-studio-inspector-designer.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:inspector/.*(?:ffect|rigger))",
+        "why": "effect controls",
+        "tests": [
+          "tests/score-studio-workspace-inspector-effects.test.mjs",
+          "tests/score-studio-rule-graph.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:inspector/)",
+        "why": "inspector synchronization",
+        "tests": [
+          "tests/score-studio-workspace-inspector-sync.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:health/|hosted/problem)",
+        "why": "project health",
+        "tests": [
+          "tests/score-studio-project-health.test.mjs",
+          "tests/score-studio-health-diagnostics.test.mjs",
+          "tests/score-studio-workspace-problem-open.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:world)",
+        "why": "world controls",
+        "tests": [
+          "tests/score-studio-world-lab.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:systems/)",
+        "why": "project systems",
+        "tests": [
+          "tests/score-studio-systems.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:gallery/|gallery[A-Z])",
+        "why": "gallery",
+        "tests": [
+          "tests/score-studio-workspace-gallery.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:css/|config/kit)",
+        "why": "style contracts",
+        "tests": [
+          "tests/score-studio-workspace-css.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:desk/|menus/|kit/)",
+        "why": "workspace commands",
+        "tests": [
+          "tests/score-studio-desk.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/studio/workspace/(?:settingsLibrary/|settings/)",
+        "why": "settings library",
+        "tests": [
+          "tests/settings-library.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/(?:studio/)?(?:.*[aA]udio|.*[sS]ound)",
+        "why": "audio routing",
+        "tests": [
+          "tests/score-studio-audio-routing.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/.*gallery",
+        "why": "gallery",
+        "tests": [
+          "tests/score-studio-workspace-gallery.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/.*(?:[sS]ave|[hH]istory)",
+        "why": "save flow",
+        "tests": [
+          "tests/score-studio-save-controller.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/.*(?:[sS]core|[wW]eight|[bB]alance)",
+        "why": "score controls",
+        "tests": [
+          "tests/score-studio-weight-settings.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/score-studio/",
+        "why": "Studio workspace smoke",
+        "tests": [
+          "tests/score-studio-desk.test.mjs"
+        ]
+      },
+      {
+        "match": "^engine/(?:core/|runtime/)",
+        "why": "game modules and authoring",
+        "tests": [
+          "tests/score-studio-workshop.test.mjs",
+          "tests/score-studio-garden.test.mjs"
+        ]
+      },
+      {
+        "match": "^src/(?:engine/.*(?:[cC]ombat|[tT]rigger|[aA]ction|[eE]ffect)|model/(?:formula|trigger|action|stance))",
+        "why": "combat event integration",
+        "tests": [
+          "tests/score-studio-rule-graph.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:games/[^/]+/.*(?:[wW]orld|[eE]ncounter|[bB]attle|[mM]ap)|src/(?:config|engine|content|model)/.*(?:[wW]orld|[eE]ncounter|[bB]attle|[mM]ap))",
+        "why": "world and encounters",
+        "tests": [
+          "tests/score-studio-world-lab.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:games/[^/]+/.*(?:[sS]ound|[aA]udio)|src/.*(?:[aA]udio|[sS]ound))",
+        "why": "audio routing",
+        "tests": [
+          "tests/score-studio-audio-routing.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:src/ui/displaySettings|src/config/display)",
+        "why": "display settings",
+        "tests": [
+          "tests/display-settings-effects-hook.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:src/ui/|src/framework/|styles/|index\\.html$)",
+        "why": "UI configuration",
+        "tests": [
+          "tests/ui-config.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:src/content/balance|games/[^/]+/.*[bB]alance)",
+        "why": "balance sources",
+        "tests": [
+          "tests/balance-merge-equivalence.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:games/[^/]+/.*[cC]ards|src/(?:content|model|engine)/.*[cC]ard)",
+        "why": "card membership",
+        "tests": [
+          "tests/configured-core-card-membership.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:games/|src/content/|src/config/)",
+        "why": "content authority",
+        "tests": [
+          "tests/content-authority.test.mjs"
+        ]
+      },
+      {
+        "match": "^(?:src/|engine/)",
+        "why": "runtime integration smoke",
+        "tests": [
+          "tests/quick-start.test.mjs",
+          "tests/layering.test.mjs"
+        ]
+      },
+      {
+        "match": "^tools/content-editor/",
+        "why": "content editor",
+        "tests": [
+          "tests/content-editor-config.test.mjs"
+        ]
+      }
+    ]
+  },
   "browser": {
     "$note": "The first Chrome and the first Playwright folder that exist are used.",
     "chromeCandidates": [

@@ -57,9 +57,9 @@ Authoring tools (Pose Studio, Workbench, editor, UI Studio) live on the `tools-a
 
 `package.json` (no dependencies, `"type": "module"`; `tools/hud-component-studio/` has its own `{"type":"commonjs"}` package.json for its UMD files) gives the common commands
 short names: `npm start` (launch), `npm run build:standalone` (`launch.mjs --build-only`; not named `build`, so a hosting platform that auto-runs a `build` script does nothing here),
-`npm run serve`, `npm test` (the fast core lane) and `npm run test:all` (the full `tests/run-node.mjs` merge gate), the checks
+`npm run serve`, `npm test` (the ten critical dev cases), `npm run test:changed` (checks selected from the diff), `npm run test:core` (the full core lane) and `npm run test:all` (the full `tests/run-node.mjs` merge gate), the checks
 `npm run validate:ui|validate:maps|validate:config|build:game|plantsites|receipts`,
-`npm run test:pr` (`tests.yml`'s two test lanes: the core lane, which gates a PR into `dev`, then every discovered test but the slow ones, run on `review`, unsharded, each under `tools/verdict.mjs`; it stops at the first red lane and does not run the gate's receipt-order checks, `node tools/about-changelog.mjs --check-order --pending auto`, or the other PR workflows), and `npm run art:fetch`. Each is the `node tools/...` command it names. Every
+`npm run test:pr` (`tests.yml`'s two test lanes: the full core lane followed by the non-slow discovered tests as run on `review`, unsharded, each under `tools/verdict.mjs`; it stops at the first red lane and does not run the gate's receipt-order checks, `node tools/about-changelog.mjs --check-order --pending auto`, or the other PR workflows), and `npm run art:fetch`. Each is the `node tools/...` command it names. Every
 tool, what it does and who calls it: [tools/README.md](tools/README.md).
 
 **`styles/tokens.generated.css` is generated** from the design tokens in

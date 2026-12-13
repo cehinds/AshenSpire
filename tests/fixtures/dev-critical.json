@@ -1,0 +1,69 @@
+{
+    "limit": 10,
+    "concurrency": 2,
+    "timeout": 60000,
+    "labels": {
+        "pass": "PASS",
+        "fail": "FAIL",
+        "missing": "Expected one successful execution of each selected test",
+        "count": "critical checks",
+        "plan": "Invalid dev test selection",
+        "separator": " · "
+    },
+    "cases": [
+        {
+            "label": "Quick start deals a real deck",
+            "file": "quick-start.test.mjs",
+            "test": "the quick start config begins a real run with a dealt deck"
+        },
+        {
+            "label": "Title offers New Game",
+            "file": "quick-start.test.mjs",
+            "test": "the default Title offers New Game while preserving the internal quick-start helper"
+        },
+        {
+            "label": "Combat stays within the save budget",
+            "file": "save-quota-long-fight.test.mjs",
+            "test": "a 40-turn fight saves under the byte budget and no saved row carries the ability evaluation context"
+        },
+        {
+            "label": "Combat resumes deterministically",
+            "file": "save-quota-long-fight.test.mjs",
+            "test": "a mid-fight save restored continues identically"
+        },
+        {
+            "label": "Migration preserves spent resources",
+            "file": "save-migration.test.mjs",
+            "test": "a migrated save keeps its spent Stamina and Mana"
+        },
+        {
+            "label": "Future saves stay intact",
+            "file": "save-migration.test.mjs",
+            "test": "a save from a newer schema is refused, and the stored save is left untouched"
+        },
+        {
+            "label": "Scoring overrides apply and revert",
+            "file": "score-studio.test.mjs",
+            "test": "activeScoring: validates config, activates override for ScoreCard, and cleanly reverts"
+        },
+        {
+            "label": "Studio write boundary",
+            "file": "content-editor-save.test.mjs",
+            "test": "a save must come from the Studio, pass the path guard and fit the size limit"
+        },
+        {
+            "label": "Conflicting saves preserve the first write",
+            "file": "content-editor-save.test.mjs",
+            "test": "two saves from the same opened text: the first writes, the second is stale"
+        },
+        {
+            "label": "Editable settings route to the game",
+            "file": "content-editor-rebuild.test.mjs",
+            "test": "every editable game file has a rebuild rule"
+        }
+    ],
+    "events": {
+        "pass": "test:pass",
+        "fail": "test:fail"
+    }
+}
