@@ -1,4 +1,4 @@
-import { ActiveWorld } from '../uiContent.js';
+import { ActiveWorld } from '../worldView.js';
 import { loadableTitleSlots } from '../models/GameProfileTitleModel.js';
 // src/ui/screens/title.js — folded title menu with load/new slot modal.
 //

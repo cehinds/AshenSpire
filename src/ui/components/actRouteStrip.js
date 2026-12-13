@@ -10,7 +10,8 @@ import { engravedIcon } from './engravedIcon.js';
 // read the receipt off the page; kit.css draws nothing for them.
 import { UI_COMPONENTS as UI } from './uiComponents.js';
 import { html, band, titleS, eyebrow, el } from '../kit/index.js';
-import { nodeIcon, nodeName } from '../uiContent.js';
+import { nodeIcon } from '../uiContent.js';
+import { nodeName } from '../worldView.js';
 import { actRouteModel } from '../models/ActRouteModel.js';
 
 export function actRouteStripHtml({ title, graph, path, current } = {}) {

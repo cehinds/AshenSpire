@@ -6,7 +6,7 @@ const title = readFileSync(new URL('../src/ui/screens/title.js', import.meta.url
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 
 test('Exit is the final primary entry and is unique', () => {
-  const primary = title.match(/entries: \[([\s\S]*?)\n      \],/)[1];
+  const primary = title.match(/entries: \[([\s\S]*?)\n      \]\.filter\(/)[1];
   assert.match(primary, /entry\('Exit', 'quit', \{ id: 'quit-game' \}\),\s*$/);
   assert.equal((title.match(/id: 'quit-game'/g) || []).length, 1);
 });

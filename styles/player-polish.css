@@ -2379,22 +2379,17 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
 }
 
 /* Opt-in world presentation. The original keeps its own layers and palette. */
-:root[data-world] {
-  --world-scene-shade: linear-gradient(color-mix(in srgb, var(--bg) 20%, transparent), color-mix(in srgb, var(--bg) 40%, transparent));
-}
-:root[data-world] :is(.startup-gate, .title-screen, .customize, .draft, .history-screen, .gameover, .reward-backdrop) {
+:root[data-world][data-world-scenes*='--world-title'] :is(.startup-gate, .title-screen) {
   background-color: var(--bg);
   background-image: linear-gradient(105deg, color-mix(in srgb, var(--bg) 54%, transparent), transparent 75%), var(--world-title);
   background-position: center;
   background-size: cover;
 }
-:root[data-world] .title-screen .tower-hall,
-:root[data-world] .startup-gate .tower-scene { display: none; }
 :root[data-world] .title-screen::before {
   background: radial-gradient(ellipse at 75% 16%, color-mix(in srgb, var(--world-aura) 25%, transparent), transparent 56%);
 }
 /* Keep the wordmark clear of bright scene details and reserve the menu frame for Title. */
-:root[data-world] .startup-gate {
+:root[data-world][data-world-scenes*='--world-title'] .startup-gate {
   background-image:
     linear-gradient(180deg,
       color-mix(in srgb, var(--bg) 20%, transparent),
@@ -2413,9 +2408,6 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
 }
 :root[data-world] :is(.title-screen, .startup-gate) .tm-name { color: var(--parchment); }
 :root[data-world] :is(.title-screen, .startup-gate) .tm-sub { color: var(--world-accent); }
-:root[data-world] :is(.customize, .draft) { background-image: var(--world-scene-shade), var(--world-creation); }
-:root[data-world] :is(.history-screen, .gameover) { background-image: var(--world-scene-shade), var(--world-history); }
-:root[data-world] .reward-backdrop { background-image: var(--world-scene-shade), var(--world-reward); }
 
 :root[data-world] .title-screen .as-titlemenu {
   padding: clamp(1rem, 2.4vh, 2.5rem) clamp(1.4rem, 2.8vw, 3.2rem);
@@ -2445,4 +2437,100 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
   padding-block: .45rem;
   background: linear-gradient(90deg, transparent, var(--bg) 25% 75%, transparent);
   text-shadow: 0 1px 2px var(--bg);
+}
+
+/* A world only takes over a scene after the active art pack resolves its URL. */
+:root[data-world-scenes] {
+  --world-shade-top: 20%;
+  --world-shade-bottom: 40%;
+  --world-scene-shade: linear-gradient(
+    color-mix(in srgb, var(--bg) var(--world-shade-top), transparent),
+    color-mix(in srgb, var(--bg) var(--world-shade-bottom), transparent));
+}
+:root[data-world-light='clear'] {
+  --world-shade-top: 6%;
+  --world-shade-bottom: 25%;
+}
+:root[data-world-light='dusk'] {
+  --world-shade-top: 42%;
+  --world-shade-bottom: 68%;
+}
+:root[data-world-font='serif'] { --font-display: Georgia, 'Times New Roman', serif; }
+:root[data-world-font='sans'] { --font-display: Inter, 'Segoe UI', system-ui, sans-serif; }
+:root[data-world-scenes*='--world-map'] .mapscreen .map-scroll {
+  background: var(--world-scene-shade), var(--world-map) center / cover;
+}
+/* Keep the route geometry, places and fog masks aligned while the art is visible behind them. */
+:root[data-world-scenes*='--world-map'] .map-scroll .map-terrain { opacity: .4; }
+:root[data-world-scenes*='--world-combat'] .combat > .backdrop {
+  background: var(--world-scene-shade), var(--world-combat) center / cover;
+}
+/* The atlas fitter sets explicit SVG visibility on individual fill images.
+   Composite the whole layer away without changing its measured geometry. */
+:root[data-world-scenes*='--world-combat'] .combat > .backdrop > svg {
+  opacity: 0;
+}
+:root[data-world-scenes*='--world-combat'] .combat > .backdrop > *,
+:root[data-world-scenes*='--world-combat'] .combat > .layered-environment-effects,
+:root[data-world-scenes*='--world-event'] .dialogue-screen .layered-environment-effects {
+  visibility: hidden;
+}
+:root[data-world-scenes*='--world-shop'] .shop-workspace.merchant-workspace {
+  background: var(--world-scene-shade), var(--world-shop) center / cover;
+}
+:root[data-world-scenes*='--world-forge'] .shop-workspace.blacksmith-workspace {
+  background: var(--world-scene-shade), var(--world-forge) center / cover;
+}
+:root[data-world-scenes*='--world-rest'] .rest-screen.choice-screen,
+:root[data-world-scenes*='--world-rest'] .rest-screen .polish-scene-painting {
+  background: var(--world-scene-shade), var(--world-rest) center / cover;
+}
+:root[data-world-scenes*='--world-rest'] .rest-screen .rest-scene-stage > img:first-child {
+  visibility: hidden;
+}
+:root[data-world-scenes*='--world-event'] .event-screen.choice-screen,
+:root[data-world-scenes*='--world-event'] .event-screen .polish-scene-painting,
+:root[data-world-scenes*='--world-event'] .dialogue-screen .dialogue-plate-layer {
+  background: var(--world-scene-shade), var(--world-event) center / cover;
+}
+:root[data-world-scenes*='--world-rest'] .rest-screen .polish-scene-painting > img,
+:root[data-world-scenes*='--world-event'] .event-screen .polish-scene-painting > img,
+:root[data-world-scenes*='--world-event'] .dialogue-screen .dialogue-plate-layer > .backdrop {
+  visibility: hidden;
+}
+:root[data-world-scenes*='--world-ending'] .gameover {
+  background: var(--world-scene-shade), var(--world-ending) center / cover;
+}
+:root[data-world-scenes*='--world-title']:not([data-world]) :is(.startup-gate, .title-screen) {
+  background: var(--world-scene-shade), var(--world-title) center / cover;
+}
+:root[data-world-scenes*='--world-title'] .title-screen .tower-hall,
+:root[data-world-scenes*='--world-title'] .startup-gate .tower-scene { display: none; }
+:root[data-world-scenes*='--world-creation'] :is(.customize, .draft),
+:root[data-world-scenes*='--world-creation'] .customize .cz-pane {
+  background: linear-gradient(color-mix(in srgb, var(--bg) 55%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)), var(--world-creation) center / cover;
+}
+:root[data-world-scenes*='--world-reward'] :is(.reward-backdrop, .reward-veil) {
+  background: var(--world-scene-shade), var(--world-reward) center / cover;
+}
+:root[data-world-scenes*='--world-history'] .history-screen {
+  background: var(--world-scene-shade), var(--world-history) center / cover;
+}
+
+/* Authored layout yields to narrow controls and player motion preferences. */
+:root[data-world-menu='left']:not([data-layout='narrow']) .title-screen .as-titlemenu { margin-inline: 4% auto; }
+:root[data-world-menu='right']:not([data-layout='narrow']) .title-screen .as-titlemenu { margin-inline: auto 4%; }
+:root[data-world-motes='hidden'] .title-screen .ember { display: none; }
+:root[data-world-motes='glow'] .title-screen .ember {
+  background: var(--world-aura, var(--gold));
+  box-shadow: 0 0 .75rem var(--world-aura, var(--gold));
+}
+:root[data-world-entry='instant'] :is(.customize, .history-screen, .gameover, .rest-screen, .event-screen) {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-effects='on'][data-world-entry='fade'] body:not(.reduced-motion)
+    :is(.customize, .history-screen, .gameover, .rest-screen, .event-screen) {
+    animation: playerSceneReveal 280ms ease-out both;
+  }
 }

@@ -63,12 +63,13 @@ import { builtInFor } from '../highResArt.js';
 // bars, hint bars, relic strips, the leave button — stays with its screen. This
 // is the board, not the screen.
 
-import { attachTooltip } from './tooltip.js';
+import { attachTooltip, esc } from './tooltip.js';
 import { html, iconButton } from '../kit/index.js';
 import { worldMapForRun } from '../../model/environmentArt.js';
 import { mapTerrainHtml } from './environmentArt.js';
 import { mapNodeInk } from './mapNodeInk.js';
-import { actTitle, parchmentClass } from '../uiContent.js';
+import { parchmentClass } from '../uiContent.js';
+import { actTitle } from '../worldView.js';
 import { trackGesture } from '../gesture.js';
 import {
   mapKnowledge, nodeReading, resolveMapMode, resolveShrineGlow, shrineLane,
@@ -379,7 +380,7 @@ export function mountMapBoard(host, { act, viewer = {}, chromeHtml = '', showLeg
       <div class="map-canvas">
         <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
           ${groundSvg}
-          <text class="map-act-title" x="${width / 2}" y="24" text-anchor="middle" fill="var(--gold)" font-size="17" letter-spacing="4" font-family="Georgia,serif">${actTitle(act.actNumber, act.seatName)}</text>
+          <text class="map-act-title" x="${width / 2}" y="24" text-anchor="middle" fill="var(--gold)" font-size="17" letter-spacing="4" font-family="Georgia,serif">${esc(actTitle(act.actNumber, act.seatName))}</text>
           ${edgeSvg}
           <!-- BOTH AN ID AND A CLASS, and the id is not decoration: two
                instruments key on the ids map-nodes, zoom-in, zoom-out and

@@ -35,7 +35,7 @@ import { applyWireframeChoices } from './wireframeChoices.js';
 import { RestampModalWireframes } from './components/modalShell.js';
 import { restampWorkspaceFrames } from './components/w1Workspace.js';
 import { replanCategoryNavs } from './kit/categoryNav.js';
-import { ActiveWorld } from './uiContent.js';
+import { ActiveWorld } from './worldView.js';
 import { layeredArtUrl } from './layeredArt.js';
 import { packsPinned } from './assetPacks.js';
 import { whenArtSourceChanges } from './highResArt.js';
@@ -48,7 +48,30 @@ function applyWorld(root)
     {
         return;
     }
-    root.dataset.world = ActiveWorld.name;
+    if (!ActiveWorld.original)
+    {
+        root.dataset.world = ActiveWorld.name;
+    }
+    if (ActiveWorld.font)
+    {
+        root.dataset.worldFont = ActiveWorld.font;
+    }
+    if (ActiveWorld.light)
+    {
+        root.dataset.worldLight = ActiveWorld.light;
+    }
+    if (ActiveWorld.menu)
+    {
+        root.dataset.worldMenu = ActiveWorld.menu;
+    }
+    if (ActiveWorld.motes)
+    {
+        root.dataset.worldMotes = ActiveWorld.motes;
+    }
+    if (ActiveWorld.entry)
+    {
+        root.dataset.worldEntry = ActiveWorld.entry;
+    }
     for (const [key, value] of Object.entries(ActiveWorld.palette))
     {
         if (/^--[a-z-]+$/.test(key) && /^#[a-f0-9]{6}$/i.test(value))
@@ -71,6 +94,7 @@ whenArtSourceChanges(() =>
 
 function applyWorldScenes(root)
 {
+    const available = [];
     for (const [key, path] of Object.entries(ActiveWorld.scenes))
     {
         if (/^--world-[a-z-]+$/.test(key) && /^assets-display\/[a-z0-9/-]+\.webp$/i.test(path))
@@ -81,10 +105,12 @@ function applyWorldScenes(root)
                 root.style.removeProperty(key);
                 continue;
             }
+            available.push(key);
             const url = new URL(resolved, document.baseURI);
             root.style.setProperty(key, `url("${url.href}")`);
         }
     }
+    root.dataset.worldScenes = available.join();
 }
 
 // Handed in once by main.js (configureDisplaySettings), before first use.
@@ -672,10 +698,12 @@ export function applyDisplaySettings(settings) {
   // but Web Audio cannot play a file: track (a CORS-mode load Chrome refuses,
   // or silence without one), so the score stays synthesized there.
   const served = /^https?:$/.test(globalThis.location?.protocol || '');
-  const folder = settings.musicFolder || (served ? SHIPPED_MUSIC_FOLDER : '');
+  // A player-selected folder always outranks the world's preferred fallback.
+  const usePack = served && !ActiveWorld?.synth;
+  const folder = settings.musicFolder || (usePack ? SHIPPED_MUSIC_FOLDER : '');
   // Only the shipped score is read through the asset index; a folder the
   // player typed is fetched by its literal path, even one spelled `music/`.
-  const indexed = !settings.musicFolder && served;
+  const indexed = !settings.musicFolder && usePack;
   const musicKey = `${indexed ? 'shipped' : 'custom'}:${folder}`;
   if (musicKey !== lastMusicFolder) {
     lastMusicFolder = musicKey;

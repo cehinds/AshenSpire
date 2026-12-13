@@ -29,7 +29,8 @@ import { attachTooltip, esc, hideTooltip } from '../components/tooltip.js';
 import { veilIsOpen } from '../components/veil.js';
 import { matchAction, actionDestinationForEvent, isEngaged, focusFirst, focusElement } from '../input.js';
 import { hintBarHtml } from '../components/hints.js';
-import { nodeBlurb, actTitle, legendEntries, MENU } from '../uiContent.js';
+import { MENU } from '../uiContent.js';
+import { nodeBlurb, actTitle, legendEntries } from '../worldView.js';
 import { mountMapBoard } from '../components/mapboard.js';
 import { resolveMapMode } from '../../model/map/mapknowledge.js';
 import { actRouteStripHtml } from '../components/actRouteStrip.js';
@@ -606,7 +607,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
 }
 
 function nodeTooltip(type, node, revealed) {
-  let t = `<div class="tt-title">Floor ${node.floor}</div>${nodeBlurb(type)}`;
+  let t = `<div class="tt-title">Floor ${node.floor}</div>${esc(nodeBlurb(type))}`;
   if (type === 'boss' && node.destinationLabel) t += `<br><strong>${esc(node.destinationLabel)}</strong>`;
   if (revealed) t += '<br><i>Revealed by the Sealstone Key.</i>';
   return t;
