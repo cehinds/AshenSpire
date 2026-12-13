@@ -168,6 +168,8 @@
     font: 13px/1.45 system-ui, sans-serif;
 }
 
+.story-editor button { color: var(--link); }
+.story-editor button:enabled:hover { background: var(--accent-soft); border-color: var(--accent); }
 .story-editor .story-field,
 .story-editor .story-choices,
 .story-editor .story-choice,
@@ -179,16 +181,16 @@
 
 .story-editor .story-field
 {
-    color: #c4d3e0;
+    color: var(--hint);
     gap: 5px;
     font-size: 12px;
 }
 
 .story-editor :is(input, select, textarea)
 {
-    background: #101924;
-    color: #f2f6f6;
-    border: 1px solid #415263;
+    background: var(--raised);
+    color: var(--fg);
+    border: 1px solid var(--line);
     border-radius: 6px;
     width: 100%;
     min-height: 36px;
@@ -204,16 +206,16 @@
 
 .story-editor .story-choice
 {
-    border: 1px solid #334151;
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 10px;
-    background: rgb(119 154 164 / 6%);
+    background: var(--bg);
 }
 
 .story-editor :is(.story-add, .story-add-scene)
 {
-    background: rgb(82 188 173 / 12%);
-    border-color: rgb(132 223 202 / 25%);
+    background: var(--accent-soft);
+    border-color: var(--line);
     text-align: center;
 }
 
@@ -231,28 +233,48 @@
 
 .story-editor .story-link
 {
-    border-top: 1px solid #344251;
+    border-top: 1px solid var(--line);
     padding-top: 12px;
 }
 
 .story-editor :is(.story-caption, .story-empty)
 {
-    color: #b6c6d2;
+    color: var(--hint);
 }
 
-.story-play button:enabled:hover,
-.story-editor button:enabled:hover
+.story-play button:enabled:hover
 {
     border-color: #70ccbd;
     background: rgb(124 231 211 / 14%);
 }
 
-.story-play :is(button, summary, .story-scene):focus-visible,
-.story-editor :is(button, input, textarea, select):focus-visible
+.story-play :is(button, summary, .story-scene):focus-visible
 {
     outline: 2px solid #90ddcd;
     outline-offset: 2px;
 }
+
+[data-density="compact"] .story-editor { gap: var(--gap); }
+[data-density="compact"] .story-editor :is(input, select, button) {
+    padding: 3px 6px;
+    min-height: var(--hit);
+    font-size: var(--ui);
+}
+[data-density="compact"] .story-editor textarea { padding: 6px; font-size: var(--ui); }
+[data-density="compact"] .story-editor .story-choice { padding: 6px; }
+[data-density="compact"] .workbench:not(.compact) .story-play {
+    --margin: clamp(14px, 4cqi, 32px);
+}
+[data-density="compact"] .workbench:not(.compact) .story-mast { padding: 14px var(--margin) 0; }
+[data-density="compact"] .workbench:not(.compact) .story-body { padding: 8px var(--margin) 12px; }
+[data-density="compact"] .workbench:not(.compact) .story-scene { font-size: clamp(22px, 5cqi, 30px); }
+[data-density="compact"] .workbench:not(.compact) .story-passage {
+    font-size: clamp(16px, 2.6cqi, 18px);
+    line-height: 1.5;
+    margin: 12px 0 16px;
+}
+[data-density="compact"] .workbench:not(.compact) .story-option { padding: 8px 10px; font-size: 14px; }
+[data-density="compact"] .workbench:not(.compact) .story-actions { margin-top: 6px; }
 
 @media (pointer: coarse)
 {

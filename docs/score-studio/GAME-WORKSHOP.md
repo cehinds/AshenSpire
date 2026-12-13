@@ -1,6 +1,10 @@
 # Game Workshop
 
+**Working on AshenSpire?** Select **← Score Studio** in the standalone toolbar or **Close** in the embedded editor to return to the [original workspace](../../tools/score-studio/index.html). The [workbench guide](WORKBENCH-GUIDE.md) covers cards, weights, triggers and World styles. Workshop projects have a separate library.
+
 Open **Tools → Game Workshop** in Score Studio, or visit [the workshop](../../tools/score-studio/workshop/index.html) through the running Studio server. Open **Projects** to choose a template or return to a saved project. On a narrow screen, switch between **Modules**, **Preview** and **Settings**.
+
+Use **Density** at the bottom right to switch between **Compact** and **Comfortable**. Compact uses the original Studio toolbar height and places short settings beside their labels. The browser remembers your preference across projects. Density changes leave your game, export and full-size Play view untouched.
 
 Try [The Sunwing Isles](examples/Sunwing-Isles.json), a high-fantasy project exported from Workshop. Choose **Projects → Import JSON** and select the file. Switch between the lantern puzzle and a six-scene story with three endings. The two scenes share a voyage log and keep their own play state.
 

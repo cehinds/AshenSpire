@@ -1,4 +1,5 @@
 import { DomEvent, DomTag } from '../studio/kit/dom.js';
+import { ReadStoredJson, WriteStoredJson } from '../studio/studioEnv.js';
 import { Button, El } from './dom.js';
 import { DrawLibrary } from './inspector.js';
 import { LoadPackages, OpenSource, ReadGame, SavedGames } from './projects.js';
@@ -235,8 +236,25 @@ function keys(event)
     }
 }
 
+function wireDensity()
+{
+    const { key, options } = config.density;
+    const saved = ReadStoredJson(key, null);
+    for (const { value, label } of options)
+    {
+        ui.density.add(new Option(label, value, false, saved === value));
+    }
+    document.documentElement.dataset.density = ui.density.value;
+    ui.density.onchange = () =>
+    {
+        document.documentElement.dataset.density = ui.density.value;
+        WriteStoredJson(key, ui.density.value);
+    };
+}
+
 function wire()
 {
+    wireDensity();
     ui.projects.onclick = picker;
     ui.done.onclick = () => ui.picker.close();
     ui.importProject.onclick = () => ui.file.click();
@@ -287,6 +305,11 @@ function wire()
         ui.closeWorkshop.hidden = false;
         view.bridge.canClose = () => view.canLeave();
         ui.closeWorkshop.onclick = () => view.bridge.close();
+    }
+    else
+    {
+        ui.backToStudio.href = config.studio;
+        ui.backToStudio.hidden = false;
     }
     window.addEventListener(DomEvent.KeyDown, keys);
     window.addEventListener(DomEvent.BeforeUnload, event =>

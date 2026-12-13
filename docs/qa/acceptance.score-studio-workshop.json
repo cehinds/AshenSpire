@@ -60,6 +60,11 @@
       "success": [
         {
           "kind": "visible",
+          "selector": "[data-density=\"compact\"] #density",
+          "label": "The compact editor is the default"
+        },
+        {
+          "kind": "visible",
           "selector": ".garden-game",
           "label": "Puzzle rendered"
         },
@@ -277,6 +282,46 @@
           "kind": "visible",
           "selector": ".story-title-input",
           "label": "Selected story opens in the inspector"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Comfortable layout",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#density"
+        },
+        {
+          "key": "End"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": "[data-density=\"comfortable\"] #density",
+          "label": "Density switches without closing the project"
+        },
+        {
+          "kind": "visible",
+          "selector": ".garden-game",
+          "label": "Puzzle rendered"
+        },
+        {
+          "kind": "visible",
+          "selector": ".garden-tile",
+          "label": "Tiles are visible"
         },
         {
           "kind": "consoleErrors",

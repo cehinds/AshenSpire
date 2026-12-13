@@ -10,7 +10,8 @@
 <body>
 <main id="workbench" class="workbench">
     <header class="top">
-        <div class="brand"><span class="mark" aria-hidden="true">S</span>Game Workshop</div>
+        <a id="backToStudio" hidden>← Score Studio</a>
+        <div class="brand">Game Workshop</div>
         <button id="projects" aria-haspopup="dialog">Projects</button>
         <input id="projectName" aria-label="Project name" placeholder="Project name" autocomplete="off">
         <span id="state" class="meta"></span>
@@ -56,6 +57,7 @@
         <div id="status" role="status">Loading installed modules…</div>
         <button id="revert" hidden>Revert edit</button>
         <span class="meta">Saved in this browser · Export to share</span>
+        <label class="density"><span>Density</span><select id="density" aria-label="Editor density"></select></label>
     </footer>
 </main>
 <dialog id="picker" aria-labelledby="pickerTitle">

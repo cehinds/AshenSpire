@@ -4,6 +4,13 @@
     "file": "./index.html",
     "backup": "scoreStudio.recovered.",
     "storage": "scoreStudio.workshop.v1.",
+    "density": {
+        "key": "scoreStudio.workshop.density",
+        "options": [
+            { "value": "compact", "label": "Compact" },
+            { "value": "comfortable", "label": "Comfortable" }
+        ]
+    },
     "active": "scoreStudio.workshop.last",
     "idPrefix": "game.",
     "ext": ".json",
@@ -121,7 +128,7 @@
         "escape": "Escape"
     },
     "style": {
-        "dialog": "width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#10151f;color:#f2f4fa;",
+        "dialog": "width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg);",
         "frame": "width:100%;height:100%;border:0;display:block"
     },
     "buffer": 180
