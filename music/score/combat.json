@@ -1,0 +1,278 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "combat",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 12,
+    "meter": 4,
+    "seed": 23,
+    "reverb": {
+        "room": 0.88,
+        "damp": 0.4
+    },
+    "gain": 0.9,
+    "bed": "combat",
+    "variant": 0,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "instrument": "strings",
+            "beat": 0,
+            "motif": "ember",
+            "root": -12,
+            "stretch": 2,
+            "legato": 1.04,
+            "unfinished": false,
+            "note": {
+                "vel": 0.58,
+                "rev": 0.25,
+                "cut": 650,
+                "a": 0.8,
+                "r": 2
+            }
+        },
+        {
+            "instrument": "strings",
+            "beat": 0,
+            "motif": "ember",
+            "root": 0,
+            "stretch": 2,
+            "legato": 1.04,
+            "unfinished": false,
+            "note": {
+                "vel": 0.3,
+                "rev": 0.25,
+                "cut": 850,
+                "a": 0.8,
+                "r": 2
+            }
+        },
+        {
+            "instrument": "strings",
+            "beat": 24,
+            "motif": "ember",
+            "root": -12,
+            "stretch": 2,
+            "legato": 1.04,
+            "unfinished": false,
+            "note": {
+                "vel": 0.58,
+                "rev": 0.25,
+                "cut": 650,
+                "a": 0.8,
+                "r": 2
+            }
+        },
+        {
+            "instrument": "strings",
+            "beat": 24,
+            "motif": "ember",
+            "root": 0,
+            "stretch": 2,
+            "legato": 1.04,
+            "unfinished": false,
+            "note": {
+                "vel": 0.3,
+                "rev": 0.25,
+                "cut": 850,
+                "a": 0.8,
+                "r": 2
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 2,
+            "motif": "names",
+            "root": 12,
+            "stretch": 1,
+            "legato": 1,
+            "unfinished": true,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.3,
+                "rev": 0.6,
+                "a": 0.9,
+                "r": 0.6,
+                "pan": 0.18
+            },
+            "last": {
+                "shorten": 0.55,
+                "release": 0.15
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 2,
+            "beats": 6,
+            "root": 3,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": -0.35
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 2,
+            "beats": 6,
+            "root": 7,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 2,
+            "beats": 6,
+            "root": 12,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0.35
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 26,
+            "motif": "names",
+            "root": 17,
+            "stretch": 1,
+            "legato": 1,
+            "unfinished": true,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.3,
+                "rev": 0.6,
+                "a": 0.9,
+                "r": 0.6,
+                "pan": 0.18
+            },
+            "last": {
+                "shorten": 0.55,
+                "release": 0.15
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 26,
+            "beats": 6,
+            "root": 5,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": -0.35
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 26,
+            "beats": 6,
+            "root": 8,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 26,
+            "beats": 6,
+            "root": 13,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0.35
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 40,
+            "motif": "names",
+            "root": 12,
+            "stretch": 1.5,
+            "legato": 1,
+            "unfinished": false,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.3,
+                "rev": 0.6,
+                "a": 0.9,
+                "r": 0.6,
+                "pan": 0.18
+            },
+            "limit": 2,
+            "last": {
+                "shorten": 0.55,
+                "release": 0.15
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 40,
+            "beats": 4,
+            "root": 3,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": -0.35
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 40,
+            "beats": 4,
+            "root": 7,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 40,
+            "beats": 4,
+            "root": 12,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.13,
+                "rev": 0.65,
+                "a": 2.2,
+                "r": 0.4,
+                "pan": 0.35
+            }
+        }
+    ]
+}

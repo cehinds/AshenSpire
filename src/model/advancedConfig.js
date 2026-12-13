@@ -17,6 +17,7 @@ import { materializeCardValueBonuses } from './attackCardDamage.js';
 import { balance as authoredBalance } from '../content/balance.js';
 import { RATING_STAT_IDS, resolvedRuleRow } from './derivedStats.js';
 import { STAT_ROW_NO_MAX, hasRetiredOpeningHand, withoutRetiredOpeningHand } from './statRows.js';
+import { battlefield } from '../config/battleTuning.js';
 import { FORMATION_DEFAULTS, FORMATION_FIELDS, FORMATION_PRESETS, FORMATION_ROWS } from './formationLayout.js';
 import { gateOpen, ownKey, ownOn, withoutUnowned } from './settingOverrides.js';
 import { shopConfigRows, cloneShops, shopSettingsProblems, shopOverridesSetAside } from './shopKinds.js';
@@ -25,24 +26,8 @@ export const ADVANCED_CONFIG_PREFIX = 'gameConfig.';
 export const ADVANCED_CONFIG_SCHEMA_VERSION = 1;
 
 const PRESENTATION_DEFAULTS = Object.freeze({
-  ...FORMATION_DEFAULTS,
-  playerSpriteScale: 1,
-  enemySpriteScale: 2,
-  playerSpawnRow: 'F',
-  enemySpawnRow: 'F',
-  playerSpawnColumn: '1',
-  enemySpawnColumn: '6',
-  showFormationGrid: false,
-  movementEnabled: false, movementNeedsSelection: true, movementCostsAction: true,
-  tileActivation: 'hold', moveActivation: 'hold', selectionColor: '#59bd75',
-  rowAScale: 1, rowBScale: 1, rowCScale: 1, rowDScale: 1, rowEScale: 1, rowFScale: 1,
-  frontOffsetX: 0, frontOffsetY: 0, backOffsetX: 0, backOffsetY: 0,
-  frontLayer: 0, backLayer: 200,
-  rowALayer: 0, rowBLayer: 0, rowCLayer: 0, rowDLayer: 0, rowELayer: 0, rowFLayer: 0,
-  gridShape: 'wide-rhombus', gridLayer: 'behind',
-  playerGridColor: '#0000ff', enemyGridColor: '#ff0000',
-  settingsWidthPercent: 100,
-  settingsHeightPercent: 100,
+    ...FORMATION_DEFAULTS,
+    ...battlefield.presentation,
 });
 
 const word = (value) => String(value)

@@ -104,14 +104,14 @@
 /* The neutral texture is independent of state: the authoritative role rules
    still paint green/red/gold, including End Turn's registered exception. */
 :is(.as-btn, .as-iconbtn, .as-tab, .as-railitem, .as-seg button, .modal-close-face) {
-  background-image:linear-gradient(#ffffff08, transparent 40%, #00000024);
+  background-image:linear-gradient(var(--paint-playerPolish-asBtnBackgroundImage,#ffffff08), transparent 40%, var(--paint-playerPolish-asBtnBackgroundImage2,#00000024));
   background-size:cover;
   background-repeat:no-repeat;
   border-radius:3px;
 }
 :is(.as-option, .as-face):is([data-control-role='primary'], [data-control-role='destructive']):not(:disabled):not([aria-disabled='true']),
 :is(.as-option, .as-face)[data-control-role='exit']:is(:hover, :focus-visible) {
-  background-image:linear-gradient(#ffffff08, transparent 40%, #00000024);
+  background-image:linear-gradient(var(--paint-playerPolish-asOptionBackgroundImage,#ffffff08), transparent 40%, var(--paint-playerPolish-asOptionBackgroundImage2,#00000024));
 }
 :is(.as-btn, .as-iconbtn, .as-tab, .as-railitem, .as-option):focus-visible {
   outline:2px solid var(--parchment);
@@ -141,7 +141,7 @@
   background-repeat:no-repeat;
 }
 .m-fill {
-  box-shadow:inset 0 1px 0 #ffffff30, inset 0 -1px 0 #00000070;
+  box-shadow:inset 0 1px 0 var(--paint-playerPolish-mFillBoxShadow,#ffffff30), inset 0 -1px 0 var(--paint-playerPolish-mFillBoxShadow2,#00000070);
 }
 
 /* Cards remain documents with real costs/effects and their registered art.
@@ -181,7 +181,7 @@
 .draft,
 .history-screen,
 .gameover {
-  background-image:linear-gradient(90deg, #0d0b0838, #0d0b0870), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
+  background-image:linear-gradient(90deg, var(--paint-playerPolish-titleScreenBackgroundImage,#0d0b0838), var(--paint-playerPolish-titleScreenBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
   background-size:cover;
   background-position:center;
   background-repeat:no-repeat;
@@ -190,7 +190,7 @@
   display:block;
 }
 .title-screen::before {
-  background:linear-gradient(180deg, #0d0b0820, #0d0b0870);
+  background:linear-gradient(180deg, var(--paint-playerPolish-titleScreenBeforeBackground,#0d0b0820), var(--paint-playerPolish-titleScreenBeforeBackground2,#0d0b0870));
 }
 .title-screen .as-titlemenu {
   margin-inline:6% auto;
@@ -214,19 +214,19 @@
   color:var(--ink-dim);
 }
 .shop-workspace {
-  background-image:linear-gradient(90deg, #0d0b0810, #0d0b0855), url('../assets/player-polish/scenes/merchant-desktop.webp');
+  background-image:linear-gradient(90deg, var(--paint-playerPolish-shopWorkspaceBackgroundImage,#0d0b0810), var(--paint-playerPolish-shopWorkspaceBackgroundImage2,#0d0b0855)), url('../assets/player-polish/scenes/merchant-desktop.webp');
   background-size:cover;
   background-position:center;
   background-repeat:no-repeat;
 }
 .shop-workspace.blacksmith-workspace {
-  background-image:linear-gradient(90deg, #0d0b0810, #0d0b0855), url('../assets/player-polish/scenes/forge-desktop.webp');
+  background-image:linear-gradient(90deg, var(--paint-playerPolish-shopWorkspaceBlacksmithWorkspaceBackgroundImage,#0d0b0810), var(--paint-playerPolish-shopWorkspaceBlacksmithWorkspaceBackgroundImage2,#0d0b0855)), url('../assets/player-polish/scenes/forge-desktop.webp');
 }
 .shop-workspace.master-workspace {
-  background-image:linear-gradient(#0d0b0830, #0d0b0870), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-shopWorkspaceMasterWorkspaceBackgroundImage,#0d0b0830), var(--paint-playerPolish-shopWorkspaceMasterWorkspaceBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
 }
 .rest-screen {
-  background-image:linear-gradient(#0d0b0830, #0d0b0870), url('../assets/player-polish/scenes/chapel-rest-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-restScreenBackgroundImage,#0d0b0830), var(--paint-playerPolish-restScreenBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/chapel-rest-master.webp');
   background-size:cover;
   background-position:center 38%;
   background-repeat:no-repeat;
@@ -255,31 +255,31 @@
   margin-top:0;
 }
 .compendium {
-  background-image:linear-gradient(#0d0b0870, #0d0b08a0), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-compendiumBackgroundImage,#0d0b0870), var(--paint-playerPolish-compendiumBackgroundImage2,#0d0b08a0)), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
   background-size:cover;
   background-position:center;
 }
 .armoury-sprite-pane {
-  background-image:linear-gradient(#0d0b0820, #0d0b0860), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-armourySpritePaneBackgroundImage,#0d0b0820), var(--paint-playerPolish-armourySpritePaneBackgroundImage2,#0d0b0860)), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
   background-size:cover;
   background-position:center;
 }
 .character-skills, .armoury-skills {
-  background-image:linear-gradient(#0d0b08db, #0d0b08db), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-characterSkillsBackgroundImage,#0d0b08db), var(--paint-playerPolish-characterSkillsBackgroundImage2,#0d0b08db)), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
   background-size:cover;
 }
 .modal:has(.set-railed),
 .profile-door,
 .controls-door {
-  background-image:linear-gradient(#0d0b08ed, #0d0b08ed), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-modalHasSetRailedBackgroundImage,#0d0b08ed), var(--paint-playerPolish-modalHasSetRailedBackgroundImage2,#0d0b08ed)), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
 }
 .reward-backdrop {
-  background-image:linear-gradient(#0d0b0830, #0d0b0870), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-rewardBackdropBackgroundImage,#0d0b0830), var(--paint-playerPolish-rewardBackdropBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/spire-vista-desktop.webp');
   background-size:cover;
   background-position:center;
 }
 .modal.armoury {
-  background-image:linear-gradient(#0d0b08ed, #0d0b08ed), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-modalArmouryBackgroundImage,#0d0b08ed), var(--paint-playerPolish-modalArmouryBackgroundImage2,#0d0b08ed)), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
 }
 .map-header, .legacy-dungeon-header {
   background-color:color-mix(in srgb, var(--bg) 94%, transparent);
@@ -315,16 +315,16 @@
   height:28px;
 }
 :root[data-layout='narrow'] :is(.title-screen, .customize, .draft, .history-screen, .gameover, .reward-backdrop) {
-  background-image:linear-gradient(#0d0b0838, #0d0b0870), url('../assets/player-polish/scenes/spire-vista-mobile.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-layoutNarrowTitleScreenBackgroundImage,#0d0b0838), var(--paint-playerPolish-layoutNarrowTitleScreenBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/spire-vista-mobile.webp');
 }
 :root[data-layout='narrow'] .shop-workspace {
-  background-image:linear-gradient(#0d0b0810, #0d0b0855), url('../assets/player-polish/scenes/merchant-mobile.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-layoutNarrowShopWorkspaceBackgroundImage,#0d0b0810), var(--paint-playerPolish-layoutNarrowShopWorkspaceBackgroundImage2,#0d0b0855)), url('../assets/player-polish/scenes/merchant-mobile.webp');
 }
 :root[data-layout='narrow'] .blacksmith-workspace {
-  background-image:linear-gradient(#0d0b0810, #0d0b0855), url('../assets/player-polish/scenes/forge-mobile.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-layoutNarrowBlacksmithWorkspaceBackgroundImage,#0d0b0810), var(--paint-playerPolish-layoutNarrowBlacksmithWorkspaceBackgroundImage2,#0d0b0855)), url('../assets/player-polish/scenes/forge-mobile.webp');
 }
 :root[data-layout='narrow'] .master-workspace {
-  background-image:linear-gradient(#0d0b0830, #0d0b0870), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
+  background-image:linear-gradient(var(--paint-playerPolish-layoutNarrowMasterWorkspaceBackgroundImage,#0d0b0830), var(--paint-playerPolish-layoutNarrowMasterWorkspaceBackgroundImage2,#0d0b0870)), url('../assets/player-polish/scenes/armoury-still-life-master.webp');
 }
 :root[data-layout='narrow'] .title-screen {
   justify-content:center;
@@ -522,7 +522,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
   letter-spacing:.05em;
   border:1px solid var(--line);
   border-image:var(--polish-frame) 24 / 10px stretch;
-  background-color:#17130fe8;
+  background-color:var(--paint-playerPolish-screenTitleMenuTmEntryBackgroundColor,#17130fe8);
   background-image:none;
   background-size:100% 100%;
   color:var(--parchment);
@@ -534,16 +534,16 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
   border-image-width:6px;
 }
 .title-screen .title-menu .slot-new {
-  background-color:#182e1f;
+  background-color:var(--paint-playerPolish-screenTitleMenuSlotNewBackgroundColor,#182e1f);
   border-color:var(--green);
   border-image-source:url('../assets/player-polish/ui/components/button-primary-ready.svg');
 }
 .title-screen .title-menu .slot-new:is(:hover,:focus-visible) {
-  background-color:#244532;
+  background-color:var(--paint-playerPolish-titleMenuSlotNewHoverBackgroundColor,#244532);
   border-image-source:url('../assets/player-polish/ui/components/button-primary-focus.svg');
 }
 .title-screen .title-menu .slot-new:active {
-  background-color:#15251a;
+  background-color:var(--paint-playerPolish-titleMenuSlotNewActiveBackgroundColor,#15251a);
   border-image-source:url('../assets/player-polish/ui/components/button-primary-pressed.svg');
 }
 .title-screen .title-menu .slot-continue {
@@ -735,7 +735,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
 .card .art:has(.player-card-painting) .ctags {
   position:relative;
   z-index:1;
-  background-color:#100d09db;
+  background-color:var(--paint-playerPolish-hasPlayerCardPaintingCtagsBackgroundColor,#100d09db);
 }
 
 .customize > .as-pagedoor {
@@ -784,7 +784,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
   background:none;
 }
 .customize .cc-stats-side {
-  background-color:#17130fee;
+  background-color:var(--paint-playerPolish-customizeCcStatsSideBackgroundColor,#17130fee);
 }
 
 /* Keep the measured HUD clearance and native formation floor anchors. Only
@@ -807,10 +807,10 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
   inset: 0 0 -22px;
   z-index: -1;
   pointer-events: none;
-  background-color: #201b15;
+  background-color: var(--paint-playerPolish-combatCombatHudBeforeBackgroundColor,#201b15);
   background-size: cover;
-  mask-image: linear-gradient(#000 65%, transparent);
-  -webkit-mask-image: linear-gradient(#000 65%, transparent);
+  mask-image: linear-gradient(var(--paint-playerPolish-combatCombatHudBeforeMaskImage,#000) 65%, transparent);
+  -webkit-mask-image: linear-gradient(var(--paint-playerPolish-combatCombatHudBeforeWebkitMaskImage,#000) 65%, transparent);
 }
 .combat > .combat-hud :is(.hud-vitals-panel,.hud-identity,.hud-center,.hud-trail) {
   background: none;
@@ -825,7 +825,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
 .combat > .combat-hud .hud-vitals-panel {
   max-width:28rem;
   padding:.5rem .8rem;
-  background:#17130fd9;
+  background:var(--paint-playerPolish-combatHudHudVitalsPanelBackground,#17130fd9);
   border-image:var(--polish-frame) 24 / 8px stretch;
 }
 .combat > .combat-hud .hud-info-row {
@@ -834,7 +834,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
 .combat > .combat-hud .hud-identity,
 .combat > .combat-hud .hud-center,
 .combat > .combat-hud .hud-trail {
-  background:#17130fd9;
+  background:var(--paint-playerPolish-combatCombatHudHudIdentityBackground,#17130fd9);
 }
 .combat .hand-area {
   background:none;
@@ -850,7 +850,7 @@ body.hi-contrast :is(.modal, .as-detailcard, .as-option, .card, .shop-frame, .as
 main > .shared-hud.workspace-hud .hud-vitals-panel {
   max-width:28rem;
   padding:.5rem;
-  background:#17130fe8;
+  background:var(--paint-playerPolish-workspaceHudHudVitalsPanelBackground,#17130fe8);
 }
 main > .shared-hud.workspace-hud :is(.hud-info-row,.hud-vitals-panel,.hud-control-grid,.hud-bottom) {
   pointer-events:auto;
@@ -1029,7 +1029,7 @@ main > .shared-hud.workspace-hud :is(.hud-info-row,.hud-vitals-panel,.hud-contro
 main > .shared-hud.workspace-hud .hud-vitals-panel {
   max-width:28rem;
   padding:.5rem;
-  background:#17130fe8;
+  background:var(--paint-playerPolish-workspaceHudHudVitalsPanelBackground2,#17130fe8);
 }
 :root[data-layout='wide']:not([data-composition='short-wide']) .modal:has(.set-railed) {
   width:72%;
@@ -1048,7 +1048,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
    door (57rem) stayed 570px wide on a 390px phone and the whole screen scrolled
    sideways. The cap is the smaller of the two. */
 .gameover .gameover-door {
-  background-color:#17130fde;
+  background-color:var(--paint-playerPolish-gameoverGameoverDoorBackgroundColor,#17130fde);
   max-width:min(64rem, 100%);
 }
 /* Four chips on a phone: two by two, not three and an orphan. */
@@ -1065,7 +1065,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   min-width:0;
 }
 .history-screen > .modal {
-  background-color:#17130fe8;
+  background-color:var(--paint-playerPolish-historyScreenModalBackgroundColor,#17130fe8);
 }
 /* Keep phone Shrine compact without large empty gaps above or below options. */
 :root[data-layout='narrow'] .rest-screen {
@@ -1119,10 +1119,10 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   width:28%;
   height:66%;
   object-position:center bottom;
-  filter:drop-shadow(0 12px 16px #0008);
+  filter:drop-shadow(0 12px 16px var(--paint-playerPolish-titleScreenTitleTravelerFilter,#0008));
 }
 .title-screen::before {
-  background:linear-gradient(180deg,#0d0b0810 20%,#0d0b0840 80%,#0d0b08a0);
+  background:linear-gradient(180deg,var(--paint-playerPolish-titleScreenBeforeBackground3,#0d0b0810) 20%,var(--paint-playerPolish-titleScreenBeforeBackground4,#0d0b0840) 80%,var(--paint-playerPolish-titleScreenBeforeBackground5,#0d0b08a0));
 }
 .title-screen .tm-name {
   font-weight:500;
@@ -1157,7 +1157,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   max-width:none;
   box-sizing:border-box;
   padding:.4rem .6rem;
-  background:#17130fc9;
+  background:var(--paint-playerPolish-combatSharedHudBackground,#17130fc9);
 }
 :root :is(.combat .shared-hud,main > .shared-hud.workspace-hud) .resbars {
   display:flex;
@@ -1173,18 +1173,18 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   padding:0;
 }
 :root .combat[data-layout='formation'] .environment-backdrop::before {
-  background:linear-gradient(180deg,#08070610 25%,transparent calc(var(--scene-paint-bottom, 100%) - 16%),#17130f var(--scene-paint-bottom, 100%));
+  background:linear-gradient(180deg,var(--paint-playerPolish-layoutFormationEnvironmentBackdropBeforeBackground,#08070610) 25%,transparent calc(var(--scene-paint-bottom, 100%) - 16%),var(--paint-playerPolish-layoutFormationEnvironmentBackdropBeforeBackground2,#17130f) var(--scene-paint-bottom, 100%));
 }
 /* Figures carry a dark outline (a tight edge plus a wider halo) so they stand
    off the backdrop; the bottom drop keeps the feet grounded. */
 :root .combat[data-layout='formation'] .combatant .sprite {
-  --combatant-edge:drop-shadow(0 0 2px #0a0806) drop-shadow(0 0 6px #0a080699) drop-shadow(0 2px 2px #100b08a0);
+  --combatant-edge:drop-shadow(0 0 2px var(--paint-playerPolish-combatLayoutFormationCombatantSpriteCombatantEdge,#0a0806)) drop-shadow(0 0 6px var(--paint-playerPolish-combatLayoutFormationCombatantSpriteCombatantEdge2,#0a080699)) drop-shadow(0 2px 2px var(--paint-playerPolish-combatLayoutFormationCombatantSpriteCombatantEdge3,#100b08a0));
 }
 /* Small widgets only: intent badges, the player glyph and HP plates. The
    combatant stack itself takes no filter (a large box repaints every frame). */
 :root .combat[data-layout='formation'] .combatant :is(.intent,.combatant-card > .meters,.combatant-mini-hud),
 :root .combat[data-layout='formation'] .player-action-intent {
-  filter:drop-shadow(0 0 2px #0a0806) drop-shadow(0 0 5px #0a080699);
+  filter:drop-shadow(0 0 2px var(--paint-playerPolish-combatLayoutFormationCombatantIntentFilter,#0a0806)) drop-shadow(0 0 5px var(--paint-playerPolish-combatLayoutFormationCombatantIntentFilter2,#0a080699));
 }
 /* The turn ribbon sits flush under the HUD band on every layout: the stage
    (components/battlefieldStage.js) sets --turn-ribbon-top to the band's
@@ -1192,7 +1192,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
    ribbon's columns below its bottom edge, so it never covers one. */
 .combat .turn-ribbon {
   top:var(--turn-ribbon-top, 0px);
-  background:#16120bbc;
+  background:var(--paint-playerPolish-combatTurnRibbonBackground,#16120bbc);
 }
 
 /* Merchant drawers expand in place. Mobile uses the same categories in one select. */
@@ -1203,7 +1203,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   padding:7rem 2.5rem 2rem;
 }
 :root .shop-workspace:not(.master-workspace) .shop-frame {
-  background-color:#17130fd4;
+  background-color:var(--paint-playerPolish-notMasterWorkspaceShopFrameBackgroundColor,#17130fd4);
   background-image:none;
 }
 :root .shop-workspace:not(.master-workspace) .shop-railed {
@@ -1240,7 +1240,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
 }
 :root .shop-workspace:not(.master-workspace) .shop-detail {
   padding:.7rem 1.2rem;
-  background:#0f0c09bb;
+  background:var(--paint-playerPolish-notMasterWorkspaceShopDetailBackground,#0f0c09bb);
 }
 :root .shop-workspace:not(.master-workspace) .shop-detail-desc {
   margin:.4rem 0;
@@ -1280,7 +1280,7 @@ main > .shared-hud.workspace-hud .hud-vitals-panel {
   display:block;
   width:100%;
   min-height:44px;
-  background:#17130f;
+  background:var(--paint-playerPolish-layoutNarrowShopCategorySelectBackground,#17130f);
   color:var(--parchment);
   padding:.5rem;
   border:1px solid var(--gold);
@@ -1432,7 +1432,7 @@ body.reduced-motion .shop-workspace .shop-pane {
 :root .combat .combatant-leading .intent,
 :root .combat[data-composition='option-c'] .enemy:is(.context-selected,.targetable,.hover-target)::after,
 :root .combat[data-composition='option-c'] .combat-action-row {
-  background-image: linear-gradient(#201b15b8, #100d09c9), url('../assets/player-polish/materials/soot-leather-material.webp');
+  background-image: linear-gradient(var(--paint-playerPolish-combatCombatHudBeforeBackgroundImage,#201b15b8), var(--paint-playerPolish-combatCombatHudBeforeBackgroundImage2,#100d09c9)), url('../assets/player-polish/materials/soot-leather-material.webp');
   background-size: cover;
 }
 :root[data-layout] .rest-screen.choice-screen {
@@ -1442,7 +1442,7 @@ body.reduced-motion .shop-workspace .shop-pane {
 :root[data-layout] .rest-screen.choice-screen .rest-door {
   flex:0 1 48%;
   max-height:48%;
-  background-color:#17130fd4;
+  background-color:var(--paint-playerPolish-screenChoiceScreenRestDoorBackgroundColor,#17130fd4);
   background-image:none;
 }
 :root[data-layout] .rest-screen.choice-screen .rest-door > :is(.modal-head,.modal-foot) {
@@ -1482,7 +1482,7 @@ body.reduced-motion .shop-workspace .shop-pane {
  height:100%;
   max-height:100%;
   min-height:0;
- background:#17130fec;
+ background:var(--paint-playerPolish-screenChoiceScreenRestDoorBackground,#17130fec);
   background-image:none;
  --rest-inset:calc(20px / var(--ui-zoom, 1));
  --choice-inset-x:var(--rest-inset);
@@ -1595,7 +1595,7 @@ body.reduced-motion .shop-workspace .shop-pane {
 }
 .rest-screen .polish-scene-painting {
   container-type:size;
-  background:#17130f;
+  background:var(--paint-playerPolish-restScreenPolishScenePaintingBackground,#17130f);
 }
 :root .rest-screen .rest-scene-stage {
  position:absolute;
@@ -1622,7 +1622,7 @@ body.reduced-motion .shop-workspace .shop-pane {
   object-fit:contain;
  bottom:calc(30% - 32% * 31 / 720);
  animation:playerSceneReveal 700ms ease-out;
-  filter:drop-shadow(0 7px 12px #100a08a0);
+  filter:drop-shadow(0 7px 12px var(--paint-playerPolish-sceneStageRestTravelerForegroundFilter,#100a08a0));
   pointer-events:none;
 }
 .rest-availability summary {
@@ -1673,7 +1673,7 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
   box-shadow:none;
 }
 :root .shared-hud :is(.hud-info-row,.resbars) {
-  text-shadow:0 1px 3px #000,0 0 5px #0009;
+  text-shadow:0 1px 3px var(--paint-playerPolish-sharedHudHudInfoRowTextShadow,#000),0 0 5px var(--paint-playerPolish-sharedHudHudInfoRowTextShadow2,#0009);
 }
 
 :root :is(.combat > .shared-hud,main > .shared-hud.workspace-hud) > .hud-top {
@@ -1718,7 +1718,7 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
   height:100%;
 }
 :root .shared-hud .illustrated-hud-button:is(:hover,:focus-visible) {
-  filter:drop-shadow(0 0 3px #e1bd73);
+  filter:drop-shadow(0 0 3px var(--paint-playerPolish-hudIllustratedHudButtonHoverFilter,#e1bd73));
 }
 
 :root :is(.combat .shared-hud,main > .shared-hud.workspace-hud) .hud-vitals-panel {
@@ -1732,25 +1732,25 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
 
 /* Thin black edges keep floating header items legible over bright artwork. */
 :root :is(.shared-hud) {
- text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;
+ text-shadow:-1px -1px 0 var(--paint-playerPolish-sharedHudTextShadow,#000),1px -1px 0 var(--paint-playerPolish-sharedHudTextShadow2,#000),-1px 1px 0 var(--paint-playerPolish-sharedHudTextShadow3,#000),1px 1px 0 var(--paint-playerPolish-sharedHudTextShadow4,#000);
 }
 :root .shared-hud :is(.hud-info-row, .resbars) {
   text-shadow:inherit;
 }
 :root .shared-hud :is(.illustrated-hud-icon, .icon-tray .as-pip, .resplate .engraved-icon) {
- filter:drop-shadow(-1px 0 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(0 1px 0 #000);
+ filter:drop-shadow(-1px 0 0 var(--paint-playerPolish-sharedHudIllustratedHudIconFilter,#000)) drop-shadow(1px 0 0 var(--paint-playerPolish-sharedHudIllustratedHudIconFilter2,#000)) drop-shadow(0 -1px 0 var(--paint-playerPolish-sharedHudIllustratedHudIconFilter3,#000)) drop-shadow(0 1px 0 var(--paint-playerPolish-sharedHudIllustratedHudIconFilter4,#000));
 }
 :root .shared-hud .resbar {
-  box-shadow:0 0 0 1px #000;
+  box-shadow:0 0 0 1px var(--paint-playerPolish-sharedHudResbarBoxShadow,#000);
 }
 /* HUD layout tokens (docs/hud-layout-tokens.md): the combat header's HP value
    shadow and the HP bar's cap. The fallback is the shadow it inherits above. */
 :root .combat[data-layout='formation'] > .combat-hud.shared-hud .resunit[data-res='hp'] .m-value {
- text-shadow:var(--hud-text-shadow, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000);
+ text-shadow:var(--hud-text-shadow, -1px -1px 0 var(--paint-playerPolish-resunitResHpMValueTextShadow,#000), 1px -1px 0 var(--paint-playerPolish-resunitResHpMValueTextShadow2,#000), -1px 1px 0 var(--paint-playerPolish-resunitResHpMValueTextShadow3,#000), 1px 1px 0 var(--paint-playerPolish-resunitResHpMValueTextShadow4,#000));
 }
 
 :root :is(.shared-hud .hud-actions) > button {
-  border:1px solid #000;
+  border:1px solid var(--paint-playerPolish-sharedHudHudActionsButtonBorder,#000);
 }
 
 

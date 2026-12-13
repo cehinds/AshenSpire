@@ -1,5 +1,8 @@
 // src/engine/combat/combatIntents.js — enemy intents: roll, show, re-plan and preview.
 
+import { enemyBehavior } from '../../config/battleTuning.js';
+import { ENEMY_MODULE } from '../../model/simpleCombatFlags.js';
+import { stanceOf } from '../../model/stanceRules.js';
 import { previewEnemyAction } from '../enemyActionPreview.js';
 import { core2ActionPolicyEnabled } from '../../model/core2ActionPolicy.js';
 import { BandsEnemyBackAtPhase } from '../bandRows.js';
@@ -214,6 +217,33 @@ function presentIntent(combat, enemy, def, moveId)
 // (owner decision, 2026-10-12). Infinity offers every move (the minimum-one fallback).
 // Reaction moves (docs/combat-card-traits-contract.md, "Enemy reactions") are never rolled: they are dropped before any
 // weighting, maxConsecutive or pattern indexing.
+function moveWeight(move, combat, enemy, ai)
+{
+    const rules = enemyBehavior;
+    const base = rules.useRetreatWeight ? move.retreatWeight ?? move.weight : move.weight;
+    if (!rules.situationalWeights || !ai)
+    {
+        return base;
+    }
+
+    const maneuver = stanceOf(move, enemy, combat)?.maneuver;
+    const low = enemy.hp <= enemy.maxHp * ai.lowHpThreshold;
+    let weight = base;
+    if (low && (move.block != null || maneuver === rules.defendManeuver))
+    {
+        weight *= ai.lowHpDefendBias ?? 1;
+    }
+    if (low && move.effects?.some(effect => effect.op === rules.healOperation))
+    {
+        weight *= ai.lowHpHealBias ?? 1;
+    }
+    if (combat.player?.block > 0 && maneuver === rules.smashManeuver)
+    {
+        weight *= ai.smashIntoBlockBias ?? 1;
+    }
+    return weight;
+}
+
 function weightedMovePick(combat, enemy, def, maxSp = Infinity)
 {
     const policy = core2ActionPolicyEnabled(combat);
@@ -240,10 +270,13 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity)
             actorRangeKey(combat, enemy),
             actorRangeKey(combat, combat.player),
         ) < Math.min(rangeBand(def.startingRange), bandCap(combat.rangeState.policy));
+    const ai = configuredModule(combat, ENEMY_MODULE)?.ai;
+    const retreat = enemyBehavior.allowRetreat && policy && combat.rangeState?.policy.enabled
+        && !atCap && (!enemyBehavior.preferRetreatOnlyWhenCrowded || wantsDistance);
     const entries = Object.entries(def.moves).filter(
         ([id, mv]) =>
         {
-            if (mv.retreatWeight != null && !wantsDistance)
+            if (mv.retreatWeight != null && !retreat)
             {
                 return false;
             }
@@ -288,7 +321,7 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity)
 
     const eligible = entries.filter(([id, mv]) =>
     {
-        if (mv.maxConsecutive == null)
+        if (ai?.respectMaxConsecutive === false || mv.maxConsecutive == null)
         {
             return true;
         }
@@ -307,9 +340,13 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity)
         }
         return run < mv.maxConsecutive;
     });
+    if (!eligible.length && !enemyBehavior.fallbackWhenAllMovesRepeat)
+    {
+        return null;
+    }
     const pool = eligible.length > 0 ? eligible : entries;
 
-    const weightOf = mv => mv.retreatWeight ?? mv.weight;
+    const weightOf = move => moveWeight(move, combat, enemy, ai);
     const total = pool.reduce((acc, [, mv]) => acc + weightOf(mv), 0);
     const settle = id =>
     {

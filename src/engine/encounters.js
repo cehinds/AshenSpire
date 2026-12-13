@@ -12,6 +12,7 @@
 //
 // Headless: no document/window/localStorage/timers.
 
+import { encounterRules } from '../config/battleTuning.js';
 import { passiveMult, passiveFlag } from '../model/registries.js';
 import { relicInRewardPool } from '../model/schemas.js';
 import { eventChoiceRequirementMet, EVENT_CHOICE_HISTORY_KIND } from '../model/quests.js';
@@ -24,6 +25,21 @@ import { EvaluateRewardRules } from '../model/rewardRules.js';
 
 // ---------------------------------------------------------------------------
 // Encounters
+
+/**
+ * Keep the configured tail of normal encounters on a run, including older saves.
+ * @param {string[]} history The mutable run history.
+ * @param {string} encounterId The new encounter.
+ */
+export function RememberEncounter(history, encounterId)
+{
+    const limit = encounterRules.historyWindow;
+    history.push(encounterId);
+    if (history.length > limit)
+    {
+        history.splice(0, history.length - limit);
+    }
+}
 // ---------------------------------------------------------------------------
 
 /**
@@ -42,10 +58,11 @@ export function rollEncounter(registries, rng, { pool, seat, act, exclude = [] }
     candidates = registries.encounters.all().filter(inSeatPool);
   }
   if (candidates.length === 0) throw new Error(`No encounters in pool '${pool}' for seat '${seat}'`);
-  const total = candidates.reduce((a, e) => a + e.weight, 0);
+  const weightOf = row => encounterRules.useEncounterWeights ? row.weight : 1;
+  const total = candidates.reduce((a, e) => a + weightOf(e), 0);
   let r = rng.float('enemyAI') * total;
   for (const e of candidates) {
-    r -= e.weight;
+    r -= weightOf(e);
     if (r < 0) return e.id;
   }
   return candidates[candidates.length - 1].id;

@@ -166,6 +166,7 @@
     "Tools": [
       { "section": "pinnedTools" },
       { "action": "workspaceDesk" },
+        { "action": "settingsLibrary" },
       { "action": "projectHealth" },
       { "action": "workshop" },
       { "action": "projectSystems" },

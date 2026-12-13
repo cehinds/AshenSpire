@@ -8,7 +8,7 @@ The first working example is a card called Dawn Bulwark. The final test is to tu
 
 Start with [the workbench guide](WORKBENCH-GUIDE.md) to edit the existing game. The Workspace bar, search, layouts, Inspector, Project systems, Rule Lab, World styles and recovery tools run inside Score Studio. The [provider guide](PROVIDERS.md) explains how to register trusted commands and change settings. [Game Workshop](GAME-WORKSHOP.md) runs modular examples in separate projects.
 
-The diagrams below describe the target architecture. The editor retains existing adapters and persistence for compatibility. The [coverage map](COVERAGE.md) identifies source files with partial controls and those still requiring code. A tested card workflow or an exported Workshop game does not establish complete engine coverage.
+The diagrams below describe the target architecture. The editor retains existing adapters and persistence for compatibility. The [coverage map](COVERAGE.md) tracks which sources have structured editing and links each configuration to its backing files. All settings provides the general editor. Dedicated editors add previews, domain guidance and shortcuts. A tested card workflow or an exported Workshop game does not establish complete engine coverage.
 
 # 1 Architecture and ownership
 

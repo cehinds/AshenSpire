@@ -61,7 +61,7 @@ export function OpenWorkshop(actions, template, closed)
         event.preventDefault();
         close();
     });
-    frame.src = new URL(config.file, import.meta.url).href;
+    frame.src = import.meta.resolve(config.file);
     dialog.append(frame);
     document.body.append(dialog);
     dialog.showModal();

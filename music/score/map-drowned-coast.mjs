@@ -23,27 +23,8 @@
 //               the unwritten's shore; answered by nobody. Air from beat 34.
 // Layers: the game's floor + cello bass, cello lead, bell-buoys.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './map-drowned-coast.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'map-drowned-coast';
-const V = 2;
-
-// 10 bars of 4 = 40 in-game notes = 80 s.
-const s = new Score({ bpm: ingame('map', V).bpm, bars: 10, seed: 53, reverb: { room: 0.95, damp: 0.5 }, gain: 0.9 });
-
-// The floor: the game's own map music, and the cello bass under it.
-inGameBeat(s, 'map', { variant: V });
-
-// The kingdom, remembered from the shore, and put out.
-snuffed(s, 5, 'Ab4', { stretch: 0.75, vel: 0.55 });
-
-// FORSAKEN, the only voice here.
-s.line('cello', 22, motif('F4', 'forsaken'), { note: { vel: 0.56, rev: 0.55, pan: 0.15 } });
-
-// Bell-buoys, out of step, far off.
-s.note('bell', 15.5, 1, 'C5', { vel: 0.13, rev: 0.9, pan: 0.6, ring: 9 });
-s.note('bell', 29, 1, 'F4', { vel: 0.12, rev: 0.9, pan: -0.45, ring: 9 });
-s.note('bell', 37.5, 1, 'C5', { vel: 0.09, rev: 0.9, pan: 0.55, ring: 9 });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

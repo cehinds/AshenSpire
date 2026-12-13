@@ -1,0 +1,53 @@
+{
+    "music/score/_motifs.mjs": [
+        "music/score/_motifs.json"
+    ],
+    "music/score/boss.mjs": [
+        "music/score/boss.json"
+    ],
+    "music/score/combat.mjs": [
+        "music/score/combat.json"
+    ],
+    "music/score/elite.mjs": [
+        "music/score/elite.json"
+    ],
+    "music/score/map-ashen-crown.mjs": [
+        "music/score/map-ashen-crown.json"
+    ],
+    "music/score/map-cinder-reach.mjs": [
+        "music/score/map-cinder-reach.json"
+    ],
+    "music/score/map-drowned-coast.mjs": [
+        "music/score/map-drowned-coast.json"
+    ],
+    "music/score/map-hollow-weald.mjs": [
+        "music/score/map-hollow-weald.json"
+    ],
+    "music/score/map-pale-marches.mjs": [
+        "music/score/map-pale-marches.json"
+    ],
+    "music/score/map.mjs": [
+        "music/score/map.json"
+    ],
+    "music/score/rest.mjs": [
+        "music/score/rest.json"
+    ],
+    "music/score/shop.mjs": [
+        "music/score/shop.json"
+    ],
+    "music/score/title.mjs": [
+        "music/score/title.json"
+    ],
+    "music/score/victory.mjs": [
+        "music/score/victory.json"
+    ],
+    "src/ui/audio.js#mixer": [
+        "src/content/audioRouting.json"
+    ],
+    "src/main.js#music per screen": [
+        "src/content/audioRouting.json"
+    ],
+    "src/ui/fx.js#sfx per event": [
+        "src/content/audioRouting.json"
+    ]
+}

@@ -2928,6 +2928,27 @@
     "tools/score-studio/studio/workspace/settings/studioSwitches.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/settingsLibrary/audioValidation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/battleValidation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/controls.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/document.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/library.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/menuValidation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settingsLibrary/paletteValidation.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
       "max": 0
     },

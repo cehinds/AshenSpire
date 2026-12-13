@@ -14,7 +14,7 @@ import {
 } from '../tools/score-studio/workshop/projects.js';
 
 const { titles } = fixture;
-const sourceUrl = new URL(fixture.hostPath, import.meta.url);
+const sourceUrl = import.meta.resolve(fixture.hostPath);
 const mixed = catalog.templates.find(template => template.id === fixture.template);
 const workshop = await LoadPackages();
 const nativeHost = await LoadPackages(true);

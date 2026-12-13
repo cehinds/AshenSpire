@@ -51,7 +51,7 @@
     "cssPort": "Every original rule is present with its recorded rewrite",
     "cssTotal": "The original rules remain in mockup order across stylesheets",
     "endToEnd": "A styled card reopens in its deck with the same score and event replay",
-    "card": "core.dawnBulwark",
+    "card": { "staminaCost": 1, "manaCost": 2, "costRule": "fixed", "rarity": "rare", "tags": ["school:divine"] },
     "copyId": "custom.daybreakAcceptance",
     "projectName": "Daybreak card test",
     "layer": {

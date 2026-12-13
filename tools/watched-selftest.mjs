@@ -35,6 +35,8 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, cpSync, rmSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+const readRoots = ['src', 'styles', 'tools', 'content', 'engine', 'games/ashenspire/content', 'games/ashenspire/ui/settings'];
+
 export function runSelftest({ ROOT, LEDGER, PROBES }) {
   if (!LEDGER) { console.error('FLOOR: --selftest still needs --ledger — the plants mutate the real ledger, they do not invent one'); return 2; }
   const dir = mkdtempSync(join(tmpdir(), 'watched-selftest-'));
@@ -81,8 +83,8 @@ export function runSelftest({ ROOT, LEDGER, PROBES }) {
     // ZZ9 carries a REAL read and REAL anchors (2026-08-22): the read floor is a
     // floor, so a fixture that trips it exits 2 and this plant would score the
     // wrong red — a mutation credited with a defect it did not cause.
-    pr.probes.push({ id: 'ZZ9', by: 'Bjorn', read: 'src/ui/models/SettingsRowsModel.js (a plant, and it must survive the read floor to reach the check it is for)',
-      anchors: ["key: 'holdConfirm'"], screen: 'nowhere',
+    pr.probes.push({ id: 'ZZ9', by: 'Bjorn', read: 'games/ashenspire/ui/settings/rows.json (a plant, and it must survive the read floor to reach the check it is for)',
+      anchors: ['"key": "holdConfirm"'], screen: 'nowhere',
       reach: [{ op: 'goto', q: '' }], expect: { present: { title: '#settings' } } });
     plants.push({ name: '4 stale probe', probes: pr, only: 'S3', want: /STALE PROBES[\s\S]*ZZ9/, wantExit: 1 });
   }
@@ -169,15 +171,15 @@ export function runSelftest({ ROOT, LEDGER, PROBES }) {
   // ROOT to it — the same-door rule pictureSelftest below is built on.
   {
     const tree = mkdtempSync(join(tmpdir(), 'watched-readsrc-'));
-    for (const n of ['src', 'styles', 'tools', 'content', 'engine']) cpSync(join(ROOT, n), join(tree, n), { recursive: true });
-    const victim = join(tree, 'src/ui/models/SettingsRowsModel.js');
+    for (const n of readRoots) cpSync(join(ROOT, n), join(tree, n), { recursive: true });
+    const victim = join(tree, 'games/ashenspire/ui/settings/rows.json');
     const before = readFileSync(victim, 'utf8');
-    if (!before.includes("key: 'holdConfirm'")) { console.error("FLOOR: plant 14 expects S3's anchor in SettingsRowsModel.js and did not find it"); return 2; }
-    writeFileSync(victim, before.split("key: 'holdConfirm'").join("key: 'holdToCommit'"));
+    if (!before.includes('"key": "holdConfirm"')) { console.error("FLOOR: plant 14 expects S3's anchor in rows.json and did not find it"); return 2; }
+    writeFileSync(victim, before.split('"key": "holdConfirm"').join('"key": "holdToCommit"'));
     let out = ''; let code = 0;
     try { out = execFileSync(process.execPath, [join(tree, 'tools/watched.mjs'), '--check-reads'], { cwd: tree, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch (e) { code = e.status ?? -1; out = `${e.stdout || ''}${e.stderr || ''}`; }
-    const ok = code === 2 && /S3: anchor "key: 'holdConfirm'" is in NONE/.test(out);
+    const ok = code === 2 && out.includes(`S3: anchor ${JSON.stringify(probeOf('S3').anchors[0])} is in NONE`);
     console.log(`watched --selftest — plant 14, THE SOURCE MOVED UNDER A CORRECT PROBE`);
     console.log(`  ${ok ? 'RED ok' : 'GREEN  '}  14 source renamed under S3   exit ${code} (wanted 2)${ok ? '' : '  — THE EXPECTED RED DID NOT APPEAR'}`);
     rmSync(tree, { recursive: true, force: true });
@@ -200,7 +202,7 @@ export function runSelftest({ ROOT, LEDGER, PROBES }) {
   // this one proves the ANCHOR CHOICE is what makes it fire.
   {
     const tree = mkdtempSync(join(tmpdir(), 'watched-readparam-'));
-    for (const n of ['src', 'styles', 'tools', 'content', 'engine']) cpSync(join(ROOT, n), join(tree, n), { recursive: true });
+    for (const n of readRoots) cpSync(join(ROOT, n), join(tree, n), { recursive: true });
     const victim = join(tree, 'src/ui/screens/equipment.js');
     const SIG = 'export function opensCollapsed(regionId, stored, mode = null)';
     const before = readFileSync(victim, 'utf8');
@@ -311,7 +313,7 @@ export function runSelftest({ ROOT, LEDGER, PROBES }) {
 // ---------------------------------------------------------------------------
 function pictureSelftest({ ROOT, LEDGER, PROBES }) {
   const dir = mkdtempSync(join(tmpdir(), 'watched-pics-'));
-  const NEEDED = ['src', 'styles', 'tools', 'content', 'dist', 'docs', 'index.html'];
+  const NEEDED = [...readRoots, 'dist', 'docs', 'index.html'];
   const git = (cwd, args, date) => execFileSync('git', args, {
     cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date,

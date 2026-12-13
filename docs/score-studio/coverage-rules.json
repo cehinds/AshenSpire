@@ -1,6 +1,30 @@
 {
   "$note": "Hand-written classification for tools/studio-coverage.mjs. The first rule whose match fits a source wins. Statuses: Full (structured controls for nearly every field), Partial (some fields; the rest only through the entry JSON view), Raw (only as entry JSON text), None (no Studio surface), Generated (built from another source; edit that one), Internal (engine contract, catalogue or Studio's own file). Sizes: S config only, M config plus a small code change or several sections, L code migration. task names the COVERAGE-PLAN.md task that closes the gap.",
   "settings": {
+    "library": {
+      "catalog": "docs/score-studio/settings-sources/catalog.json",
+      "links": [
+        "docs/score-studio/settings-sources/menus.json",
+        "docs/score-studio/settings-sources/battle.json",
+        "docs/score-studio/settings-sources/audio.json",
+        "docs/score-studio/settings-sources/screens.json",
+        "docs/score-studio/settings-sources/colors.json",
+        "docs/score-studio/settings-sources/wording.json"
+      ],
+      "mechanics": "mechanicsAuthored",
+      "portable": [
+        "model.schema.json",
+        "mechanic.json",
+        "service.json"
+      ],
+      "title": "All settings",
+      "stage": "Full",
+      "direct": "Direct runtime import",
+      "music": "Re-render music",
+      "separator": " · ",
+      "gap": "",
+      "surface": "Open All settings to browse fields or search by path. Review changes before saving."
+    },
     "contentEditor": "tools/score-studio/contentEditor/contentEditor.json",
     "output": "docs/score-studio/coverage.json",
     "floor": "docs/score-studio/coverage-floor.json",
@@ -230,6 +254,7 @@
     {
       "root": "music/score",
       "extensions": [
+        ".json",
         ".mjs"
       ]
     }
@@ -339,6 +364,12 @@
     }
   ],
   "rules": [
+    {"id":"runtimePaint","match":["src/content/styleColors.json","src/content/uiColors.json"],"area":"UI look","studio":"None","where":"Runtime palette"},
+    {"id":"runtimeWording","match":"games/ashenspire/ui/wording.json","area":"Text","studio":"None","where":"Wording overrides"},
+    {"id":"runtimeSettings","match":"games/ashenspire/ui/settings/*.json","area":"Settings & menus","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeGame","match":"games/ashenspire/tuning/*.json","area":"Combat rules & mechanics","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeSound","match":"src/content/audioRouting.json","area":"Audio","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
+    {"id":"runtimeScores","match":"music/score/*.json","area":"Audio","studio":"None","where":"Runtime JSON","gap":"Requires an editable file in All settings."},
     {
       "id": "tablesArt",
       "area": "UI look",

@@ -562,9 +562,9 @@
   {
    "id": "S3",
    "by": "Bjorn",
-   "read": "src/ui/models/SettingsRowsModel.js (the holdConfirm row, choices derived from balance.ui.holdConfirm)",
+   "read": "games/ashenspire/ui/settings/rows.json (the holdConfirm row, choices derived from balance.ui.holdConfirm)",
    "anchors": [
-    "key: 'holdConfirm'"
+    "\"key\": \"holdConfirm\""
    ],
    "screen": "Settings › Advanced › Hold to confirm",
    "reach": [
@@ -684,9 +684,9 @@
   {
    "id": "T3",
    "by": "Bjorn",
-   "read": "src/ui/models/SettingsRowsModel.js (tapFloor row) · balance.ui tap ladder 44/36/30/24",
+   "read": "games/ashenspire/ui/settings/rows.json (tapFloor row) · balance.ui tap ladder 44/36/30/24",
    "anchors": [
-    "key: 'tapFloor'"
+    "\"key\": \"tapFloor\""
    ],
    "screen": "Settings › Accessibility › Minimum tap size",
    "reach": [

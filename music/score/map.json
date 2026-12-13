@@ -1,0 +1,83 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "map",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 9,
+    "meter": 4,
+    "seed": 23,
+    "reverb": {
+        "room": 0.92,
+        "damp": 0.5
+    },
+    "gain": 0.9,
+    "bed": "map",
+    "variant": 0,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "beat": 4,
+            "root": 15,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.75,
+            "vel": 0.55,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "cello",
+            "beat": 22,
+            "motif": "forsaken",
+            "root": 12,
+            "stretch": 0.75,
+            "legato": 1,
+            "unfinished": false,
+            "note": {
+                "vel": 0.56,
+                "rev": 0.5,
+                "pan": -0.15
+            }
+        },
+        {
+            "instrument": "metal",
+            "beat": 0,
+            "beats": 6,
+            "root": 7,
+            "note": {
+                "vel": 0.1,
+                "rev": 0.8,
+                "pan": 0.5,
+                "a": 4
+            }
+        },
+        {
+            "instrument": "metal",
+            "beat": 14,
+            "beats": 6,
+            "root": 12,
+            "note": {
+                "vel": 0.11,
+                "rev": 0.8,
+                "pan": -0.55,
+                "a": 4
+            }
+        },
+        {
+            "instrument": "metal",
+            "beat": 29,
+            "beats": 6,
+            "root": 5,
+            "note": {
+                "vel": 0.1,
+                "rev": 0.8,
+                "pan": 0.4,
+                "a": 4
+            }
+        }
+    ]
+}

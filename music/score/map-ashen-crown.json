@@ -1,0 +1,66 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "map-ashen-crown",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 10,
+    "meter": 4,
+    "seed": 71,
+    "reverb": {
+        "room": 0.9,
+        "damp": 0.4
+    },
+    "gain": 0.9,
+    "bed": "map",
+    "variant": 3,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true
+    },
+    "parts": [
+        {
+            "beat": 2,
+            "root": 20,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.75,
+            "vel": 0.55,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "cello",
+            "beat": 16,
+            "motif": "ember",
+            "root": 12,
+            "stretch": 1.25,
+            "legato": 1.02,
+            "unfinished": false,
+            "note": {
+                "vel": 0.56,
+                "rev": 0.5,
+                "pan": -0.1,
+                "a": 0.6,
+                "r": 2
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 31,
+            "motif": "names",
+            "root": 12,
+            "stretch": 1,
+            "legato": 1.05,
+            "unfinished": true,
+            "note": {
+                "vowel": "ah",
+                "vel": 0.44,
+                "rev": 0.65,
+                "pan": 0.15,
+                "a": 1.4,
+                "r": 3
+            }
+        }
+    ]
+}

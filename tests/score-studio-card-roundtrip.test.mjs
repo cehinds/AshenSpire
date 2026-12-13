@@ -16,7 +16,6 @@ import {
     RecordRules,
     ReplayRules,
 } from '../tools/score-studio/studio/workspace/ruleSimulation.js';
-import catalog from '../games/ashenspire/content/studioDecks.json' with { type: 'json' };
 import cases from './fixtures/score-studio-systems.json' with { type: 'json' };
 import lab from './fixtures/score-studio-world-lab.json' with { type: 'json' };
 
@@ -28,7 +27,7 @@ const adapter = {
 
 test(cases.endToEnd, async () =>
 {
-    const source = catalog.cards.find(card => card.id === cases.card);
+    const source = { ...lab.card, ...cases.card };
     const result = TuneCard({
         card: { ...source, id: cases.copyId, triggers: [lab.rule] },
         profile: ProfileOf(),

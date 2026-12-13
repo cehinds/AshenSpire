@@ -1,0 +1,5 @@
+{
+    "$note": "CSS Color numeric syntax limits. Channel bounds come from CSS and apply to every game.",
+    "channel": 255,
+    "percent": 100
+}

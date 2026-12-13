@@ -26,26 +26,8 @@
 //               outside the floor's scale). It settles into the loop point.
 // Layers: the game's floor + cello bass, cello (lead, then EMBER), choir.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './map-cinder-reach.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'map-cinder-reach';
-const V = 1;
-
-// 8 bars of 4 = 32 in-game notes = 80 s.
-const s = new Score({ bpm: ingame('map', V).bpm, bars: 8, seed: 37, reverb: { room: 0.88, damp: 0.6 }, gain: 0.9 });
-
-// The floor: the game's own map music, and the cello bass under it.
-inGameBeat(s, 'map', { variant: V });
-
-// The kingdom, remembered, and put out.
-snuffed(s, 2, 'Gb4', { stretch: 0.75, vel: 0.55 });
-
-// NAMES, hummed low: the chapel ledger read aloud, unfinished.
-s.line('choir', 15, motif('Eb3', 'names', { unfinished: true }),
-  { legato: 1.05, note: { vowel: 'mm', vel: 0.6, rev: 0.5, pan: 0.15, a: 1, r: 2.5 } });
-
-// EMBER, slow and low in the cello: the fire the ledger fed.
-s.line('cello', 22, motif('Eb3', 'ember', { stretch: 0.75 }), { legato: 1.02, note: { vel: 0.58, rev: 0.45, pan: -0.1, a: 0.6, r: 2 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

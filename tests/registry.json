@@ -29363,6 +29363,36 @@
       "$note": "",
       "on": true,
       "tests": {}
+    },
+    "tests/score-studio-audio-routing.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-palette.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/studio-battle-tuning.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/studio-menu-settings.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/settings-library.test.mjs": {
+      "category": "ui",
+      "$note": "",
+      "on": true,
+      "tests": {}
     }
   }
 }

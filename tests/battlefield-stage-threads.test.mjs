@@ -1,3 +1,4 @@
+import battlefield from '../games/ashenspire/tuning/battlefield.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSourceTextSync } from './helpers/read-source.mjs';
@@ -31,7 +32,8 @@ test('reduced motion never starts or continues the frame-by-frame HUD tracker', 
 });
 
 test('HUD tracker stops after a bounded pose window instead of running every frame', () => {
-  assert.match(stage, /const TRACK_WINDOW_MS = \d+;/);
+  assert.match(stage, /const TRACK_WINDOW_MS = battlefield\.tracking\.windowMs;/);
+  assert.ok(Number.isFinite(battlefield.tracking.windowMs) && battlefield.tracking.windowMs > 0);
   assert.match(stage, /function trackPlayerHud\(\) \{[\s\S]*?performance\.now\(\) < trackUntil[\s\S]*?\? requestAnimationFrame\(trackPlayerHud\) : 0;/);
   assert.match(stage, /extendTracking\(\);\s*if \(!trackingRequest\) trackingRequest = requestAnimationFrame\(trackPlayerHud\);/);
 });

@@ -1,3 +1,4 @@
+import { UiPaint } from '../content/uiPaint.js';
 import { layeredCardArtCatalog as base } from '../content/layeredCardArt.generated.js';
 import { reviewedCardArtCatalog as reviewed } from '../content/reviewedCardArt.generated.js';
 import { balance } from '../content/balance.js';
@@ -31,12 +32,12 @@ const weaponAssets = new Set(['O.object.0', 'O.object.1', 'L.object.4', 'V.objec
 // Color blending replaces hue/saturation while retaining the source luminance.
 // Element identity alone selects the background; statuses keep their own PNG cues.
 export const PROCEDURAL_BACKGROUND_COLORS = freeze({
-  physical: '#808080', magic: '#427ec7',
+  physical: UiPaint.proceduralCardArt.physical, magic: UiPaint.proceduralCardArt.magic,
   element: {
-    force: '#b3271b', blood: '#b3271b', fire: '#88552f', lightning: '#e7c63b', alteration: '#448956', earth: '#705440',
-    frost: '#b9deef', psychic: '#8862bd', divine: '#e3d4a1', necrotic: '#68476c', wind: '#a9d7ce',
+    force: UiPaint.proceduralCardArt.force, blood: UiPaint.proceduralCardArt.blood, fire: UiPaint.proceduralCardArt.fire, lightning: UiPaint.proceduralCardArt.lightning, alteration: UiPaint.proceduralCardArt.alteration, earth: UiPaint.proceduralCardArt.earth,
+    frost: UiPaint.proceduralCardArt.frost, psychic: UiPaint.proceduralCardArt.psychic, divine: UiPaint.proceduralCardArt.divine, necrotic: UiPaint.proceduralCardArt.necrotic, wind: UiPaint.proceduralCardArt.wind,
   },
-  mixed: { 'fire+frost': '#9455c7', 'alteration+lightning': '#9aca35' },
+  mixed: { 'fire+frost': UiPaint.proceduralCardArt.fireAndFrost, 'alteration+lightning': UiPaint.proceduralCardArt.alterationAndLightning },
 });
 function backgroundColor(selected, category) {
   if (!selected.length) return category === 'magical'
@@ -433,8 +434,8 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   }
   for (const sprite of art.sprites.filter(sprite => /^(?:object|secondaryObject)(?:-|$)/.test(sprite.id))) {
     const outline = weaponAssets.has(sprite.assetId)
-      ? 'drop-shadow(0 0 0.9px rgba(255,246,220,0.98))'
-      : 'drop-shadow(0 0 0.9px rgba(242,211,153,0.95))';
+      ? `drop-shadow(0 0 0.9px ${UiPaint.proceduralCardArt.primaryGlow})`
+      : `drop-shadow(0 0 0.9px ${UiPaint.proceduralCardArt.secondaryGlow})`;
     sprite.css.filter = [sprite.css.filter === 'none' ? '' : sprite.css.filter,
       outline].filter(Boolean).join(' ');
   }

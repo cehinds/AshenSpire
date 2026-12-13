@@ -2,6 +2,7 @@
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
 import { ExtensionCommands } from '../systems/registry.js';
+import library from '../settingsLibrary/library.json' with { type: 'json' };
 import desk from '../desk/desk.json' with { type: 'json' };
 import { InstallDesk, OpenWorkspace, RefreshDesk } from '../desk/desk.js';
 import { OpenWorkshop, StudioTool, WorkshopLabel } from '../../../workshop/bridge.js';
@@ -93,6 +94,10 @@ function clickRow(entry)
 
 const ACTIONS = {
     workspaceDesk: () => ({ label: desk.title, run: OpenWorkspace }),
+    settingsLibrary: () => ({
+        label: library.title,
+        run: async () => (await import('../settingsLibrary/library.js')).OpenSettingsLibrary(),
+    }),
     projectHealth: () => ({
         label: desk.health,
         run: async () => (await import('../health/projectHealth.js')).OpenProjectHealth(),

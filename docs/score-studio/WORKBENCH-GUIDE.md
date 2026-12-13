@@ -11,11 +11,35 @@ Open [Score Studio](../../tools/score-studio/index.html) for your existing game.
 5. **Health** shows draft and storage issues, card and deck errors, missing links and provider checks. **Open deck** takes you to the rule that needs attention. **Export backup** downloads a copy. Reopen it with **File → Open project → Import project file**. Repairing broken links creates a separate download.
 6. Use **Ctrl+Shift+K** for the command finder. Use **Workspace → Game templates** to experiment with [other game types](GAME-WORKSHOP.md) in a separate project.
 
+## All settings
+
+Open **All settings** from the Content, Project, Rules or Programming shortcuts, or from **Tools**. Use the editor server with local writes enabled. Browser storage is scoped to a server origin. If you change ports, save or export your current project first.
+
+1. Search the left pane by file name, path or topic. The category menu limits results. The parent folder distinguishes files with the same name. On a phone, use **Choose file** to return to this list.
+2. Browse a group or search across fields and values. In **Title Menu**, try **settings label**. In **Enemy Knowledge**, try **base exact**. Use **Back** to leave a group. In a table, open a row or use **Add row**.
+3. Change a value. Use **Review** to compare the original and proposed values. **Undo** and **Redo** operate on this file. **Source** is available for advanced JSON or CSV changes such as reordering entries. Changing a field and editing its source share one draft.
+4. **Save file** or **Ctrl+S** writes the open file directly to the working checkout. This is independent of File → Save for your Studio project. An external change stops the write. Copy any edits you want to keep before using **Reload**.
+5. Check the save message. If a source was saved but its rebuild failed, the game may still use the previous build. Correct the issue and save again. Reload a source game to pick up direct runtime imports. A bundled game needs a new build.
+
+| Search for | Try |
+| --- | --- |
+| Title menu, screen sections | Edit registered menu actions, labels, visibility and sibling order. [Menu and screen guide](GAME-UI-SETTINGS.md) |
+| Enemy behavior, enemy knowledge, encounter rules | Adjust move selection, knowledge and encounter preferences. |
+| Act shapes, formation layout | Adjust act overrides and battlefield defaults. |
+| Style colors, UI colors | Edit stylesheet and drawing colors. The game theme or profile can override defaults. |
+| Audio routing, combat, motifs | Route sounds and change arrangement settings. Re-render arrangements with the score renderer to hear them. Distributed audio uses a separate art build. |
+| Display wording | Match complete displayed text or a phrase with numbered placeholders. Use **Add phrase** for custom text. Returning a phrase to its original value removes its override. |
+| UI strings | Edit the underlying localized copy table and its text forms. |
+
+Display wording changes text nodes and accessible labels across the page where the phrase matches. It leaves the game’s stored identifiers and values unchanged. Use it for shared copy. Text split across elements, drawn into a canvas or rendered by a separate player may require a dedicated source control. Review changes in the actual game, especially shared names, prompts and values controlled by another profile.
+
+All settings preserves the document root type and checks syntax, supported schemas and selected game constraints. It cannot verify the meaning of arbitrary references or prove that every combination is playable. Keep a backup of source files before making broad changes. Project health backups cover the Studio snapshot and do not include every source file.
+
 ## Tune game data
 
 Under **Workspace → Game data**, choose a category or search by a field, file path or section. For example, search for **Starting resources** and expand **Advanced**. In **Flask growth**, filter by **amount** to reveal a nested value without editing JSON. Review other entries that use that table before saving.
 
-**Core** controls change the game bundle. All projects using that bundle inherit its values unless they override them. A game override takes priority. The [coverage map](COVERAGE.md) lists available controls and remaining code-only settings. [Project systems](PROVIDERS.md) controls editor behavior and offers a test before saving.
+**Core** controls change the game bundle. All projects using that bundle inherit its values unless they override them. A game override takes priority. The [coverage map](COVERAGE.md) lists each source, its editor and the scope of the checks. [Project systems](PROVIDERS.md) controls editor behavior and offers a test before saving.
 
 ## Where changes go
 

@@ -109,7 +109,7 @@
 /* Ward health buffer (owner, 2026-11-24): blue segment on the HP bar past current HP, "+N" in blue, and narrow-screen plate fit. */
 :root .combat .combatant .combat-health-meter .m-track > .m-ward-seg {
   position: absolute; inset-block: 0; left: var(--ward-from, 100%); width: var(--ward-width, 0); background: var(--barrier-blue); border-radius: inherit; pointer-events: none;
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 1px 0 0 var(--paint-combatMiniHud-mTrackMWardSegBoxShadow,rgba(255, 255, 255, 0.35));
 }
 :root .combat .combatant .combat-health-meter .m-value .m-ward-bonus { color: var(--barrier-blue); font-weight: 600; }
 :root .combat[data-target-hud='true'] .combatant > .target-hud-overhead-meters .combat-health-meter[data-ward-bonus] > .m-well { flex: 0 1 var(--mh-bar-w); }

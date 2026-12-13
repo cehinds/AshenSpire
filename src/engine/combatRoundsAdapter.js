@@ -17,10 +17,10 @@ import { stanceFor, playerKind, moveKind } from './combatRounds/stance.js';
 import { branchHitCount, multiHitFloorFor, enemyMoveSpOf, enemyPoolOf } from '../model/actionCosts.js';
 import { EnemyMoveOf } from '../model/enemyMoveSet.js';
 import { SingleEnemyAction } from '../model/simpleCombatFlags.js';
-// A move with no stance costs 1 SP unless the move defines its own `sp` (SPEC §4.6a).
-export const MOVE_SP = 1;
-// Guard for zero-cost moves, which would otherwise never run the SP pool out.
-const QUEUE_MAX = 16;
+import { enemyBehavior } from '../config/battleTuning.js';
+
+export const MOVE_SP = enemyBehavior.fallbackMoveSp;
+const QUEUE_MAX = enemyBehavior.queueLimit;
 const SINGLE_ACTION_QUEUE_MAX = 1;
 
 // A move's SP (SPEC §4.6a, owner 2026-10-12): its own `sp` when it names one, else the action-cost table price of its

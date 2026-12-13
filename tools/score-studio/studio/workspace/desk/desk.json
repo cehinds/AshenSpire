@@ -109,6 +109,7 @@
                 "browseKind/item",
                 "browseKind/class",
                 "browseKind/loadout",
+                "settingsLibrary/",
                 "pane/X:rules",
                 "menu-window-weights-view/",
                 "cardTuning/",
@@ -147,6 +148,7 @@
             "id": "rules",
             "label": "Rules",
             "items": [
+                "settingsLibrary/",
                 "pane/X:rules",
                 "ruleLab/",
                 "rulesSection/features",
@@ -177,6 +179,7 @@
                 "menu-studio-save/",
                 "menu-project-save-as/",
                 "menu-project-changes/",
+                "settingsLibrary/",
                 "projectSystems/",
                 "menu-advanced-settings/",
                 "projectHealth/",
@@ -193,6 +196,7 @@
                 "pane/CAU",
                 "menu-feature-audit/",
                 "projectHealth/",
+                "settingsLibrary/",
                 "projectSystems/",
                 "ruleLab/"
             ]
