@@ -11,13 +11,13 @@ import { engravedIcon } from './engravedIcon.js';
 import { UI_COMPONENTS as UI } from './uiComponents.js';
 import { html, band, titleS, eyebrow, el } from '../kit/index.js';
 import { nodeIcon } from '../uiContent.js';
-import { nodeName } from '../worldView.js';
+import { NodeName } from '../worldView.js';
 import { actRouteModel } from '../models/ActRouteModel.js';
 
 export function actRouteStripHtml({ title, graph, path, current } = {}) {
   if (!title) return '';
   const route = actRouteModel({ graph, path, current });
-  const history = route.steps.map((step) => `${step.floor}: ${step.type ? nodeName(step.type) : '—'}${step.current ? ' (current)' : ''}`).join(', ');
+  const history = route.steps.map((step) => `${step.floor}: ${step.type ? NodeName(step.type) : '—'}${step.current ? ' (current)' : ''}`).join(', ');
   const strip = band({
     quiet: true,
     attrs: {

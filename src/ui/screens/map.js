@@ -30,7 +30,7 @@ import { veilIsOpen } from '../components/veil.js';
 import { matchAction, actionDestinationForEvent, isEngaged, focusFirst, focusElement } from '../input.js';
 import { hintBarHtml } from '../components/hints.js';
 import { MENU } from '../uiContent.js';
-import { nodeBlurb, actTitle, legendEntries } from '../worldView.js';
+import { NodeBlurb, ActTitle, LegendEntries } from '../worldView.js';
 import { mountMapBoard } from '../components/mapboard.js';
 import { resolveMapMode } from '../../model/map/mapknowledge.js';
 import { actRouteStripHtml } from '../components/actRouteStrip.js';
@@ -178,7 +178,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     caption: 'Map legend',
     className: 'map-legend-pop',
     attrs: { hidden: '' },
-    groups: [legendEntries().map((e) => {
+    groups: [LegendEntries().map((e) => {
       const legendRow = row({ glyph: e.icon, label: e.name, tag: 'div', className: 'static' });
       const g = legendRow.querySelector('.as-glyph');
       g.classList.add('ic');
@@ -193,7 +193,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       ${runHudHtml({
         registries, run, meta, place: 'map', headerClass: 'map-header',
       })}
-      ${actRouteStripHtml({ title: mapAdapter?.title || actTitle(run.actNumber, seatNameOf(registries, run)), graph: map, path: mapAdapter?.path || run.path || [], current })}
+      ${actRouteStripHtml({ title: mapAdapter?.title || ActTitle(run.actNumber, seatNameOf(registries, run)), graph: map, path: mapAdapter?.path || run.path || [], current })}
     </div>`;
   // ---- THE HUD, AND IT IS THE COMBAT HUD ---------------------------------
   // Bars, relics, Armoury and Menu: components/runHud.js fills the band for
@@ -607,7 +607,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
 }
 
 function nodeTooltip(type, node, revealed) {
-  let t = `<div class="tt-title">Floor ${node.floor}</div>${esc(nodeBlurb(type))}`;
+  let t = `<div class="tt-title">Floor ${node.floor}</div>${esc(NodeBlurb(type))}`;
   if (type === 'boss' && node.destinationLabel) t += `<br><strong>${esc(node.destinationLabel)}</strong>`;
   if (revealed) t += '<br><i>Revealed by the Sealstone Key.</i>';
   return t;

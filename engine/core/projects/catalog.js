@@ -1,11 +1,6 @@
 import config from './registryConfig.json' with { type: 'json' };
 import { FillTemplate } from '../../runtime/textTemplate.js';
-import {
-    FieldValid,
-    Identifier,
-    JsonData,
-    Named,
-} from './settings.js';
+import { FieldValid, Identifier, JsonData, Named } from './settings.js';
 
 const { messages } = config;
 
@@ -32,13 +27,35 @@ function assertUnique(entries, scope)
 
 function checkLinks(manifest)
 {
-    const { id, requires, conflicts } = manifest;
+    const {
+        id,
+        requires,
+        conflicts,
+    } = manifest;
     const links = requires.map(link => link?.id).concat(conflicts);
-    if (!links.every(Identifier) || !requires.every(link => validVersion(link.version))
-        || conflicts.includes(id) || new Set(links).size !== links.length)
+    if (
+        !links.every(Identifier) || !requires.every(link => validVersion(link.version))
+        || conflicts.includes(id) || new Set(links).size !== links.length
+    )
     {
         throw new Error(FillTemplate(messages.link, { id }));
     }
+}
+
+function checkFields(manifest)
+{
+    const { fields, id } = manifest;
+    fields.forEach((field, position) =>
+    {
+        if (!FieldValid(field))
+        {
+            const key = Named(field?.id)
+                ? field.id
+                : FillTemplate(messages.index, { index: position });
+            throw new Error(FillTemplate(messages.field, { id, field: key }));
+        }
+    });
+    assertUnique(fields, id);
 }
 
 function description(module, index)
@@ -54,9 +71,22 @@ function description(module, index)
         fields: [],
         ...structuredClone(raw),
     };
-    const { id, label, version, requires, conflicts, fields } = manifest;
-    if (!Identifier(id) || !Named(label) || !validVersion(version)
-        || ![requires, conflicts, fields].every(Array.isArray))
+    const {
+        id,
+        label,
+        version,
+        requires,
+        conflicts,
+        fields,
+    } = manifest;
+    if (
+        !Identifier(id) || !Named(label) || !validVersion(version)
+        || ![
+            requires,
+            conflicts,
+            fields,
+        ].every(Array.isArray)
+    )
     {
         const key = Named(id)
             ? id
@@ -65,17 +95,7 @@ function description(module, index)
     }
 
     checkLinks(manifest);
-    fields.forEach((field, position) =>
-    {
-        if (!FieldValid(field))
-        {
-            const key = Named(field?.id)
-                ? field.id
-                : FillTemplate(messages.index, { index: position });
-            throw new Error(FillTemplate(messages.field, { id, field: key }));
-        }
-    });
-    assertUnique(fields, id);
+    checkFields(manifest);
     return manifest;
 }
 

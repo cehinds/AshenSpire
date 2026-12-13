@@ -23,8 +23,10 @@ function validOptions(options)
     const labels = new Set();
     for (const option of options)
     {
-        if (!Named(option?.label) || !Named(option.value)
-            || values.has(option.value) || labels.has(option.label.trim().toLowerCase()))
+        if (
+            !Named(option?.label) || !Named(option.value)
+            || values.has(option.value) || labels.has(option.label.trim().toLowerCase())
+        )
         {
             return false;
         }
@@ -57,11 +59,15 @@ function settingMessage(id, field)
     }
     if (field.min !== undefined || field.max !== undefined)
     {
-        const range = field.min === undefined
-            ? messages.upper
-            : field.max === undefined
-                ? messages.lower
-                : messages.bound;
+        let range = messages.bound;
+        if (field.min === undefined)
+        {
+            range = messages.upper;
+        }
+        else if (field.max === undefined)
+        {
+            range = messages.lower;
+        }
         info.unit = messages[field.type];
         info.range = FillTemplate(range, field);
         return FillTemplate(messages.range, info);
@@ -139,8 +145,10 @@ export function Identifier(value)
  */
 export function FieldValid(field)
 {
-    if (!Identifier(field?.id) || !Named(field.label)
-        || !Named(field.type) || !Object.hasOwn(checks, field.type))
+    if (
+        !Identifier(field?.id) || !Named(field.label)
+        || !Named(field.type) || !Object.hasOwn(checks, field.type)
+    )
     {
         return false;
     }
@@ -149,8 +157,10 @@ export function FieldValid(field)
         return false;
     }
     const bounds = [field.min, field.max].filter(bound => bound !== undefined);
-    if (bounds.length && (field.type !== types.integer && field.type !== types.text
-        || !bounds.every(Number.isSafeInteger)))
+    if (
+        bounds.length && (field.type !== types.integer && field.type !== types.text
+            || !bounds.every(Number.isSafeInteger))
+    )
     {
         return false;
     }

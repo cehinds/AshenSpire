@@ -13,6 +13,45 @@ function component(value, maximum)
     return Number.parseFloat(value) <= limit;
 }
 
+function validChannels(content)
+{
+    const legacy = /,/.test(content);
+    const [
+        channels,
+        opacity,
+        extra,
+    ] = content.split(/\s*\/\s*/);
+    if (extra !== undefined || (legacy && opacity !== undefined))
+    {
+        return false;
+    }
+    const [
+        red,
+        green,
+        blue,
+        alpha,
+        overflow,
+    ] = channels.split(
+        legacy
+            ? /\s*,\s*/
+            : /\s+/,
+    );
+    const transparency = alpha ?? opacity;
+    return [
+        red,
+        green,
+        blue,
+    ].every(item => component(item, limits.channel))
+        && (transparency === undefined || component(transparency, 1))
+        && overflow === undefined
+        && (legacy || alpha === undefined);
+}
+
+/**
+ * Checks an authored SVG or CSS color against the supported numeric formats.
+ * @param {unknown} value The proposed paint value.
+ * @returns {boolean} Whether it is a valid hex, RGB or RGBA color.
+ */
 export function ValidPaint(value)
 {
     if (typeof value !== typeof '')
@@ -28,18 +67,5 @@ export function ValidPaint(value)
     {
         return false;
     }
-    const legacy = /,/.test(content);
-    const [channels, opacity, extra] = content.split(/\s*\/\s*/);
-    if (extra !== undefined || (legacy && opacity !== undefined))
-    {
-        return false;
-    }
-    const [red, green, blue, alpha, overflow] = channels.split(legacy
-        ? /\s*,\s*/
-        : /\s+/);
-    const transparency = alpha ?? opacity;
-    return [red, green, blue].every(item => component(item, limits.channel))
-        && (transparency === undefined || component(transparency, 1))
-        && overflow === undefined
-        && (legacy || alpha === undefined);
+    return validChannels(content);
 }

@@ -124,7 +124,8 @@ test(testNames.offline, async () =>
         );
         assert.deepEqual(Object.keys(stored), [cases.keyedPath]);
         assert.equal(stored[cases.keyedPath], cases.draftText);
-        assert.deepEqual(JSON.parse(await api.ReadFile(cases.oldPath)), JSON.parse(cases.draftText));
+        const reopened = await api.ReadFile(cases.oldPath);
+        assert.deepEqual(JSON.parse(reopened), JSON.parse(cases.draftText));
     }
     finally
     {

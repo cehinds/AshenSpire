@@ -76,11 +76,11 @@ function worldNodes()
 
 export const NODE_TYPES = worldNodes();
 export const ACT_NAMES = { ...thaw(components.actNames), ...ActiveWorld?.acts };
-export const nodeName = type => baseName(type, NODE_TYPES);
-export const nodeBlurb = type => baseBlurb(type, NODE_TYPES);
-export const legendEntries = () => baseLegend(NODE_TYPES);
+export const NodeName = type => baseName(type, NODE_TYPES);
+export const NodeBlurb = type => baseBlurb(type, NODE_TYPES);
+export const LegendEntries = () => baseLegend(NODE_TYPES);
 /** An explicit profile title replaces the seat name for its own act only. */
-export function actTitle(number, seat)
+export function ActTitle(number, seat)
 {
     const renamed = ActiveWorld?.acts[actPlate(number, ACT_NAME_COUNT)];
     return baseTitle(number, renamed ? null : seat, ACT_NAMES);

@@ -5,7 +5,7 @@ import './helpers/studioLocationGlobal.mjs';
 import './helpers/studioStorageGlobal.mjs';
 import cases from './fixtures/score-studio-world-lab.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
-import { ActiveWorld, NODE_TYPES, ACT_NAMES, ResolveWorld, actTitle } from '../src/ui/worldView.js';
+import { ActiveWorld, NODE_TYPES, ACT_NAMES, ResolveWorld, ActTitle } from '../src/ui/worldView.js';
 import { RunRules, RuleProblems } from '../tools/score-studio/studio/workspace/ruleSimulation.js';
 import config from '../tools/score-studio/studio/workspace/authoring.json' with { type: 'json' };
 import settings from '../tools/score-studio/studio/workspace/worldStyles.json' with { type: 'json' };
@@ -106,7 +106,7 @@ test(cases.runtime, () =>
     assert.deepEqual(ACT_NAMES, { ...components.actNames, ...world?.acts });
     for (const [number, title] of Object.entries(world?.acts ?? {}))
     {
-        assert.equal(actTitle(Number(number), cases.rename), title);
+        assert.equal(ActTitle(Number(number), cases.rename), title);
     }
     for (const [key, node] of Object.entries(components.nodeTypes))
     {

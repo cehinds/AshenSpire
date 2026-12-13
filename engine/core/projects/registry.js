@@ -1,13 +1,7 @@
 import config from './registryConfig.json' with { type: 'json' };
 import { FillTemplate } from '../../runtime/textTemplate.js';
 import { Catalog } from './catalog.js';
-import {
-    Identifier,
-    JsonData,
-    Named,
-    Record,
-    SettingIssues,
-} from './settings.js';
+import { Identifier, JsonData, Named, Record, SettingIssues } from './settings.js';
 
 const { messages } = config;
 
@@ -38,8 +32,10 @@ function structure(project)
     const problems = [];
     project.modules.forEach((row, index) =>
     {
-        if (!Identifier(row?.id) || !Number.isSafeInteger(row.version) || row.version < 1
-            || typeof row.enabled !== typeof true || !Record(row.settings))
+        if (
+            !Identifier(row?.id) || !Number.isSafeInteger(row.version) || row.version < 1
+            || typeof row.enabled !== typeof true || !Record(row.settings)
+        )
         {
             const id = Named(row?.id)
                 ? row.id
@@ -141,7 +137,11 @@ function ordered(entries, ids)
     return [...selected.values()];
 }
 
-function enable(entries, project, ids)
+function enable(
+    entries,
+    project,
+    ids,
+)
 {
     const rows = new Map(project.modules.map(row => [row.id, row]));
     for (const { manifest } of ordered(entries, ids))
@@ -208,6 +208,80 @@ function upgradeRow(entry, row)
     }
 }
 
+function checked(entries, project)
+{
+    assertValid(projectIssues(entries, project));
+    return project;
+}
+
+function create(
+    entries,
+    id,
+    name,
+    moduleIds = [],
+)
+{
+    if (
+        !Array.isArray(moduleIds) || !moduleIds.every(Identifier)
+        || new Set(moduleIds).size !== moduleIds.length
+    )
+    {
+        throw new Error(messages.request);
+    }
+    const project = {
+        version: config.version,
+        id,
+        name,
+        modules: [],
+    };
+    enable(
+        entries,
+        project,
+        moduleIds,
+    );
+    return checked(entries, project);
+}
+
+function toggle(
+    entries,
+    project,
+    id,
+    enabled,
+)
+{
+    assertValid(structure(project));
+    if (!entries.has(id) || typeof enabled !== typeof true)
+    {
+        throw new Error(messages.toggle);
+    }
+    const draft = structuredClone(project);
+    if (enabled)
+    {
+        enable(
+            entries,
+            draft,
+            [id],
+        );
+    }
+    else
+    {
+        const row = draft.modules.find(candidate => candidate.id === id);
+        if (row)
+        {
+            row.enabled = false;
+        }
+    }
+    return checked(entries, draft);
+}
+
+function upgrade(entries, project)
+{
+    assertValid(structure(project));
+    const draft = structuredClone(project);
+    draft.modules.forEach(row => upgradeRow(entries.get(row.id), row));
+    return checked(entries, draft);
+}
+
 /**
  * Builds an isolated project registry. Only the host supplies executable modules.
  * @param {object[]} packages Installed packages with versioned manifests.
@@ -216,67 +290,13 @@ function upgradeRow(entry, row)
 export function CreateProjectRegistry(packages)
 {
     const entries = Catalog(packages);
-    const issues = project => projectIssues(entries, project);
-    function checked(project)
-    {
-        assertValid(issues(project));
-        return project;
-    }
-
-    function create(id, name, moduleIds = [])
-    {
-        if (!Array.isArray(moduleIds) || !moduleIds.every(Identifier)
-            || new Set(moduleIds).size !== moduleIds.length)
-        {
-            throw new Error(messages.request);
-        }
-        const project = {
-            version: config.version,
-            id,
-            name,
-            modules: [],
-        };
-        enable(entries, project, moduleIds);
-        return checked(project);
-    }
-
-    function toggle(project, id, enabled)
-    {
-        assertValid(structure(project));
-        if (!entries.has(id) || typeof enabled !== typeof true)
-        {
-            throw new Error(messages.toggle);
-        }
-        const draft = structuredClone(project);
-        if (enabled)
-        {
-            enable(entries, draft, [id]);
-        }
-        else
-        {
-            const row = draft.modules.find(candidate => candidate.id === id);
-            if (row)
-            {
-                row.enabled = false;
-            }
-        }
-        return checked(draft);
-    }
-
-    function upgrade(project)
-    {
-        assertValid(structure(project));
-        const draft = structuredClone(project);
-        draft.modules.forEach(row => upgradeRow(entries.get(row.id), row));
-        return checked(draft);
-    }
 
     return Object.freeze({
         catalog: () => Array.from(entries.values(), entry => structuredClone(entry.manifest)),
-        issues,
+        issues: project => projectIssues(entries, project),
         resolve: project => resolve(entries, project),
-        create,
-        toggle,
-        upgrade,
+        create: create.bind(null, entries),
+        toggle: toggle.bind(null, entries),
+        upgrade: upgrade.bind(null, entries),
     });
 }
