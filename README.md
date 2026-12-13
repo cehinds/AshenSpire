@@ -1,5 +1,15 @@
 # AshenSpire
+<!-- feature-preview:start -->
+## Feature preview — Score Studio
 
+[Play this feature build](https://cehinds.github.io/AshenSpire/branches/feature/StudioUnifiedAuthoring/latest/) · [Download build 0.7.5.845](https://github.com/cehinds/AshenSpire/actions/runs/49160475988/artifacts/16696170141)
+
+The game preview runs the engine with configurable world presets. The [Score Studio workbench](docs/score-studio/WORKBENCH-GUIDE.md) runs on the local editor server. These captures show its new task navigation, Inspector and scoring columns.
+
+| Mobile | Desktop | Wide | Tablet |
+| --- | --- | --- | --- |
+| ![Score Studio mobile](docs/preview/features/score-studio-authoring/mobile.png) | ![Score Studio desktop](docs/preview/features/score-studio-authoring/desktop.png) | ![Score Studio wide](docs/preview/features/score-studio-authoring/wide.png) | ![Score Studio tablet](docs/preview/features/score-studio-authoring/tablet.png) |
+<!-- feature-preview:end -->
 
 
 
