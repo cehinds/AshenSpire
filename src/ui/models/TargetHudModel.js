@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 import { uiConfig } from '../../config/generated/ui.js';
 
 export const targetHudConfig = () => uiConfig.components.combatTargetHud;

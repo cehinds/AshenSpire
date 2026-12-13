@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 // src/ui/itemArtComposition.js — declarative layered art composition for weapons, armours, and relics.
 //
 // Mirrors src/ui/cardArtComposition.js: reads authored rules from games/ashenspire/content/itemArtLayers.json

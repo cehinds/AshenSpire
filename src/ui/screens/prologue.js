@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 import { matchViewMedia } from '../viewViewport.js';
 import { prologueSceneMs, prologueTransitionMs } from '../../model/prologueTiming.js';
 import { paintPrologueCharacter, placePrologueCharacter } from '../prologueCharacter.js';

@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../../content/uiPaint.js';
+import { PaintText, UiPaint } from '../uiPaint.js';
 import { contentBundle } from '../../content/index.js';
 import { createRegistries } from '../../model/registries.js';
 import { createRunState } from '../../model/state.js';

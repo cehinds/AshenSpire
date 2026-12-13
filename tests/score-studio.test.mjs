@@ -12,6 +12,11 @@ import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
 import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
 import { StudioSourcePaths } from './helpers/score-studio-source.mjs';
 import { StudioText } from '../tools/score-studio/studioText.js';
+import {
+    SCORE_STUDIO_TREES,
+    SCORE_STUDIO_TIMING_ASSETS,
+    StudioTimingAsset,
+} from '../tools/pages-site.mjs';
 import pagesSiteConfig from '../tools/pages-site.json' with { type: 'json' };
 
 test('activeScoring: validates config, activates override for ScoreCard, and cleanly reverts', () => {
@@ -73,10 +78,7 @@ test('score-studio-save: reads/writes custom paths inside repo and rejects escap
 
 test('pages-site publishScoreStudio extracts every module tree transitively imported by Score Studio', () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const pagesSrc = readFileSync(join(root, 'tools/pages-site.mjs'), 'utf8');
-  const treesMatch = pagesSrc.match(/const SCORE_STUDIO_TREES = \[([^\]]+)\]/);
-  assert.ok(treesMatch, 'SCORE_STUDIO_TREES constant must exist in tools/pages-site.mjs');
-  const extractedTrees = [...treesMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const extractedTrees = [...SCORE_STUDIO_TREES];
   const index = readFileSync(join(root, 'tools/score-studio/index.html'), 'utf8');
   const preview = index.match(/<iframe id="effects-timing-frame"[^>]+data-src="([^"]+)"/)?.[1];
   assert.ok(preview, 'Score Studio loads the shared Effects Timing page');
@@ -103,7 +105,8 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
   ];
   while (queue.length) {
     const file = queue.pop();
-    if (seen.has(file) || !existsSync(file)) continue;
+    if (seen.has(file)) continue;
+    assert.ok(existsSync(file), file);
     seen.add(file);
     const rel = relative(root, file).replace(/\\/g, '/');
     assert.ok(
@@ -115,23 +118,29 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
     for (const importRe of importPatterns) {
       for (const m of src.matchAll(importRe)) {
         const target = resolve(dirname(file), m[1]);
-        if (existsSync(target)) queue.push(target);
+        queue.push(target);
       }
     }
+  }
+  for (const path of [pagesSiteConfig.settingsCatalog, pagesSiteConfig.wordingSuggestions])
+  {
+    assert.ok(seen.has(join(root, path)), path);
   }
   assert.ok(seen.size > 10, `Expected transitive module closure > 10 files, got ${seen.size}`);
 
   const scene = alternativeArtCatalog.scenes['ashen-crown-1'].devices.desktop.layers.map(({ id }) => alternativeArtCatalog.sceneLayers[id].path);
   const actors = ['reaver-default', 'fellWarden', 'wanderingSoldier', 'blightHound'].map(id => alternativeArtCatalog.sprites[id].path);
-  const timingAssetsMatch = pagesSrc.match(/const SCORE_STUDIO_TIMING_ASSETS = new Set\(\[([^\]]+)\]\)/);
-  assert.ok(timingAssetsMatch);
-  const timingAssets = [...timingAssetsMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const timingAssets = [...SCORE_STUDIO_TIMING_ASSETS];
   assert.deepEqual([...timingAssets].sort(), [...scene, ...actors].sort(), 'Pages hydrates exactly the fixture actors and scene');
   const manifest = JSON.parse(readFileSync(join(root, 'art-manifest.json'), 'utf8'));
   for (const id of [...timingAssets, ...Object.values(RECIPIENT_EFFECT_ATLAS).map(entry => entry.asset)]) {
+    assert.ok(StudioTimingAsset(id), id);
     assert.ok(manifest.assets[id]?.common || manifest.assets[id]?.light, id + ' is available to the Studio hydrator');
   }
-  assert.match(pagesSrc, /id\.startsWith\('assets\/recipient-effects\/'\)/);
+  for (const id of Object.keys(manifest.assets).filter(path => /^assets\/recipient-effects\//.test(path)))
+  {
+    assert.ok(StudioTimingAsset(id), id);
+  }
 });
 
 test('weights staging: Apply replays only staged differences onto the applied config, and clears only rank pins', async () => {

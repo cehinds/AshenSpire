@@ -30,19 +30,20 @@ function listing(folder)
 
 function snapshot(root)
 {
-    const folder = join(root, CONTENT_API.rebuild.generatedFolder);
+    const { generatedFolders } = CONTENT_API.rebuild;
+    const paths = generatedFolders.flatMap((folder) =>
+        listing(join(root, folder)).map((name) => join(folder, name)));
     const hashes = new Map();
-    for (const name of listing(folder))
+    for (const file of [...paths, ...OWNER_TOOLS.generatedFiles])
     {
-        const path = join(folder, name);
-        const repoPath = relative(root, path).replace(BACKSLASH, FORWARD_SLASH);
+        const path = join(root, file);
         try
         {
-            hashes.set(repoPath, hashFile(path));
+            hashes.set(relative(root, path).replace(BACKSLASH, FORWARD_SLASH), hashFile(path));
         }
         catch
         {
-            // A folder entry has no bytes to hash.
+            // Directories and outputs not yet built have no bytes to hash.
         }
     }
     return hashes;
@@ -68,17 +69,26 @@ function failedRebuild(error)
     };
 }
 
-function stepLabelsFor(savedPath)
+function ruleFor(savedPath)
 {
     if (new RegExp(CONTENT_API.rebuild.pathPattern).test(savedPath))
     {
-        return [CONTENT_API.rebuild.stepLabel];
+        return { stepLabels: [CONTENT_API.rebuild.stepLabel] };
     }
     const rules = CONTENT_API.rebuild.rules || [];
-    const matched = rules.find((rule) => new RegExp(rule.pathPattern).test(savedPath));
-    return matched
-        ? matched.stepLabels
-        : NO_FILES;
+    return rules.find((rule) => new RegExp(rule.pathPattern).test(savedPath));
+}
+
+/** A direct import or separate render must be explicit, just like a build step. */
+export function HasSavePolicy(savedPath)
+{
+    const rule = ruleFor(savedPath);
+    return Boolean(rule?.stepLabels?.length || rule?.reload || rule?.render);
+}
+
+function stepLabelsFor(savedPath)
+{
+    return ruleFor(savedPath)?.stepLabels ?? NO_FILES;
 }
 
 /** True when saving this repo path should rebuild the generated modules. */

@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 // The face of the "rank up a card" service on a reward door or a merchant's shelf (W25-R): the poker canvas of the
 // collectible cards, populated with the service's one effect. Presentation only; the claim is the host's.
 import { renderEquipmentCard } from './equipmentCard.js';

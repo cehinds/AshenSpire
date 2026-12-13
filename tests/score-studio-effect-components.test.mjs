@@ -42,7 +42,7 @@ function sampleArt()
 
 test(catalogTest, () =>
 {
-    assert.deepEqual(generated, components);
+    assert.equal(generated, components);
     const assets = Object.values(components.assets);
     assert.equal(assets.length, cases.assetCount);
     assert.equal(components.presets.length, cases.categoryCount);

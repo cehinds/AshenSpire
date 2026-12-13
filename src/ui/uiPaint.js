@@ -1,5 +1,5 @@
-import graphics from './uiColors.json' with { type: 'json' };
-import sheets from './styleColors.json' with { type: 'json' };
+import graphics from '../content/uiColors.json' with { type: 'json' };
+import sheets from '../content/styleColors.json' with { type: 'json' };
 import { ValidPaint } from '../../engine/runtime/validPaint.js';
 
 // Some of these colors flow into SVG markup. Only publish numeric colors.

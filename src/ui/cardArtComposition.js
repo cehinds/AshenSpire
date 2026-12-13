@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 import { approvedCardArt } from './layeredCardArt.js';
 import { ApplyCardArtOverrides, ApplyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';

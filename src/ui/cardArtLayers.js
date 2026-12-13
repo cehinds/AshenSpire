@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 import { cardCutoutUrl } from './layeredCardArt.js';
 import { CARD_ART_ELEMENTS } from './cardArtComposition.js';
 import { balance } from '../content/balance.js';

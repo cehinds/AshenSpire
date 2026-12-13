@@ -118,7 +118,7 @@
     }
   },
   "rebuild": {
-    "$note": "After a save of a path matching pathPattern or one of rules, the server runs the named owner build steps and lists the generated files they changed.",
+    "$note": "Run the listed steps after save. Reload sources are imported directly. Music scores are rendered separately by the audio tools.",
     "pathPattern": "^games/ashenspire/content/settings/[^/#]*\\.json(#.*)?$",
     "stepLabel": "Build content tables",
     "rules": [
@@ -204,6 +204,7 @@
       {
         "$note": "Direct runtime imports are read at the next source reload. They do not generate tables or change the game pack manifest.",
         "pathPattern": "^games/[^/]+/(ui/settings/[^/]+|ui/wording|tuning/[^/]+)\\.json$",
+        "reload": true,
         "stepLabels": []
       },
       {
@@ -218,6 +219,41 @@
         ]
       },
       {
+        "pathPattern": "^content/framework/[^/]+\\.json$",
+        "stepLabels": [
+          "Build framework data"
+        ]
+      },
+      {
+        "pathPattern": "^content/hud-layout/[^/]+\\.json$",
+        "stepLabels": [
+          "Build HUD layout"
+        ]
+      },
+      {
+        "pathPattern": "^src/content/card-layout\\.json$",
+        "stepLabels": [
+          "Build card components"
+        ]
+      },
+      {
+        "pathPattern": "^engine/(modules|mechanics)/.+\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^src/content/(audioRouting|cardEffectComponents|styleColors|uiColors)\\.json$",
+        "reload": true,
+        "stepLabels": []
+      },
+      {
+        "pathPattern": "^music/score/[^/]+\\.json$",
+        "render": true,
+        "stepLabels": []
+      },
+      {
         "$note": "Interface config: the generated interface module and the token styles that read it.",
         "pathPattern": "^content/config/.+\\.json$",
         "stepLabels": [
@@ -226,7 +262,11 @@
         ]
       }
     ],
-    "generatedFolder": "src/content/generated",
+    "generatedFolders": [
+      "src/content/generated",
+      "src/framework/data",
+      "src/config/generated"
+    ],
     "hash": "sha256"
   }
 }

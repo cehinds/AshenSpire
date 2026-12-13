@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 import { bookArtRecipe, bookArtLayers } from '../../content/bookArt.js';
 import { assetUrl } from '../assetmap.js';
 

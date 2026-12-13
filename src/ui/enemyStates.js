@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 // Presentation only: active buffs color the silhouette; buildup is not a debuff.
 export const ENEMY_STATE_POSES = ['buff', 'wounded', 'afflicted', 'projectile', 'guard', 'guardHit', 'hurt'];
 const negative = new Set(['weak', 'vulnerable', 'frail', 'frostExposed', 'insanityExposed', 'crimsonBlight', 'necroticBlight', 'burn', 'madness', 'staggered', 'venom', 'magicVulnerable', 'silenced']);

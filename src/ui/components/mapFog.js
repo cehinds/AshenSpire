@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../../content/uiPaint.js';
+import { PaintText, UiPaint } from '../uiPaint.js';
 // Original engraved parchment pattern. No hidden routes or location data.
 export function mapFogDefs(id) {
   let state = 741;
