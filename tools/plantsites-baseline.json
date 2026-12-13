@@ -40,7 +40,7 @@
   "sites": {
     "tools/about-changelog.mjs": {
       "count": 52,
-      "digest": "f94acefec937c4a5"
+      "digest": "316055f1478b2542"
     },
     "tools/card-drag-targeting.mjs": {
       "count": 10,
@@ -108,7 +108,7 @@
     },
     "tools/music-toggle-parity.mjs": {
       "count": 16,
-      "digest": "990e7219ffdc5e43"
+      "digest": "6ab92f4f76b70200"
     },
     "tools/onevocab.mjs": {
       "count": 10,
