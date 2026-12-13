@@ -160,7 +160,7 @@ test('the player HP and Poise numbers use the enemy mini HUD size, in a column t
   assert.match(sizes[0], /var\(--mh-value-size\)/, 'the size is the shared token');
   const size = Number(/--mh-value-size: ([\d.]+)px/.exec(css)?.[1]);
   assert.ok(size >= 11, 'never under 11 px');
-  assert.equal(size, Number(/combatant\.enemy \.combat-health-row \.as-meter \.m-value \{ font-size: calc\(([\d.]+)px/.exec(read('styles/combat-layers.css'))?.[1]), 'the enemy HP and Poise number size');
+  assert.equal(size, Number(/combatant\.enemy \.combat-health-row \.as-meter \.m-value \{\s*font-size: calc\(([\d.]+)px/.exec(read('styles/combat-layers.css'))?.[1]), 'the enemy HP and Poise number size');
   assert.match(css, /combat-health-poise-bar \.m-value\.m-value \{[^}]*color: var\(--gold\)/, 'the Poise number is yellow');
   assert.match(css, /\.combatant\.player > \.target-hud-overhead-meters \{\s*--mh-value-w: calc\(var\(--mh-value-size\) \/ var\(--ui-zoom, 1\) \* 4\.4 \+ var\(--mh-gap\)\)/, 'the player number column holds 999/999');
   assert.doesNotMatch(css, /--hp-chars|focus-number-size/, 'no player-only number geometry in the mini HUD sheet');

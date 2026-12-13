@@ -266,9 +266,18 @@
         "max": 999
       },
       "$note": {
-        "{statId}.perLevel": "How much {stat} an enemy gains per enemy level in unified Enemy Progression & CR scaling.",
-        "{statId}.min": "The lowest {stat} that enemy progression scaling may produce.",
-        "{statId}.max": "The highest {stat} that enemy progression scaling may produce."
+        "{statId}.perLevel": {
+          "text": "Enemy {stat} gain per level. The Advanced override is retired and nothing reads it. Edit the authored rate in Studio.",
+          "inert": true
+        },
+        "{statId}.min": {
+          "text": "Lower bound for enemy {stat} scaling. The Advanced override is retired and nothing reads it.",
+          "inert": true
+        },
+        "{statId}.max": {
+          "text": "Upper bound for enemy {stat} scaling. The Advanced override is retired and nothing reads it.",
+          "inert": true
+        }
       }
     },
     "crFormula": {
@@ -426,7 +435,14 @@
     "lockedEncounters": {},
     "encounterAdjustments": {},
     "$note": {
-      "playerStartingLevel": "The starting character level of a new run."
+      "playerStartingLevel": "The starting character level of a new run.",
+      "crBudgets.act{act}.{encounter}.min": "Lowest challenge rating in the target band for {a encounter} encounter in act {act}.",
+      "crBudgets.act{act}.{encounter}.target": "Base challenge rating to aim for in {a encounter} encounter in act {act}.",
+      "crBudgets.act{act}.{encounter}.max": "Highest challenge rating in the target band for {a encounter} encounter in act {act}.",
+      "crBudgets.act{act}.{encounter}.minEnemies": "Fewest enemies in {a encounter} encounter in act {act} when adjusting the squad.",
+      "crBudgets.act{act}.{encounter}.maxEnemies": "Most enemies in {a encounter} encounter in act {act} when adjusting the squad.",
+      "crBudgets.act{act}.{encounter}.perFloorSlope": "How much the challenge rating band rises per floor for {a encounter} encounter in act {act}.",
+      "autoAdjust.allowCompositionChange": "Allow automatic difficulty adjustments to change which enemies appear together."
     }
   },
   "balanceProgression": {

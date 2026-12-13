@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "gameConfig.attributeRules.presets.lean.reaver.might": 4,
+    "gameConfig.attributeRules.presets.lean.reaver.agility": 1,
+    "gameConfig.attributeRules.presets.lean.reaver.constitution": 1
+  },
+  "authored": {
+    "might": 3,
+    "agility": 1,
+    "constitution": 2,
+    "mind": 1
+  },
+  "configured": {
+    "might": 4,
+    "agility": 1,
+    "constitution": 1,
+    "mind": 1
+  },
+  "incomplete": {
+    "gameConfig.attributeRules.presets.lean.reaver.might": 4
+  }
+}

@@ -36,16 +36,21 @@ const knightRegistries = bindGameProfileRegistries(
   createRegistries(applyGameProfileToContent(knightBundle, profile)),
   profile,
 );
+// The focused cases require one basic hit and two non-attacking actions regardless of class deck edits.
+const STRIKE = 'core.strike';
+const DEFEND = 'core.defend';
+const INTENT_DECK = [STRIKE, DEFEND, DEFEND];
 // `legacy` is the Staggered rule a fight saved before Wave 3 keeps (no `poise.breakRule`); the default is the shipped Broken rule.
-function fight(id, seed = 511, { legacy = false, fightRegistries = registries } = {}) {
+function fight(id, seed = 511, { legacy = false, deck = INTENT_DECK, fightRegistries = registries } = {}) {
   const run = createRunState({ registries: fightRegistries, classId: 'reaver', seed });
+  if (deck) run.deck = deck.map((cardId, index) => ({ ...run.deck[index], cardId }));
   const combat = createRunCombat({ registries: fightRegistries, run, rng: createRng(seed), enemyIds: [id] });
   if (legacy) combat.fixCoreRules = { ...combat.fixCoreRules, poise: { drain: 'prevented' } };
   combat.player.hp = combat.player.maxHp = 100000;
   return combat;
 }
 const settle = combat => { for (let i = 0; combat.pendingReaction && i < 50; i++) dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null }); };
-const play = (combat, card) => { dispatch(combat, { type: 'playCard', cardInstanceId: card.instanceId, ...(card.cardId === 'core.defend' ? {} : { targetId: combat.enemies[0].id }) }); settle(combat); };
+const play = (combat, card) => { dispatch(combat, { type: 'playCard', cardInstanceId: card.instanceId, ...(card.cardId === DEFEND ? {} : { targetId: combat.enemies[0].id }) }); settle(combat); };
 // A Broken enemy (SPEC 17, batch 1) has lost its head: its intent reads Broken with no move, and its remaining planned follow-ups show and play.
 const shown = enemy => enemy.intent?.moveId ? [enemy.intent.moveId, ...(enemy.plannedMoves || []).map(row => row.moveId)]
   : enemy.broken ? (enemy.plannedMoves || []).map(row => row.moveId) : [];
@@ -61,7 +66,7 @@ function endTurn(combat) {
 
 test('shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions', () => {
   for (const id of ['wanderingSoldier', 'fellWarden', 'gildedKnight', 'thornMatriarch']) for (const seed of [511, 2, 3]) {
-    const combat = fight(id, seed);
+    const combat = fight(id, seed, { deck: null });
     for (let round = 0; round < 6 && !combat.result; round++) {
       for (const card of [...combat.piles.hand]) {
         if (!combat.player.energy) break;
@@ -88,7 +93,7 @@ test('a Poise break that takes the head move\'s SP changes the intent during the
   assert.equal(enemy.intent.moveId, 'slash');
   assert.equal(enemy.maxStamina, 1);
   enemy.persistentPoise.value = 5; // gear now adds Poise (8 in all); start at the old 5 so one Strike breaks it
-  const strike = combat.piles.hand.find(row => row.cardId === 'core.strike');
+  const strike = combat.piles.hand.find(row => row.cardId === STRIKE);
   play(combat, strike);
   assert.ok(enemy.pendingStaminaLoss > 0, 'the Poise break owes SP');
   assert.equal(enemy.intent.moveId, null, 'the intent no longer promises a move it cannot pay for');
@@ -103,7 +108,7 @@ test('a Poise break makes the enemy Broken: the head is cancelled, not owed SP, 
   const enemy = combat.enemies[0];
   assert.equal(enemy.intent.moveId, 'slash');
   enemy.persistentPoise.value = 5; // gear now adds Poise (8 in all); start at the old 5 so one Strike breaks it
-  const strike = combat.piles.hand.find(row => row.cardId === 'core.strike');
+  const strike = combat.piles.hand.find(row => row.cardId === STRIKE);
   play(combat, strike);
   assert.ok(enemy.broken, 'the Poise break made the enemy Broken');
   assert.ok(!(enemy.pendingStaminaLoss > 0), 'Broken cancels the head instead of owing SP');
@@ -115,7 +120,7 @@ test('a Poise break makes the enemy Broken: the head is cancelled, not owed SP, 
 
 // A seed whose Fell Warden plans Cane Strike, Cane Strike, Held Blade against two Defends in hand;
 // the level cards it draws decide the plan (owner ruling 2026-11-28 retuned them).
-const WARDEN_PLAN_SEED = 11;
+const WARDEN_PLAN_SEED = 18;
 test('SP lost before acting drops the queued follow-ups it can no longer afford, keeping the earliest in order', () => {
   const combat = fight('fellWarden', WARDEN_PLAN_SEED);
   const enemy = combat.enemies[0];
@@ -123,12 +128,12 @@ test('SP lost before acting drops the queued follow-ups it can no longer afford,
   const history = enemy.movesHistory.slice(-3);
   assert.deepEqual(history, shown(enemy));
   enemy.pendingStaminaLoss = 1;
-  const card = combat.piles.hand.find(row => row.cardId === 'core.defend');
+  const card = combat.piles.hand.find(row => row.cardId === DEFEND);
   play(combat, card);
   assert.deepEqual(shown(enemy), ['caneStrike', 'caneStrike'], 'the unaffordable charge leaves the plan');
   assert.deepEqual(enemy.movesHistory.slice(-2), ['caneStrike', 'caneStrike'], 'and the history that maxConsecutive reads');
   enemy.pendingStaminaLoss = 2;
-  const card2 = combat.piles.hand.find(row => row.cardId === 'core.defend' && row !== card) || combat.piles.hand[0];
+  const card2 = combat.piles.hand.find(row => row.cardId === DEFEND && row !== card);
   play(combat, card2);
   assert.deepEqual(shown(enemy), ['caneStrike'], 'only the earliest affordable action stays');
   assert.equal(enemy.intent.moveId, 'caneStrike');
@@ -154,7 +159,7 @@ test('a range change that makes the shown attack unaffordable changes the intent
   assert.equal(enemy.intent.moveId, 'slash');
   const pair = rangePairKey('player:player', `enemy:${enemy.id}`);
   delete combat.rangeState.policy.maxRange; combat.rangeState.engagements[pair] = 2;
-  const card = combat.piles.hand.find(row => row.cardId === 'core.defend') || combat.piles.hand[0];
+  const card = combat.piles.hand.find(row => row.cardId === DEFEND);
   play(combat, card);
   const now = shown(enemy);
   assert.ok(now.length === 0 || now[0] !== 'slash', 'the unpayable attack is no longer the intent');
@@ -167,7 +172,7 @@ test('revalidation draws no enemyAI roll and leaves an unchanged plan untouched'
   const combat = fight('fellWarden');
   const enemy = combat.enemies[0];
   const before = JSON.stringify({ plan: shown(enemy), history: enemy.movesHistory, rolls: combat.rng.getCounters().enemyAI });
-  const card = combat.piles.hand.find(row => row.cardId === 'core.defend');
+  const card = combat.piles.hand.find(row => row.cardId === DEFEND);
   play(combat, card);
   assert.equal(JSON.stringify({ plan: shown(enemy), history: enemy.movesHistory, rolls: combat.rng.getCounters().enemyAI }), before);
 });
@@ -179,7 +184,7 @@ test('a fight saved without a committed plan loads, keeps its intent and plays i
   const restored = restoreCombatSnapshot({ registries, rng: createRng(511, combat.rng.getCounters()), snapshot });
   const enemy = restored.enemies[0];
   assert.equal(enemy.intent.moveId, combat.enemies[0].intent.moveId, 'the shown intent survives the load');
-  const card = restored.piles.hand.find(row => row.cardId === 'core.defend');
+  const card = restored.piles.hand.find(row => row.cardId === DEFEND);
   play(restored, card);
   assert.equal(enemy.intent.moveId, combat.enemies[0].intent.moveId, 'revalidation leaves a plan-less old save alone');
   const { started, refused } = endTurn(restored);
@@ -192,7 +197,7 @@ test('SP an enemy spends reacting in the player turn comes out of its next turn,
   const enemy = combat.enemies[0];
   assert.deepEqual(shown(enemy), ['thrust', 'thrust']);
   assert.equal(enemy.maxStamina, 2);
-  play(combat, combat.piles.hand.find(row => row.cardId === 'core.strike'));
+  play(combat, combat.piles.hand.find(row => row.cardId === STRIKE));
   assert.equal(combat.eventLog.filter(row => row.type === 'combatEnemyReactionStacked').length, 1, 'the knight reacted');
   assert.equal(enemy.stamina, 1, 'the reaction paid its 1 SP now');
   assert.equal(enemy.pendingStaminaLoss, 1, 'and owes it once against the next turn');
@@ -205,7 +210,7 @@ test('SP an enemy spends reacting in the player turn comes out of its next turn,
 test('reaction SP is not counted twice: the next turn starts at pool minus the one reaction payment', () => {
   const combat = fight('gildedKnight', 2, { fightRegistries: knightRegistries });
   const enemy = combat.enemies[0];
-  play(combat, combat.piles.hand.find(row => row.cardId === 'core.strike'));
+  play(combat, combat.piles.hand.find(row => row.cardId === STRIKE));
   assert.equal(enemy.pendingStaminaLoss, 1);
   dispatch(combat, { type: 'endTurn' });
   settle(combat);
@@ -226,7 +231,7 @@ function farFight(band) {
 test('an Advance an enemy pays reacting in the player turn is owed with its reaction SP, and the plan is trimmed', () => {
   const { combat, enemy } = farFight(1);
   assert.equal(enemy.maxStamina, 2);
-  play(combat, combat.piles.hand.find(row => row.cardId === 'core.strike'));
+  play(combat, combat.piles.hand.find(row => row.cardId === STRIKE));
   assert.equal(combat.eventLog.filter(row => row.type === 'combatEnemyReactionStacked').length, 1, 'the knight reacted');
   assert.equal(enemy.stamina, 0, 'it paid 1 SP for the reaction and 1 SP to Advance');
   assert.equal(enemy.pendingStaminaLoss, 2, 'both come out of its next turn (pool 2 - 2), not only the reaction SP');
