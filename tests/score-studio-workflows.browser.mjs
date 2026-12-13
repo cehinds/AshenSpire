@@ -36,6 +36,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
+const TILE_ID = 'data-tile-id';
+const GALLERY_TAB = 'gallery';
 const CORE_TILE_SELECTOR = `${CARD_TILE}[data-tile-id^="core."]`;
 // Workspace gallery tiles draw the card art as one `.art.face` box.
 const CARD_FACE_SELECTOR = `${CARD_TILE} .art.face`;
@@ -284,7 +286,7 @@ function buildWorkflows(
                 await Pause();
                 await gaps.Check('Undo keeps the edited card selected in the Inspector', async () =>
                 {
-                    assert.equal(await page.locator(CURRENT_TILE).getAttribute('data-tile-id'), editable.id);
+                    assert.equal(await page.locator(CURRENT_TILE).getAttribute(TILE_ID), editable.id);
                 });
                 await clickTracked(
                     page,
@@ -325,9 +327,9 @@ function buildWorkflows(
             {
                 const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
-                const firstId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
+                const firstId = await page.locator(CURRENT_TILE).getAttribute(TILE_ID);
                 await createBlankCard(page, metrics);
-                const secondId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
+                const secondId = await page.locator(CURRENT_TILE).getAttribute(TILE_ID);
                 assert.equal(await page.locator(CARD_TILE).count(), beforeCount + 2);
                 await page.locator(`${TileSelector(firstId)} input.check`).check();
                 metrics.Click('Check card 1');
@@ -428,7 +430,7 @@ function buildWorkflows(
                     server.recordedWrites.some((write) => write.endpoint === '/__studio/scoring'),
                     'weights saved to /__studio/scoring',
                 );
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 metrics.SwitchView('Gallery tab');
                 metrics.Note('Weights panel reached from the View menu; saved to scoring');
             },
@@ -567,7 +569,7 @@ function buildWorkflows(
                 assert.ok(reply.ok() && project, await reply.text());
                 assert.equal(ActiveOverlayProject(server.tempRoot), project);
                 await childFrame.locator('body').filter({ hasText: /\S/ }).waitFor({ timeout: TIMEOUT_MS });
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 metrics.Note('Live local game verified in the Playtest panel');
             },
         },
@@ -575,7 +577,7 @@ function buildWorkflows(
             name: '12. Heuristic: Right-click menu Core card protection & Tune weights',
             run: async (page, metrics) =>
             {
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 const coreTile = page.locator(CORE_TILE_SELECTOR).first();
                 await coreTile.click({ button: 'right' });
                 metrics.RightClick('Core card tile');
@@ -622,7 +624,7 @@ function buildWorkflows(
             name: '13. Heuristic: Delete keyboard shortcut + Ctrl+Z recovery',
             run: async (page, metrics) =>
             {
-                await ShowTab(page, 'gallery');
+                await ShowTab(page, GALLERY_TAB);
                 const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
                 assert.equal(
