@@ -17,7 +17,7 @@ import {
     posix,
 } from 'node:path';
 import { after, test } from 'node:test';
-import { NeedsRebuild, RebuildAfterSave } from '../tools/content-editor-build.mjs';
+import { HasSavePolicy, NeedsRebuild, RebuildAfterSave } from '../tools/content-editor-build.mjs';
 import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { ResolveIncludes } from '../tools/score-studio/contentEditor/jsonIncludes.js';
@@ -83,12 +83,12 @@ function editableFiles()
     return [...listed, ...rooted].filter((path) => IsEditableContentPath(path));
 }
 
-function uncovered(paths)
+function uncovered(paths, covered = NeedsRebuild)
 {
     return [...new Set(paths)].filter((path) =>
     {
         const studioOwn = studioOwnPatterns.some((pattern) => pattern.test(path));
-        return !studioOwn && !NeedsRebuild(path);
+        return !studioOwn && !covered(path);
     });
 }
 
@@ -117,7 +117,25 @@ test('every file a Studio section saves rebuilds the game modules that read it',
 
 test('every editable game file has a rebuild rule', () =>
 {
-    assert.deepEqual(uncovered(editableFiles()), []);
+    assert.deepEqual(uncovered(editableFiles(), HasSavePolicy), []);
+    assert.equal(HasSavePolicy(cases.unknownPath), false);
+    for (const path of cases.directPaths)
+    {
+        assert.equal(HasSavePolicy(path), true, path);
+        assert.equal(NeedsRebuild(path), false, path);
+        assert.deepEqual(stepLabelsRun(path), [], path);
+    }
+    for (const { path, labels, output } of cases.buildRoutes)
+    {
+        assert.deepEqual(stepLabelsRun(path), labels, path);
+        const result = RebuildAfterSave(root, path, () =>
+        {
+            put(output, cases.generatedAfter);
+            return { ok: true };
+        });
+        assert.equal(result.error, null, path);
+        assert.deepEqual(result.rebuilt, [output], path);
+    }
 });
 
 function stepLabelsRun(path)

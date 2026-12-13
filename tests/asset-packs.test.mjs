@@ -14,8 +14,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { assetUrl, builtInSource, setBuiltInSource, setHighResSource } from '../src/ui/assetmap.js';
 import { sha256Bytes, sha256Hex } from '../src/ui/sha256.js';
 import { objectPath, indexText, twinText } from '../tools/asset-pack.mjs';
+import { BootMusicSource } from '../src/ui/displaySettings.js';
+import { SHIPPED_MUSIC_FOLDER } from '../src/content/music.js';
 import { readSourceTextSync } from './helpers/read-source.mjs';
 
+const HTTPS_PROTOCOL = 'https:';
+const FILE_PROTOCOL = 'file:';
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const A = 'a'.repeat(64);
 const B = 'b'.repeat(64);
@@ -99,7 +103,7 @@ class FakeFontFace {
 }
 const fileOpts = (tree, extra = {}) => {
   const doc = extra.doc || fakeDoc('file:///p/AshenSpire.html');
-  return { pin: tree.pin, inlineMap: {}, fetchImpl: tree.fetchImpl, protocol: 'file:', scriptImpl: tree.scriptImpl, FontFaceImpl: FakeFontFace, css: null, ...extra, doc };
+  return { pin: tree.pin, inlineMap: {}, fetchImpl: tree.fetchImpl, protocol: FILE_PROTOCOL, scriptImpl: tree.scriptImpl, FontFaceImpl: FakeFontFace, css: null, ...extra, doc };
 };
 
 test('the bundled SHA-256 agrees with node:crypto, and SubtleCrypto is used where it exists', async () => {
@@ -428,7 +432,7 @@ test('a screen drawn before the index arrived is re-pointed at the objects, and 
     assert.deepEqual(events, ['ashen:art-source'], 'the warmers hear the change');
     const manifest = { assets: { 'assets/bg/bg_act1.webp': { high: { path: 'assets/bg/bg_act1.webp' } } } };
     const json = async () => ({ ok: true, json: async () => manifest });
-    await applyArtQuality({ [ART_QUALITY_KEY]: ART_LOCAL_HIGH }, { fetchImpl: json, protocol: 'https:' });
+    await applyArtQuality({ [ART_QUALITY_KEY]: ART_LOCAL_HIGH }, { fetchImpl: json, protocol: HTTPS_PROTOCOL });
     assert.equal(attrs.src, 'hd/assets/bg/bg_act1.webp');
     await applyArtQuality({ [ART_QUALITY_KEY]: ART_BUILT_IN });
     assert.equal(attrs.src, `./objects/aa/${A}.webp`, 'back to the pack, not the bare path');
@@ -634,7 +638,27 @@ test('main.js routes the boot music and the first screen through musicHold', () 
   const display = readFileSync(new URL('../src/ui/displaySettings.js', import.meta.url), 'utf8');
   assert.match(main, /const bootMusic = musicHold\(\{ configureMusic:/);
   assert.match(display, /bootMusic\.apply\(folder, \{ indexed \}\)/);
-  assert.match(display, /const indexed = !settings\.musicFolder && served;/, 'only the shipped score is indexed');
+  assert.match(display, /const \{ folder, indexed \} = BootMusicSource\(settings\);/);
+  const shipped = { folder: SHIPPED_MUSIC_FOLDER, indexed: true };
+  const synth = { folder: '', indexed: false };
+  const manual = { musicFolder: SHIPPED_MUSIC_FOLDER };
+  const literal = { folder: manual.musicFolder, indexed: false };
+  const custom = { musicFolder: 'mine' };
+  const synthWorld = { synth: true };
+  for (const protocol of ['http:', HTTPS_PROTOCOL])
+  {
+    const web = { protocol, world: null };
+    const fantasy = { protocol, world: synthWorld };
+    assert.deepEqual(BootMusicSource({}, web), shipped);
+    assert.deepEqual(BootMusicSource({}, fantasy), synth);
+    assert.deepEqual(BootMusicSource(manual, web), literal);
+    assert.deepEqual(BootMusicSource(manual, fantasy), literal);
+    assert.deepEqual(BootMusicSource(custom, fantasy), {
+      folder: custom.musicFolder,
+      indexed: false,
+    });
+  }
+  assert.deepEqual(BootMusicSource({}, { protocol: FILE_PROTOCOL, world: null }), synth);
   assert.match(main, /onTierArrived\(\(map\) => \{ builtInArtArrived\(map\); bootMusic\.sourceArrived\(\); artArrivedAfterFailure\(\); \}\)/, 'a tier switch or a Retry can bring the score back');
   // Step 5: the music hold is released once the load has settled, whichever
   // way the first screen was drawn (the gate at once, or a ?shot= screen after).
@@ -656,7 +680,7 @@ test('an object shared by byte-identical assets resolves to the alias a high-res
     builtInArtArrived(map);
     // urlToId remembers the shared object under the LAST id (b); the source covers a.
     const only = { assets: { 'assets/ui/a.webp': { high: { path: 'assets/ui/a.webp' } } } };
-    await applyArtQuality({ [ART_QUALITY_KEY]: ART_LOCAL_HIGH }, { fetchImpl: async () => ({ ok: true, json: async () => only }), protocol: 'https:' });
+    await applyArtQuality({ [ART_QUALITY_KEY]: ART_LOCAL_HIGH }, { fetchImpl: async () => ({ ok: true, json: async () => only }), protocol: HTTPS_PROTOCOL });
     assert.equal(attrs.src, 'hd/assets/ui/a.webp', 'the covered alias, not whichever id the object URL was remembered under');
     await applyArtQuality({ [ART_QUALITY_KEY]: ART_BUILT_IN });
     assert.equal(attrs.src, shared, 'back to the shared object');

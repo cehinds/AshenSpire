@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../content/uiPaint.js';
+import { PaintText, UiPaint } from './uiPaint.js';
 import { assetUrl, assetsAreInlined, builtInSource } from './assetmap.js';
 import { reducedMotionRequested } from './motion.js';
 import { SETTINGS } from '../content/recipientEffectSettings.js';

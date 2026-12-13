@@ -1,4 +1,4 @@
-import { UiPaint } from '../../content/uiPaint.js';
+import { UiPaint } from '../uiPaint.js';
 import { renderEquipmentCard, renderEquipmentInspection } from './equipmentCard.js';
 import { relicText } from './card.js';
 import { assetUrl } from '../assetmap.js';

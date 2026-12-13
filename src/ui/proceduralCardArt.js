@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 import { layeredCardArtCatalog as base } from '../content/layeredCardArt.generated.js';
 import { reviewedCardArtCatalog as reviewed } from '../content/reviewedCardArt.generated.js';
 import { balance } from '../content/balance.js';

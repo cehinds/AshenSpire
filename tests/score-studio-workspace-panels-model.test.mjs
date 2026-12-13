@@ -382,7 +382,7 @@ test(cases.names.missingPanels, () =>
 test(cases.names.builtIns, () =>
 {
     const layouts = BuiltInLayouts();
-    assert.equal(layouts.length, sizes.layoutCount);
+    assert.deepEqual(layouts.map((layout) => layout.id), cases.layoutIds);
     layouts.forEach((layout) =>
     {
         assert.ok(layout.name && layout.note);

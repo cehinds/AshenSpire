@@ -1,4 +1,4 @@
-import { PaintText, UiPaint } from '../../content/uiPaint.js';
+import { PaintText, UiPaint } from '../uiPaint.js';
 // Web renderer for the foundation's game-neutral fallback geometry.
 // No asset fetch, equipment dependency or gameplay state mutation.
 export function foundationStandin({ enemy = false, width = 150, height = 190 } = {}) {

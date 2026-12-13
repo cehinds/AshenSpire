@@ -165,6 +165,13 @@
     "buildordinal.json",
     ".html"
   ],
+  "generatedFiles": [
+    "styles/hud-layout.generated.css",
+    "src/content/cardComponents.generated.js",
+    "games/ashenspire/game.lock.json",
+    "games/ashenspire/build.summary.json",
+    "games/ashenspire/runtime-history.json"
+  ],
   "generatedLocations": [
     "src/content/generated/",
     "src/config/generated/",
@@ -204,6 +211,24 @@
       "args": [
         "tools/tokens-css.mjs",
         "--write"
+      ]
+    },
+    {
+      "label": "Build framework data",
+      "args": [
+        "tools/framework-data-build.mjs"
+      ]
+    },
+    {
+      "label": "Build HUD layout",
+      "args": [
+        "tools/hud-layout-css.mjs"
+      ]
+    },
+    {
+      "label": "Build card components",
+      "args": [
+        "tools/card-components.mjs"
       ]
     },
     {

@@ -1,4 +1,4 @@
-import { UiPaint } from '../content/uiPaint.js';
+import { UiPaint } from './uiPaint.js';
 import { HitEventPalette } from './hitEventPalette.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { viewScale, viewViewportBox } from './viewViewport.js';

@@ -560,6 +560,28 @@ export function ApplySurfaceFlags(root, settings = {}) {
   }
 }
 
+/**
+ * Chooses a literal player folder, the indexed web score, or the built-in synth.
+ * @param {object} settings Player preferences.
+ * @param {object} [environment] Page protocol and active world for previewing another context.
+ * @returns {{folder: string, indexed: boolean}} Source passed to the startup music hold.
+ */
+export function BootMusicSource(settings, environment = {})
+{
+    const { protocol = globalThis.location?.protocol, world = ActiveWorld } = environment;
+    // Even a typed path matching the shipped folder must bypass the pack index.
+    if (settings.musicFolder)
+    {
+        return { folder: settings.musicFolder, indexed: false };
+    }
+    // A double-clicked web edition can read local art but cannot fetch a Web Audio track.
+    const indexed = /^https?:$/.test(protocol) && !world?.synth;
+    const folder = indexed
+        ? SHIPPED_MUSIC_FOLDER
+        : '';
+    return { folder, indexed };
+}
+
 export function applyDisplaySettings(settings) {
   applyCardArtStyle(settings);
   applyDisplayAppearance(settings);
@@ -688,22 +710,8 @@ export function applyDisplaySettings(settings) {
     muteAudio: settings.muteAudio === true,
   });
   scheduleCardFits(document.querySelectorAll('.card'));
-  // Re-point external music only when the folder actually changed (avoids
-  // re-fetching the manifest on every unrelated settings tweak). Blank means the
-  // shipped score (content/music.js SHIPPED_MUSIC_FOLDER: the common pack's
-  // objects in the web edition, the music/ folder beside a single file) when
-  // served over http(s); a file:// page cannot fetch it and keeps the synth.
-  // That holds for a double-clicked web edition too (docs/EXTERNAL-ASSETS-PLAN.md
-  // §3.9, step 4): its art, tiles and fonts load from the objects beside it,
-  // but Web Audio cannot play a file: track (a CORS-mode load Chrome refuses,
-  // or silence without one), so the score stays synthesized there.
-  const served = /^https?:$/.test(globalThis.location?.protocol || '');
-  // A player-selected folder always outranks the world's preferred fallback.
-  const usePack = served && !ActiveWorld?.synth;
-  const folder = settings.musicFolder || (usePack ? SHIPPED_MUSIC_FOLDER : '');
-  // Only the shipped score is read through the asset index; a folder the
-  // player typed is fetched by its literal path, even one spelled `music/`.
-  const indexed = !settings.musicFolder && usePack;
+  // Avoid re-fetching the manifest on unrelated changes to display settings.
+  const { folder, indexed } = BootMusicSource(settings);
   const musicKey = `${indexed ? 'shipped' : 'custom'}:${folder}`;
   if (musicKey !== lastMusicFolder) {
     lastMusicFolder = musicKey;

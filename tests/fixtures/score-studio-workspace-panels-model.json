@@ -128,6 +128,18 @@
         "utf8": "utf8",
         "newline": "\n"
     },
+    "layoutIds": [
+        "default",
+        "contentStudio",
+        "balanceStudio",
+        "visualStudio",
+        "rulesStudio",
+        "cardEditing",
+        "coding",
+        "playtesting",
+        "assetEditing",
+        "wideGallery"
+    ],
     "sizes": {
         "percent": 100,
         "changeCount": 3,
@@ -144,7 +156,6 @@
         "threeQuarters": 0.75,
         "appendSlot": 99,
         "snap": 9,
-        "layoutCount": 6,
         "windowWidth": 1280,
         "narrowWidth": 1000,
         "windowHeight": 800,

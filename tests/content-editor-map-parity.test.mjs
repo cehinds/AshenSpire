@@ -12,6 +12,9 @@ const FIXTURE = JSON.parse(readFileSync(
     TEXT_ENCODING,
 ));
 const NEWER_OPTIONS = FIXTURE.newerOptions;
+const EXPECTED = FIXTURE.drawn.flatMap(({ fields, tree }) =>
+    fields.map((where) => [where, tree]));
+const TREE_BY_FIELD = new Map(EXPECTED);
 
 function usesNewerOptions(field)
 {
@@ -26,7 +29,8 @@ function plainMapFields()
 test('the baseline covers every map field that uses none of the newer options', () =>
 {
     const named = plainMapFields().map(({ where }) => where);
-    assert.deepEqual(named.sort(), Object.keys(FIXTURE.drawn).sort());
+    assert.equal(TREE_BY_FIELD.size, EXPECTED.length);
+    assert.deepEqual(named.sort(), [...TREE_BY_FIELD.keys()].sort());
 });
 
 test('each plain map field draws the same tree as before the newer options', () =>
@@ -34,6 +38,7 @@ test('each plain map field draws the same tree as before the newer options', () 
     for (const { where, field } of plainMapFields())
     {
         const value = structuredClone(FIXTURE.valuesByType[field.valueType]);
+        assert.ok(value && Object.keys(value).length, where);
         const drawn = WithMapControl(
             field,
             value,
@@ -41,7 +46,7 @@ test('each plain map field draws the same tree as before the newer options', () 
         );
         assert.deepEqual(
             drawn,
-            FIXTURE.drawn[where],
+            TREE_BY_FIELD.get(where),
             where,
         );
     }

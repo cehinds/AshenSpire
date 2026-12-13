@@ -6,7 +6,6 @@ import { QueueGearTurnGrants } from '../gearHooks.js';
 import { previewRangeRoutes } from '../combatEngagement.js';
 import { coreStatusPresentation } from '../../model/statusPresentation.js';
 import {
-    damageReceipt,
     fixCoreEnabled,
     FixCoreCounterStacks,
     FixCoreWeaponPoiseRules,
@@ -29,13 +28,9 @@ import {
     precisionEntryGrant,
 } from '../stanceHit.js';
 import { stanceEffectiveness, stanceEntryBonuses } from '../../model/stanceRules.js';
-import { combatStatusRules } from '../../content/combatStatusRules.js';
+import { PreviewStatusRules } from './previewStatusRules.js';
 import { resolveCombatCard } from '../combatExpansion.js';
-import {
-    CreateExpandedSimulation,
-    previewExpandedActions,
-    PreviewExpandedStep,
-} from '../combatExpansionActions.js';
+import { CreateExpandedCardPreview } from './expandedCardPreview.js';
 import { CounterPreviewAgainst } from '../combatCounterPreview.js';
 import {
     tacticalCarrier,
@@ -53,7 +48,6 @@ import {
 } from '../combatDamagePreview.js';
 import { SweepSplashTargets, SplashCarrier } from '../stanceBenefits.js';
 import { knowledgeIntentProjection } from '../enemyKnowledge.js';
-import { deepFreeze } from '../../model/registries.js';
 import * as A from '../actions.js';
 import { CardChargeRules, NumericStaminaCost } from '../../model/chargedCost.js';
 import * as R from '../abilityRiders.js';
@@ -120,59 +114,6 @@ function faceModeDefinition({
         : null;
     const variant = selectCardVariant(combat, ungeared, paidCosts, target);
     return CardModeEffects(ChoiceModeCard(variant, choice, combat), selectedChoice);
-}
-
-// Share only proven immutable JSON rule graphs. Custom expansion tables may be
-// mutable below a frozen root, so their preview copy must stay fresh.
-const provenFrozenStatusRules = new WeakSet();
-function deeplyFrozenStatusRules(value, visiting)
-{
-    if (value === null || typeof value === 'string' || typeof value === 'boolean')
-    {
-        return true;
-    }
-    if (typeof value === 'number')
-    {
-        return Number.isFinite(value);
-    }
-    if (typeof value !== 'object')
-    {
-        return false;
-    }
-    if (provenFrozenStatusRules.has(value))
-    {
-        return true;
-    }
-    const proto = Object.getPrototypeOf(value);
-    if (
-        !Object.isFrozen(value) || (Array.isArray(value)
-            ? proto !== Array.prototype
-            : proto !== Object.prototype && proto !== null)
-        || Object.getOwnPropertySymbols(value).length || visiting?.has(value)
-    )
-    {
-        return false;
-    }
-    visiting ??= new WeakSet();
-    visiting.add(value);
-    for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value)))
-    {
-        // Frozen accessors and objects such as Date/Map/Set are not immutable JSON.
-        if (
-            !Object.hasOwn(descriptor, 'value')
-            || !deeplyFrozenStatusRules(descriptor.value, visiting)
-        )
-        {
-            return false;
-        }
-    }
-    visiting.delete(value);
-    provenFrozenStatusRules.add(value);
-    return true;
-}
-function frozenStatusRules(source)
-{
-    return deeplyFrozenStatusRules(source) ? source : deepFreeze(structuredClone(source));
 }
 
 /**
@@ -358,98 +299,15 @@ function previewCard(
         action.meta,
     );
     const applied = new Set();
-    const expandedPreviewTargets = new Map();
-    // One detached run of the fight per enemy the card is aimed at: each composed group is
-    // planned on it, then run on it, so the next group meets the Block the last one used.
-    const groupRuns = new Map();
-    let rejectedDepth = NO_AMOUNT;
-    const expandedRow = (enemy, effect, meta) => (
-        {
-            effect,
-            source: p,
-            owner: p,
-            target: enemy,
-            card: action.card,
-            meta: {
-                ...R.beforeAbilityPlay(combat, p),
-                energySpent: shownCost,
-                ...meta,
-            },
-        }
-    );
-    const expandedPlan = (enemy, actions, heldCharges) => previewExpandedActions(combat, actions, {
-        source: p,
-        target: enemy,
-        carrier: action.card,
-        heldCharges,
+    const expandedPreview = CreateExpandedCardPreview({
+        combat,
+        player: p,
+        action,
+        preparedEffects,
+        charges,
+        shownCost,
     });
-    const wholeCardPlan = (enemy) =>
-    {
-        const used = new Set();
-        const actions = preparedEffects.map((effect, index) => expandedRow(
-            enemy,
-            effect,
-            { abilityEffectIndex: index },
-        ));
-        R.AttachInCardOrder(combat, actions, charges, used);
-        return expandedPlan(enemy, actions, { charges, applied: [...used] });
-    };
-    // The children of one composed effect are planned as one group, as the play queues them,
-    // each carrying the charge the card order gives it.
-    const childGroupPlan = (enemy, group) =>
-    {
-        if (!groupRuns.has(enemy.id))
-        {
-            groupRuns.set(enemy.id, CreateExpandedSimulation(combat));
-        }
-        const rows = group.effects.map((effect, index) => (
-            expandedRow(enemy, effect, group.rowMetas[index])
-        ));
-        return PreviewExpandedStep(
-            combat,
-            groupRuns.get(enemy.id),
-            rows,
-            {
-                source: p,
-                target: enemy,
-                carrier: action.card,
-                heldCharges: { charges, applied: group.heldApplied },
-            },
-            group.commit,
-        );
-    };
-    const expandedPreview = (enemy, effectIndex, slot = null) =>
-    {
-        if (!slot && !expandedPreviewTargets.has(enemy.id))
-        {
-            expandedPreviewTargets.set(enemy.id, wholeCardPlan(enemy));
-        }
-        if (slot && !slot.group.plans.has(enemy.id))
-        {
-            slot.group.plans.set(enemy.id, childGroupPlan(enemy, slot.group));
-        }
-        const planned = slot
-            ? slot.group.plans.get(enemy.id)
-            : expandedPreviewTargets.get(enemy.id);
-        const contacts = planned[slot ? slot.index : effectIndex].filter(contact =>
-            contact.id === enemy.id
-        );
-        const hitDamages = contacts.map(contact => contact.amount);
-        return {
-            damage: hitDamages[0] || 0,
-            hits: hitDamages.length,
-            hitDamages,
-            totalDamage: hitDamages.reduce((sum, n) => sum + n, 0),
-            avoidance: contacts[0]?.receipt?.avoidance,
-            damageReceipt: damageReceipt(
-                enemy.id,
-                contacts.map(contact =>
-                    contact.receipt.damageReceipt?.hits?.[contact.index]
-                    || contact.receipt.damageReceipt?.hits?.[0]
-                ).filter(Boolean),
-            ),
-        };
-    };
+    let rejectedDepth = NO_AMOUNT;
     // Preparation adds the charge once to the whole Counter. Its display belongs
     // to the first eligible contact, even if an earlier opcode has no contacts.
     const counterPreviews = new Map();
@@ -1422,9 +1280,7 @@ function previewCard(
             : {}),
         // Information travels with this preview, including custom saved status
         // caps. Clone presentation metadata so a UI reader cannot alter combat.
-        combatStatusRules: frozenStatusRules(
-            combat.combatStatusRules || combat.combatExpansionRules?.statuses || combatStatusRules,
-        ),
+        combatStatusRules: PreviewStatusRules(combat),
         coreStatusAuthority: coreStatusPresentation(combat, def, preparedEffects),
         cardId: inst.cardId,
         upgraded: inst.upgraded,
