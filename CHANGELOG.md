@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-13
 
+- **Edit game settings in Score Studio** ([#3539](https://github.com/cehinds/AshenSpire/pull/3539), `0.7.5.842`). Search game settings, review changes and undo edits. Saved spell cards now show the same attribute bonuses as combat.
 - **Composed card effects preview and charge correctly** ([#3532](https://github.com/cehinds/AshenSpire/pull/3532), `0.7.5.840`). Repeat, if/else and chance effects show their amount, and a charge lands on the same effect in the preview and in play.
 
 ## 2026-12-12
