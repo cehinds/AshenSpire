@@ -1,5 +1,15 @@
 # AshenSpire
+<!-- feature-preview:start -->
+## Feature preview — Score Studio workbench
 
+[Play the branch build](https://cehinds.github.io/AshenSpire/branches/chore/StudioWorldWorkbench/latest/)
+
+Open Score Studio locally and choose **Tools → All settings** to review and undo changes to game configuration. The game preview uses the authored defaults. [Capture details](docs/preview/features/studio-world-workbench/capture.md)
+
+| Mobile | Desktop | Wide | Tablet |
+| --- | --- | --- | --- |
+| ![Mobile review](docs/preview/features/studio-world-workbench/mobile.png) | ![Desktop review](docs/preview/features/studio-world-workbench/desktop.png) | ![Wide review](docs/preview/features/studio-world-workbench/wide.png) | ![Tablet review](docs/preview/features/studio-world-workbench/tablet.png) |
+<!-- feature-preview:end -->
 
 
 
