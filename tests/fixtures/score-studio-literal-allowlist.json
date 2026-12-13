@@ -3,7 +3,8 @@
   "scan": {
     "$note": "What the ratchet reads: every file ending in `extension` under `roots`, plus each path in `extraFiles`. Strings, static template parts and numbers are counted; import and export paths, comments and regular expressions are not. Numbers in `ignoredNumbers` are not counted, nor empty strings unless `countEmptyStrings` is true.",
     "roots": [
-      "tools/score-studio/studio"
+      "tools/score-studio/studio",
+      "tools/score-studio/workshop"
     ],
     "extraFiles": [
       "tools/score-studio/contentEditor/formKit/pairGrid.js",
@@ -3030,6 +3031,57 @@
       "max": 0
     },
     "tools/score-studio/studio/workspaceTabs.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/app.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/bridge.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/dom.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/inspector.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/ashen/index.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/garden/index.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/garden/puzzle.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/session/index.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/story/editor.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/story/index.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/story/play.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/story/story.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/packages/story/ui.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/player.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/projects.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/runtime.js": {
+      "max": 0
+    },
+    "tools/score-studio/workshop/workspace.js": {
       "max": 0
     }
   }

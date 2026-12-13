@@ -1,0 +1,69 @@
+{
+    "wiring": "The game kit adds grid dependencies and preserves settings across optional module toggles",
+    "paths": "Horizontal, diagonal and all paths change exactly the indicated neighbors",
+    "solvable": "Seeded rectangular gardens always have a solution, including narrow boards",
+    "reversible": "Undo reverses winning moves and changes to hints without mutating the input",
+    "preview": "A mounted garden accepts keyboard navigation, hints and restart, and unmounts cleanly",
+    "custom": "A shared host can preview a second garden without leaking state or disabled hints",
+    "project": "nightGarden",
+    "label": "Night garden",
+    "alternate": "Highland lights",
+    "tint": "#fca0aa",
+    "game": "garden",
+    "grid": "grid",
+    "addon": "diagonals",
+    "size": {
+        "width": 5,
+        "height": 4
+    },
+    "seeds": [
+        1,
+        17,
+        83,
+        133,
+        999999
+    ],
+    "small": 3,
+    "large": 7,
+    "switches": 8,
+    "control": 6,
+    "normal": [
+        1,
+        5,
+        6,
+        7,
+        11
+    ],
+    "diagonal": [
+        0,
+        2,
+        6,
+        10,
+        12
+    ],
+    "every": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12
+    ],
+    "corner": [
+        0,
+        1,
+        5
+    ],
+    "tile": ".garden-tile",
+    "hint": ".garden-hint",
+    "marked": ".garden-marked",
+    "undo": ".garden-undo",
+    "restart": ".garden-restart",
+    "complete": ".garden-complete",
+    "title": ".garden-title",
+    "light": "--garden-light",
+    "host": ".garden-game"
+}

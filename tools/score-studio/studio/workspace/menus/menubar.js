@@ -1,6 +1,7 @@
 // The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
+import { OpenWorkshop, StudioTool, WorkshopLabel } from '../../../workshop/bridge.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import menuMap from './menuMap.json' with { type: 'json' };
 import author from '../authoring.json' with { type: 'json' };
@@ -88,19 +89,23 @@ function clickRow(entry)
 }
 
 const ACTIONS = {
-    projectSystems: () => ({
+    workshop: () => ({
+        label: WorkshopLabel,
+        run: () => OpenWorkshop(ACTIONS),
+    }),
+    projectSystems: entry => StudioTool(entry.action, {
         label: systems.words.title,
         run: async () => (await import('../systems/settingsEditor.js')).OpenSettings(),
     }),
-    cardTuning: () => ({
+    cardTuning: entry => StudioTool(entry.action, {
         label: systems.words.tune,
         run: async () => (await import('../systems/cardTuning.js')).OpenTuning(),
     }),
-    ruleLab: () => ({
+    ruleLab: entry => StudioTool(entry.action, {
         label: author.words.lab,
         run: async () => (await import('../ruleLab.js')).OpenRuleLab(),
     }),
-    worldStyles: () => ({
+    worldStyles: entry => StudioTool(entry.action, {
         label: author.words.world,
         run: async () => (await import('../worldStyles.js')).OpenWorldStyles(),
     }),

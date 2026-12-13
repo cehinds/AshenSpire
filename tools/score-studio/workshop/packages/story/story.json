@@ -1,0 +1,202 @@
+{
+    "story": {
+        "id": "story",
+        "version": 1,
+        "label": "Branching story",
+        "description": "Write linked scenes and let each choice lead to a different ending.",
+        "requires": [],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "title",
+                "label": "Story title",
+                "type": "text",
+                "default": "The Glass Harbor"
+            },
+            {
+                "id": "ink",
+                "label": "Lantern light",
+                "type": "color",
+                "default": "#f4ce82",
+                "help": "Accent for the story title and choice numbers."
+            },
+            {
+                "id": "scenes",
+                "label": "Scenes and choices",
+                "type": "json",
+                "default": [
+                    {
+                        "id": "quay",
+                        "title": "A bell below the tide",
+                        "text": "At low tide, a bell rings beneath the harbor. Through the glass of the quay you see a street of lit windows, and a child tapping on the other side. The ferryman holds out a key.",
+                        "choices": [
+                            {
+                                "label": "Take the key and go below",
+                                "to": "stairs"
+                            },
+                            {
+                                "label": "Ask the ferryman what he heard",
+                                "to": "ferry"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "stairs",
+                        "title": "The drowned staircase",
+                        "text": "The key opens a little door in the quay. Below it, trapped air smells of bread. The child hands you a damp letter addressed to the keeper of the tide gate. Your name is on the seal.",
+                        "choices": [
+                            {
+                                "label": "Open the letter",
+                                "to": "letter"
+                            },
+                            {
+                                "label": "Lead the child up the stairs",
+                                "to": "shore"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ferry",
+                        "title": "The cost of a crossing",
+                        "text": "“The sea took this street before you were born,” he says. “Once a year it offers to trade.” Behind him your own house flickers like a candle.",
+                        "choices": [
+                            {
+                                "label": "Tell him to close the gate",
+                                "to": "quiet"
+                            },
+                            {
+                                "label": "Take the key after all",
+                                "to": "stairs"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "letter",
+                        "title": "Two cities, one shore",
+                        "text": "The letter is in your own hand. It asks you to turn the key halfway. When you do, a bridge lifts from the water. By morning, two markets share the quay.",
+                        "choices": []
+                    },
+                    {
+                        "id": "shore",
+                        "title": "The exchange",
+                        "text": "The child runs into the arms of a woman in the crowd. Beneath your feet a familiar kitchen light comes on. From the other side of the glass, your father waves.",
+                        "choices": []
+                    },
+                    {
+                        "id": "quiet",
+                        "title": "A quiet harbor",
+                        "text": "The bell falls silent. Your house is still on the hill. Every year you leave the key on the quay, and every year it comes back wet.",
+                        "choices": []
+                    }
+                ],
+                "help": "The first scene opens the story. A scene without choices is an ending."
+            }
+        ]
+    },
+    "journal": {
+        "id": "journal",
+        "version": 1,
+        "label": "Journey journal",
+        "description": "Track the route through the story and optionally revisit earlier choices.",
+        "requires": [
+            {
+                "id": "story",
+                "version": 1
+            }
+        ],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "backtrack",
+                "type": "boolean",
+                "label": "Allow backtracking",
+                "default": true,
+                "help": "Return to an earlier scene and try a different route."
+            },
+            {
+                "id": "title",
+                "type": "text",
+                "label": "Journal heading",
+                "default": "Journey journal"
+            }
+        ]
+    },
+    "words": {
+        "inspect": "Edit this scene",
+        "restart": "Start over",
+        "back": "Go back",
+        "ending": "The end",
+        "addScene": "Add linked scene",
+        "newTitle": "New scene",
+        "newText": "Write the next passage here.",
+        "newChoice": "Continue",
+        "makeStart": "Start here",
+        "opening": "Opening scene",
+        "deleteScene": "Delete scene",
+        "singleScene": "Keep at least one scene.",
+        "removeLinks": "Redirect incoming choices before deleting this scene.",
+        "linkFrom": "Linked from",
+        "choiceTarget": "Leads to",
+        "labelTitle": "Scene title",
+        "passage": "Passage text",
+        "removeChoice": "Remove choice",
+        "addChoice": "Add choice",
+        "go": "Go to scene",
+        "select": "Edit scene",
+        "isEnding": "No outgoing choices. This scene ends the story.",
+        "malformed": "A scene needs an ID, a title, passage text and a list of choices.",
+        "empty": "Create at least one scene.",
+        "unique": "Duplicate scene ID",
+        "badChoice": "Enter a choice label and select a destination.",
+        "missing": "Missing destination",
+        "repair": "Correct the scene structure in JSON before editing.",
+        "invalidTitle": "Enter a story title.",
+        "invalidInk": "Choose a six-digit hex color.",
+        "titleRequired": "Enter a scene title and passage.",
+        "newId": "scene-",
+        "space": " ",
+        "separator": " · ",
+        "arrow": "→",
+        "prefix": "0",
+        "choice": "Choice"
+    },
+    "classes": {
+        "play": "story-play",
+        "mast": "story-mast",
+        "eyebrow": "story-eyebrow",
+        "scene": "story-scene",
+        "passage": "story-passage",
+        "body": "story-body",
+        "options": "story-options",
+        "option": "story-option",
+        "number": "story-number",
+        "arrow": "story-arrow",
+        "actions": "story-actions",
+        "inspect": "story-inspect",
+        "restart": "story-restart",
+        "journal": "story-journal",
+        "back": "story-back",
+        "trail": "story-trail",
+        "editor": "story-editor",
+        "picker": "story-picker",
+        "editField": "story-field",
+        "editBar": "story-edit-bar",
+        "newScene": "story-add-scene",
+        "makeStart": "story-start",
+        "removeScene": "story-delete",
+        "choices": "story-choices",
+        "choice": "story-choice",
+        "label": "story-label",
+        "target": "story-target",
+        "title": "story-title-input",
+        "text": "story-text",
+        "empty": "story-empty",
+        "add": "story-add",
+        "remove": "story-remove",
+        "visit": "story-visit",
+        "caption": "story-caption",
+        "link": "story-link"
+    },
+    "ink": "--story-ink",
+    "digits": 2
+}

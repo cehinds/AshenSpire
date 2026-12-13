@@ -8,6 +8,8 @@ Use this directory as the shared reference for the approved planning sequence an
 
 ## Start here
 
+- [Game Workshop](GAME-WORKSHOP.md) covers modular projects, playable templates, the standalone player and adding a package.
+
 - [Workbench guide](WORKBENCH-GUIDE.md) covers card tuning, Rule Lab, world styles and project settings.
 
 - [Coverage map](COVERAGE.md) and [plan to 100%](COVERAGE-PLAN.md): which config sources Studio can edit today, by area, and the phased tasks to reach every setting. Regenerate with `node tools/studio-coverage.mjs`.

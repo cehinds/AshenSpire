@@ -22838,15 +22838,9 @@
       "tests": {
         "every css file is listed in order.json and every listed file exists": true,
         "listed ranges are contiguous and cover the whole mockup stylesheet": true,
-        "each file equals its mockup range minus exclusions, with only recorded rewrites": false,
-        "the joined files equal mockup lines first-last minus exclusions with rewrites": false,
         "each recorded rewrite starts from the exact mockup line and changes it": true,
         "excluded ranges sit inside the stylesheet and do not overlap": true,
         "a dock zone never forces its panes' flex, so the splitters can resize them": true
-      },
-      "reasons": {
-        "each file equals its mockup range minus exclusions, with only recorded rewrites": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): 10-frame-controls.css no longer equals its mockup range after a mockup edit",
-        "the joined files equal mockup lines first-last minus exclusions with rewrites": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): 10-frame-controls.css no longer equals its mockup range after a mockup edit"
       }
     },
     "tests/score-studio-workspace-debug.test.mjs": {
@@ -29303,6 +29297,30 @@
       "tests": {
         "the Card preview lists every card view and draws a face as the chosen view says": true
       }
+    },
+    "tests/game-project-modules.test.mjs": {
+      "category": "run",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-story.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-garden.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-workshop.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     }
   }
 }

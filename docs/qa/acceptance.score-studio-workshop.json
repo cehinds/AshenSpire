@@ -1,0 +1,291 @@
+{
+  "request": "Open Game Workshop in Studio, build from a blank project, play both genres and confirm the shared activity log on desktop and phone.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Workshop in Studio",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2000,
+      "actions": [
+        {
+          "key": "Control+Shift+k"
+        },
+        {
+          "fill": {
+            "selector": ".tool-finder input",
+            "text": "Game Workshop"
+          }
+        },
+        {
+          "click": ".finder-action"
+        },
+        {
+          "wait": {
+            "ms": 1300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": "dialog iframe[aria-label=\"Game Workshop\"]",
+          "label": "Embedded editor has an accessible name"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Lantern",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".garden-game",
+          "label": "Puzzle rendered"
+        },
+        {
+          "kind": "visible",
+          "selector": ".garden-tile",
+          "label": "Tiles are visible"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Harbor",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#projects"
+        },
+        {
+          "click": "[data-template=\"harbor\"]"
+        },
+        {
+          "click": ".story-option >> nth=0"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".story-play",
+          "label": "Story rendered"
+        },
+        {
+          "kind": "visible",
+          "selector": ".story-back",
+          "label": "Backtracking available"
+        },
+        {
+          "kind": "text",
+          "selector": ".story-play",
+          "includes": "The drowned staircase",
+          "label": "The drowned staircase"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Mixed",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#projects"
+        },
+        {
+          "click": "[data-template=\"collection\"]"
+        },
+        {
+          "click": ".scenes button >> nth=1"
+        },
+        {
+          "click": ".story-option >> nth=0"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".story-play",
+          "label": "Story rendered"
+        },
+        {
+          "kind": "visible",
+          "selector": ".play-log li",
+          "label": "Shared log has entries"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Library",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#projects"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": "[data-template=\"blank\"]",
+          "label": "Blank template available"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Blank project",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#projects"
+        },
+        {
+          "click": "[data-template=\"blank\"]"
+        },
+        {
+          "click": "[data-add=\"garden\"]"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".garden-game",
+          "label": "Puzzle rendered"
+        },
+        {
+          "kind": "visible",
+          "selector": ".garden-tile",
+          "label": "Tiles are visible"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Garden solved",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": ".garden-tile >> nth=3"
+        },
+        {
+          "click": ".garden-tile >> nth=5"
+        },
+        {
+          "click": ".garden-tile >> nth=15"
+        },
+        {
+          "click": ".garden-tile >> nth=16"
+        },
+        {
+          "click": ".garden-tile >> nth=17"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".garden-complete",
+          "label": "Puzzle solved"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    },
+    {
+      "name": "Edit from preview",
+      "url": "/tools/score-studio/workshop/index.html",
+      "ready": ".garden-game",
+      "actions": [
+        {
+          "click": "#projects"
+        },
+        {
+          "click": "[data-template=\"collection\"]"
+        },
+        {
+          "click": ".scenes button >> nth=1"
+        },
+        {
+          "click": ".story-option >> nth=0"
+        },
+        {
+          "click": ".story-inspect"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".story-title-input",
+          "label": "Selected story opens in the inspector"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No page or network errors"
+        }
+      ],
+      "failure": [],
+      "settleMs": 350
+    }
+  ]
+}
