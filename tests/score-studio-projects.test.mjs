@@ -22,6 +22,7 @@ import {
     BuildProjectRecord,
     DefaultProjectId,
     DefaultProjectName,
+    DefaultProjectRecord,
     ParseProjectRecord,
     ProjectDirectory,
     ProjectEndpoint,
@@ -232,6 +233,7 @@ test('project files: save, list and read in a temp repo, refusing unsafe ids', (
 {
     withTempRoot((root) =>
     {
+        assert.deepEqual(ReadStudioProject(root, DefaultProjectId), DefaultProjectRecord());
         assert.deepEqual(ListStudioProjects(root), []);
         const record = BuildProjectRecord({
             id: 'winter-deck',
@@ -313,6 +315,7 @@ test('with --editor-write the file backend saves, lists and reads a project', as
         const read = await store.Read(created.id);
         assert.deepEqual(read.snapshot, fixture.snapshot);
         assert.equal(await store.Read('absent-project'), null);
+        assert.deepEqual(await backend.read(DefaultProjectId), DefaultProjectRecord());
         const wrongOrigin = await fetchJson(ProjectEndpoint, {
             method: postMethod,
             headers: {
@@ -334,6 +337,8 @@ test('with --editor-write the file backend saves, lists and reads a project', as
         });
         assert.equal(escaped.json.ok, false);
         assert.deepEqual(readdirSync(join(root, ProjectDirectory)), [`${created.id}.json`]);
+        const named = await store.Save({ ...created, id: DefaultProjectId });
+        assert.deepEqual(await backend.read(DefaultProjectId), named);
     });
 });
 

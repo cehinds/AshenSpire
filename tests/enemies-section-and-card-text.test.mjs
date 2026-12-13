@@ -6,6 +6,9 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import './helpers/studioStorageGlobal.mjs';
+import './helpers/studioLocationGlobal.mjs';
+import { ResolveCharacterPortrait } from '../tools/score-studio/studio/workspace/character/characterSprites.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { renderCard } from '../src/ui/components/card.js';
@@ -209,6 +212,12 @@ test(TITLES.art, () =>
     );
     const candidates = EnemyArtCandidates(sheet, ENEMIES_CONFIG);
     assert.equal(candidates[NUMS.zero], expectedPrimary);
+
+    for (const { id } of contentBundle.enemies)
+    {
+        const portrait = ResolveCharacterPortrait({ id, enemy: true });
+        assert.equal(EnemyArtCandidates({ id })[NUMS.zero], portrait.src, id);
+    }
 
     sheet.behaviour.presentation.art = STR.uploadedArtPath;
     assert.deepEqual(EnemyArtCandidates(sheet, ENEMIES_CONFIG), [STR.uploadedArtPath]);
