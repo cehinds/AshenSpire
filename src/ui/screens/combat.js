@@ -506,10 +506,16 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const barrierVisuals = new Map();
   const recipientVisualState = CreateRecipientEffectState();
   let appliedVisualEvents = new Set();
-  function applyVisualEvents(events) {
+  function applyVisualEvents(events, sourceEvents = events) {
     for (const event of events) {
       if (appliedVisualEvents.has(event)) continue;
       appliedVisualEvents.add(event);
+      // A damaging play already has a recipient effect at contact. A generic
+      // cast on the target during wind-up makes it look like an early hit.
+      if (event.type !== 'cardPlayed' || !sourceEvents.some(e => e.type === 'damageDealt'))
+      {
+          combat.registries?.roadBeat?.(event);
+      }
       heldStances.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldKinds.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldCards.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
@@ -3983,7 +3989,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         // onBeatApplied's applyVisualEvents skip what this already led, and setStance repeats the same pose, so no flicker.
         onStanceLead: beat => {
           if (beat.actorId !== 'player') return;
-          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'));
+          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'), beat.events);
           stageFor($('.combatant.player .sprite'))?.setStance?.(playerStance(null));
         },
         // A committed engagement step changes the strips on its own beat, inside the group's timeline (see fx.js onEngagement).

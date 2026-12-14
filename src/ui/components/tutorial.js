@@ -150,10 +150,11 @@ export function mountTutorial(root, { onDone, oneTapPlay = true }) {
     const pick = candidates.find((c) => !clear.some((k) => overlaps(c, k))) || candidates[0];
     bubble.style.left = `${pick.left}px`;
     bubble.style.top = `${pick.top}px`;
-    const actionBox = anchorLocalBox(veil, actions);
     const bubbleStyle = getComputedStyle(bubble);
     const insetX = Number.parseFloat(bubbleStyle.paddingRight) || 0;
     const insetY = Number.parseFloat(bubbleStyle.paddingTop) || 0;
+    actions.style.maxWidth = `${Math.max(0, b.width - insetX * 2)}px`;
+    const actionBox = anchorLocalBox(veil, actions);
     // Static prose may cover artwork, but an active button must not cover a
     // card or another control. Place the smaller row independently when the
     // full callout has no clear rectangle on a compact battlefield.
@@ -171,6 +172,12 @@ export function mountTutorial(root, { onDone, oneTapPlay = true }) {
       hard.push({left:r.left + (r.width - width) / 2, top:r.top + (r.height - height) / 2, width, height});
     }
     hard.push(box);
+    // The exit row is portaled out of the bubble. Its fallback positions must
+    // also respect the title and text when the hand leaves little room.
+    for (const label of bubble.querySelectorAll('.tut-title, .tut-text'))
+    {
+        hard.push(anchorLocalBox(veil, label));
+    }
     const rowCandidates = [rowAt(pick.left + b.width - actionBox.width - insetX, pick.top + b.height - actionBox.height - insetY)];
     const rowXs = [MARGIN, view.width - actionBox.width - MARGIN, ...hard.flatMap(k => [k.left - actionBox.width - GAP, k.left + k.width + GAP])];
     const rowYs = [MARGIN, view.height - actionBox.height - MARGIN, ...hard.flatMap(k => [k.top - actionBox.height - GAP, k.top + k.height + GAP])];
@@ -186,7 +193,13 @@ export function mountTutorial(root, { onDone, oneTapPlay = true }) {
     veil.querySelector('.tut-title').textContent = typeof step.title === 'function' ? step.title() : step.title;
     veil.querySelector('.tut-text').textContent = typeof step.text === 'function' ? step.text({ oneTapPlay }) : step.text;
     actions.querySelector('.tut-next').textContent = i === steps.length - 1 ? 'Got it' : `Next (${i + 1}/${steps.length})`;
-    if (!place()) next(); // target vanished between filter and show
+    if (!place())
+    {
+        next();
+        return;
+    }
+    // Initial combat also runs the deferred hand and footer layout.
+    settle();
   }
 
   function next() {

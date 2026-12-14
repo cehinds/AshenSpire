@@ -1353,11 +1353,20 @@ export function playTimeline(events, ctx, done) {
   addEventListener('blur', blur);
   globalThis.document?.addEventListener?.('visibilitychange', visibility);
   dbg.open = (dbg.open || 0) + 1;
+  const contactAttack = beat => Boolean(ctx.combatEl?.classList?.contains('road-fight')
+      && beat.actorId === 'player'
+      && !beat.prepared
+      && !counterRoles.has(beat)
+      && beat.events.some(event => event.type === 'damageDealt'));
   handle = runActionTimeline(beats, {
     onStage: (name, beat) => { traceBeat(name, beat.actorId); ctx.onStage?.(name, beat); },
     timingFor: beat => {
       const base = enemyBeats.has(beat) ? enemyTimingFor(beat) : null;
       const role = counterRoles.get(beat);
+      if (contactAttack(beat))
+      {
+          return { ...base, reactAtContact: true };
+      }
       return role ? counterTimingFor(role, base || timing) : base;
     },
     onIntent: beat => {
@@ -1420,6 +1429,16 @@ export function playTimeline(events, ctx, done) {
       return holdMs;
     },
     reactionGroups: beat => {
+      // One sweep contacts several recipients together. Preserve consecutive
+      // hits against the same recipient as individual reactions.
+      if (contactAttack(beat))
+      {
+          const hits = beat.events.filter(event => event.type === 'damageDealt');
+          if (new Set(hits.map(event => event.targetId)).size === hits.length)
+          {
+              return [beat];
+          }
+      }
       const groups = []; let group = [], hadHit = false;
       for (const event of beat.events) {
         if (hadHit && ['attackHit', 'attackMissed', 'combatAvoidanceResolved', 'damageDealt'].includes(event.type)) {

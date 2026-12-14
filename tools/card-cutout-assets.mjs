@@ -17,6 +17,14 @@ export function cardCutoutAssets(root, opts = {}) {
     if (createHash(effectBundleConfig.digest).update(bytes).digest(effectBundleConfig.encoding) !== asset.sha256 || bytes.length !== asset.bytes) throw Error(`Card cutout changed: ${asset.path}; export its catalog`);
     return {id:asset.path, sha256:asset.sha256, bytes};
   });
+  const road = resolve(root, 'games/ashenspire/content/rogueTrail.json');
+  if (existsSync(road)) {
+    for (const item of Object.values(JSON.parse(readFileSync(road, 'utf8')).art.catalog)) {
+      if (!/^asset-data\/card-art\/bell-road\/[a-z]+\.png$/.test(item.path)) throw Error(item.path);
+      const bytes = readFileSync(resolve(root, item.path));
+      existing.push({ id: item.path, sha256: createHash('sha256').update(bytes).digest('hex'), bytes });
+    }
+  }
   const cfg = effectBundleConfig;
   const componentsFile = resolve(root, cfg.catalog);
   if (!existsSync(componentsFile)) return existing;

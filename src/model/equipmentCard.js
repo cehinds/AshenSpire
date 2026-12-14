@@ -83,7 +83,7 @@ export function equipmentCardModel(registries, piece) {
       const pool = {maxHp:'hp',maxMana:'mp',maxStamina:'sp'}[spec.apply];
       if (pool && (resolvedValues?.[pool] || 0) > 0) return [];
       const text = GearModText(registries, raw);
-      const source = index < (typeRow?.mods.length || 0) ? `${typeRow.label} ${typeRow.group ? 'group' : 'type'}` : 'Item signature';
+      const source = index < (piece.marchTypeCount ?? typeRow?.mods.length ?? 0) ? `${typeRow.label} ${typeRow.group ? 'group' : 'type'}` : 'Item signature';
       return [field(text, text, `${source}. ${spec.blurb}`)];
     });
     bonuses = [...(item ? bonuses : []), ...rules];

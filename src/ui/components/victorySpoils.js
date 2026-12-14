@@ -45,6 +45,7 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
   if (smithingStonesPaid(receipt.smithingStoneReceipt)) {
     lines.push(el('p', { class: 'spoils-line spoils-stone', text: smithingStoneRowCopy(receipt.smithingStoneReceipt, t).title }));
   }
+  if (receipt.sourceEnemy) lines.push(el('p', { class: 'spoils-line', text: receipt.sourceEnemy }));
   const bonusItems = receipt.dynamicSpoils?.applied || [];
   if (bonusItems.length > rewardSettlementConfig.minCount)
   {

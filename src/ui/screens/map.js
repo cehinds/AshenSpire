@@ -1,3 +1,6 @@
+import { rogueTrail as road } from '../../content/generated/rogueTrail.js';
+import { MarchRun } from '../../model/marches.js';
+import { actTitle as parchmentTitle } from '../uiContent.js';
 import { gameModule } from '../../model/gameProfile.js';
 // src/ui/screens/map.js — the act map SCREEN (SPEC §7.1, mockup: map-screen.svg)
 //
@@ -158,6 +161,13 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   // A redraw keeps the destination the player selected (#1474 review).
   const remount = () => mountMap(app, { registries, run, meta, onPick, onSave, onQuit, onLoad, onQuitWithoutSave, onSettings, onSettingsChange, onMenu, onArmoury, quickControls, mapAdapter, revisitId, selectedId: selection.selectedId, selectedPointerType: lastPickPointerType });
   const map = mapAdapter?.graph || run.mapGraph;
+  const parchment = !mapAdapter && MarchRun(run);
+  const describe = (type, fallback) => {
+    const odds = parchment && road.tiers[type === 'monster' ? 'normal' : type];
+    return odds ? [road.campaign.encounterLabel, odds.gear + '% ' + road.campaign.dropsLabel,
+      odds.card + '% ' + road.text.drop].join(' · ') : fallback;
+  };
+  const title = mapAdapter?.title || (parchment ? parchmentTitle : ActTitle)(run.actNumber, seatNameOf(registries, run));
   const current = mapAdapter ? mapAdapter.current : run.mapNodeId;
   // WHAT THIS RUN KNOWS AND MAY DO — the viewer's half, and the only half this
   // screen still computes. Geometry, drawing and the camera are the board's
@@ -188,12 +198,12 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   });
 
   app.innerHTML = `
-    <div data-theme="${mapAdapter?.theme || ''}" class="mapscreen${fog ? ' map-fog' : ''}${atEntrance ? ' map-entrance' : ''}">
+    <div data-theme="${mapAdapter?.theme || (parchment ? 'bell-road' : '')}" class="mapscreen${fog ? ' map-fog' : ''}${atEntrance ? ' map-entrance' : ''}">
       <!-- ONE HUD SHELL: the same band combat, the merchant, the Shrine and an event mount (components/runHud.js). -->
       ${runHudHtml({
         registries, run, meta, place: 'map', headerClass: 'map-header',
       })}
-      ${actRouteStripHtml({ title: mapAdapter?.title || ActTitle(run.actNumber, seatNameOf(registries, run)), graph: map, path: mapAdapter?.path || run.path || [], current })}
+      ${actRouteStripHtml({ title, graph: map, path: mapAdapter?.path || run.path || [], current })}
     </div>`;
   // ---- THE HUD, AND IT IS THE COMBAT HUD ---------------------------------
   // Bars, relics, Armoury and Menu: components/runHud.js fills the band for
@@ -287,13 +297,15 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       },
       // W4b: a pick selects; Enter, or picking the selected node again, travels.
       onPick: (id, reading, { pointerType } = {}) => selectNode(id, reading, pointerType),
-      tooltip: (n, { shownType, revealed }) => mapAdapter ? `<div class="tt-title">${esc(n.name)}</div>${esc(n.lore)}` : nodeTooltip(shownType, n, revealed),
+      tooltip: (n, { shownType, revealed }) => mapAdapter ? `<div class="tt-title">${esc(n.name)}</div>${esc(n.lore)}` : nodeTooltip(shownType, n, revealed, describe),
     },
   });
   const mapFrame = screen.querySelector('.map-frame');
   const zoomBar = app.querySelector('.map-zoom');
   if (zoomBar) mapFrame?.appendChild(zoomBar);
   mapFrame?.appendChild(potionsHost);
+  const boardTitle = screen.querySelector('.map-act-title');
+  if (boardTitle && (parchment || mapAdapter?.title)) boardTitle.textContent = title;
   // Below the board and its notes; moving it changes no height.
   screen.append(tray);
   // Live only after the resting text is in place: a mount announces nothing.
@@ -364,6 +376,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       clearTimeout(trayTimer);
       tray.dataset.shown = 'true';
       trayReveal.inert = false;
+      trayReveal.style.height = 'auto';
       if (!nodeComfortablyVisible(trayReveal.scrollHeight)) {
         trayCentred = true;
         board.centerOnNode(selection.selectedId, { inset: trayInset, glideMs: glideMs() });
@@ -381,6 +394,8 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       } else board.holdLook(selection.selectedId, { inset: trayInset, keepRestored: keepRestoredCamera });
       keepRestoredCamera = false; // the restored camera is kept for the opening only
       wait(trayTiming.slideMs, () => {
+        // After the slide, follow wrapping and orientation changes naturally.
+        trayReveal.style.height = 'auto';
         tray.dataset.shown = 'true';
         if (isEngaged() && !enterButton.disabled) focusElement(enterButton);
       });
@@ -390,6 +405,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     clearTimeout(trayTimer);
     keepRestoredCamera = false; // a cancelled opening must not leave the restore hold armed for the next tap
     if (tray.dataset.open !== 'true') return;
+    trayReveal.style.height = `${trayReveal.scrollHeight}px`;
     tray.dataset.shown = 'false';
     trayReveal.inert = true;
     wait(trayTiming.fadeMs, () => {
@@ -461,7 +477,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       : [
         el('p', { class: 'as-eyebrow', text: t('map.context.floor', { floor: view.floor }) }),
         el('h2', { class: 'map-context-title', text: mapAdapter ? map.nodes[id].name : view.kindName }),
-        ...[mapAdapter ? map.nodes[id].lore : view.blurb, view.destination, view.revealed ? t('map.context.revealed') : '']
+        ...[mapAdapter ? map.nodes[id].lore : describe(view.shownType || map.nodes[id].type, view.blurb), view.destination, view.revealed ? t('map.context.revealed') : '']
           .filter(Boolean).map((text) => el('p', { class: 'map-context-line', text })),
       ]));
     enterButton.disabled = !view.canEnter;
@@ -606,8 +622,8 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   liveMapBoard = board;
 }
 
-function nodeTooltip(type, node, revealed) {
-  let t = `<div class="tt-title">Floor ${node.floor}</div>${esc(NodeBlurb(type))}`;
+function nodeTooltip(type, node, revealed, describe) {
+  let t = `<div class="tt-title">Floor ${node.floor}</div>${esc(describe(type, NodeBlurb(type)))}`;
   if (type === 'boss' && node.destinationLabel) t += `<br><strong>${esc(node.destinationLabel)}</strong>`;
   if (revealed) t += '<br><i>Revealed by the Sealstone Key.</i>';
   return t;

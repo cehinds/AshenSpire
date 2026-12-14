@@ -225,7 +225,11 @@ export function planPacks(root = ROOT, packs = PACKS, { source: from = 'auto' } 
       const mime = mimeOf(id);
       if (!mime) { problems.push(`${id}: no mime for ${extname(id) || 'a file without an extension'} — the pack cannot carry it`); continue; }
       let source;
-      if (scoreSprites.has(id))
+      if (/^asset-data\/card-art\/bell-road\/[a-z]+\.png$/.test(id) && id === rec.path)
+      {
+        source = resolve(root, id);
+      }
+      else if (scoreSprites.has(id))
       {
         source = ScoreSpritePath(root, id, opts);
       }

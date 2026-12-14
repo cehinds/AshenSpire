@@ -215,6 +215,20 @@ test('Information stays above its owner, within the reserved hand width, and cle
   assert.deepEqual(card,{left:50,right:180,width:130,top:480}, 'anchoring never moves the card or HUD');
 });
 
+test('a shallow HUD overlap keeps the inspection button with the selected card', () =>
+{
+    const placement = handInfoPosition({
+        card: { left: 167, width: 112, right: 279, top: 554 },
+        port: { left: 0, right: 390 },
+        size: 44,
+        gap: 10,
+        viewportWidth: 390,
+        obstacles: [{ left: 165, right: 382, top: 427, bottom: 504 }],
+    });
+    assert.equal(placement.left, 223);
+    assert.ok(placement.top >= 504 && placement.top + 44 < 554);
+});
+
 test('an Information door blocked across the whole row moves above the HUD instead of covering HP', () => {
   const placement=handInfoPosition({card:{left:50,right:180,width:130,top:480},port:{left:40,right:212},
     size:44,gap:10,viewportWidth:320,obstacles:[{left:0,right:320,top:415,bottom:470}]});

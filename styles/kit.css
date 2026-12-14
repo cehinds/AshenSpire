@@ -5276,13 +5276,22 @@ body.reduced-motion button.primary, body.reduced-motion .as-btn.primary { transi
   /* Keep horizontal reveal independent of the existing animated fan lift. */
   translate: var(--hand-upcast-shift, 0px) var(--hand-upcast-rise, 0px);
 }
+:root .combat[data-compact-combat='true'] .hand[data-wireframe-hand='true']
+  .card:is(.selected,.inspection-selected):first-child {
+  transform-origin: left center;
+}
+:root .combat[data-compact-combat='true'] .hand[data-wireframe-hand='true']
+  .card:is(.selected,.inspection-selected):last-child {
+  transform-origin: right center;
+}
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card.gp-focus {
   z-index: 51 !important;
 }
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected,[data-hand-pin='selected']) {
   /* The hand feel settings (balance.handFeel) reach these as variables on .hand (handFeel.js). */
   --hand-selected-rise: calc(var(--hand-selection-lift) + var(--hand-extra-lift-heights, 0) * var(--hand-card-height));
-  transform: translateY(calc(-1 * var(--hand-selected-rise))) scale(var(--hand-selected-scale, 1)) !important;
+  --hand-focus-scale: max(var(--hand-selected-scale, 1), var(--hand-read-scale, 1));
+  transform: translateY(calc(-1 * var(--hand-selected-rise))) scale(var(--hand-focus-scale)) !important;
   z-index: var(--hand-selected-z, 50) !important;
 }
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(:hover,[data-hand-pin='hover']):not(.selected):not(.inspection-selected):not([data-hand-pin='selected']) {
@@ -5681,7 +5690,7 @@ button[data-button-size] {
 }
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(.selected,.inspection-selected,[data-hand-pin='selected']) > .hand-hit-lane {
   /* The lane stays where the resting card was, whatever the card's scale and rise. */
-  transform: translateY(calc((var(--hand-selected-rise) - var(--hand-card-arc)) / var(--hand-selected-scale, 1))) scale(calc(1 / var(--hand-selected-scale, 1)));
+  transform: translateY(calc((var(--hand-selected-rise) - var(--hand-card-arc)) / var(--hand-focus-scale, 1))) scale(calc(1 / var(--hand-focus-scale, 1)));
 }
 :root .combat[data-layout='formation'] .hand[data-wireframe-hand='true'] .card:is(:hover,[data-hand-pin='hover']):not(.selected):not(.inspection-selected):not([data-hand-pin='selected']) > .hand-hit-lane {
   transform: rotate(calc(-1 * var(--hand-card-angle))) translateY(calc(-1 * var(--hand-card-arc) / var(--hand-hover-scale, 1))) scale(calc(1 / var(--hand-hover-scale, 1)));
