@@ -1,0 +1,54 @@
+{
+    "storageKey": "mouse",
+    "scope": "Gallery mouse",
+    "actions": {
+        "select": "Inspect",
+        "toggle": "Toggle selection",
+        "range": "Select range",
+        "references": "Find references",
+        "copy": "Copy",
+        "edit": "Edit",
+        "menu": "Object menu"
+    },
+    "bindings": [
+        {
+            "type": "click",
+            "label": "Click",
+            "action": "select"
+        },
+        {
+            "type": "click",
+            "ctrl": true,
+            "label": "Ctrl + click",
+            "action": "toggle"
+        },
+        {
+            "type": "click",
+            "shift": true,
+            "label": "Shift + click",
+            "action": "range"
+        },
+        {
+            "type": "click",
+            "alt": true,
+            "label": "Alt + click",
+            "action": "references"
+        },
+        {
+            "type": "auxclick",
+            "button": 1,
+            "label": "Middle click",
+            "action": "copy"
+        },
+        {
+            "type": "dblclick",
+            "label": "Double click",
+            "action": "edit"
+        },
+        {
+            "type": "contextmenu",
+            "label": "Right click",
+            "action": "menu"
+        }
+    ]
+}

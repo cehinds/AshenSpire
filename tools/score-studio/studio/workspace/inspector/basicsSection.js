@@ -3,7 +3,8 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, DomTag } from '../../kit/dom.js';
+import { DomAttr, DomEvent, DomTag } from '../../kit/dom.js';
+import { BindNumericKeys } from './inlineNumberStepper.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -103,7 +104,17 @@ function fieldDropdown(card, row)
     if (row.range && !row.locked && Number.isFinite(row.value))
     {
         bindDrag(button, value, card, row);
+        BindNumericKeys(
+            button,
+            row,
+            next => CommitValue(
+                card,
+                row,
+                next,
+            ),
+        );
     }
+    button.setAttribute(DomAttr.ariaLabel, [row.label, row.text].join(polish.separator));
     button.append(value, El(DomTag.Span, classes.caret, glyphs.view));
     button.dataset[attributes.menu] = attributes.menuValue;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -142,7 +153,13 @@ function weightColumn(row, card, snapshot)
     return chip;
 }
 
-function fieldCell(card, row, changed, snapshot)
+function fieldCell(
+    card,
+    row,
+    changed,
+    snapshot,
+    key,
+)
 {
     const cell = El(DomTag.Span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
@@ -165,7 +182,13 @@ function fieldCell(card, row, changed, snapshot)
             ? NumberControl(card, row)
             : fieldDropdown(card, row),
         weightColumn(row, card, snapshot),
-        PropertyActions(cell, card, row, snapshot),
+        PropertyActions(
+            cell,
+            card,
+            row,
+            snapshot,
+            key,
+        ),
         remove,
     );
     return cell;
@@ -196,7 +219,13 @@ function rowOf(chunk, card, layout, changed)
         {
             key.textContent = [design.words.star, row.label].join(design.space);
         }
-        line.append(key, fieldCell(card, row, changed.has(row.id), layout.snapshot));
+        line.append(key, fieldCell(
+            card,
+            row,
+            changed.has(row.id),
+            layout.snapshot,
+            key,
+        ));
     });
     const notes = chunk.flatMap(row =>
     {

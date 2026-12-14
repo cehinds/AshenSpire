@@ -6,7 +6,11 @@ import { El, Highlight } from '../kit/el.js';
 import { CustomModal, IsModalOpen } from '../kit/modal.js';
 import { FindTools } from './toolIndex.js';
 
-const { words, classes, attrs } = config;
+const {
+    words,
+    classes,
+    attrs,
+} = config;
 
 const observers = new Set();
 
@@ -196,8 +200,14 @@ function fillFinder(box, tools)
     };
 }
 
+let workspaceSearch;
+
 async function openFinder(build)
 {
+    if (workspaceSearch)
+    {
+        return workspaceSearch();
+    }
     if (IsModalOpen() || document.querySelector(config.dialog))
     {
         return;
@@ -236,13 +246,16 @@ export function LaunchFinder()
     return openFinder(currentTools);
 }
 
-export function InstallFinder(build)
+export function InstallFinder(build, search)
 {
+    workspaceSearch = search;
     currentTools = build;
     document.addEventListener(DomEvent.KeyDown, (event) =>
     {
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.shiftKey === config.shift
-            && !event.defaultPrevented && event.key.toLowerCase() === config.key)
+        if (
+            (event.ctrlKey || event.metaKey) && !event.altKey && event.shiftKey === config.shift
+            && !event.defaultPrevented && event.key.toLowerCase() === config.key
+        )
         {
             event.preventDefault();
             openFinder(build);

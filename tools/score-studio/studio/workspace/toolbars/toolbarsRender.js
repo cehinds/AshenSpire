@@ -6,6 +6,7 @@ import render from '../config/panelsRender.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { El, Pixels } from '../kit/el.js';
+import { ToolbarFilter } from './toolbarContext.js';
 import { DrawnPlacement, FittedFloatPosition } from './toolbarsModel.js';
 import { DomAttr, DomTag } from '../../kit/dom.js';
 
@@ -105,13 +106,20 @@ function allHidden(nodes)
     return nodes.length > 0 && nodes.every(node => node.hidden);
 }
 
-/** Hides a bar whose controls are all hidden, and a row whose bars are all hidden. */
+/** Respect workspace visibility without changing any individual control preferences. */
 export function SyncBarVisibility()
 {
-    bars.forEach(bar =>
+    const visible = ToolbarFilter();
+    const tray = ToolbarHost(topEdge);
+    bars.forEach((bar, id) =>
     {
         const controls = [...bar.querySelectorAll(selectors.barControl)];
-        bar.hidden = allHidden(controls);
+        bar.hidden = allHidden(controls) || !visible(id, tray.contains(bar));
+        const floating = bar.closest(toolbars.drag.floatSelector);
+        if (floating)
+        {
+            floating.hidden = bar.hidden;
+        }
     });
     document.querySelectorAll(selectors.rows).forEach(row =>
     {
@@ -267,13 +275,12 @@ export function DrawToolbars(frame, placement, isPhone, force)
     const drawn = DrawnPlacement(placement, id => nodes.has(id), isPhone);
     const signature = JSON.stringify(drawn);
     const unchanged = !force && signature === lastSignature;
-    if (unchanged && !parking?.hasChildNodes())
-    {
-        return;
-    }
     if (unchanged)
     {
-        drawPanes(parkedPanes(drawn), nodes);
+        if (parking?.hasChildNodes())
+        {
+            drawPanes(parkedPanes(drawn), nodes);
+        }
         SyncBarVisibility();
         return;
     }

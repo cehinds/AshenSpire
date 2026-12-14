@@ -33,6 +33,19 @@ test(data.search, () =>
     assert.deepEqual(FilterTools(index, settings, config.all, data.object.name), [target, source]);
     assert.deepEqual(FilterTools(index, settings, config.all, ''), [source]);
     assert.deepEqual(FilterTools(index, settings, config.objects, ''), [target]);
+    const query = data.queries;
+    const row = ObjectTool(data.project, {
+        ...data.object,
+        def: { tags: query.tags, staminaCost: 1 },
+    });
+    const browse = { key: query.prefix, label: query.label };
+    const items = new Map([row, browse].map(item => [item.key, item]));
+    const find = value => FilterTools(items, settings, config.all, value);
+    assert.deepEqual(find(query.tag), [row]);
+    assert.deepEqual(find(query.notTag), []);
+    assert.deepEqual(find(query.collection), [browse]);
+    assert.deepEqual(find(query.command), [browse]);
+    assert.deepEqual(find(query.property), [row]);
 });
 
 test(data.sections, () =>

@@ -1,4 +1,5 @@
 import config from './inspectorDesigner.json' with { type: 'json' };
+import bar from './propertyBar.json' with { type: 'json' };
 import layout from '../config/propertyLayout.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { DomAttr, DomEvent, DomTag, InputType } from '../../kit/dom.js';
@@ -6,7 +7,7 @@ import { Button, Field, Input, Select } from '../authorControls.js';
 import { El } from '../kit/el.js';
 import { ConditionsFor, PlaceBefore } from './designerModel.js';
 import { FieldChoices } from './cardViewModel.js';
-import { InspectedCard } from './inspectorState.js';
+import { InspectedCard, InspectorTarget } from './inspectorState.js';
 
 const { classes, words } = config;
 const { fields } = layout.scopes;
@@ -216,6 +217,21 @@ function renderRow(group, row)
         modes.setAttribute(DomAttr.ariaLabel, modes.title);
         modes.addEventListener(DomEvent.Change, () => row.mode = modes.value);
         line.append(modes);
+        if (scope !== layout.scopes.character)
+        {
+            const defaults = bar.defaults[InspectorTarget()?.kind];
+            const option = bar.categories.find(entry => defaults?.[entry.value]?.includes(row.id));
+            const label = option
+                ? [bar.automatic.label, option.label].join(bar.separator)
+                : bar.automatic.label;
+            const automatic = { ...bar.automatic, label };
+            const choices = [automatic, ...bar.categories];
+            const category = Select(choices, row.category ?? '');
+            category.title = [bar.words.category, row.label].join(config.space);
+            category.setAttribute(DomAttr.ariaLabel, category.title);
+            category.addEventListener(DomEvent.Change, () => row.category = category.value);
+            line.append(category);
+        }
     }
     dropTarget(container, group, row.id);
     return container;

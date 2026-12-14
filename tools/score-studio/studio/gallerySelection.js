@@ -116,6 +116,40 @@ export function SelectionOf(kind)
         : setProvider(kind);
 }
 
+/**
+ * Apply a range in bulk so each pointer move triggers only one non-card redraw.
+ * @param {string} kind Gallery object type.
+ * @param {string[]} add Ids entering the range.
+ * @param {string[]} remove Ids leaving the range.
+ */
+export function SetSelectionRange(
+    kind,
+    add,
+    remove,
+)
+{
+    if (!add.length && !remove.length)
+    {
+        return;
+    }
+    if (kind === CARD_KIND)
+    {
+        if (remove.length)
+        {
+            StudioUi.cardSelectionUi?.deselect(remove);
+        }
+        if (add.length)
+        {
+            StudioUi.cardSelectionUi?.select(add);
+        }
+        return;
+    }
+    const selected = setFor(kind);
+    remove.forEach(id => selected.delete(id));
+    add.forEach(id => selected.add(id));
+    NotifyGallerySelectionChanged();
+}
+
 /** Hands every tile kind's selection to the tile kit. */
 export function InstallSelectionProviders()
 {

@@ -13,6 +13,34 @@ Open [Score Studio](../../tools/score-studio/index.html) for your existing game.
 
 On phones, use the bottom bar for **Gallery**, **Inspect**, **Create**, **Health** and **Toolbar**. Tap **Problems** to see diagnostics. On desktop, Terminal and Output start folded unless you saved a different arrangement.
 
+## Keyboard and mouse
+
+Press **Ctrl+P** or choose **Workspace**. Try `sp cost` with a card selected, `@ enemies`, `# divine`, `world lighting` or `> duplicate`. **Ctrl+Shift+P** starts a command search. Use ↑ or ↓ to choose a result, Enter to open it, or Shift+Enter to edit an object in a separate draft where supported. **Recent** includes inspected objects. Use **Alt+PageUp** and **Alt+PageDown** to travel through workspace history.
+
+| Task | Keyboard | Mouse |
+| --- | --- | --- |
+| Move between panes | F6 or Shift+F6 | Click a pane or its edge tab |
+| Inspect an object | Arrow keys, then Enter | Click the tile |
+| Edit a draft | Shift+Enter | Double-click |
+| Rename an editable object | F2 | Object menu → Rename |
+| Toggle a mark or extend a range | Space or Shift+arrow | Ctrl+click or Shift+click |
+| Show actions | Shift+F10 | Right-click or use the ellipsis |
+| Adjust a number | ↑ or ↓, hold Shift for larger steps | Drag the value or open its picker |
+| Find references | Shift+F12 | Alt+click |
+| Review edits | Ctrl+Alt+R | Changes in the status bar |
+
+Arrow keys move the Gallery cursor without replacing the Inspector. Object shortcuts act on the focused tile while the cursor is in the Gallery. Elsewhere they use the inspected object. **Reveal in Gallery** returns to the Inspector target. To change your bindings, open **Ctrl+Alt+K**. Search for `mouse` to swap two Gallery gestures. Settings apply when you choose **Save shortcuts**.
+
+### Edit a collection
+
+Open **Spreadsheet** from the Gallery view picker or a card or equipment menu. It uses the configured batch fields for marked objects, or visible cards and equipment when nothing is marked. Move with arrows and use Enter or F2 to edit. Escape cancels the current cell. **Apply changes** commits the staged values together. One Undo reverses the batch.
+
+### Set up a repeatable workspace
+
+1. Choose **Layouts → Workspace toolbars**. Set each group to **Auto**, **Always show** or **Hide** for the current workspace. Drag its grip to move it. Auto follows Gallery and Code.
+2. Open **Workspace → Quick actions → Manage quick actions** or press **Ctrl+Alt+M**. Name an action and add steps. For example, choose **Workspace · Balance**, **Browse · Cards**, then **Filter Gallery by text** and enter `acid`.
+3. Save, find the action by name and star it. Choose **Use favorites** from Favorites to put it on your shortcuts bar. Actions belong to this project in this browser. They can navigate, filter and open registered editors. They cannot run scripts, save or export project files.
+
 ## Review and save
 
 Press **Ctrl+Alt+R** or choose **Changes** in the status bar. Filter by object or field. Expand a row to compare values, open the Inspector or follow a reference. Review covers changes tracked by project undo since opening the project, restoring its draft or completing a project save. A restored draft can already contain unsaved work.
@@ -52,6 +80,8 @@ Choose **Tools → Independent panel**, or right-click a panel tab and choose **
 - Use **Alt+Enter** on a formula or choose **Expand formula** for more space. Collapse it to return to the compact view.
 
 ## Customize the Inspector
+
+Use the category tabs below **Find property** to narrow the Inspector. Arrow keys move between tabs. Search covers every category and Escape clears the filter. Assign a category to a section under **Customize**.
 
 Choose Essential, Advanced or Developer. **Customize** lets you override the level per section, reorder fields with the mouse or arrows, make groups and choose columns. Expand a field to change its label, help text, control type or visibility condition. Use **Layout JSON** to start from a schema, check the result and save a named layout. Use **Property actions** for the operations available on that value. The formula control on supported amounts lets you inspect inputs and bind an expression.
 
