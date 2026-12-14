@@ -162,12 +162,21 @@
       "ariaLabel": "aria-label"
     },
     "classes": {
-      "dialog": "ce-conflict-dialog",
+      "dialog": "ce-conflict-dialog ce-player-candidate-dialog",
+      "panel": "ce-player-candidate-panel",
+      "heading": "ce-player-candidate-heading",
+      "body": "ce-player-candidate-body",
       "imports": "ce-rows",
-      "actions": "ce-conflict-actions",
+      "actions": "ce-conflict-actions ce-player-candidate-actions",
       "inspection": "ce-form-body",
-      "status": "ce-status",
+      "status": "ce-status ce-player-candidate-status",
       "error": "is-invalid"
+    },
+    "cssVariables": {
+      "--ce-player-candidate-width": "min(820px, 94vw)",
+      "--ce-player-candidate-height": "min(800px, 86dvh)",
+      "--ce-player-candidate-gap": "8px",
+      "--ce-player-candidate-padding": "12px"
     },
     "words": {
       "title": "Add reviewed player calibration candidate",

@@ -91,6 +91,32 @@ class CandidateDialog
         return button;
     }
 
+    BuildBody()
+    {
+        return El(DomTag.Div, { className: settings.classes.body }, [
+            El(
+                DomTag.Div,
+                { className: settings.classes.imports },
+                settings.roles.map(role => this.ImportControl(role)),
+            ),
+            this.status,
+            El(DomTag.Paragraph, { text: settings.words.pending }),
+            this.inspection,
+        ]);
+    }
+
+    BuildPanel()
+    {
+        return El(DomTag.Div, { className: settings.classes.panel }, [
+            El(DomTag.Heading3, {
+                className: settings.classes.heading,
+                text: settings.words.title,
+            }),
+            this.BuildBody(),
+            El(DomTag.Div, { className: settings.classes.actions }, [this.cancel, this.add]),
+        ]);
+    }
+
     BuildDialog()
     {
         this.status = El(DomTag.Paragraph, {
@@ -104,18 +130,14 @@ class CandidateDialog
             () => this.Close(true),
         );
         this.add = this.Command(settings.words.add, settings.commands.add, () => this.AttemptAdd());
-        return El(DomTag.Dialog, { className: settings.classes.dialog }, [
-            El(DomTag.Heading3, { text: settings.words.title }),
-            El(
-                DomTag.Div,
-                { className: settings.classes.imports },
-                settings.roles.map(role => this.ImportControl(role)),
-            ),
-            this.status,
-            El(DomTag.Paragraph, { text: settings.words.pending }),
-            this.inspection,
-            El(DomTag.Div, { className: settings.classes.actions }, [this.cancel, this.add]),
+        const dialog = El(DomTag.Dialog, { className: settings.classes.dialog }, [
+            this.BuildPanel(),
         ]);
+        for (const [name, value] of Object.entries(settings.cssVariables))
+        {
+            dialog.style.setProperty(name, value);
+        }
+        return dialog;
     }
 
     Open()
