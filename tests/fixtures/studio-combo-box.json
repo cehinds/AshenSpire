@@ -1,0 +1,31 @@
+{
+  "$note": "Data for score-studio-combo-box.test.mjs: ids, prefixes, queries and the orders they must give.",
+  "prefixes": ["custom", "school"],
+  "paths": [
+    { "id": "targeting.self", "path": ["targeting", "self"] },
+    { "id": "ability:ash-opener", "path": ["ability", "ash-opener"] },
+    { "id": "a.b.c", "path": ["a", "b", "c"] },
+    { "id": "custom-LoadedTag", "path": ["custom", "LoadedTag"] },
+    { "id": "school:fire", "path": ["school", "fire"] },
+    { "id": "plain", "path": ["plain"] }
+  ],
+  "choices": [
+    { "value": "targeting.self", "label": "Self" },
+    { "value": "targeting.ally", "label": "Ally" },
+    { "value": "ability:strike", "label": "Strike" },
+    { "value": "a.b.c", "label": "Deep" },
+    { "value": "plain", "label": "Plain" }
+  ],
+  "treeLabels": ["a", "ability", "targeting"],
+  "targetingItems": ["Ally", "Self"],
+  "deepPath": ["a", "b"],
+  "ranking": {
+    "texts": ["fire", "firebolt", "wildfire", "fixture", "water"],
+    "query": "fire",
+    "scores": [5, 4, 2, 1, 0]
+  },
+  "ranked": {
+    "query": "se",
+    "order": ["Self", "Strike"]
+  }
+}
