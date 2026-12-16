@@ -1,0 +1,12 @@
+{
+  "owners": {
+    "action": "player-action",
+    "reaction": "player-reaction",
+    "hit": "player-hit",
+    "reservation": "player-reservation"
+  },
+  "functionType": "function",
+  "counterPrepare": "counterPrepare",
+  "evadeStance": "evade",
+  "evadePose": "pilot-evade"
+}

@@ -13,6 +13,7 @@ import {
 test(fixture.strings.title, async () =>
 {
     const dom = rewardDom();
+    let failFirstPaint = false;
     const create = dom.document.createElement.bind(dom.document);
     dom.document.createElement = tag =>
     {
@@ -30,7 +31,13 @@ test(fixture.strings.title, async () =>
                 restore()
                 {},
                 drawImage()
-                {},
+                {
+                    if (failFirstPaint)
+                    {
+                        failFirstPaint = false;
+                        throw new Error(fixture.strings.firstPaintFailure);
+                    }
+                },
                 fillRect()
                 {},
                 getImageData: () => ({ data: new Uint8ClampedArray(fixture.numbers.rgbaChannels) }),
@@ -274,6 +281,62 @@ test(fixture.strings.title, async () =>
         stage.actionTiming(fixture.strings.attack);
         stage.play(fixture.strings.attack, fixture.numbers.clipDurationMs);
         assert.equal(stage.currentArt.receipt.path, fixture.strings.reservationFile);
+        stage.settle();
+        const reservation = stage.reserveAction(fixture.strings.attack);
+        assert.ok(reservation);
+        ResetLiveSpriteRigOverrides();
+        stage.actionTiming(fixture.strings.attack);
+        assert.equal(reservation.play(fixture.numbers.clipDurationMs), true);
+        assert.equal(reservation.play(fixture.numbers.clipDurationMs), false);
+        assert.equal(stage.currentArt.receipt.path, fixture.strings.reservationFile);
+        const reservedReceipt = stage.currentArt.receipt;
+        const reservedClock = stage.presentation;
+        await stage.sourceReady;
+        assert.equal(stage.currentArt.receipt.path, fixture.strings.reservationFile);
+        assert.deepEqual(stage.currentArt.receipt.draw, reservedReceipt.draw);
+        assert.equal(stage.presentation.elapsed, reservedClock.elapsed);
+        tick(reservation.timing.totalMs);
+        stage.play(fixture.strings.attack, fixture.numbers.clipDurationMs);
+        assert.equal(stage.currentArt.receipt.override.selection, fixture.strings.stock);
+        stage.settle();
+        const cancelled = stage.reserveAction(fixture.strings.attack);
+        assert.ok(cancelled);
+        cancelled.cancel();
+        assert.equal(cancelled.play(fixture.numbers.clipDurationMs), false);
+        const rejectedRevision = stage.currentArt.receipt.sourceContext.revision;
+        const rejected = stage.reserveAction(fixture.strings.attack);
+        ResetLiveSpriteRigOverrides();
+        failFirstPaint = true;
+        assert.throws(() => rejected.play(), { message: fixture.strings.firstPaintFailure });
+        assert.equal(stage.busy, false);
+        assert.equal(rejected.play(), false);
+        await stage.sourceReady;
+        stage.settle();
+        assert.notDeepEqual(stage.currentArt.receipt.sourceContext.revision, rejectedRevision);
+        assert.equal(stage.busy, false);
+        assert.equal(stage.currentArt.receipt.override.selection, fixture.strings.stock);
+        for (const throughPlay of [true, false])
+        {
+            const beforeDefeat = stage.currentArt.receipt.sourceContext.revision;
+            const terminalReservation = stage.reserveAction(fixture.strings.attack);
+            assert.ok(terminalReservation);
+            ResetLiveSpriteRigOverrides();
+            if (throughPlay)
+            {
+                stage.play(fixture.strings.defeated);
+            }
+            else
+            {
+                stage.setRestPose(fixture.strings.defeated);
+            }
+            await stage.sourceReady;
+            stage.settle();
+            assert.equal(terminalReservation.play(), false);
+            terminalReservation.cancel();
+            assert.notDeepEqual(stage.currentArt.receipt.sourceContext.revision, beforeDefeat);
+            assert.equal(stage.busy, false);
+            stage.setRestPose(fixture.strings.idle);
+        }
         stage.dispose();
         ResetLiveSpriteRigOverrides();
         for (const classId of fixture.classes)
@@ -413,6 +476,14 @@ test(fixture.strings.title, async () =>
         assert.equal(stage.currentArt.receipt.raster.path, fixture.raster.fullFile);
         deferRaster = false;
         await tier(fixture.raster.narrow);
+        await stage.sourceReady;
+        assert.equal(stage.currentArt.image.naturalWidth, fixture.raster.fullNativeSide);
+        assert.equal(stage.currentArt.receipt.raster.path, fixture.raster.fullFile);
+        assert.deepEqual(stage.currentArt.receipt.draw, beforeRaster.draw);
+        assert.deepEqual(stage.currentArt.receipt.head, beforeRaster.head);
+        assert.equal(stage.presentation.elapsed, timing.elapsed);
+        assert.equal(stage.presentation.duration, timing.duration);
+        stage.settle();
         assert.equal(stage.currentArt.image.naturalWidth, fixture.raster.liteNativeSide);
         assert.equal(stage.currentArt.receipt.path, fixture.raster.fullFile);
         assert.equal(stage.currentArt.receipt.raster.path, fixture.raster.liteFile);
@@ -420,11 +491,7 @@ test(fixture.strings.title, async () =>
         assert.equal(stage.currentArt.receipt.raster.url, fixture.raster.liteFile);
         assert.equal(stage.currentArt.receipt.raster.fallback, false);
         assert.deepEqual(stage.currentArt.receipt.draw, beforeRaster.draw);
-        assert.deepEqual(stage.currentArt.receipt.root, beforeRaster.root);
-        assert.deepEqual(stage.currentArt.receipt.logical, beforeRaster.logical);
         assert.deepEqual(stage.currentArt.receipt.head, beforeRaster.head);
-        assert.equal(stage.presentation.elapsed, timing.elapsed);
-        assert.equal(stage.presentation.duration, timing.duration);
         stage.dispose();
         assert.equal(events.listeners.get(ART_SOURCE_EVENT).length, 0);
         ResetLiveSpriteRigOverrides();

@@ -1,0 +1,23 @@
+{
+  "endpoint": "/__studio/player-sources",
+  "authoringProtocols": ["http:", "https:"],
+  "bundledRunPath": "standalone file",
+  "modes": { "release": "pinned-release", "authoring": "local-authoring" },
+  "method": "GET",
+  "objectType": "object",
+  "stringType": "string",
+  "booleanType": "boolean",
+  "http": { "ok": 200, "badRequest": 400, "methodNotAllowed": 405 },
+  "headers": { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  "hashAlgorithm": "sha256",
+  "hashEncoding": "hex",
+  "rulesFile": "games/ashenspire/content/playerPlacementRules.json",
+  "calibrationFile": "games/ashenspire/content/playerFrameCalibration.json",
+  "rulesTable": "playerPlacementRules",
+  "calibrationTable": "playerFrameCalibration",
+  "messages": {
+    "changed": "Player source inputs changed while their availability was being captured.",
+    "method": "Player source context is read-only.",
+    "invalid": "Player source context inputs are invalid."
+  }
+}
