@@ -1,4 +1,4 @@
-import { spriteRigRules as rules } from '../content/generated/spriteRigRules.js';
+import { spriteRigRules as rules } from './effectConfig.js';
 import { GearArmourGroupOf } from './gearEffects.js';
 
 export const ArmourClipRules = rules.armourClips;

@@ -8,3 +8,5 @@ export { balanceCardText } from '../content/generated/balanceCardText.js';
 export { nodes } from '../content/generated/nodes.js';
 export { balanceCardSigils } from '../content/generated/balanceCardSigils.js';
 export { balanceCardTypes } from '../content/generated/balanceCardTypes.js';
+export { spriteRigRules } from '../content/generated/spriteRigRules.js';
+export { rogueTrail } from '../content/generated/rogueTrail.js';

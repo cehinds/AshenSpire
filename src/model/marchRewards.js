@@ -1,4 +1,4 @@
-import { rogueTrail as road } from '../content/generated/rogueTrail.js';
+import { rogueTrail as road } from './effectConfig.js';
 import { gameProfileRewardPools } from './gameProfileRewards.js';
 import { gameContent } from './gameProfile.js';
 

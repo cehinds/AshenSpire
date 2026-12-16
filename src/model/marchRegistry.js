@@ -1,4 +1,4 @@
-import { rogueTrail } from '../content/generated/rogueTrail.js';
+import { rogueTrail } from './effectConfig.js';
 import { GearTypeRow, GearTypeDefaultsEnabled } from './gearEffects.js';
 import { MarchRun } from './marches.js';
 

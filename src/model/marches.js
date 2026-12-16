@@ -1,4 +1,4 @@
-import { rogueTrail as road } from '../content/generated/rogueTrail.js';
+import { rogueTrail as road } from './effectConfig.js';
 
 const config = road.campaign;
 const tables = new WeakMap();
