@@ -67,6 +67,41 @@
     "mobileTier": "mobile"
   },
   "sourceSelections": {
-    "enabled": false
-  }
+    "enabled": true,
+    "classes": {
+      "reaver": [
+        "reaver-defense-vgh-reviewed",
+        "reaver-combat-core-combination-trial"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "reaver-defense-vgh-reviewed",
+      "classId": "reaver",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-g.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-h.webp"
+      ],
+      "reviewEvidence": "SOURCE-INTEGRATION-ELIGIBILITY.json: coherent reviewed V/G/H3; current outgoing trial does not claim unused VGH render coverage."
+    },
+    {
+      "id": "reaver-combat-core-combination-trial",
+      "classId": "reaver",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-strike-opening-proportion-v2.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-strike-2-proportion-v2.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-strike-3-proportion-v2.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-followthrough4.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-crouch5.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-rise6.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-smash-strip-v3-impact.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-smash-strip-v4-greatsword-takeoff.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-smash-strip-v4-greatsword-airborne.webp"
+      ],
+      "reviewEvidence": "CURRENT-MATERIALS-ROUTES-AND-TRIAL-PREREQUISITES-v1.json + prior Strike7/Smash3 evidence: current outgoing Strike/Smash coupled trial only; stock Evade1/2 helmet HOLD; no default adoption."
+    }
+  ]
 }
