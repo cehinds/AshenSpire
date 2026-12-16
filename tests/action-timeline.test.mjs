@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runActionTimeline } from '../src/ui/actionTimeline.js';
 import { actionPacing, setAnimSpeed, setCombatPacing } from '../src/ui/animationPace.js';
+import contactFixture from './fixtures/action-timeline-contact.json' with { type: 'json' };
 
 function clock() {
   let now = 0, id = 0;
@@ -13,38 +14,33 @@ function clock() {
 }
 const timerOptions = c => ({ setTimer: c.setTimer, clearTimer: c.clearTimer, now: () => c.now });
 
-test('contact feedback overlaps recovery without cutting it short', () =>
+test(contactFixture.title, () =>
 {
     const c = clock();
     const trace = [];
-    const beat = { actorId: 'player', kind: 'attack' };
+    const beat = { ...contactFixture.beat };
     const hooks = {
         onStage: name => trace.push([name, c.now]),
         onSprite: () => ({
-            impactMs: 80,
-            totalMs: 400,
-            cancel: () => trace.push(['released', c.now]),
+            ...contactFixture.sprite,
+            cancel: () => trace.push([contactFixture.releasedStage, c.now]),
         }),
-        onContact: () => 40,
-        onReaction: () => 100,
+        onContact: () => contactFixture.contactMs,
+        onReaction: () => contactFixture.reactionMs,
         timingFor: () => ({ reactAtContact: true }),
     };
-    const timing = {
-        afterSpriteMs: 500,
-        resultMs: 500,
-        reactionMs: 500,
-    };
+    const timing = { ...contactFixture.timing };
     runActionTimeline([beat], hooks, timing, timerOptions(c));
-    c.advance(439);
-    assert.deepEqual(trace.slice(-5), [
-        ['contact', 80],
-        ['result', 80],
-        ['reaction', 80],
-        ['damage', 80],
-        ['hud', 80],
-    ]);
+    c.advance(contactFixture.beforeReleaseMs);
+    assert.deepEqual(
+        trace.slice(contactFixture.contactSlice),
+        contactFixture.expectedContactStages,
+    );
     c.advance(1);
-    assert.deepEqual(trace.slice(-2), [['released', 440], ['resolution', 440]]);
+    assert.deepEqual(
+        trace.slice(contactFixture.releaseSlice),
+        contactFixture.expectedReleaseStages,
+    );
     assert.equal(c.pending, 0);
 });
 

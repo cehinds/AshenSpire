@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { artPath, addDisplayRecord } from './art-source.mjs';
 import effectComponents from '../src/content/cardEffectComponents.json' with { type: 'json' };
+import cutoutConfig from './card-cutout-assets.json' with { type: 'json' };
 const effectBundleConfig = effectComponents.bundleConfig;
 export function cardCutoutAssets(root, opts = {}) {
   const file = resolve(root, 'asset-data/card-art/layered-runtime.json');
@@ -17,12 +18,25 @@ export function cardCutoutAssets(root, opts = {}) {
     if (createHash(effectBundleConfig.digest).update(bytes).digest(effectBundleConfig.encoding) !== asset.sha256 || bytes.length !== asset.bytes) throw Error(`Card cutout changed: ${asset.path}; export its catalog`);
     return {id:asset.path, sha256:asset.sha256, bytes};
   });
-  const road = resolve(root, 'games/ashenspire/content/rogueTrail.json');
-  if (existsSync(road)) {
-    for (const item of Object.values(JSON.parse(readFileSync(road, 'utf8')).art.catalog)) {
-      if (!/^asset-data\/card-art\/bell-road\/[a-z]+\.png$/.test(item.path)) throw Error(item.path);
-      const bytes = readFileSync(resolve(root, item.path));
-      existing.push({ id: item.path, sha256: createHash('sha256').update(bytes).digest('hex'), bytes });
+  const road = resolve(root, cutoutConfig.rogueTrailCatalog);
+  if (existsSync(road))
+  {
+    const roadCatalog = JSON.parse(readFileSync(road, cutoutConfig.textEncoding)).art.catalog;
+    for (const entry of Object.values(roadCatalog))
+    {
+      if (!/^asset-data\/card-art\/bell-road\/[a-z]+\.png$/.test(entry.path))
+      {
+        throw Error(entry.path);
+      }
+      const bytes = readFileSync(resolve(root, entry.path));
+      const sha256 = createHash(effectBundleConfig.digest)
+        .update(bytes)
+        .digest(effectBundleConfig.encoding);
+      existing.push({
+        id: entry.path,
+        sha256,
+        bytes,
+      });
     }
   }
   const cfg = effectBundleConfig;

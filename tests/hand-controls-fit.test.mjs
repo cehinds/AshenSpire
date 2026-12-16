@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { handLayout, handInfoPosition } from '../src/ui/models/HandLayout.js';
 import { revealHandUpcastControl } from '../src/ui/components/handInspectionOverlay.js';
 import { measureHandUpcastHeight } from '../src/ui/components/hand.js';
+import overlapFixture from './fixtures/hand-controls-fit-overlap.json' with { type: 'json' };
 
 test('complete native chooser measurement ignores fan transforms and is cached across selection', () => {
   const originalStyle=globalThis.getComputedStyle;
@@ -215,18 +216,14 @@ test('Information stays above its owner, within the reserved hand width, and cle
   assert.deepEqual(card,{left:50,right:180,width:130,top:480}, 'anchoring never moves the card or HUD');
 });
 
-test('a shallow HUD overlap keeps the inspection button with the selected card', () =>
+test(overlapFixture.title, () =>
 {
-    const placement = handInfoPosition({
-        card: { left: 167, width: 112, right: 279, top: 554 },
-        port: { left: 0, right: 390 },
-        size: 44,
-        gap: 10,
-        viewportWidth: 390,
-        obstacles: [{ left: 165, right: 382, top: 427, bottom: 504 }],
-    });
-    assert.equal(placement.left, 223);
-    assert.ok(placement.top >= 504 && placement.top + 44 < 554);
+    const placement = handInfoPosition(overlapFixture.input);
+    assert.equal(placement.left, overlapFixture.expectedLeft);
+    assert.ok(
+        placement.top >= overlapFixture.minTop
+            && placement.top + overlapFixture.buttonSize < overlapFixture.maxBottom,
+    );
 });
 
 test('an Information door blocked across the whole row moves above the HUD instead of covering HP', () => {
