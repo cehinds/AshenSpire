@@ -2467,7 +2467,7 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
   /* Place the vanishing point above both rows. Reserve real terrain under
      the party even on portrait screens where center/cover shows the canopy. */
   background:
-    radial-gradient(ellipse at 50% 44%, transparent 23%, #0b0b1059 80%, #0b0b10a8),
+    radial-gradient(ellipse at 50% 44%, transparent 23%, var(--world-combat-vignette-mid) 80%, var(--world-combat-vignette-edge)),
     var(--world-scene-shade),
     var(--world-combat) 56% 95% / auto max(170%, 57vw) no-repeat;
 }
