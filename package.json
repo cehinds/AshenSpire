@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node tools/launch.mjs",
     "build:standalone": "node tools/launch.mjs --build-only",
+    "preview:bell-road": "node tools/bell-road-preview.mjs",
     "serve": "node tools/serve.mjs --no-open",
     "dev": "node tools/serve.mjs --watch",
     "studio": "node tools/score-studio/launch.mjs",
