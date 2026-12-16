@@ -32,6 +32,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-16
+
+- **Remove stale QA and retired feature preview files** ([#3549](https://github.com/cehinds/AshenSpire/pull/3549), `0.7.5.852`). Removes 39 unreferenced historical QA screenshots and retired feature-preview folders from the repository.
+- **Score Studio kit combobox for member tags** ([#3547](https://github.com/cehinds/AshenSpire/pull/3547), `0.7.5.850`). Restores the shared kit combobox with tree-grouped suggestions, closest-match ranking, and a sort menu, and wires member tag editing to use it.
+- **Navigate, filter, and batch-edit in Score Studio** ([#3548](https://github.com/cehinds/AshenSpire/pull/3548), `0.7.5.850`). Adds keyboard pane cycling, Gallery cursor navigation and range selection, spreadsheet batch editing with one undo, Inspector category tabs, contextual toolbars, and saved quick-action macros in Score Studio.
+- **Record the CI and balance audit follow-up backlog** ([#3545](https://github.com/cehinds/AshenSpire/pull/3545), `0.7.5.848`). Added `TODO-CI-CD.md` capturing the six follow-up epics from the CI/CD and balance audit.
+
 ## 2026-12-13
 
 - **Review Score Studio edits before saving** ([#3543](https://github.com/cehinds/AshenSpire/pull/3543), `0.7.5.846`). Compare scoring impact, test rules, reuse components and tune worlds from a compact workspace.

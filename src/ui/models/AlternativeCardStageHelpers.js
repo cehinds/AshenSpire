@@ -1,6 +1,7 @@
 import config from './alternativeCardStageHelpersConfig.json' with { type: 'json' };
 import sourceStageConfig from '../playerSourceStageConfig.json' with { type: 'json' };
 import { playerPlacementRules as placementRules } from '../../content/generated/playerPlacementRules.js';
+import { ArmourClipRules } from '../../model/armourClips.js';
 import { CARD_ANIMATION_ALIASES, cardSequenceTiming } from '../../model/cardAnimationFamily.js';
 import { selectedWeaponSequence } from '../../model/selectedWeaponSequences.js';
 import { ComputeWeightedFrameDurations } from '../../model/spriteRigOverrides.js';
@@ -259,10 +260,15 @@ export async function PreloadInitialStageImages({
     alternativeArtUrl,
     originalImages,
     isDisposed,
+    playback = null,
 })
 {
+    const motion = playback?.preload({ progressive: true });
+    const sources = playback
+        ? { [config.readyPose]: initialFrames[config.readyPose] }
+        : { ...initialFrames, ...initialEffects };
     const results = await Promise.allSettled(
-        Object.entries({ ...initialFrames, ...initialEffects }).map(async ([name, frame]) =>
+        Object.entries(sources).map(async ([name, frame]) =>
         {
             const image = await LoadAlternativeStageImage(alternativeArtUrl(frame.path)).ready;
             if (!isDisposed())
@@ -271,6 +277,11 @@ export async function PreloadInitialStageImages({
             }
         }),
     );
+    const score = await motion;
+    if (score)
+    {
+        results.push(...score);
+    }
     return {
         disposed: isDisposed(),
         failed: results.some(result => result.status === config.rejectedStatus),
@@ -417,13 +428,25 @@ export function ResolveReactPosePlan({
     ms,
     disposed,
     rest,
+    still = false,
+    reducedMotion = false,
+    playback = null,
     preparedReactions,
     overrideSequence,
     pilotFrames,
     images,
 })
 {
-    if (disposed || rest === config.defeatedRest || !config.reactionKinds.includes(kind))
+    if (disposed || rest === config.defeatedRest)
+    {
+        return null;
+    }
+    const block = Boolean(playback && kind === ArmourClipRules.guard.reaction);
+    if (block && (still || reducedMotion))
+    {
+        return null;
+    }
+    if (!block && !config.reactionKinds.includes(kind))
     {
         return null;
     }
@@ -431,8 +454,8 @@ export function ResolveReactPosePlan({
         ? preparedReactions.get(kind)
         : overrideSequence(kind, ms);
     preparedReactions.delete(kind);
-    const sequence = custom || (pilotFrames ? selectedWeaponSequence(kind) : null);
-    if (!sequence || (!custom && !sequence.poses.every(pose => images.has(pose))))
+    const sequence = custom || (block || pilotFrames ? selectedWeaponSequence(kind) : null);
+    if (!sequence || (!custom && !block && !sequence.poses.every(pose => images.has(pose))))
     {
         return null;
     }
@@ -471,6 +494,7 @@ export function ComputeInitialStageMetrics({
     frames,
     bodyHeight,
     readyBody,
+    playback = null,
 })
 {
     const {
@@ -495,10 +519,15 @@ export function ComputeInitialStageMetrics({
     const minTop = Math.min(...frameList.map(frame => (frame.stageBounds || frame.bounds)[topIndex]));
     const maximumHeightRatio = String((placementRules.stageRoot[topIndex] - minTop) / height);
     const readyBounds = family.frames.ready.bounds;
-    const width = Math.max(
+    // A narrow legacy outfit can underestimate the reach of a Score cape.
+    // Reserve a square around the anchor for the phone's screen-edge clamp.
+    const authoredWidth = Math.max(
         readyCenterPx - readyBounds[leftIndex],
         readyBounds[rightIndex] - readyCenterPx,
     ) * doubleFactor * scale;
+    const width = playback
+        ? Math.max(authoredWidth, ArmourClipRules.baseHeight)
+        : authoredWidth;
     const idleWidthRatio = String(width / stageHeightPx);
     let maximumWidthRatio = null;
     if (pilotFrames || classSmash)
@@ -518,8 +547,10 @@ export function ComputeInitialStageMetrics({
         );
         maximumWidthRatio = String(maxReach / height);
     }
-    const topPadding = Math.max(zero, -minTop);
-    const horizontalMargin = pilotFrames?.[sweepContactPose] ? sweepHorizontalMargin : zero;
+    const topPadding = Math.max(playback ? ArmourClipRules.extraTop : zero, -minTop);
+    const horizontalMargin = playback
+        ? ArmourClipRules.extraSide
+        : pilotFrames?.[sweepContactPose] ? sweepHorizontalMargin : zero;
     const minLeft = Math.min(
         ...frameList.map(frame => (frame.stageBounds || frame.bounds)[leftIndex]),
     );
@@ -541,7 +572,8 @@ export function ComputeInitialStageMetrics({
         leftPadding,
         rightPadding,
         canvasWidth: baseCanvasWidth + leftPadding + rightPadding,
-        canvasHeight: baseCanvasHeight + topPadding,
+        canvasHeight: baseCanvasHeight + topPadding
+            + (playback ? ArmourClipRules.extraBottom : zero),
     };
 }
 
@@ -689,6 +721,7 @@ export function ComputeAlternativeStageGeometry({
     readyCalibration,
     horizontalMargin,
     height,
+    playback = null,
 })
 {
     const {
@@ -784,7 +817,10 @@ export function ComputeAlternativeStageGeometry({
         annotated: annotatedPaths.size,
         missing: selectedPaths.filter(path => !annotatedPaths.has(path)),
     };
-    const topPadding = Math.max(zero, Math.ceil(-Math.min(...envelopes.map(box => box.top))));
+    const topPadding = Math.max(
+        playback ? ArmourClipRules.extraTop : zero,
+        Math.ceil(-Math.min(...envelopes.map(box => box.top))),
+    );
     const leftPadding = Math.max(
         zero,
         Math.ceil(horizontalMargin - Math.min(...envelopes.map(box => box.left))),
@@ -795,7 +831,7 @@ export function ComputeAlternativeStageGeometry({
     );
     const nextWidth = baseCanvasWidth + leftPadding + rightPadding;
     const nextHeight = Math.ceil(Math.max(baseCanvasHeight, ...envelopes.map(box => box.bottom)))
-        + topPadding;
+        + topPadding + (playback ? ArmourClipRules.extraBottom : zero);
     const reach = Math.max(
         ...envelopes.flatMap(box => [rootX - box.left, box.right - rootX]),
     );

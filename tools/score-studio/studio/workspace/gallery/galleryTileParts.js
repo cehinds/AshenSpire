@@ -2,25 +2,14 @@
 // menu hooks, the check box, the three-dot button, the kind chip and a face or preview.
 import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
-import {
-    DomAttr,
-    DomEvent,
-    DomTag,
-    InputType,
-    KeyName,
-} from '../../kit/dom.js';
+import { DomAttr, DomEvent, DomTag, InputType } from '../../kit/dom.js';
 import { MarkTile } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { MenuButton } from '../kit/components.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
-import {
-    EditEntry,
-    EditEntryTab,
-    OpenEntryCopy,
-    SelectEntry,
-    ShowEntryReferences,
-} from './galleryActions.js';
+import input from '../config/galleryInput.json' with { type: 'json' };
+import { BindCursor, RangeStart } from './navigation.js';
 import { FaceFor } from './galleryFaces.js';
 import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
 import { BoxArtFrame } from '../../boxArt/boxArtView.js';
@@ -33,8 +22,6 @@ const CARDS_PLACE = 'cards';
 
 const { classes, attributes, selectors, limits, faceKinds, textKeys } = gallery;
 const FACE_KINDS = new Set(faceKinds);
-const SELECT_KEYS = new Set([KeyName.Enter, KeyName.Space]);
-const TAB_STOP = 0;
 
 function tileClassNames(entry, view, extraClasses)
 {
@@ -54,66 +41,26 @@ function tileClassNames(entry, view, extraClasses)
     return names.join(' ');
 }
 
-function bindSelect(tile, entry)
-{
-    tile.addEventListener(DomEvent.Click, event =>
-    {
-        if (event.target.closest(selectors.tileControls))
-        {
-            return;
-        }
-        if (event.altKey)
-        {
-            ShowEntryReferences(entry, tile);
-            return;
-        }
-        SelectEntry(entry);
-    });
-    // Prevent Windows autoscroll from consuming the middle click before auxclick fires.
-    const copyGesture = event => event.button === gallery.gesture.middle
-        && !event.target.closest(selectors.tileControls);
-    tile.addEventListener(DomEvent.MouseDown, event =>
-    {
-        if (copyGesture(event))
-        {
-            event.preventDefault();
-        }
-    });
-    tile.addEventListener(DomEvent.AuxClick, event =>
-    {
-        if (copyGesture(event))
-        {
-            event.preventDefault();
-            OpenEntryCopy(entry);
-        }
-    });
-    tile.addEventListener(DomEvent.DoubleClick, event =>
-    {
-        if (!event.altKey && !event.target.closest(selectors.tileControls))
-        {
-            EditEntryTab(entry);
-        }
-    });
-    tile.addEventListener(DomEvent.KeyDown, event =>
-    {
-        if (event.target === tile && SELECT_KEYS.has(event.key))
-        {
-            event.preventDefault();
-            (event.key === KeyName.Enter ? EditEntry : SelectEntry)(entry);
-        }
-    });
-}
-
 /**
  * An empty tile of one row, with its selection state, drag marks, menu entry and select keys.
  * view: { isChecked(row), isCurrent(row), flashId }. extraClasses: the view's own tile classes.
  */
-export function TileShell(entry, view, extraClasses = [])
+export function TileShell(
+    entry,
+    view,
+    extraClasses = [],
+)
 {
-    const tile = El(DomTag.Div, tileClassNames(entry, view, extraClasses));
-    tile.tabIndex = TAB_STOP;
+    const tile = El(
+        DomTag.Div,
+        tileClassNames(
+            entry,
+            view,
+            extraClasses,
+        ),
+    );
     tile.dataset[attributes.key] = entry.id;
-    tile.title = gallery.gesture.tip;
+    tile.setAttribute(input.description, input.keyTip);
     MarkTile(
         tile,
         {
@@ -123,7 +70,7 @@ export function TileShell(entry, view, extraClasses = [])
         },
     );
     RememberTileEntry(tile, entry);
-    bindSelect(tile, entry);
+    BindCursor(tile, entry);
     BindTileDragPayload(tile, entry);
     return tile;
 }
@@ -132,6 +79,7 @@ export function TileShell(entry, view, extraClasses = [])
 export function CheckBox(entry, view)
 {
     const check = El(DomTag.Input, classes.check);
+    check.tabIndex = -1;
     check.type = InputType.checkbox;
     check.checked = view.isChecked(entry);
     check.setAttribute(
@@ -140,6 +88,7 @@ export function CheckBox(entry, view)
     );
     check.addEventListener(DomEvent.Change, () =>
     {
+        RangeStart(check.closest(selectors.workspaceTile));
         SelectionOf(entry.kind).setSelected(entry.id, check.checked);
     });
     return check;
@@ -149,6 +98,7 @@ export function CheckBox(entry, view)
 export function MoreButton(entry, tile)
 {
     const more = MenuButton(classes.more);
+    more.tabIndex = -1;
     more.setAttribute(
         DomAttr.ariaLabel,
         StudioText('workspaceGallery.tile.actionsLabel', { name: entry.name }),

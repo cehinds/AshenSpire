@@ -1075,6 +1075,9 @@
       "$include": "sections/playerCalibrationFrames.json"
     },
     {
+      "$include": "sections/rogueTrail.json"
+    },
+    {
       "$include": "sections/stances.json"
     },
     {

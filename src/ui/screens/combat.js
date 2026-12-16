@@ -330,7 +330,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     return figure;
   };
   const profilePlayerSprite = (customization, classId, armourId, presentation) => profileArt(
-    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, presentation), { enemy: false });
+    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, { ...presentation, equippedArmourId: armourId }), { enemy: false });
   const profileEnemySprite = (definition, entity) => profileArt(
     () => enemySprite(definition, entity), { enemy: true, width: registries.balance.ui.spriteTiers[definition.size || 'medium'].w, height: registries.balance.ui.spriteTiers[definition.size || 'medium'].h });
   // Weakness discovery (SPEC 5.3): a card preview uses every weakness the play will use, so its number is true, but it never names one the
@@ -506,10 +506,16 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const barrierVisuals = new Map();
   const recipientVisualState = CreateRecipientEffectState();
   let appliedVisualEvents = new Set();
-  function applyVisualEvents(events) {
+  function applyVisualEvents(events, sourceEvents = events) {
     for (const event of events) {
       if (appliedVisualEvents.has(event)) continue;
       appliedVisualEvents.add(event);
+      // A damaging play already has a recipient effect at contact. A generic
+      // cast on the target during wind-up makes it look like an early hit.
+      if (event.type !== 'cardPlayed' || !sourceEvents.some(e => e.type === 'damageDealt'))
+      {
+          combat.registries?.roadBeat?.(event);
+      }
       heldStances.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldKinds.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldCards.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
@@ -531,12 +537,19 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       return kind && stageFor(fxCtx.anchorFor(event.sourceId))?.poses?.includes(kind);
     });
   }
+  function receiptPose(event)
+  {
+    const fallback = selectedWeaponReactionFor(event, selectedProfile());
+    if (event.targetId !== combat.player.id) return fallback;
+    const stage = stageFor(fxCtx.anchorFor(event.targetId));
+    return stage?.reactionForHit ? stage.reactionForHit(event, fallback) : fallback;
+  }
   const fxCtx = {
     layer: $('.fx-layer'),
     figureAnimations: figureAnimationsEnabled(run),
     reactionForReceipt: event => {
       if (fxCtx.figureAnimations === false) return null;
-      const kind = selectedWeaponReactionFor(event, selectedProfile());
+      const kind = receiptPose(event);
       if (playbackCounterOrigins.has(event) && ['fully-defended','evade'].includes(kind)) return null;
       const stage = kind && stageFor(fxCtx.anchorFor(event.targetId));
       // dispatch(endTurn) resolves the whole enemy batch before its receipts are
@@ -556,7 +569,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       };
     },
     reactionTimingForReceipt: (event,speed) => {
-      const kind=selectedWeaponReactionFor(event,selectedProfile());
+      const kind=receiptPose(event);
       if(!kind || playbackCounterOrigins.has(event))return speed.reactionMs;
       const stage=stageFor(fxCtx.anchorFor(event.targetId));
       return stage?.reactionPoses?.includes(kind) ? stage.reactionTiming?.(kind,speed)?.totalMs || speed.reactionMs : speed.reactionMs;
@@ -4085,7 +4098,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         // onBeatApplied's applyVisualEvents skip what this already led, and setStance repeats the same pose, so no flicker.
         onStanceLead: beat => {
           if (beat.actorId !== 'player') return;
-          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'));
+          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'), beat.events);
           stageFor($('.combatant.player .sprite'))?.setStance?.(playerStance(null));
         },
         // A committed engagement step changes the strips on its own beat, inside the group's timeline (see fx.js onEngagement).

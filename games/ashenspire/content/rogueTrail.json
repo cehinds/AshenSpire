@@ -1,0 +1,1701 @@
+{
+  "rules": {
+    "flag": "bellRoad",
+    "mode": "map",
+    "hero": "rogue",
+    "act": 1,
+    "preview": "core",
+    "storage": "ashen.bell-road.v1.",
+    "rollStream": "rewardRolls",
+    "maxHp": 45,
+    "growth": 4,
+    "thresholds": [
+      20,
+      44
+    ],
+    "campHeal": 12,
+    "shopCost": 50,
+    "opening": "Gate",
+    "common": "normal",
+    "end": "boss",
+    "colors": [
+      "common",
+      "uncommon",
+      "rare"
+    ],
+    "tuning": "Rogue • Act I",
+    "title": "The Bell Road",
+    "currency": "Cinders",
+    "xp": "XP",
+    "slot": "charm",
+    "seed": "FEN344",
+    "entry": "?shot=map&gameProfile=core&shotClass=rogue&bellRoad=1",
+    "starter": "trail.wake",
+    "fallback": 15,
+    "choices": [
+      "trail.nick",
+      "core.hitAndRun",
+      "core.venomedEdge"
+    ],
+    "refine": [
+      "core.strike",
+      "core.defend"
+    ],
+    "refineBonus": 3,
+    "gearField": "powers",
+    "attack": "attack",
+    "skill": "skill",
+    "templates": {
+      "attack": "core.strike",
+      "skill": "core.defend"
+    },
+    "builds": {
+      "trail.nick": "Cut twice and leave Bleed.",
+      "core.hitAndRun": "Strike, step away and draw. Exhaust.",
+      "core.venomedEdge": "Strike and apply 4 Bleed."
+    },
+    "seedParam": "roadSeed",
+    "fightKey": "battle",
+    "stateKey": "journal",
+    "prefix": "road-",
+    "power": "trait:power",
+    "openingDeck": [
+      "core.strike",
+      "core.strike",
+      "core.strike",
+      "core.defend",
+      "core.defend",
+      "trail.wake",
+      "core.rogueSpecial",
+      "core.defend",
+      "core.venomedEdge",
+      "twinFang"
+    ],
+    "result": "victory",
+    "maxSeed": 10,
+    "practice": "Bell",
+    "mapArt": "assets-display/alternative/scene-pale-marches-1-landmark.webp",
+    "cast": [
+      "camp:physical",
+      "maneuver:casting"
+    ]
+  },
+  "tiers": {
+    "normal": {
+      "gear": 15,
+      "card": 3,
+      "xp": 10,
+      "cinders": [
+        26,
+        34
+      ]
+    },
+    "elite": {
+      "gear": 35,
+      "card": 8,
+      "xp": 16,
+      "cinders": [
+        52,
+        62
+      ]
+    },
+    "boss": {
+      "gear": 100,
+      "card": 20,
+      "xp": 22,
+      "cinders": [
+        88,
+        98
+      ]
+    }
+  },
+  "route": [
+    {
+      "id": "Gate",
+      "name": "Broken gate",
+      "tier": "normal",
+      "foes": [
+        "wanderingSoldier"
+      ],
+      "to": [
+        "Marsh",
+        "Light"
+      ],
+      "x": 10,
+      "y": 52
+    },
+    {
+      "id": "Marsh",
+      "name": "Hound fen",
+      "tier": "normal",
+      "foes": [
+        "blightHound"
+      ],
+      "to": [
+        "Hearth"
+      ],
+      "x": 30,
+      "y": 24
+    },
+    {
+      "id": "Light",
+      "name": "Wisp hollow",
+      "tier": "normal",
+      "foes": [
+        "graveWisp"
+      ],
+      "to": [
+        "Hearth"
+      ],
+      "x": 30,
+      "y": 78
+    },
+    {
+      "id": "Hearth",
+      "name": "Ember rest",
+      "tier": "camp",
+      "foes": [],
+      "to": [
+        "Bridge",
+        "Mire"
+      ],
+      "x": 50,
+      "y": 52
+    },
+    {
+      "id": "Bridge",
+      "name": "Old patrol",
+      "tier": "elite",
+      "foes": [
+        "wanderingSoldier",
+        "blightHound"
+      ],
+      "to": [
+        "Bell"
+      ],
+      "x": 70,
+      "y": 24,
+      "health": [
+        50,
+        42
+      ],
+      "emblem": "blightHound"
+    },
+    {
+      "id": "Mire",
+      "name": "Sunken path",
+      "tier": "normal",
+      "foes": [
+        "graveWisp"
+      ],
+      "to": [
+        "Bell"
+      ],
+      "x": 70,
+      "y": 78,
+      "health": [
+        43
+      ]
+    },
+    {
+      "id": "Bell",
+      "name": "Bell tower",
+      "tier": "boss",
+      "foes": [
+        "fenBellringer",
+        "graveWisp"
+      ],
+      "to": [],
+      "x": 90,
+      "y": 52,
+      "health": [
+        85,
+        34
+      ]
+    }
+  ],
+  "gear": [
+    {
+      "id": "reed",
+      "name": "Reed Knot",
+      "tier": "normal",
+      "rarity": "common",
+      "bonus": {
+        "block": 4
+      }
+    },
+    {
+      "id": "thorn",
+      "name": "Briar Clasp",
+      "tier": "elite",
+      "rarity": "uncommon",
+      "bonus": {
+        "block": 5,
+        "draw": 1
+      }
+    },
+    {
+      "id": "bronze",
+      "name": "Old Bell Seal",
+      "tier": "boss",
+      "rarity": "rare",
+      "bonus": {
+        "block": 6,
+        "draw": 1,
+        "heal": 5
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "trail.wake",
+      "name": "Slipstream",
+      "class": "rogue",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · First attack each turn draws 1. Exhaust.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "limitPerTurn": 1,
+          "if": {
+            "p": "cardTypeIs",
+            "type": "attack"
+          },
+          "do": [
+            {
+              "op": "draw",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.echo",
+      "name": "Resonance",
+      "class": "rogue",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · Gain 4 Block each turn start. Exhaust.",
+      "triggers": [
+        {
+          "on": "playerTurnStart",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.fast",
+      "name": "Hold Fast",
+      "class": "rogue",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "textTemplate": "Gain {block} Block.",
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "trail.snap",
+      "name": "Twin Snap",
+      "class": "rogue",
+      "type": "attack",
+      "rarity": "uncommon",
+      "cost": 1,
+      "textTemplate": "Deal {damage} damage ×{hits}.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 3,
+          "hits": 2
+        }
+      ]
+    },
+    {
+      "id": "trail.mind",
+      "name": "Clear Mind",
+      "class": "rogue",
+      "type": "skill",
+      "rarity": "uncommon",
+      "cost": 1,
+      "textTemplate": "Draw {draw}.",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "tags": [
+        "camp:physical",
+        "maneuver:casting"
+      ]
+    },
+    {
+      "id": "trail.nick",
+      "name": "Red Stitch",
+      "class": "rogue",
+      "type": "attack",
+      "rarity": "uncommon",
+      "cost": 1,
+      "textTemplate": "Deal {damage} damage ×{hits}. Apply {bleed} Bleed.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 1,
+          "hits": 2
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "bleed",
+          "stacks": 2
+        }
+      ]
+    }
+  ],
+  "enemies": {
+    "wanderingSoldier": {
+      "name": "Wandering Soldier",
+      "reward": "trail.fast",
+      "hp": 19,
+      "lead": "guard",
+      "hint": "Opens with Block, then attacks.",
+      "moves": {
+        "guard": {
+          "block": 4,
+          "maxConsecutive": 1
+        },
+        "slash": {
+          "damage": 4,
+          "maxConsecutive": 1
+        },
+        "warcry": {
+          "weight": 0
+        }
+      }
+    },
+    "blightHound": {
+      "name": "Blight Hound",
+      "reward": "trail.snap",
+      "hp": 30,
+      "lead": "lunge",
+      "hint": "A double strike opens each hunt.",
+      "moves": {
+        "lunge": {
+          "damage": 3,
+          "hits": 2,
+          "maxConsecutive": 1
+        },
+        "bite": {
+          "damage": 5,
+          "maxConsecutive": 1
+        }
+      }
+    },
+    "graveWisp": {
+      "name": "Grave Wisp",
+      "reward": "trail.mind",
+      "hp": 28,
+      "lead": "curse",
+      "hint": "Shuffles Dazed into your draw pile.",
+      "moves": {
+        "curse": {
+          "maxConsecutive": 1
+        },
+        "drain": {
+          "damage": 4,
+          "maxConsecutive": 1
+        }
+      }
+    },
+    "fenBellringer": {
+      "name": "Fen Bellringer",
+      "artId": "bellKeeper",
+      "reward": "trail.echo",
+      "hp": 85,
+      "lead": "bronzeToll",
+      "hint": "Break Poise before the toll strengthens both foes.",
+      "moves": {
+        "bronzeToll": {
+          "name": "Call the drowned",
+          "intent": "buff",
+          "damage": null,
+          "delay": {
+            "turns": 1,
+            "whileCharging": {
+              "block": 2
+            }
+          },
+          "effects": [
+            {
+              "op": "applyStatus",
+              "target": "allEnemies",
+              "status": "strength",
+              "stacks": 2
+            }
+          ]
+        },
+        "clapperSwing": {
+          "damage": 5
+        },
+        "muffledPrayer": {
+          "weight": 0
+        }
+      }
+    }
+  },
+  "art": {
+    "suits": {
+      "common": "◆",
+      "uncommon": "◆ ◆",
+      "rare": "◆ ◆ ◆"
+    },
+    "tag": "trait:power",
+    "modifier": "bleed",
+    "recipes": {
+      "powerDraw": {
+        "background": "O.background.0",
+        "layers": [
+          {
+            "asset": "road.smoke",
+            "x": 47,
+            "y": 51,
+            "size": 108,
+            "angle": -17,
+            "alpha": 0.71
+          },
+          {
+            "asset": "road.ring",
+            "x": 50,
+            "y": 50,
+            "size": 65,
+            "angle": 0,
+            "alpha": 1
+          },
+          {
+            "asset": "road.feather",
+            "x": 50,
+            "y": 50,
+            "size": 82,
+            "angle": -2,
+            "alpha": 1
+          },
+          {
+            "asset": "road.wind",
+            "x": 53,
+            "y": 54,
+            "size": 77,
+            "angle": 19,
+            "alpha": 0.8
+          }
+        ]
+      },
+      "powerBlock": {
+        "background": "background.9",
+        "layers": [
+          {
+            "asset": "road.aura",
+            "x": 50,
+            "y": 50,
+            "size": 87,
+            "angle": 0,
+            "alpha": 0.86
+          },
+          {
+            "asset": "road.bell",
+            "x": 50,
+            "y": 47,
+            "size": 73,
+            "angle": -10,
+            "alpha": 1
+          },
+          {
+            "asset": "road.echo",
+            "x": 41,
+            "y": 65,
+            "size": 63,
+            "angle": 15,
+            "alpha": 0.88
+          }
+        ]
+      },
+      "block": {
+        "background": "O.background.4",
+        "layers": [
+          {
+            "asset": "road.shield",
+            "x": 50,
+            "y": 50,
+            "size": 83,
+            "angle": 0,
+            "alpha": 1
+          },
+          {
+            "asset": "road.chain",
+            "x": 50,
+            "y": 54,
+            "size": 89,
+            "angle": 10,
+            "alpha": 1
+          },
+          {
+            "asset": "road.glint",
+            "x": 63,
+            "y": 53,
+            "size": 34,
+            "angle": 0,
+            "alpha": 1
+          }
+        ]
+      },
+      "multi": {
+        "background": "background.9",
+        "layers": [
+          {
+            "asset": "road.smoke",
+            "x": 50,
+            "y": 53,
+            "size": 87,
+            "angle": -15,
+            "alpha": 0.38
+          },
+          {
+            "asset": "road.fang",
+            "x": 41,
+            "y": 47,
+            "size": 70,
+            "angle": -21,
+            "alpha": 1
+          },
+          {
+            "asset": "road.fang",
+            "x": 63,
+            "y": 51,
+            "size": 66,
+            "angle": -26,
+            "alpha": 1
+          },
+          {
+            "asset": "road.sparks",
+            "x": 66,
+            "y": 70,
+            "size": 31,
+            "angle": 4,
+            "alpha": 0.73
+          }
+        ]
+      },
+      "draw": {
+        "background": "background.6",
+        "layers": [
+          {
+            "asset": "road.book",
+            "x": 48,
+            "y": 49,
+            "size": 76,
+            "angle": -5,
+            "alpha": 1
+          },
+          {
+            "asset": "road.eye",
+            "x": 51,
+            "y": 48,
+            "size": 51,
+            "angle": -17,
+            "alpha": 1
+          },
+          {
+            "asset": "road.glint",
+            "x": 53,
+            "y": 47,
+            "size": 30,
+            "angle": 5,
+            "alpha": 0.9
+          }
+        ]
+      },
+      "bleed": {
+        "background": "background.4",
+        "layers": [
+          {
+            "asset": "road.vial",
+            "x": 47,
+            "y": 49,
+            "size": 75,
+            "angle": -20,
+            "alpha": 1
+          },
+          {
+            "asset": "road.arc",
+            "x": 48,
+            "y": 55,
+            "size": 79,
+            "angle": -49,
+            "alpha": 0.93
+          },
+          {
+            "asset": "road.arc",
+            "x": 55,
+            "y": 50,
+            "size": 78,
+            "angle": 127,
+            "alpha": 0.81
+          }
+        ]
+      }
+    },
+    "catalog": {
+      "road.fang": {
+        "path": "asset-data/card-art/bell-road/fang.png",
+        "label": "fang",
+        "role": "object"
+      },
+      "road.feather": {
+        "path": "asset-data/card-art/bell-road/feather.png",
+        "label": "feather",
+        "role": "object"
+      },
+      "road.shield": {
+        "path": "asset-data/card-art/bell-road/shield.png",
+        "label": "shield",
+        "role": "object"
+      },
+      "road.ring": {
+        "path": "asset-data/card-art/bell-road/ring.png",
+        "label": "ring",
+        "role": "object"
+      },
+      "road.chain": {
+        "path": "asset-data/card-art/bell-road/chain.png",
+        "label": "chain",
+        "role": "object"
+      },
+      "road.bell": {
+        "path": "asset-data/card-art/bell-road/bell.png",
+        "label": "bell",
+        "role": "object"
+      },
+      "road.book": {
+        "path": "asset-data/card-art/bell-road/book.png",
+        "label": "book",
+        "role": "object"
+      },
+      "road.eye": {
+        "path": "asset-data/card-art/bell-road/eye.png",
+        "label": "eye",
+        "role": "object"
+      },
+      "road.vial": {
+        "path": "asset-data/card-art/bell-road/vial.png",
+        "label": "vial",
+        "role": "object"
+      },
+      "road.hourglass": {
+        "path": "asset-data/card-art/bell-road/hourglass.png",
+        "label": "hourglass",
+        "role": "object"
+      },
+      "road.mask": {
+        "path": "asset-data/card-art/bell-road/mask.png",
+        "label": "mask",
+        "role": "object"
+      },
+      "road.key": {
+        "path": "asset-data/card-art/bell-road/key.png",
+        "label": "key",
+        "role": "object"
+      },
+      "road.reed": {
+        "path": "asset-data/card-art/bell-road/reed.png",
+        "label": "reed",
+        "role": "object"
+      },
+      "road.thorn": {
+        "path": "asset-data/card-art/bell-road/thorn.png",
+        "label": "thorn",
+        "role": "object"
+      },
+      "road.bronze": {
+        "path": "asset-data/card-art/bell-road/bronze.png",
+        "label": "bronze",
+        "role": "object"
+      },
+      "road.sealed": {
+        "path": "asset-data/card-art/bell-road/sealed.png",
+        "label": "sealed",
+        "role": "object"
+      },
+      "road.lantern": {
+        "path": "asset-data/card-art/bell-road/lantern.png",
+        "label": "lantern",
+        "role": "object"
+      },
+      "road.skull": {
+        "path": "asset-data/card-art/bell-road/skull.png",
+        "label": "skull",
+        "role": "object"
+      },
+      "road.wind": {
+        "path": "asset-data/card-art/bell-road/wind.png",
+        "label": "wind",
+        "role": "effect"
+      },
+      "road.echo": {
+        "path": "asset-data/card-art/bell-road/echo.png",
+        "label": "echo",
+        "role": "effect"
+      },
+      "road.sparks": {
+        "path": "asset-data/card-art/bell-road/sparks.png",
+        "label": "sparks",
+        "role": "effect"
+      },
+      "road.arc": {
+        "path": "asset-data/card-art/bell-road/arc.png",
+        "label": "arc",
+        "role": "effect"
+      },
+      "road.glint": {
+        "path": "asset-data/card-art/bell-road/glint.png",
+        "label": "glint",
+        "role": "effect"
+      },
+      "road.mist": {
+        "path": "asset-data/card-art/bell-road/mist.png",
+        "label": "mist",
+        "role": "effect"
+      },
+      "road.aura": {
+        "path": "asset-data/card-art/bell-road/aura.png",
+        "label": "aura",
+        "role": "effect"
+      },
+      "road.smoke": {
+        "path": "asset-data/card-art/bell-road/smoke.png",
+        "label": "smoke",
+        "role": "effect"
+      },
+      "road.spiral": {
+        "path": "asset-data/card-art/bell-road/spiral.png",
+        "label": "spiral",
+        "role": "effect"
+      }
+    }
+  },
+  "effects": {
+    "length": 440,
+    "step": 110,
+    "events": {
+      "damageDealt": "slash",
+      "blockGained": "guard",
+      "statusApplied": "mist",
+      "hpGained": "heal",
+      "cardExhausted": "power",
+      "cardDrawn": "draw",
+      "cardDiscarded": "discard",
+      "cardPlayed": "cast",
+      "engagementMoved": "step",
+      "staminaGained": "power",
+      "healed": "heal",
+      "enemyMoveStarted": "cast",
+      "poiseBroken": "mist",
+      "playerMoved": "step",
+      "stanceChanged": "step",
+      "cardCountered": "guard"
+    },
+    "anchors": {
+      "slash": "enemy",
+      "guard": "player",
+      "mist": "player"
+    },
+    "scale": 1.15,
+    "art": {
+      "slash": "arc",
+      "guard": "glint",
+      "power": "aura",
+      "mist": "mist",
+      "draw": "wind",
+      "discard": "smoke",
+      "step": "smoke",
+      "heal": "echo",
+      "cast": "sparks"
+    }
+  },
+  "text": {
+    "done": "Road cleared",
+    "begin": "Enter",
+    "next": "Return to route",
+    "journal": "Field journal",
+    "deck": "Deck & charms",
+    "danger": "Defeat",
+    "retry": "Return to the route",
+    "add": "Add to deck",
+    "kept": "In deck",
+    "free": "Rest",
+    "refine": "Refine",
+    "collect": "Victory",
+    "learn": "Choose a technique",
+    "wear": "Equip",
+    "remove": "Remove",
+    "side": "Sideboard",
+    "boss": "Boss",
+    "choose": "Learn",
+    "gear": "Charms",
+    "exit": "Close",
+    "again": "New run",
+    "noSave": "Storage unavailable · this run is temporary.",
+    "turned": "You turned back the bell.",
+    "theme": "Rogue   /   Act I",
+    "intro": "Break the toll before the drowned awaken.",
+    "cost": "SP",
+    "labels": {
+      "normal": "Skirmish",
+      "elite": "Elite",
+      "boss": "Boss",
+      "camp": "Camp & smith"
+    },
+    "bonuses": {
+      "block": "Block",
+      "heal": "HP",
+      "draw": "draw"
+    },
+    "class": "Rogue",
+    "preview": "Card study",
+    "level": "Level",
+    "finish": "End of the Act I preview",
+    "help": "Practice grants no rewards. Your cleared run stays saved.",
+    "power": "Power",
+    "activate": "Active this fight",
+    "toll": "Toll pending · break Poise to interrupt",
+    "chance": "charm",
+    "drop": "card",
+    "camp": "Heal when you leave. Refine one technique for the rest of the road.",
+    "full": "All copies",
+    "rank": "Level up",
+    "win": "Victory",
+    "source": "Learned from",
+    "replay": "Restart this route",
+    "study": "Study the six cards",
+    "bought": "Refined",
+    "flat": "Fight start",
+    "noGear": "No charms equipped",
+    "old": "Restart and clear this playtest save?",
+    "inspect": "View deck",
+    "start": "Begin",
+    "retired": "Passed",
+    "end": "At the tower",
+    "tab": "Trail",
+    "xp": "XP",
+    "cinders": "Cinders",
+    "route": "Route",
+    "flags": "Equipment",
+    "starter": "Starter",
+    "earned": "Found",
+    "hint": "Choose your path",
+    "classes": {
+      "skill": "Skill",
+      "attack": "Attack"
+    },
+    "active": "Equipped",
+    "read": "Trigger once each turn · this fight",
+    "practice": "Replay the boss with your loot",
+    "infinite": "Max",
+    "paid": "Base value",
+    "equip": "One charm slot",
+    "hist": "History",
+    "tutorial": "Fell the Bellringer before the marsh awakens.",
+    "gallery": "Relics & effects",
+    "library": "The Bell Road  ·  Art studies",
+    "types": {
+      "effect": "Effects",
+      "object": "Relics"
+    }
+  },
+  "campaign": {
+    "enabled": true,
+    "profile": "core",
+    "version": 1,
+    "deckPower": {
+      "reaver": "trail.anvil",
+      "starseer": "trail.moon",
+      "rogue": "trail.wake",
+      "herald": "trail.vigil"
+    },
+    "shared": [
+      "trail.fast",
+      "trail.snap",
+      "trail.mind",
+      "trail.nick",
+      "trail.echo"
+    ],
+    "rarities": {
+      "common": 1,
+      "uncommon": 2,
+      "rare": 3
+    },
+    "rolls": {
+      "normal": "common",
+      "elite": "uncommon",
+      "boss": "rare"
+    },
+    "spare": [
+      "end.turnBlock=+1",
+      "self.statPoise=+1",
+      "anyAttack.cardPierce=+1"
+    ],
+    "earned": "Learned from",
+    "titles": {
+      "bellKeeper": "Fen Bellringer",
+      "mirrorScribe": "Quicksilver Scribe",
+      "ashRevenant": "Furnace Revenant"
+    },
+    "lead": {
+      "wanderingSoldier": "guard",
+      "blightHound": "lunge",
+      "graveWisp": "curse"
+    },
+    "variants": {
+      "bossBellKeeper": {
+        "actor": "bellKeeper",
+        "partner": "graveWisp",
+        "moves": {
+          "bronzeToll": {
+            "name": "Call the drowned",
+            "intent": "buff",
+            "damage": null,
+            "delay": {
+              "turns": 1,
+              "whileCharging": {
+                "block": 2
+              }
+            },
+            "effects": [
+              {
+                "op": "applyStatus",
+                "target": "allEnemies",
+                "status": "strength",
+                "stacks": 2
+              }
+            ]
+          },
+          "clapperSwing": {
+            "damage": 5
+          },
+          "muffledPrayer": {
+            "weight": 0
+          }
+        },
+        "opener": "bronzeToll"
+      },
+      "a2_mirrorArchive": {
+        "actor": "mirrorScribe",
+        "partner": "stitchCrab",
+        "moves": {
+          "shardVolley": {
+            "damage": 1,
+            "hits": 3
+          },
+          "polishedWard": {
+            "block": 4
+          }
+        },
+        "opener": "polishedWard"
+      },
+      "a3_revenant": {
+        "actor": "ashRevenant",
+        "partner": "sootwingBat",
+        "moves": {
+          "cinderSlash": {
+            "damage": 2,
+            "hits": 2,
+            "delay": {
+              "turns": 1,
+              "whileCharging": {
+                "block": 2
+              }
+            }
+          }
+        },
+        "opener": "reform"
+      }
+    },
+    "actions": {
+      "anvil": [
+        "shield",
+        "sparks",
+        "background.9"
+      ],
+      "surge": [
+        "hourglass",
+        "wind",
+        "O.background.0"
+      ],
+      "moon": [
+        "ring",
+        "spiral",
+        "background.5"
+      ],
+      "veil": [
+        "eye",
+        "aura",
+        "O.background.4"
+      ],
+      "vigil": [
+        "lantern",
+        "glint",
+        "background.6"
+      ],
+      "choir": [
+        "sealed",
+        "echo",
+        "background.9"
+      ],
+      "damage": [
+        "O.object.0",
+        "arc",
+        "background.4"
+      ],
+      "smash": [
+        "symbol.hammer",
+        "sparks",
+        "background.9"
+      ],
+      "sweep": [
+        "L.object.4",
+        "arc",
+        "background.4"
+      ],
+      "heal": [
+        "symbol.heart",
+        "mist",
+        "background.6"
+      ],
+      "weak": [
+        "mask",
+        "smoke",
+        "background.5"
+      ],
+      "moveEngagement": [
+        "feather",
+        "wind",
+        "O.background.0"
+      ],
+      "evade": [
+        "mask",
+        "wind",
+        "O.background.4"
+      ],
+      "burn": [
+        "lantern",
+        "sparks",
+        "background.4"
+      ],
+      "chill": [
+        "symbol.moon",
+        "glint",
+        "O.background.4"
+      ],
+      "venom": [
+        "vial",
+        "mist",
+        "background.6"
+      ],
+      "ward": [
+        "symbol.orb",
+        "spiral",
+        "background.5"
+      ],
+      "draw": [
+        "book",
+        "glint",
+        "background.6"
+      ],
+      "restoreMana": [
+        "hourglass",
+        "spiral",
+        "background.5"
+      ],
+      "block": [
+        "shield",
+        "aura",
+        "background.9"
+      ],
+      "poiseDamage": [
+        "chain",
+        "sparks",
+        "background.4"
+      ],
+      "strength": [
+        "symbol.fist",
+        "aura",
+        "background.4"
+      ],
+      "vulnerable": [
+        "eye",
+        "arc",
+        "background.5"
+      ],
+      "regen": [
+        "reed",
+        "mist",
+        "background.6"
+      ],
+      "shock": [
+        "symbol.bolt",
+        "glint",
+        "O.background.4"
+      ],
+      "frail": [
+        "skull",
+        "mist",
+        "background.6"
+      ],
+      "swapRows": [
+        "sealed",
+        "wind",
+        "background.9"
+      ],
+      "prepared": [
+        "hourglass",
+        "aura",
+        "background.9"
+      ],
+      "counter": [
+        "shield",
+        "arc",
+        "background.9"
+      ],
+      "strike": [
+        "O.object.0",
+        "arc",
+        "background.4"
+      ],
+      "defend": [
+        "shield",
+        "glint",
+        "O.background.4"
+      ],
+      "rogueSpecial": [
+        "mask",
+        "glint",
+        "background.9"
+      ],
+      "starseerSpecial": [
+        "eye",
+        "spiral",
+        "background.5"
+      ],
+      "heraldSpecial": [
+        "lantern",
+        "aura",
+        "background.9"
+      ],
+      "reaverSpecial": [
+        "thorn",
+        "sparks",
+        "background.4"
+      ],
+      "restoreStamina": [
+        "hourglass",
+        "wind",
+        "background.6"
+      ],
+      "restorePoise": [
+        "chain",
+        "aura",
+        "background.9"
+      ]
+    },
+    "patterns": {
+      "attack": [
+        "road.ring",
+        "road.thorn",
+        "road.chain"
+      ],
+      "skill": [
+        "road.ring",
+        "road.smoke",
+        "road.aura"
+      ]
+    },
+    "encounterLabel": "Cinders + XP",
+    "dropsLabel": "gear"
+  },
+  "heroCards": [
+    {
+      "id": "trail.anvil",
+      "name": "Iron Rhythm",
+      "class": "reaver",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · First attack each turn grants 3 Block. Exhaust.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "cardTypeIs",
+            "type": "attack"
+          },
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.surge",
+      "name": "Second Wind",
+      "class": "reaver",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · First Skill each turn draws 1. Exhaust.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "cardTypeIs",
+            "type": "skill"
+          },
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "draw",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.moon",
+      "name": "Moonwell",
+      "class": "starseer",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · Restore 1 Mana at turn start. Exhaust.",
+      "triggers": [
+        {
+          "on": "playerTurnStart",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "restoreMana",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.veil",
+      "name": "Star Veil",
+      "class": "starseer",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · First Skill each turn grants 3 Block. Exhaust.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "cardTypeIs",
+            "type": "skill"
+          },
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.vigil",
+      "name": "Dawn Vigil",
+      "class": "herald",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · Heal 1 HP at turn start. Exhaust.",
+      "triggers": [
+        {
+          "on": "playerTurnStart",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "heal",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail.choir",
+      "name": "Sun Chorus",
+      "class": "herald",
+      "rarity": "rare",
+      "cost": 1,
+      "type": "skill",
+      "tags": [
+        "camp:physical",
+        "maneuver:casting",
+        "trait:power"
+      ],
+      "powerDuration": "fight",
+      "effects": [],
+      "textTemplate": "Power · First attack each turn draws 1. Exhaust.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "cardTypeIs",
+            "type": "attack"
+          },
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "draw",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "enemyDrops": {
+    "wanderingSoldier": [
+      "trail.fast"
+    ],
+    "blightHound": [
+      "trail.snap"
+    ],
+    "huskBrute": [
+      "core.hammerBlow",
+      "trail.snap"
+    ],
+    "graveWisp": [
+      "trail.mind"
+    ],
+    "wyrmAspirant": [
+      "core.wideSweep",
+      "trail.snap"
+    ],
+    "fellWarden": [
+      "core.pommelStrike",
+      "trail.snap"
+    ],
+    "lanternMoth": [
+      "core.spark",
+      "trail.snap"
+    ],
+    "briarHermit": [
+      "core.rootedShelter",
+      "trail.fast"
+    ],
+    "chainScavenger": [
+      "core.galePull",
+      "trail.snap"
+    ],
+    "bellKeeper": [
+      "trail.echo",
+      "trail.mind"
+    ],
+    "thornMatriarch": [
+      "core.venomSpray",
+      "trail.nick"
+    ],
+    "gildedKnight": [
+      "core.drivingThrust",
+      "trail.snap"
+    ],
+    "courtSurgeon": [
+      "core.gash",
+      "trail.nick"
+    ],
+    "stitchedHound": [
+      "trail.snap"
+    ],
+    "courtMarionette": [
+      "core.pebbleThrow",
+      "trail.snap"
+    ],
+    "livingArmor": [
+      "core.steadyGuard",
+      "trail.fast"
+    ],
+    "courtDuelist": [
+      "core.counter",
+      "trail.snap"
+    ],
+    "stitchedKing": [
+      "core.hammerBlow",
+      "trail.snap"
+    ],
+    "mirrorScribe": [
+      "core.glimpse",
+      "trail.mind"
+    ],
+    "stitchCrab": [
+      "core.brace",
+      "trail.fast"
+    ],
+    "glassRegent": [
+      "core.stoneSigil",
+      "trail.snap"
+    ],
+    "marrowOrganist": [
+      "core.graveToll",
+      "trail.mind"
+    ],
+    "ashRevenant": [
+      "core.emberFlick",
+      "trail.snap"
+    ],
+    "emberStarvedPilgrim": [
+      "trail.nick"
+    ],
+    "valkyrieShade": [
+      "core.stormLash",
+      "trail.snap"
+    ],
+    "charredColossus": [
+      "core.hammerBlow",
+      "trail.snap"
+    ],
+    "wyrmLord": [
+      "core.dazzleFlare",
+      "trail.mind"
+    ],
+    "blightedValkyrie": [
+      "core.drivingThrust",
+      "trail.snap"
+    ],
+    "cinderMantis": [
+      "trail.snap"
+    ],
+    "eclipseCantor": [
+      "core.wearyingTouch",
+      "trail.mind"
+    ],
+    "furnaceSaint": [
+      "core.palmFlame",
+      "trail.snap"
+    ],
+    "hollowAstronomer": [
+      "core.openArchive",
+      "trail.mind"
+    ],
+    "ashheartDragon": [
+      "core.rendingHex",
+      "trail.snap"
+    ],
+    "brackenTusker": [
+      "core.drivingThrust",
+      "trail.snap"
+    ],
+    "fenwickToad": [
+      "core.galePull",
+      "trail.snap"
+    ],
+    "reedpipePoacher": [
+      "core.pebbleThrow",
+      "trail.snap"
+    ],
+    "wickerTitheman": [
+      "core.wearyingTouch",
+      "trail.mind"
+    ],
+    "siltCrownNewt": [
+      "core.venomSpray",
+      "trail.nick"
+    ],
+    "wickerHind": [
+      "core.gash",
+      "trail.nick"
+    ],
+    "blackrushStork": [
+      "core.jab",
+      "trail.snap"
+    ],
+    "pearlbackSnail": [
+      "core.acidSplash",
+      "trail.snap"
+    ],
+    "alderMaskHarvester": [
+      "core.gash",
+      "trail.nick"
+    ],
+    "woundwoodTusker": [
+      "trail.nick"
+    ],
+    "mireProcessional": [
+      "core.graveToll",
+      "trail.mind"
+    ],
+    "quarryRam": [
+      "core.pommelStrike",
+      "trail.snap"
+    ],
+    "tollgateHookman": [
+      "core.galePull",
+      "trail.snap"
+    ],
+    "waxsealBailiff": [
+      "core.emberFlick",
+      "trail.snap"
+    ],
+    "carrionHeadsman": [
+      "core.hammerBlow",
+      "trail.snap"
+    ],
+    "knellcapSentinel": [
+      "trail.fast"
+    ],
+    "pallidOathCamel": [
+      "core.backstep",
+      "trail.snap"
+    ],
+    "inkveilNautilus": [
+      "core.acidSplash",
+      "trail.snap"
+    ],
+    "mirrorFanAbbess": [
+      "core.wideSweep",
+      "trail.snap"
+    ],
+    "saltChoirWalrus": [
+      "core.graveToll",
+      "trail.mind"
+    ],
+    "rimewheelPenitent": [
+      "core.frostNip",
+      "trail.snap"
+    ],
+    "veiledJusticiar": [
+      "core.hallowedWard",
+      "trail.fast"
+    ],
+    "sixleggedHearse": [
+      "core.wideSweep",
+      "trail.snap"
+    ],
+    "kilnshellTortoise": [
+      "core.steadyGuard",
+      "trail.fast"
+    ],
+    "slagtongImp": [
+      "core.emberFlick",
+      "trail.snap"
+    ],
+    "sootwingBat": [
+      "trail.snap"
+    ],
+    "brassThroatIbex": [
+      "core.shockingGrasp",
+      "trail.snap"
+    ],
+    "kilnbackTerrapin": [
+      "core.brace",
+      "trail.fast"
+    ],
+    "slagwingHeron": [
+      "core.jab",
+      "trail.snap"
+    ],
+    "ashSilkWeaver": [
+      "core.venomSpray",
+      "trail.nick"
+    ],
+    "ferrumVotary": [
+      "core.steadyGuard",
+      "trail.fast"
+    ],
+    "crucibleNewt": [
+      "core.palmFlame",
+      "trail.snap"
+    ]
+  }
+}

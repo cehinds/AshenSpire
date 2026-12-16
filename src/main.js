@@ -58,7 +58,13 @@ import { createRegistries } from './model/registries.js';
 import { isPoolDeckMode } from './model/cardRemoval.js';
 import { advancedConfigSnapshot, coreAdvancedConfigSnapshot, advancedConfigStructuralProblems, bringRunSnapshotForward, configuredContentBundle } from './model/advancedConfig.js';
 import { configureTooltipGlossary } from './ui/components/tooltipGlossary.js';
-import { characterLevelOf } from './model/state.js';
+import { characterLevelOf, syncZones } from './model/state.js';
+import { MarchRun, StartMarch } from './model/marches.js';
+import { MarchRegistry, MarchEncounter, MarchFight } from './model/marchRegistry.js';
+import { rogueTrail as marchData } from './content/generated/rogueTrail.js';
+import { ArtForRoad } from './dev/trail/art.js';
+import { WatchRoad } from './dev/trail/motion.js';
+import { MarchOffer, MarchXp } from './model/marchRewards.js';
 import { stampDeck, carriedIds } from './model/loadout.js';
 import { grantSmithingReward, smithingRewardId } from './model/smithing.js';
 import { applyNodeRefill, refillFlasksAtActChange } from './model/nodeRefill.js';
@@ -701,6 +707,7 @@ const QUARANTINE_NOTICE =
 
 // ---- run state ----------------------------------------------------------------
 let run = null;
+let bellRoad = null;
 let rng = null;
 let activeSlot = 1; // which save slot the current run persists to (SPEC §3.12 + slots)
 let rewardDoneCount = 0; // shot/read receipt: each mounted reward callback increments once
@@ -860,6 +867,13 @@ function beginPreparedRun({ classId, seedString, customization, custom, starting
   });
   run = prepared.run;
   rng = prepared.rng;
+  if (!shotParams?.has('bellRoad')) {
+    StartMarch(run, registries);
+    if (MarchRun(run)) {
+      registries = MarchRegistry(registries, run, ArtForRoad(marchData, true));
+      syncZones(run);
+    }
+  }
 
   if (run.custom.deckMode === 'draft') return showDraft();
   startClimb({ skipOpening });
@@ -1025,6 +1039,7 @@ function resumeRun(slot = 1, { onRefused = refusedRunLanding, onLoaded = null } 
   activeSlot = slot;
   xpCombat = null; // a fight belongs to the run that started it; the edit lock must not outlive that run
   run = loaded;
+  if (MarchRun(run)) registries = MarchRegistry(registries, run, ArtForRoad(marchData, true));
   rng = createRng(run.seed, run.streamCounters);
   // A snapshot still carrying the retired ×20 Cinder key: the bundle above
   // already left it out, so this only says so — on the channel boot uses for
@@ -1045,7 +1060,7 @@ function resumeRun(slot = 1, { onRefused = refusedRunLanding, onLoaded = null } 
   if (run.combatPendingOutcome) {
     const pending = run.combatPendingOutcome;
     const ended = restoreCombatSnapshot({ registries, rng, expectedGameProfile: run.gameProfile, snapshot: pending.snapshot });
-    const encounter = registries.encounters.get(pending.encounterId);
+    const encounter = MarchEncounter(registries, run, pending.encounterId);
     return resumeTerminal(() => onCombatEnd(pending.result, ended, encounter));
   }
   if (pendingPrologueScene(run) !== null) return showPrologue();
@@ -2026,6 +2041,7 @@ function remountMapIfShowing(changed) {
 }
 
 function showMap(opts) {
+  if (bellRoad && bellRoad.run === run) return bellRoad.show();
   // Owner 2026-11-20: a copy relic picked up anywhere opens its one-time copy door before the map (cardCopyService.js).
   if (openPendingCardCopy('map')) return;
   if (run.mapGraph?.activityLauncher) {
@@ -2194,12 +2210,13 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
   // The entry receipt is a deterministic recovery checkpoint. An explicit Save
   // Game replaces it with an exact committed-turn snapshot below.
   if (!resuming) persistOrWarn(); // a full store must not block the next fight
-  const enc = registries.encounters.get(run.combatEntered.encounterId);
+  const roadFight = bellRoad?.run === run && bellRoad.fight?.encounter.id === encounterId ? bellRoad.fight : null;
+  const enc = roadFight?.encounter ?? MarchEncounter(registries, run, encounterId);
   audio.music(Object.hasOwn(AudioScreens.encounters, enc.pool)
     ? AudioScreens.encounters[enc.pool]
     : AudioScreens.battle);
   const cm = combatMods(enc.pool, enc);
-  const entryRng = run.combatExpansionVersion === 2 && !savedSnapshot ? createRng(rng.seed, rng.getCounters()) : rng;
+  const entryRng = roadFight?.rng ?? (run.combatExpansionVersion === 2 && !savedSnapshot ? createRng(rng.seed, rng.getCounters()) : rng);
   let enemyIds = shotState === 'combat' && shotParams.get('shotReaction') === 'counter' ? ['wanderingSoldier', 'wanderingSoldier'] : enc.enemies;
   // Screenshot-only population fixture: initialize real enemies through the
   // normal combat factory; never add actors to a running fight or its DOM.
@@ -2229,8 +2246,9 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
       console.warn(BASELINE_FAILURE_LOG, baselineFailures);
     }
   }
+  const fightRegistry = MarchRun(run) ? MarchFight(registries, enc) : registries;
   const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
-    registries,
+    registries: fightRegistry,
     rng,
     expectedGameProfile: run.gameProfile,
     snapshot: savedSnapshot,
@@ -2241,7 +2259,7 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     fallbackPoolDeck: isPoolDeckMode(run),
     fallbackStartingDeckDeployed: run.startingDeckDeployed === true,
   }) : createRunCombat({
-    registries,
+    registries: fightRegistry,
     rng: entryRng,
     run,
     settings: saves.loadMeta().settings || {},
@@ -2263,7 +2281,10 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
   // The live fight's rules are never edited once it starts: freezing them lets the rules cache key them by identity and a preview share them by reference.
   if (combat.fixCoreRules) freezeProfile(combat.fixCoreRules);
-  if (combat.combatExpansionVersion === 2) {
+  if (roadFight) {
+    roadFight.mount(combat);
+    if (combat.result) return onCombatEnd(combat.result, combat, enc);
+  } else if (combat.combatExpansionVersion === 2) {
     const durable = candidate => {
       const committed = commitExpansionCandidate({ run, candidate, nodeId, encounterId,
         saveCandidate: saveCombatCandidate });
@@ -2409,13 +2430,14 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
   // The setup log as it stands at mount: what a boss splash sounds on close.
   const openingLog = combat.eventLog.slice();
   mountCombat(app, {
-    registries,
+    registries: fightRegistry,
     run,
     combat,
     // A fight created here sounds its opening draw and turn stinger; one
     // restored from a save does not replay its history (fx playEventCues).
     // Under a boss splash the cues wait for the splash to close.
     opening: !savedSnapshot && !bossIntro,
+    enemyAppearance: roadFight?.appearance,
     readSettings: () => activeSettings,
     // The second-beat dial lives in meta.settings, and combat has two actions
     // in the table (End Turn, drinking a flask). Same read as the event screen.
@@ -2457,6 +2479,8 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
       }
     );
   }
+  if (roadFight) bellRoad.watch(combat);
+  else if (MarchRun(run) && app.querySelector('.combat')) WatchRoad(app, marchData, combat);
   entryCheckpoint.Schedule();
 }
 
@@ -2493,6 +2517,10 @@ async function onCombatEnd(result, combat, enc) {
   // are then installed synchronously before the next durable checkpoint.
   if (result === 'victory') await victoryBeat(app.querySelector('.combat'), { title: victoryTitle(enc), ms: registries.balance.ui.victoryBeat.ms });
   if (!owned()) return;
+  if (bellRoad?.run === run && bellRoad.fight?.encounter === enc) {
+    xpCombat = null;
+    return bellRoad.finish(result, combat);
+  }
   if (singleFightExit(result)) return endSingleFight(combat);
   // A repeated callback for the same terminal combat cannot pay progression
   // twice. Reloads resume the persisted reward receipt after this settlement.
@@ -2536,7 +2564,8 @@ async function onCombatEnd(result, combat, enc) {
     position: { floor: run.floor, floors: Math.max(0, ...Object.values(run.mapGraph?.nodes || {}).map((n) => n.floor || 0)), act: run.actNumber },
     characterMultiplier: configuredCharacterLevels(run) ? configuredCharacterXpMultiplier(run) : 1,
   });
-  const levelXp = isConfiguredRun(run) && !configuredCharacterLevels(run) ? 0 : xpReceipt.total;
+  const levelXp = isConfiguredRun(run) && !configuredCharacterLevels(run) ? 0 :
+    MarchRun(run) && result === 'victory' ? MarchXp(registries, enc.pool, xpReceipt.total) : xpReceipt.total;
   const levelAward = awardLevelXp(registries, run, levelXp, {
     pointsPerLevel: gameModule(run, 'progression')?.attributePointsPerLevel || 0,
     grantStats: !!gameModule(run, 'stats'),
@@ -2567,7 +2596,8 @@ async function onCombatEnd(result, combat, enc) {
   run.combatEntered = null;
   // The claim id is the one this door has always written (smithingRewardId);
   // a partial rewardChancePct rolls once on the `smith` stream (SPEC §15.3).
-  const smithingStoneReceipt = grantSmithingReward(registries, run, enc.pool, smithingRewardId(run, enc.pool), rng);
+  const march = MarchRun(run) ? MarchOffer(registries, run, rng, enc, combat.enemies) : null;
+  const smithingStoneReceipt = march ? null : grantSmithingReward(registries, run, enc.pool, smithingRewardId(run, enc.pool), rng);
   // The Stone, its idempotent claim, the cleared combat receipt, every RNG
   // counter used to roll the offer, and the offer itself cross one persistence
   // boundary below. A reload therefore resumes the reward menu instead of
@@ -2576,14 +2606,14 @@ async function onCombatEnd(result, combat, enc) {
   // The receipt reflects the settled (rate-scaled) awards, never raw combat XP.
   // The cinders won are paid here and written into the receipt with the new total, so the spoils line (and a reload of it)
   // shows the number that was paid and never a live recomputation.
-  const dynamicSpoils = RollDynamicCombatRewards(registries, rng, run, {
+  const dynamicSpoils = march ? { grants: [], cinders: march.fallback } : RollDynamicCombatRewards(registries, rng, run, {
     event: 'combatWon',
     pool: enc.pool,
     enemyIds: enc.enemies || [],
   });
   const cindersGained = Math.floor(rollRuneReward(registries, rng, enc.pool, run.relics)) + (dynamicSpoils.cinders || 0);
   run.cinders += cindersGained;
-  const dynamicSettled = ApplyDynamicSpoilsToRun(registries, run, dynamicSpoils, {
+  const dynamicSettled = march ? { applied: [] } : ApplyDynamicSpoilsToRun(registries, run, dynamicSpoils, {
     awardXp: (amount) => awardLevelXp(registries, run, amount, {
       pointsPerLevel: gameModule(run, 'progression')?.attributePointsPerLevel || 0,
       grantStats: !!gameModule(run, 'stats'),
@@ -2620,7 +2650,19 @@ async function onCombatEnd(result, combat, enc) {
     victoryReceipt.dynamicSpoils = spoilsReceipt;
   }
   const boss = enc.pool === 'boss';
-  if (boss) run.bossesBeaten = [...new Set([...(run.bossesBeaten || []), ...enc.enemies])];
+  if (boss) {
+    const bosses = march ? registries.encounters.get(enc.id).enemies : enc.enemies;
+    run.bossesBeaten = [...new Set([...(run.bossesBeaten || []), ...bosses])];
+  }
+  if (march) {
+    if (march.sourceEnemy) victoryReceipt.sourceEnemy = marchData.campaign.earned + ' ' + registries.enemies.get(march.sourceEnemy).name;
+    const finalBoss = boss && run.actNumber >= gameModule(run, 'routes').acts;
+    return beginGameProfileReward({
+      after: finalBoss ? 'victory' : boss ? 'advanceAct' : 'map',
+      levelOffers: finalBoss ? 0 : totalLevelsEarned, progression, victoryReceipt,
+      pool: enc.pool, settled: true, offerDone: !march.options.length,
+    });
+  }
   if (boss && run.actNumber >= (gameModule(run, 'routes')?.acts || 3))
   {
     return beginGameProfileReward({
@@ -2812,12 +2854,12 @@ function openPendingCardCopy(after) {
   return true;
 }
 
-function beginGameProfileReward({ source = 'combat', after = 'map', levelOffers = 0, progression = [], noticeOnly = false, victoryReceipt = null, eliteRelic = false, armamentReward = '', pool = 'normal', takeCount = null } = {}) {
+function beginGameProfileReward({ settled = false, offerDone = false, source = 'combat', after = 'map', levelOffers = 0, progression = [], noticeOnly = false, victoryReceipt = null, eliteRelic = false, armamentReward = '', pool = 'normal', takeCount = null } = {}) {
   noticeOnly ||= !gameModule(run, 'rewards');
   if (noticeOnly && !progression.length && !victoryReceipt) { persistOrWarn(); return after === 'victory' ? showFinishedRun(true) : after === 'defeat' ? showFinishedRun(false) : after === 'advanceAct' ? advanceAct() : showMap(); }
   const offerId = `${run.actNumber}:${run.mapNodeId}:${source}`;
-  if (!noticeOnly) gameProfileRewardOffers(registries, run, rng, { offerId, source, pool, takeCount });
-  run.gameProfilePendingReward = { offerId, source, after, levelOffers, ...(progression.length ? { progression } : {}), ...(noticeOnly ? { noticeOnly } : {}), ...(victoryReceipt ? { victoryReceipt } : {}), ...(eliteRelic ? { eliteRelic } : {}), ...(armamentReward ? { armamentReward } : {}) };
+  if (!noticeOnly && !settled) gameProfileRewardOffers(registries, run, rng, { offerId, source, pool, takeCount });
+  run.gameProfilePendingReward = { offerId, source, after, levelOffers, ...(offerDone ? { offerDone } : {}), ...(progression.length ? { progression } : {}), ...(noticeOnly ? { noticeOnly } : {}), ...(victoryReceipt ? { victoryReceipt } : {}), ...(eliteRelic ? { eliteRelic } : {}), ...(armamentReward ? { armamentReward } : {}) };
   // The reward is an upgrade source of its own: its rank-up and upgrade options roll on a fresh offer key (upgradeOffer.js).
   StampOfferKey(run, run.gameProfilePendingReward);
   persistOrWarn(); return showGameProfileReward();
@@ -2922,6 +2964,7 @@ function leaveRewardDoor(pending) {
     }
   });
   if (run.gameProfilePendingReward) return showGameProfileReward();
+  if (pending.after === 'victory') return showFinishedRun(true);
   if (pending.after === 'advanceAct') return advanceAct();
   if (pending.after === 'shop' && run.gameProfileOpenShop) return showShop();
   showMap();
@@ -3397,7 +3440,18 @@ function showFirstScreenNow(createShotStates) {
   }) : null;
   const pose = shotStates && Object.hasOwn(shotStates, shotState) ? shotStates[shotState] : null;
   if (pose) {
-    pose();
+    if (!shotParams.has('bellRoad')) return pose();
+    import('./dev/trail/road.js').then(({ StartBellRoad }) => {
+      pose();
+      bellRoad = StartBellRoad({ run, registries, app, shotParams, shotState,
+        mapControls: { meta: activeMeta, onMenu: showOverlay, quickControls: quickMenuControls, onSettingsChange: persistSettingsChange },
+        start: (node, fight, scoped) => {
+          registries = scoped;
+          enterCombat(node, fight.encounter.id, { combat: fight.prebuilt, resuming: !!fight.prebuilt });
+        },
+      });
+      bellRoad?.show();
+    });
     return;
   }
 if (pageDebug() && autoLoadEnabled()) {

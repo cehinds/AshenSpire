@@ -57,9 +57,16 @@ export function visibleArtBox(host, refresh) {
   };
 }
 
+// The aim outline can be prepended during a row change. Only measure the actual figure.
+export function CombatFigureHost(sprite)
+{
+    return sprite.querySelector?.(':scope > .painted-stage[data-maximum-width-ratio]')
+        || sprite.querySelector?.(':scope > :not(.aim-silho, .rd-cue)')
+        || sprite.firstElementChild;
+}
+
 export function combatSpriteGeometry(sprite, refresh) {
-  // A self-target aim outline may precede the directly mounted pilot stage.
-  const host = sprite.querySelector?.(':scope > .painted-stage[data-maximum-width-ratio]') || sprite.firstElementChild;
+  const host = CombatFigureHost(sprite);
   const boxHeight = sprite.offsetHeight, boxWidth = sprite.offsetWidth;
   // A stage that publishes its measured body (head to feet) is sized by that
   // body, so the fit sees the same figure in every pose (owner, 2026-11-02).

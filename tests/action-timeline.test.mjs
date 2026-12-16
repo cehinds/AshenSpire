@@ -12,6 +12,42 @@ function clock() {
     get pending() { return timers.size; }, get callbacks() { return [...timers.values()].map(timer => timer.fn); } };
 }
 const timerOptions = c => ({ setTimer: c.setTimer, clearTimer: c.clearTimer, now: () => c.now });
+
+test('contact feedback overlaps recovery without cutting it short', () =>
+{
+    const c = clock();
+    const trace = [];
+    const beat = { actorId: 'player', kind: 'attack' };
+    const hooks = {
+        onStage: name => trace.push([name, c.now]),
+        onSprite: () => ({
+            impactMs: 80,
+            totalMs: 400,
+            cancel: () => trace.push(['released', c.now]),
+        }),
+        onContact: () => 40,
+        onReaction: () => 100,
+        timingFor: () => ({ reactAtContact: true }),
+    };
+    const timing = {
+        afterSpriteMs: 500,
+        resultMs: 500,
+        reactionMs: 500,
+    };
+    runActionTimeline([beat], hooks, timing, timerOptions(c));
+    c.advance(439);
+    assert.deepEqual(trace.slice(-5), [
+        ['contact', 80],
+        ['result', 80],
+        ['reaction', 80],
+        ['damage', 80],
+        ['hud', 80],
+    ]);
+    c.advance(1);
+    assert.deepEqual(trace.slice(-2), [['released', 440], ['resolution', 440]]);
+    assert.equal(c.pending, 0);
+});
+
 function run(multiplier = 1) {
   setAnimSpeed('normal'); setCombatPacing({ combatSpeed: multiplier });
   const c = clock(), trace = [], timing = actionPacing();
@@ -220,7 +256,8 @@ test('a beat runs on the pacing timingFor gives it; the other beats keep the tim
   const at = (actor, stage) => trace.find(row => row[1] === actor && row[0] === stage)[2];
   assert.equal(at('player', 'action') - at('player', 'intent'), player.intentMs, 'the player beat waits the player gap');
   const enemyStart = at('enemy*', 'intent');
-  assert.equal(at('enemy*', 'action') - enemyStart, enemy.intentMs, 'the enemy beat waits the (shorter) enemy gap');
+  // Compare the scheduled deadline directly to avoid subtracting fractional milliseconds.
+  assert.equal(at('enemy*', 'action'), enemyStart + enemy.intentMs);
   assert.ok(enemy.intentMs < player.intentMs);
 });
 test('a telegraph beat is held for at most the pacing\'s telegraph length', () => {

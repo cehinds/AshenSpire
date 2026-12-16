@@ -1,0 +1,58 @@
+{
+    "contextKey": "F10",
+    "menuKey": "ContextMenu",
+    "cellEditKey": "F2",
+    "description": "aria-description",
+    "keyTip": "Arrows move · Space marks · Shift extends · Enter inspects · Shift+Enter edits · Shift+F10 opens actions",
+    "role": "button",
+    "action": {
+        "select": "select",
+        "toggle": "toggle",
+        "range": "range",
+        "edit": "edit",
+        "copy": "copy",
+        "menu": "menu",
+        "references": "references"
+    },
+    "sheet": {
+        "id": "sheet",
+        "label": "Spreadsheet…",
+        "icon": "▦",
+        "tip": "Edit the visible cards and equipment, or just the marked rows."
+    },
+    "missing": "This object is outside the current gallery. Check your filters or open its section.",
+    "sheetWords": {
+        "name": "Object",
+        "title": "Spreadsheet",
+        "description": "Arrows move between cells. Enter edits a value. Apply saves the changes as one undoable edit.",
+        "changed": "Changed",
+        "hidden": "No visible cards or equipment to edit.",
+        "empty": "No editable properties in these rows.",
+        "stale": "Objects changed. Reopen the spreadsheet to review the latest values.",
+        "unavailable": "—",
+        "selected": "Marked",
+        "visible": "Visible",
+        "types": {
+            "card": "Card",
+            "item": "Equipment"
+        },
+        "invalid": "Choose a valid value",
+        "unchanged": "No changes",
+        "changedFrom": "Was",
+        "save": "Apply changes",
+        "headers": {
+            "type": "Type"
+        }
+    },
+    "sheetClasses": {
+        "modal": "gallery-sheet",
+        "frame": "sheet-scroll",
+        "changed": "is-edited",
+        "cell": "sheet-cell",
+        "picker": "sheet-picker"
+    },
+    "scroll": {
+        "block": "nearest",
+        "inline": "nearest"
+    }
+}

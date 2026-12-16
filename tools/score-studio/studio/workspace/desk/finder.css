@@ -1,0 +1,31 @@
+.frame :is(button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 64%, var(--fg));
+    outline-offset: -2px;
+}
+.frame .desk-row:is(:focus-within, :hover),
+.project-desk:has(.desk-search:focus) .desk-row.is-cursor {
+    background: var(--accent-soft);
+    box-shadow: inset 2px 0 var(--accent);
+}
+.frame .desk-row .desk-hint, .frame .desk-status,
+.frame .key-pref-line > span {
+    color: color-mix(in srgb, var(--muted) 60%, var(--fg));
+}
+.frame .modal.quick-actions { width: min(520px, 96vw); gap: 8px; }
+.quick-actions .author-field { display: grid; grid-template-columns: 72px minmax(0, 1fr); }
+.quick-steps { overflow: auto; min-height: 42px; }
+.quick-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    padding: 4px 0;
+    gap: 4px;
+}
+.quick-step :is(select,input), .quick-actions .author-field .ctl, .key-pref-line select {
+    min-width: 0;
+    width: 100%;
+}
+.quick-step input { grid-column: 1 / -1; }
+.quick-step button { min-width: 30px; justify-content: center; }
+@media (forced-colors: active) {
+    .frame :focus-visible { outline: 2px solid Highlight; }
+}

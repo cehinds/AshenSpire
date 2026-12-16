@@ -386,9 +386,26 @@
               "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
             }
           }
+        },
+        "bellRoad": {
+          "name": "Bell Road",
+          "inherits": "daybreak",
+          "palette": {
+            "--bg": "#110e0b",
+            "--bg-raise": "#1d1812",
+            "--panel": "#30261b",
+            "--line": "#59462f",
+            "--line-soft": "#826841",
+            "--map-structure": "#7a6b54",
+            "--parchment": "#f9efd9",
+            "--muted": "#c5b28d",
+            "--environment-backdrop": "#17130f",
+            "--world-accent": "#e9c682",
+            "--world-aura": "#c69650"
+          }
         }
       },
-      "active": "daybreak"
+      "active": "bellRoad"
     }
   },
   "behavior": {

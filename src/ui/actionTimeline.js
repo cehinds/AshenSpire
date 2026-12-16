@@ -82,14 +82,21 @@ export function runActionTimeline(beats, hooks, timingIn, {
           // The actor reservation already includes its authored total. Only
           // a longer actual post-contact hold contributes new wait time.
           creditWatchdog(Math.max(0, impact + remaining - Math.max(reservedSpriteMs, total)));
-          schedule(() => {
-            cancelActor();
+          // Contact-driven attacks keep playing while the recipient reacts. Wait for
+          // both clips before releasing the actor or starting the next action.
+          const overlap = T.reactAtContact && !beat.telegraph;
+          const recoverBy = now() + remaining;
+          const resolveContact = () => {
+            if (!overlap)
+            {
+                cancelActor();
+            }
             if (beat.telegraph) {
               stage('resolution', beat, () => hooks.onResolution?.(beat));
               schedule(next, Math.max(T.resetMs, T.stepMs));
               return;
             }
-            schedule(() => {
+            const startReactions = () => {
               const groups = safe(() => hooks.reactionGroups?.(beat)) || [beat];
               let groupIndex = 0;
               // D11 order, one gap at every boundary: result word, sprite
@@ -97,29 +104,55 @@ export function runActionTimeline(beats, hooks, timingIn, {
               const react = () => {
                 const group = groups[groupIndex++];
                 stage('result', group, () => hooks.onResult?.(group));
-                schedule(() => {
+                const showReaction = () => {
                   const reactionLife = Number(stage('reaction', group, () => hooks.onReaction?.(group))) || 0;
                   // Nominal reaction and damage waits were reserved per group.
                   creditWatchdog(Math.max(0, reactionLife - T.reactionMs - T.damageMs));
-                  schedule(() => {
+                  const showDamage = () => {
                     stage('damage', group, () => hooks.onNumbers?.(group));
-                    // Yield a task so numbers paint before replacement of the HUD.
+                    // A lethal HUD refresh removes its target. Let the reaction
+                    // paint before death without delaying the damage number.
+                    const linger = overlap && group.events?.some(e => e.type === 'enemyDied')
+                        ? Math.min(T.reactionMs, reactionLife)
+                        : 0;
                     schedule(() => {
                       stage('hud', group, () => hooks.onApply?.(group));
-                      const rest = Math.max(T.damageMs, reactionLife - T.reactionMs);
+                      const rest = overlap
+                          ? Math.max(T.damageMs, reactionLife) - linger
+                          : Math.max(T.damageMs, reactionLife - T.reactionMs);
                       if (groupIndex < groups.length) { schedule(react, rest); return; }
                       schedule(() => {
+                        if (overlap)
+                        {
+                            cancelActor();
+                        }
                         stage('resolution', beat, () => hooks.onResolution?.(beat));
                         schedule(next, Math.max(T.resetMs, T.stepMs));
-                      }, rest);
-                    });
-                  }, T.reactionMs);
-                }, T.resultMs);
+                      }, overlap ? Math.max(rest, recoverBy - now()) : rest);
+                    }, linger);
+                  };
+                  if (overlap) { showDamage(); }
+                  else { schedule(showDamage, T.reactionMs); }
+                };
+                if (overlap) { showReaction(); }
+                else { schedule(showReaction, T.resultMs); }
               };
               react();
-            }, T.afterSpriteMs);
-          // A wind-up is held for at most the pacing's telegraph length (telegraphMs; 0 = the whole clip).
-          }, beat.telegraph && T.telegraphMs > 0 ? Math.min(remaining, T.telegraphMs) : remaining);
+            };
+            if (overlap) { startReactions(); }
+            else { schedule(startReactions, T.afterSpriteMs); }
+          };
+          if (overlap)
+          {
+              resolveContact();
+          }
+          else
+          {
+              const wait = beat.telegraph && T.telegraphMs > 0
+                  ? Math.min(remaining, T.telegraphMs)
+                  : remaining;
+              schedule(resolveContact, wait);
+          }
         }, impact);
       }, beat.prepared ? 0 : T.wordMs);
     });

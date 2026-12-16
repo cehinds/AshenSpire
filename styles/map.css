@@ -250,13 +250,11 @@
 .map-tray[data-shown="true"] > .map-tray-reveal > * { opacity: 1; }
 .map-tray[data-instant="true"] > .map-tray-reveal,
 .map-tray[data-instant="true"] > .map-tray-reveal > * { transition: none; }
-.map-tray-reveal > .map-context { flex: 0 0 auto; box-sizing: border-box; height: min(calc(calc(20 * var(--view-vh, 1dvh)) / var(--ui-zoom, 1)), 8rem); overflow-y: auto; display: grid; align-content: start; gap: .2rem; padding: .6rem calc(2.5 * var(--view-vw, 1vw)) 0; }
+.map-tray-reveal > .map-context { flex: 0 0 auto; box-sizing: border-box; max-height: min(calc(calc(24 * var(--view-vh, 1dvh)) / var(--ui-zoom, 1)), 12rem); overflow-y: auto; display: grid; align-content: start; gap: .2rem; padding: .6rem calc(2.5 * var(--view-vw, 1vw)) 0; }
 .map-tray-reveal > .map-context > * { margin: 0; }
 .mapscreen .map-context-title { font: 600 1.5rem/1.2 var(--font-display); color: var(--parchment); }
 .mapscreen .map-context-line { color: var(--muted); }
-/* Back and Enter are centred on the SCREEN, not on the space left beside
-   Potions: they take the row ABOVE it, so the clearance between them is
-   vertical and a phone keeps two full-width buttons instead of two slivers. */
+/* Narrow screens keep both actions on a separate centred row. */
 .map-tray-pair {
   flex: 0 0 auto;
   display: flex;
@@ -521,3 +519,25 @@ g.map-node:focus:not(:focus-visible) { outline: none; }
   animation: map-enter-spin 0.8s linear infinite;
 }
 @keyframes map-enter-spin { to { transform: rotate(360deg); } }
+
+
+/* A selected room shares a single strip with its actions where space permits. */
+.map-tray-reveal {
+  background: linear-gradient(to bottom, var(--panel), var(--bg-raise));
+  border-top-color: var(--line-soft);
+}
+.map-tray-reveal > .map-context {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .35rem 1rem;
+  padding: 1rem 1.4rem .45rem;
+}
+.map-context .as-eyebrow { color: var(--world-accent, var(--gold)); }
+.map-context .map-context-line { grid-column: 1 / -1; line-height: 1.35; }
+.map-tray .map-tray-row { background: var(--bg); border-top: 1px solid var(--line); }
+@container map-tray (min-width: 74rem) {
+  .map-tray-reveal { flex-direction: row; align-items: flex-start; }
+  .map-tray-reveal > .map-context { flex: 1 1 auto; min-width: 0; padding: 1.3rem 2rem; }
+  .map-tray-pair { padding: 1.3rem 2rem 1.3rem 0; }
+  .map-tray-pair > .map-enter { min-width: 19rem; }
+}

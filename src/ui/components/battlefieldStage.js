@@ -15,7 +15,14 @@ import { FORMATION_ROWS, formationDimensions, playerFormationCell } from '../../
 import { fitIconTray, fitBadgeRowTray } from './iconTray.js';
 import { combatSpriteRatio } from '../models/CombatSpriteScaleModel.js';
 import { stageFor } from '../services/PoseAnimator.js';
-import { combatSpriteGeometry, currentSpriteArtBounds, currentSpriteBodyBounds, invalidateSpriteRects, clearFrozenSpriteGeometry } from './combatSpriteGeometry.js';
+import {
+    CombatFigureHost,
+    combatSpriteGeometry,
+    currentSpriteArtBounds,
+    currentSpriteBodyBounds,
+    invalidateSpriteRects,
+    clearFrozenSpriteGeometry,
+} from './combatSpriteGeometry.js';
 import { wireAlternativeBackdrop, fitAlternativeBackdrop } from '../alternativeArt.js';
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { targetOutline } from '../models/TargetLayerModel.js';
@@ -428,13 +435,15 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
             }
             : null;
         const art = beside ? currentSpriteArtBounds(sprite, scheduleArt) : null;
+        // Trails, capes and raised props can extend well beyond the resting figure.
+        const footprint = beside && sprite.getBoundingClientRect();
         if (beside)
         {
             racked.at(-1).beside = PlayerHudBeside({
                 body: {
                     ...neutralBody,
-                    left: art.left,
-                    right: art.right,
+                    left: Math.max(footprint.left, art.left),
+                    right: Math.min(footprint.right, art.right),
                 },
                 frame: frameBox,
                 keepout: keepoutBounds,
@@ -907,8 +916,9 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       let geometry = combatSpriteGeometry(sprite, schedule);
       // Reserve the tallest authored pose once. Following the current ink must
       // not push the overhead into the ribbon or resize art during an attack.
-      const enemyId = sprite.firstElementChild.dataset.enemyId;
-      const actorRigKey = enemyId || sprite.firstElementChild.dataset.classId || frame.dataset.classId || slot.id;
+      const figure = CombatFigureHost(sprite);
+      const enemyId = figure.dataset.enemyId;
+      const actorRigKey = enemyId || figure.dataset.classId || frame.dataset.classId || slot.id;
       const combatScale = GetActorSpriteRig(actorRigKey)?.combatScale ?? 1;
       const ratio = combatSpriteRatio(frame.dataset.stature, enemyId);
       const leadingHost = frame.querySelector('.combatant-leading');
@@ -928,7 +938,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       const multiplier = (presentation[`row${FORMATION_ROWS[slot.row]}Scale`] ?? 1) * (frame.classList.contains('player') ? presentation.playerSpriteScale : presentation.enemySpriteScale)
         * wireframeUi.formation.displayScale * (slot.characterScale || 1);
       const stage = sprite.querySelector('.pose-stage');
-      const art = [sprite.firstElementChild.className, stage?.dataset.poseClass, stage?.dataset.animationSet,
+      const art = [figure.className, stage?.dataset.poseClass, stage?.dataset.animationSet,
         sprite.querySelector('.enemy-pose-idle, .painted-presentation')?.getAttribute('src')];
       // A replacement image briefly has no intrinsic pixels. Reuse its last
       // loaded measurement instead of replacing the encounter fit with a box.
@@ -1177,7 +1187,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       const ground = fitted.ground ?? slot.ground;
       const visibleHeight = fitted.visibleHeight * growth;
       setStyle(sprite, 'zoom', String(scale / zoom));
-      setStyle(sprite.firstElementChild, 'top', `${footOffset}px`);
+      setStyle(CombatFigureHost(sprite), 'top', `${footOffset}px`);
       const paintedHeight = boxHeight * scale;
       // Transparent canvas above the figure is not part of the card's layout.
       // Keep the image and its feet in place while the card starts at the ink.

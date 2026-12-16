@@ -59,14 +59,13 @@ import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
+import { ArmourClipRules, ArmourReactionFor } from '../model/armourClips.js';
+import { CreateArmourPlayback, ArmourPlacement } from './armourPlayback.js';
 import './liveOverlayBrowserHost.js';
 
 /** Base armour actions with explicitly selected reviewed weapon attacks. */
 export function createAlternativeCardStage(classId, {
-    still = false,
-    weaponProfile = null,
-    smashProfile = null,
-    sourceOptions = {},
+    armourId, still = false, weaponProfile = null, smashProfile = null, sourceOptions = {},
 } = {})
 {
     const rawContext = CreateOriginalPlayerSourceContext({ classId, weaponProfile, smashProfile });
@@ -75,6 +74,10 @@ export function createAlternativeCardStage(classId, {
         return null;
     }
     let { family, selected, pilotFrames, classSmash, heldFrames, frames } = rawContext.assembly;
+    const createPlayback = () => CreateArmourPlayback(
+        classId, armourId, file => load(alternativeArtUrl(file)).ready,
+    );
+    let playback = createPlayback();
     const initialFrames = frames;
     const initialEffects = selected.effects;
     const readyCalibration = rawContext.rawReady.calibration;
@@ -95,7 +98,7 @@ export function createAlternativeCardStage(classId, {
         landmarks: readyBody,
     });
     const metrics = ComputeInitialStageMetrics({
-        family, pilotFrames, classSmash, frames, bodyHeight, readyBody,
+        family, pilotFrames, classSmash, frames, bodyHeight, readyBody, playback,
     });
     const { height, scale, width, horizontalMargin } = metrics;
     // The ready body's share of the 190 px stage: the battlefield sizes the player
@@ -121,11 +124,7 @@ export function createAlternativeCardStage(classId, {
     canvas.height = metrics.canvasHeight;
     canvas.setAttribute('aria-label', classId + ' base armour character');
     canvas.style.cssText = FormatStageCanvasStyle({
-        width: canvas.width,
-        height: canvas.height,
-        scale,
-        leftPadding,
-        topPadding,
+        width: canvas.width, height: canvas.height, scale, leftPadding, topPadding,
     });
     el.append(canvas);
     if (typeof canvas.getContext !== 'function')
@@ -254,7 +253,7 @@ export function createAlternativeCardStage(classId, {
         const computed = ComputeAlternativeStageGeometry({
             view, rig, family, heldFrames, frames, overrideImages, triggerGroup, frameForPath,
             calibrationFor, playing, bodyReaction, preparedActions, preparedReactions, bodyHeight,
-            readyCalibration, horizontalMargin, height,
+            readyCalibration, horizontalMargin, height, playback,
         });
         ({ topPadding, leftPadding, rightPadding, hudHeadY, hudKeepout, hudHeadCoverage } =
             computed);
@@ -269,11 +268,7 @@ export function createAlternativeCardStage(classId, {
             });
         }
         canvas.style.cssText = FormatStageCanvasStyle({
-            width: canvas.width,
-            height: canvas.height,
-            scale,
-            leftPadding,
-            topPadding,
+            width: canvas.width, height: canvas.height, scale, leftPadding, topPadding,
         });
         el.dataset.hudHeadAnnotated = String(hudHeadCoverage.annotated);
         el.dataset.hudHeadMissing = String(hudHeadCoverage.missing.length);
@@ -294,22 +289,16 @@ export function createAlternativeCardStage(classId, {
     async function preload()
     {
         const loaded = await PreloadInitialStageImages({
-            initialFrames,
-            initialEffects,
-            alternativeArtUrl,
-            originalImages,
-            isDisposed: () => disposed,
+            initialFrames, initialEffects, alternativeArtUrl, originalImages,
+            isDisposed: () => disposed, playback,
         });
         if (loaded.disposed)
         {
             return false;
         }
         ApplyStagePreloadState({
-            el,
-            failed: loaded.failed,
-            retry: preload,
-            markArtPlaceholder,
-            artPlaceholderAttr: ART_PLACEHOLDER_ATTR,
+            el, failed: loaded.failed, retry: preload,
+            markArtPlaceholder, artPlaceholderAttr: ART_PLACEHOLDER_ATTR,
         });
         await preloadOverrides();
         if (!sourceController)
@@ -324,7 +313,8 @@ export function createAlternativeCardStage(classId, {
         {
             void refreshSources();
         }
-        warmBounds();
+        if (!playback) warmBounds();
+        if (playback?.moving()) wake();
         return !loaded.failed;
     }
     // The opaque box of each pose is read once per image and kept (artBounds). Reading them one per
@@ -346,18 +336,9 @@ export function createAlternativeCardStage(classId, {
     StartOptionalStageArtLoads({
         hurtUrl: hurtPlacement ? assetUrl(hurtPlacement.file) : null,
         defeatedUrl: DEFEATED_ART[classId]?.file ? assetUrl(DEFEATED_ART[classId].file) : null,
-        builtInFor,
-        isDisposed: () => disposed,
-        onHurt: image =>
-        {
-            hurt = image;
-            paint();
-        },
-        onDefeated: image =>
-        {
-            down = image;
-            paint();
-        },
+        builtInFor, isDisposed: () => disposed,
+        onHurt: image => { hurt = image; paint(); },
+        onDefeated: image => { down = image; paint(); },
     });
     // A hit reaction (red tint + knock-back) has its own clock: flashElapsed ms of
     // flashMs, advanced only outside hold-stop. flashAt is non-null while it runs.
@@ -403,12 +384,7 @@ export function createAlternativeCardStage(classId, {
     }
     function viewFromContext(context)
     {
-        return BuildAlternativeSourceView({
-            context,
-            renderView,
-            overrideImages,
-            overrideRasters,
-        });
+        return BuildAlternativeSourceView({ context, renderView, overrideImages, overrideRasters });
     }
     function safeIdle()
     {
@@ -500,10 +476,7 @@ export function createAlternativeCardStage(classId, {
             return;
         }
         const originals = CollectOriginalStageResources({
-            initialFrames,
-            initialEffects,
-            originalImages,
-            down,
+            initialFrames, initialEffects, originalImages, down,
             defeatedFrame: rawContext.defeatedFrame,
         });
         sourceController = CreatePlayerSourceController({
@@ -631,27 +604,19 @@ export function createAlternativeCardStage(classId, {
                 sequenceFrame.offsetY,
             ]
             : undefined;
+        const motion = playback?.read({
+            now, freeze: still || reducedMotionRequested(),
+            quiet: FxOff('sparks') || document.body.classList.contains('reduce-flashes'),
+            rest, playing, elapsed, bodyReaction,
+            hurt: flashAt === null ? null : flashElapsed / flashMs, stance,
+        });
         const sig = paintSignature({
-            pose,
-            x,
-            effect,
-            rest,
-            stance,
-            lite,
-            off,
-            reduced: reducedMotionRequested(),
-            noFlash,
-            flashing,
+            pose, studioFrame: motion?.file, x, effect, rest, stance, lite, off,
+            reduced: reducedMotionRequested(), noFlash, flashing,
             action: playing?.sequence.action || playing?.action || '',
-            resources: resources.join(','),
-            loaded: viewImages.size,
-            hurt: !!hurt,
-            down: !!sourceDown,
-            clip: !bodyReaction && flashAt !== null && !!hurt,
-            rigRev,
-            transform,
-            sourceRevision: JSON.stringify(view.source?.revision),
-            tier: view.tier,
+            resources: resources.join(','), loaded: viewImages.size,
+            hurt: !!hurt, down: !!sourceDown, clip: !bodyReaction && flashAt !== null && !!hurt,
+            rigRev, transform, sourceRevision: JSON.stringify(view.source?.revision), tier: view.tier,
         });
         const fresh = paintGate.changed(sig);
         if (!fresh && !materialize)
@@ -664,10 +629,15 @@ export function createAlternativeCardStage(classId, {
         {
             el.dataset.effect = '';
         }
+        if (motion)
+        {
+            el.dataset.scoreFrame = motion.file;
+            el.dataset.scoreGroup = motion.group.label;
+        }
         const defeatedOverride = pose === 'defeated' ? restOverride() : null;
         const defeatedOverrideFrame = defeatedOverride?.frames[0];
         const defeatedImage = viewOverrides.get(defeatedOverrideFrame?.file);
-        if (pose === 'defeated' && (sourceDown || defeatedImage))
+        if (!motion && pose === 'defeated' && (sourceDown || defeatedImage))
         {
             const image = defeatedImage || sourceDown;
             const frame = defeatedImage
@@ -700,7 +670,7 @@ export function createAlternativeCardStage(classId, {
         }
         const reduced = reducedMotionRequested();
         const reacting = flashAt !== null && !reduced;
-        const clipping = !bodyReaction && reacting && hurt && hurtPlacement;
+        const clipping = !motion && !bodyReaction && reacting && hurt && hurtPlacement;
         const resolved = ResolveActiveStageSource({
             pose, viewImages, viewOverrides, sourceFrames,
             heldOverride: restOverride(),
@@ -708,8 +678,8 @@ export function createAlternativeCardStage(classId, {
             playing, bodyReaction, heldBookend, sampledIndex, clipping, hurt, hurtPlacement,
             frameForPath,
         });
-        const { source, frame, custom, activeOverride, overrideFrame, hurtFrame, frameIndex } =
-            resolved;
+        const { frame, custom, activeOverride, overrideFrame, hurtFrame, frameIndex } = resolved;
+        const source = motion?.image ?? resolved.source;
         if (!source)
         {
             return;
@@ -718,13 +688,14 @@ export function createAlternativeCardStage(classId, {
         const track = flashAt !== null ? SampleBodyTrack(flashReaction,reactionProgress) : null;
         const recoilX = track ? track.dx : 0;
         const bodyX = x + recoilX;
-        const normalized = placeFrame(
-            hurtFrame || frame,
-            source,
-            [bodyX, 0],
-            clipping ? null : activeOverride,
-            clipping ? null : overrideFrame,
-        );
+        const stageCenter = leftPadding + placementRules.stageRoot[0];
+        const stageFloor = topPadding + placementRules.stageFloor;
+        const normalized = motion
+            ? ArmourPlacement(motion, source, bodyHeight, stageCenter, stageFloor, rig)
+            : placeFrame(
+                hurtFrame || frame, source, [bodyX, 0],
+                clipping ? null : activeOverride, clipping ? null : overrideFrame,
+            );
         // The reaction's blocks carry their own gates, so a squash that Reduced motion blocks is already absent.
         const resized = track ? ResizeBox(normalized, track) : normalized;
         const drawn = track ? { ...resized, top: resized.top + track.dy } : resized;
@@ -732,14 +703,17 @@ export function createAlternativeCardStage(classId, {
         const dimensions = frame.size
             || [placementRules.logicalSize[0], placementRules.logicalSize[0]];
         currentArt = { canvas, image: source, ...normalized, left, top, width, height };
-        describeArt(currentArt, activeOverride, overrideFrame, frameIndex, x, recoilX);
-        currentArt.receipt.override.groupId = activeOverride?.groupId || null;
-        currentArt.receipt.override.selection = custom
-            ? placementRules.status.custom
-            : placementRules.status.stock;
-        currentArt.receipt.override.requestedGroup = playing?.action
-            ? triggerGroup(playing.action)?.groupId || null
-            : null;
+        if (!motion)
+        {
+            describeArt(currentArt, activeOverride, overrideFrame, frameIndex, x, recoilX);
+            currentArt.receipt.override.groupId = activeOverride?.groupId || null;
+            currentArt.receipt.override.selection = custom
+                ? placementRules.status.custom
+                : placementRules.status.stock;
+            currentArt.receipt.override.requestedGroup = playing?.action
+                ? triggerGroup(playing.action)?.groupId || null
+                : null;
+        }
         ctx.save();
         // Loaded outfit and hurt images never change their pixels after decoding.
         auraRenderer.draw(
@@ -761,7 +735,7 @@ export function createAlternativeCardStage(classId, {
         ctx.restore();
         // Trails share body registration, but never enter its aura or hit mask.
         if (
-            effect && !still && !FxOff('sparks') && !reducedMotionRequested()
+            !motion && effect && !still && !FxOff('sparks') && !reducedMotionRequested()
             && !document.body.classList.contains('reduce-flashes')
         )
         {
@@ -890,11 +864,16 @@ export function createAlternativeCardStage(classId, {
             }
         }
         last = Math.max(last, now);
-        paint(now);
+        // A held pose can span many refreshes. Keep action clocks responsive
+        // without resolving the rig and aura settings for identical idle pixels.
+        if (playing || flashAt !== null || bodyReaction || !playback || now >= playback.nextFrame())
+        {
+            paint(now);
+        }
         completed.forEach(releaseOwner);
         finishingOwner = null;
         commitSources();
-        if (playing || flashAt !== null || bodyReaction)
+        if (playing || flashAt !== null || bodyReaction || (playback?.moving() && el.isConnected))
         {
             request = requestAnimationFrame(tick);
         }
@@ -918,6 +897,7 @@ export function createAlternativeCardStage(classId, {
         pose = restPose();
         paint();
         commitSources();
+        if (playback?.moving()) wake();
     }
     function endReaction()
     {
@@ -996,10 +976,21 @@ export function createAlternativeCardStage(classId, {
         }
     });
     // Registered before the return below, so dispose can always remove it.
-    const onVisualRefresh = event =>
+    const onVisualRefresh = async event =>
     {
         if (disposed)
         {
+            return;
+        }
+        playback = createPlayback();
+        if (playback)
+        {
+            await playback.preload({ progressive: true });
+            if (!disposed)
+            {
+                paint(performance.now(), true);
+                if (playback?.moving()) wake();
+            }
             return;
         }
         visualRefreshPending = true;
@@ -1134,6 +1125,17 @@ export function createAlternativeCardStage(classId, {
         // anchors the player's HUD to (owner 2026-11-05: layout is fixed once combat starts, poses never move it).
         get restArt()
         {
+            const base = playback?.readyPose();
+            if (base)
+            {
+                const rig = activeView() ? activeView().rig : GetActorSpriteRig(classId);
+                const box = ArmourPlacement(
+                    base, base.image, bodyHeight,
+                    leftPadding + placementRules.stageRoot[0],
+                    topPadding + placementRules.stageFloor, rig,
+                );
+                return { canvas, image: base.image, ...box };
+            }
             const group = triggerGroup('ready');
             const overrideFrame = group?.frames[0];
             const custom = (activeView()?.overrideImages || overrideImages).get(
@@ -1166,12 +1168,21 @@ export function createAlternativeCardStage(classId, {
         // Capability belongs to the selected profile, not transient bitmap readiness.
         // The receipt callback is chosen before its paced reaction runs, so an image
         // that finishes loading during the wind-up must still be eligible to play.
+        reactionForHit(event, fallback)
+        {
+            return playback ? ArmourReactionFor(event, fallback) : fallback;
+        },
         get reactionPoses()
         {
-            return ['evade', 'guard-break', 'fully-defended', 'defend'].filter(kind =>
+            const poses = ['evade', 'guard-break', 'fully-defended', 'defend'].filter(kind =>
                 triggerGroup(kind)
                 || (pilotFrames && selectedWeaponSequence(kind).poses.every(pose => frames[pose]))
             );
+            if (!pilotFrames && playback && !poses.includes(ArmourClipRules.guard.reaction))
+            {
+                poses.push(ArmourClipRules.guard.reaction);
+            }
+            return poses;
         },
         reactionTiming(kind, speed = ANIM_SPEEDS.normal)
         {
@@ -1184,14 +1195,8 @@ export function createAlternativeCardStage(classId, {
         reactPose(kind, ms = placementRules.defaultReactionMs)
         {
             const plan = ResolveReactPosePlan({
-                kind,
-                ms,
-                disposed,
-                rest,
-                preparedReactions,
-                overrideSequence,
-                pilotFrames,
-                images,
+                kind, ms, disposed, rest, still, reducedMotion: reducedMotionRequested(),
+                playback, preparedReactions, overrideSequence, pilotFrames, images,
             });
             if (!plan)
             {
@@ -1246,6 +1251,7 @@ export function createAlternativeCardStage(classId, {
             {
                 pose = restPose();
                 paint();
+                if (playback?.moving()) wake();
             }
             return !!stance;
         },
@@ -1282,6 +1288,12 @@ export function createAlternativeCardStage(classId, {
             };
             elapsed = time;
             paint();
+            // A paused scrub has no next RAF to pick up a cold frame.
+            const sought = playing;
+            playback?.pendingFrame()?.then(() =>
+            {
+                if (!disposed && playing === sought) paint();
+            }, () => {});
             return true;
         },
         setRestPose(next = 'idle', { resume, immediate = false } = {})

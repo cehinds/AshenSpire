@@ -6,16 +6,21 @@ import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
-import { ShowMenu } from '../kit/menu.js';
+import { AnchorMenu, OpenMenuAnchor, ShowMenu } from '../kit/menu.js';
 import surface from '../documents/documents.json' with { type: 'json' };
 import { PanelSession } from '../instances/storage.js';
 import {
     EditEntry,
     EditEntryTab,
+    SelectEntry,
     OpenEntryCopy,
     ShowEntryReferences,
 } from './galleryActions.js';
-import { DomEvent } from '../../kit/dom.js';
+import { OpenSheet } from './spreadsheet.js';
+import { Gesture } from '../keys/gestures.js';
+import { MarkRange, NavigateTiles, RangeStart, ToggleTile } from './navigation.js';
+import input from '../config/galleryInput.json' with { type: 'json' };
+import { DomEvent, KeyName } from '../../kit/dom.js';
 
 const { tileMenu, selectors } = gallery;
 const EDIT_ACTION = 'edit';
@@ -27,9 +32,10 @@ const NO_BOX = 0;
 export function RememberTileEntry(tile, entry)
 {
     entriesByTile.set(tile, entry);
+    bindInput(tile, entry);
     if (renameable(entry))
     {
-        tile.addEventListener(DomEvent.KeyDown,event =>
+        tile.addEventListener(DomEvent.KeyDown, event =>
         {
             if (event.target === tile && event.key === quick.rename.key)
             {
@@ -116,14 +122,23 @@ function navigationEntries(entry, tile)
  * The workspace menu entries for a row: Studio's tile actions for its kind, in their order,
  * without the actions whose ids are in hiddenIds.
  */
-export function TileMenuEntries(entry, tile, hiddenIds = [])
+export function TileMenuEntries(
+    entry,
+    tile,
+    hiddenIds = [],
+)
 {
     const entries = TileMenuItems(entry.kind)
         .filter(item => !hiddenIds.includes(item.id))
-        .map(item => item.separator
-        ? kit.menu.separatorEntry
-        : menuEntry(item, entry, tile)
-    );
+        .map(item =>
+            item.separator
+                ? kit.menu.separatorEntry
+                : menuEntry(
+                    item,
+                    entry,
+                    tile,
+                )
+        );
     if (tile && renameable(entry))
     {
         const action = {
@@ -142,6 +157,32 @@ export function TileMenuEntries(entry, tile, hiddenIds = [])
     {
         entries.push(...navigationEntries(entry, tile));
     }
+    addBulkActions(
+        entries,
+        entry,
+        tile,
+    );
+    return entries;
+}
+
+function addBulkActions(
+    entries,
+    entry,
+    tile,
+)
+{
+    if (tile && Object.hasOwn(input.sheetWords.types, entry.kind))
+    {
+        entries.splice(
+            1,
+            0,
+            {
+                label: input.sheet.label,
+                icon: input.sheet.icon,
+                run: () => OpenSheet(tile),
+            },
+        );
+    }
     const label = tile && BatchLabel(entry.kind);
     if (label && SelectionOf(entry.kind).isSelected(entry.id))
     {
@@ -151,7 +192,6 @@ export function TileMenuEntries(entry, tile, hiddenIds = [])
             { label, run: () => EditSelection(entry.kind) },
         );
     }
-    return entries;
 }
 
 // A point the menu opens at: a zero-size box where the pointer was.
@@ -172,6 +212,130 @@ function pointAnchor(event)
     };
 }
 
+function showActions(
+    tile,
+    entry,
+    anchor = tile,
+)
+{
+    ShowMenu(anchor, TileMenuEntries(entry, tile));
+    AnchorMenu(tile);
+}
+
+const pointerActions = {
+    [input.action.toggle]: tile => ToggleTile(tile),
+    [input.action.range]: tile => MarkRange(tile),
+    [input.action.copy]: (tile, entry) => OpenEntryCopy(entry),
+    [input.action.references]: (tile, entry) => ShowEntryReferences(entry, tile),
+    [input.action.edit]: (tile, entry) => EditEntryTab(entry),
+    [input.action.select]: (tile, entry) =>
+    {
+        RangeStart(tile);
+        SelectEntry(entry);
+    },
+};
+
+function runPointer(
+    event,
+    tile,
+    entry,
+)
+{
+    const action = Gesture(event);
+    if (action === input.action.menu)
+    {
+        showActions(
+            tile,
+            entry,
+            event.type === DomEvent.ContextMenu
+                ? pointAnchor(event)
+                : tile,
+        );
+        return;
+    }
+    pointerActions[action]?.(tile, entry);
+}
+
+function handleKey(
+    event,
+    tile,
+    entry,
+)
+{
+    if (OpenMenuAnchor() === tile)
+    {
+        return;
+    }
+    if (event.target !== tile || event.defaultPrevented || event.altKey || event.isComposing)
+    {
+        return;
+    }
+    if (event.key === KeyName.Space)
+    {
+        ToggleTile(tile);
+    }
+    else if (event.key === KeyName.Enter)
+    {
+        RangeStart(tile);
+        (event.shiftKey
+            ? EditEntryTab
+            : EditEntry)(entry);
+    }
+    else if ((event.shiftKey && event.key === input.contextKey) || event.key === input.menuKey)
+    {
+        showActions(tile, entry);
+    }
+    else if (!NavigateTiles(event, tile))
+    {
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+function bindInput(tile, entry)
+{
+    const inside = event => !event.target.closest(selectors.tileControls);
+    const middle = event => event.button === gallery.gesture.middle && inside(event);
+    tile.addEventListener(DomEvent.MouseDown, event =>
+    {
+        if (middle(event))
+        {
+            event.preventDefault();
+        }
+    });
+    const types = [
+        DomEvent.Click,
+        DomEvent.AuxClick,
+        DomEvent.DoubleClick,
+    ];
+    for (const type of types)
+    {
+        tile.addEventListener(type, event =>
+        {
+            if (
+                type === DomEvent.AuxClick
+                    ? middle(event)
+                    : inside(event)
+            )
+            {
+                event.preventDefault();
+                runPointer(
+                    event,
+                    tile,
+                    entry,
+                );
+            }
+        });
+    }
+    tile.addEventListener(DomEvent.KeyDown, event =>
+        handleKey(
+            event,
+            tile,
+            entry,
+        ));
+}
+
 function onContextMenu(event)
 {
     const tile = event.target.closest?.(selectors.workspaceTile);
@@ -182,9 +346,10 @@ function onContextMenu(event)
     }
     event.preventDefault();
     event.stopPropagation();
-    ShowMenu(
-        pointAnchor(event),
-        TileMenuEntries(entry, tile),
+    runPointer(
+        event,
+        tile,
+        entry,
     );
 }
 

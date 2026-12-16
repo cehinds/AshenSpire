@@ -14,6 +14,7 @@ import { OpenSectionInCode } from './sectionCode.js';
 import { ContributionText } from './fieldContribution.js';
 import { CommitValue } from './inspectorUi.js';
 import { ActiveDesigner } from './designerPanel.js';
+import { BindNumericKeys } from './inlineNumberStepper.js';
 
 const { classes, words } = config;
 
@@ -55,14 +56,34 @@ function fieldMenu(card, row, snapshot)
     return actions;
 }
 
-/** Adds a keyboard-accessible menu and the same actions on right-click. */
-export function PropertyActions(cell, card, row, snapshot)
+/**
+ * Adds a keyboard-accessible menu and the same actions on right-click.
+ * @param {HTMLElement} cell Value container.
+ * @param {object} card Current card.
+ * @param {object} row Field descriptor.
+ * @param {object} snapshot Current score breakdown.
+ * @param {HTMLElement} key Adjacent label.
+ * @returns {HTMLButtonElement} Menu trigger.
+ */
+export function PropertyActions(
+    cell,
+    card,
+    row,
+    snapshot,
+    key,
+)
 {
-    return ActionButton(cell, row, {
+    const options = {
         apply: (field, value) => CommitValue(card, field, value),
         extra: () => fieldMenu(card, row, snapshot),
         code: () => OpenSectionInCode(inspector.ids.basics, card),
-    });
+    };
+    return ActionButton(
+        cell,
+        row,
+        options,
+        key,
+    );
 }
 
 /** Keeps range previews local and commits once through the normal undoable field setter. */
@@ -78,6 +99,18 @@ export function NumberControl(card, row)
     control.disabled = row.locked;
     control.setAttribute(DomAttr.ariaLabel, row.label);
     const value = El(DomTag.Span, classes.tag, row.text);
+    if (!control.disabled)
+    {
+        BindNumericKeys(
+            control,
+            row,
+            next => CommitValue(
+                card,
+                row,
+                next,
+            ),
+        );
+    }
     control.addEventListener(DomEvent.Input, () => value.textContent = control.value);
     control.addEventListener(DomEvent.Change, () =>
     {
