@@ -34,7 +34,7 @@
     "arcane": {
       "tag": "damage:arcane",
       "physical": false,
-      "magicShare": 0.5
+      "magicShare": 0.6
     },
     "sacred": {
       "tag": "damage:sacred",
