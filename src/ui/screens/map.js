@@ -2,6 +2,7 @@ import { rogueTrail as road } from '../../content/generated/rogueTrail.js';
 import { MarchRun } from '../../model/marches.js';
 import { actTitle as parchmentTitle } from '../uiContent.js';
 import { gameModule } from '../../model/gameProfile.js';
+import mapBellRoad from './map.json' with { type: 'json' };
 // src/ui/screens/map.js — the act map SCREEN (SPEC §7.1, mockup: map-screen.svg)
 //
 // THE BOARD IS NOT HERE ANY MORE. Geometry, edges, nodes, fog, the camera, the
@@ -163,9 +164,9 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   const map = mapAdapter?.graph || run.mapGraph;
   const parchment = !mapAdapter && MarchRun(run);
   const describe = (type, fallback) => {
-    const odds = parchment && road.tiers[type === 'monster' ? 'normal' : type];
-    return odds ? [road.campaign.encounterLabel, odds.gear + '% ' + road.campaign.dropsLabel,
-      odds.card + '% ' + road.text.drop].join(' · ') : fallback;
+    const odds = parchment && road.tiers[type === mapBellRoad.monsterType ? mapBellRoad.normalTier : type];
+    return odds ? [road.campaign.encounterLabel, odds.gear + mapBellRoad.percentSuffix + road.campaign.dropsLabel,
+      odds.card + mapBellRoad.percentSuffix + road.text.drop].join(mapBellRoad.oddsSeparator) : fallback;
   };
   const title = mapAdapter?.title || (parchment ? parchmentTitle : ActTitle)(run.actNumber, seatNameOf(registries, run));
   const current = mapAdapter ? mapAdapter.current : run.mapNodeId;
@@ -198,7 +199,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   });
 
   app.innerHTML = `
-    <div data-theme="${mapAdapter?.theme || (parchment ? 'bell-road' : '')}" class="mapscreen${fog ? ' map-fog' : ''}${atEntrance ? ' map-entrance' : ''}">
+    <div data-theme="${mapAdapter?.theme || (parchment ? mapBellRoad.bellRoadTheme : '')}" class="mapscreen${fog ? ' map-fog' : ''}${atEntrance ? ' map-entrance' : ''}">
       <!-- ONE HUD SHELL: the same band combat, the merchant, the Shrine and an event mount (components/runHud.js). -->
       ${runHudHtml({
         registries, run, meta, place: 'map', headerClass: 'map-header',
@@ -304,7 +305,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   const zoomBar = app.querySelector('.map-zoom');
   if (zoomBar) mapFrame?.appendChild(zoomBar);
   mapFrame?.appendChild(potionsHost);
-  const boardTitle = screen.querySelector('.map-act-title');
+  const boardTitle = screen.querySelector(mapBellRoad.actTitleSelector);
   if (boardTitle && (parchment || mapAdapter?.title)) boardTitle.textContent = title;
   // Below the board and its notes; moving it changes no height.
   screen.append(tray);
@@ -376,7 +377,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       clearTimeout(trayTimer);
       tray.dataset.shown = 'true';
       trayReveal.inert = false;
-      trayReveal.style.height = 'auto';
+      trayReveal.style.height = mapBellRoad.autoHeight;
       if (!nodeComfortablyVisible(trayReveal.scrollHeight)) {
         trayCentred = true;
         board.centerOnNode(selection.selectedId, { inset: trayInset, glideMs: glideMs() });
@@ -395,7 +396,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       keepRestoredCamera = false; // the restored camera is kept for the opening only
       wait(trayTiming.slideMs, () => {
         // After the slide, follow wrapping and orientation changes naturally.
-        trayReveal.style.height = 'auto';
+        trayReveal.style.height = mapBellRoad.autoHeight;
         tray.dataset.shown = 'true';
         if (isEngaged() && !enterButton.disabled) focusElement(enterButton);
       });
@@ -405,7 +406,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     clearTimeout(trayTimer);
     keepRestoredCamera = false; // a cancelled opening must not leave the restore hold armed for the next tap
     if (tray.dataset.open !== 'true') return;
-    trayReveal.style.height = `${trayReveal.scrollHeight}px`;
+    trayReveal.style.height = String(trayReveal.scrollHeight) + mapBellRoad.pxUnit;
     tray.dataset.shown = 'false';
     trayReveal.inert = true;
     wait(trayTiming.fadeMs, () => {

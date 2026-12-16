@@ -3,6 +3,7 @@ import { gameProfileRewardPools } from './gameProfileRewards.js';
 import { gameContent } from './gameProfile.js';
 
 import { xpToNext } from './levelup.js';
+import rewardKeys from './marchRewards.json' with { type: 'json' };
 
 // Scale the Road's first milestone to the Core level curve. Keep larger native awards.
 export function MarchXp(registries, pool, earned)
@@ -18,7 +19,7 @@ export function MarchOffer(registries, run, rng, encounter, enemies)
     const { campaign, rules, tiers, enemyDrops } = road;
     const tier = Object.hasOwn(tiers, encounter.pool) ? encounter.pool : rules.common;
     const odds = tiers[tier];
-    const id = [run.actNumber, run.mapNodeId, 'combat'].join(':');
+    const id = [run.actNumber, run.mapNodeId, rewardKeys.source].join(rewardKeys.keySeparator);
     const receipts = run.gameProfileRewardOffers ||= {};
     if (receipts[id]) return receipts[id];
     const options = [];
@@ -29,17 +30,17 @@ export function MarchOffer(registries, run, rng, encounter, enemies)
     const choose = rows => rows.length ? rng.pick(stream, rows) : null;
     if (gearHit)
     {
-        const catalog = gameContent(run, 'gear') || [];
+        const catalog = gameContent(run, rewardKeys.gearContentKey) || [];
         const candidates = [];
-        for (const kind of ['armor', 'weapons'])
+        for (const kind of rewardKeys.gearKinds)
         {
             for (const item of eligible[kind])
             {
-                const key = kind === 'armor'
+                const key = kind === rewardKeys.armorKind
                     ? registries.equipment.armour.find(row => row.classId === run.class && row.id === item)?.gearId || item
                     : item;
                 const def = catalog.find(row => (row.source?.id || row.id) === key &&
-                    (row.kind === 'armor') === (kind === 'armor'));
+                    (row.kind === rewardKeys.armorKind) === (kind === rewardKeys.armorKind));
                 if (def) candidates.push({ kind, id: item, rarity: def.rarity });
             }
         }
@@ -60,12 +61,12 @@ export function MarchOffer(registries, run, rng, encounter, enemies)
         if (learned)
         {
             sourceEnemy = learned.key;
-            options.push({ kind: 'combatCards', id: learned.card });
+            options.push({ kind: rewardKeys.combatCardsKind, id: learned.card });
         }
     }
-    const missed = Number(gearHit && !options.some(row => row.kind !== 'combatCards')) +
+    const missed = Number(gearHit && !options.some(row => row.kind !== rewardKeys.combatCardsKind)) +
         Number(cardHit && !sourceEnemy);
-    const receipt = { id, source: 'combat', options, takeCount: options.length, taken: [], claimed: null,
+    const receipt = { id, source: rewardKeys.source, options, takeCount: options.length, taken: [], claimed: null,
         sourceEnemy, fallback: missed * rules.fallback };
     receipts[id] = receipt;
     return receipt;

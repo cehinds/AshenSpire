@@ -1,6 +1,7 @@
 import { rogueTrail } from './effectConfig.js';
 import { GearTypeRow, GearTypeDefaultsEnabled } from './gearEffects.js';
 import { MarchRun } from './marches.js';
+import registryKeys from './marchRegistry.json' with { type: 'json' };
 
 const rules = rogueTrail.campaign;
 
@@ -8,20 +9,20 @@ const rules = rogueTrail.campaign;
 export function MarchPiece(piece, catalog)
 {
     if (piece.marchRarity) return piece;
-    const armor = piece.kind === 'armor';
+    const armor = piece.kind === registryKeys.armorKind;
     const key = piece.gearId || piece.id;
-    const item = catalog.find(row => (row.kind === 'armor') === armor &&
+    const item = catalog.find(row => (row.kind === registryKeys.armorKind) === armor &&
         (row.source?.id || row.id) === key && (!row.classes || row.classes.includes(piece.classId)));
     const count = rules.rarities[item?.rarity];
     if (!count) return piece;
     const type = GearTypeRow(piece)?.mods || [];
     const entries = [...(piece.mods || []), ...type];
-    const structural = entries.filter(raw => raw.startsWith('self.twoHanded='));
+    const structural = entries.filter(raw => raw.startsWith(registryKeys.twoHandedPrefix));
     const choices = [...entries, ...rules.spare].filter(raw => !structural.includes(raw));
     const modifiers = new Map();
     for (const mod of choices)
     {
-        const field = mod.split('=')[0];
+        const field = mod.split(registryKeys.modSeparator)[0];
         if (!modifiers.has(field)) modifiers.set(field, mod);
         if (modifiers.size === count) break;
     }
@@ -47,7 +48,7 @@ export function MarchRegistry(base, run, roadArt)
     const equipment = { ...base.equipment };
     if (GearTypeDefaultsEnabled(run))
     {
-        for (const slot of ['armaments', 'armour'])
+        for (const slot of registryKeys.equipmentSlots)
         {
             equipment[slot] = equipment[slot].map(row => MarchPiece(row, run.gameProfile.content.gear));
         }

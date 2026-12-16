@@ -18,6 +18,7 @@ import { anchorLocalBox } from '../fx.js';
 import { veilIsOpen } from './veil.js';
 import { actionLabel } from '../input.js';
 import { el, button, buttonRow, titleS, prose } from '../kit/index.js';
+import tutorialLayout from './tutorial.json' with { type: 'json' };
 
 // `text` IS A FUNCTION WHEREVER IT NAMES A CONTROL, and that is the whole of the
 // change here. The End Turn step shipped as *"Done? End Turn (or press E)."* — a
@@ -153,7 +154,7 @@ export function mountTutorial(root, { onDone, oneTapPlay = true }) {
     const bubbleStyle = getComputedStyle(bubble);
     const insetX = Number.parseFloat(bubbleStyle.paddingRight) || 0;
     const insetY = Number.parseFloat(bubbleStyle.paddingTop) || 0;
-    actions.style.maxWidth = `${Math.max(0, b.width - insetX * 2)}px`;
+    actions.style.maxWidth = String(Math.max(0, b.width - insetX * tutorialLayout.insetPairFactor)) + tutorialLayout.pxUnit;
     const actionBox = anchorLocalBox(veil, actions);
     // Static prose may cover artwork, but an active button must not cover a
     // card or another control. Place the smaller row independently when the
@@ -174,7 +175,7 @@ export function mountTutorial(root, { onDone, oneTapPlay = true }) {
     hard.push(box);
     // The exit row is portaled out of the bubble. Its fallback positions must
     // also respect the title and text when the hand leaves little room.
-    for (const label of bubble.querySelectorAll('.tut-title, .tut-text'))
+    for (const label of bubble.querySelectorAll(tutorialLayout.bubbleLabelSelector))
     {
         hard.push(anchorLocalBox(veil, label));
     }

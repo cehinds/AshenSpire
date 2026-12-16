@@ -1,5 +1,7 @@
 // Presentation scheduler. Engine state is already committed; hooks consume
 // receipts only. A single timer owns each stage and every exit finishes once.
+import timelineEvents from './actionTimeline.json' with { type: 'json' };
+
 export function runActionTimeline(beats, hooks, timingIn, {
   setTimer = setTimeout,
   clearTimer = clearTimeout,
@@ -112,7 +114,7 @@ export function runActionTimeline(beats, hooks, timingIn, {
                     stage('damage', group, () => hooks.onNumbers?.(group));
                     // A lethal HUD refresh removes its target. Let the reaction
                     // paint before death without delaying the damage number.
-                    const linger = overlap && group.events?.some(e => e.type === 'enemyDied')
+                    const linger = overlap && group.events?.some(e => e.type === timelineEvents.enemyDiedEvent)
                         ? Math.min(T.reactionMs, reactionLife)
                         : 0;
                     schedule(() => {

@@ -1,4 +1,5 @@
 import { t } from '../strings.js';
+import rangeModelConfig from './CombatRangeActionModel.json' with { type: 'json' };
 // Display only: every price, distance and chance comes from the engine quote.
 const percent = value => Number.isFinite(value) ? `${Number(value.toFixed(2))}%` : null;
 function chanceLabel(target, current) {
@@ -46,8 +47,8 @@ export function combatRangeActionPlan(preview, { targetName = id => id, targetId
       odds: targets.map(target => ({ targetId: target.targetId,
         compact: [
             targetName(target.targetId),
-            targetChanceLabel(target, false) ?? t('combat.range.chanceUnavailable'),
-        ].join(' · '),
+            targetChanceLabel(target, false) ?? t(rangeModelConfig.chanceUnavailableKey),
+        ].join(rangeModelConfig.compactSeparator),
         text: t('combat.range.targetOdds', { target: targetName(target.targetId), band: t(`combat.range.band.${['melee', 'reach', 'ranged'][target.band]}`), current: targetChanceLabel(target, true) ?? t('combat.range.chanceUnavailable'), route: route.id === 'throw' ? t('combat.range.throw') : route.targets.some(needsApproach) ? t('combat.range.afterAdvance') : t('stance.name.attack'), after: targetChanceLabel(target, false) ?? t('combat.range.chanceUnavailable'), bonus: target.precisionDelta > 0 ? t('combat.range.precisionSuffix', { amount: target.precisionDelta }) : '' }) })),
     };
   });
