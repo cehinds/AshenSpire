@@ -150,13 +150,14 @@ test('the solo screen reaction hook imports its timing helpers and calls the cur
   const imports=source.match(/import \{([^}]+)\} from '\.\.\/animationPace\.js';/);
   assert.ok(imports,'the screen imports its animation timing dependencies');
   const bindings=Object.fromEntries(imports[1].split(',').map(name=>name.trim()).map(name=>[name,animationPace[name]]));
+  const helperBegin=source.indexOf('  function receiptPose(event)'),helperEnd=source.indexOf('\n  const fxCtx = {',helperBegin);
   const begin=source.indexOf('    reactionForReceipt: event => {'),end=source.indexOf('\n    combatEl,',begin);
-  assert.ok(begin>0&&end>begin);
+  assert.ok(helperBegin>0&&helperEnd>helperBegin&&begin>0&&end>begin);
   const calls=[],anchor={};
   let current={reactionPoses:['guard-break','evade'],reactionTiming:(kind,speed)=>selectedWeaponSequenceTiming(selectedWeaponSequence(kind),speed),reactPose:(...args)=>calls.push(args)};
   const fxCtx={anchorFor:id=>{assert.equal(id,'player');return anchor;}};
-  const combat={player:{alive:true},eventLog:[]};
-  const factory=runInNewContext('({'+source.slice(begin,end)+'}).reactionForReceipt',{
+  const combat={player:{id:'player',alive:true},eventLog:[]};
+  const factory=runInNewContext(source.slice(helperBegin,helperEnd)+'\n({'+source.slice(begin,end)+'}).reactionForReceipt',{
     ...bindings,reducedMotionRequested:()=>false,selectedWeaponReactionFor,playbackCounterOrigins:new Set(),selectedProfile:()=>pilot,combat,playbackEvents:combat.eventLog,fxCtx,stageFor:element=>{assert.equal(element,anchor);return current;},
   });
   try {

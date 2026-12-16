@@ -35,5 +35,10 @@
   "canvasStyleHeight": "px;height:",
   "canvasStyleLeft": "px;left:calc(50% - ",
   "canvasStyleTop": "px);top:",
-  "canvasStyleSuffix": "px;pointer-events:none;"
+  "canvasStyleSuffix": "px;pointer-events:none;",
+  "armourWeightPrefixes": [
+    "heavy-",
+    "medium-",
+    "light-"
+  ]
 }

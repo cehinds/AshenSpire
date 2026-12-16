@@ -577,6 +577,15 @@ export function ComputeInitialStageMetrics({
     };
 }
 
+function isArmourClipGroup(group)
+{
+    const triggers = group?.triggers || [];
+    return triggers.length > config.zero
+        && triggers.every(trigger =>
+            config.armourWeightPrefixes.some(prefix => trigger.startsWith(prefix))
+        );
+}
+
 /**
  * Preloads custom override rasters for a rig, falling back from lite to full when needed.
  * @param {object} options Rig, tier, caches, loaders, and disposal predicate.
@@ -599,9 +608,9 @@ export async function PreloadAlternativeStageOverrides({
         path.startsWith(config.dataUrlPrefix) ? path : alternativeArtUrl(path);
     const paths = [
         ...new Set(
-            Object.values(rig?.groups || {}).flatMap(group =>
-                (group.frames || []).map(frame => frame.file).filter(Boolean)
-            ),
+            Object.values(rig?.groups || {})
+                .filter(group => !isArmourClipGroup(group))
+                .flatMap(group => (group.frames || []).map(frame => frame.file).filter(Boolean)),
         ),
     ];
     await Promise.allSettled(paths.map(path =>
@@ -763,6 +772,10 @@ export function ComputeAlternativeStageGeometry({
     const loadedOverrides = view?.overrideImages || overrideImages;
     for (const raw of Object.values(rig?.groups || {}))
     {
+        if (isArmourClipGroup(raw))
+        {
+            continue;
+        }
         const trigger = raw.triggers?.[zero];
         const group = triggerGroup(trigger);
         if (!group?.frames.every(frame => loadedOverrides.has(frame.file)))

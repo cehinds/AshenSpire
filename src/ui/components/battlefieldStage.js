@@ -436,14 +436,14 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
             : null;
         const art = beside ? currentSpriteArtBounds(sprite, scheduleArt) : null;
         // Trails, capes and raised props can extend well beyond the resting figure.
-        const footprint = beside && sprite.getBoundingClientRect();
+        const footprint = beside ? sprite.getBoundingClientRect?.() : null;
         if (beside)
         {
             racked.at(-1).beside = PlayerHudBeside({
                 body: {
                     ...neutralBody,
-                    left: Math.max(footprint.left, art.left),
-                    right: Math.min(footprint.right, art.right),
+                    left: footprint ? Math.max(footprint.left, art.left) : art.left,
+                    right: footprint ? Math.min(footprint.right, art.right) : art.right,
                 },
                 frame: frameBox,
                 keepout: keepoutBounds,
