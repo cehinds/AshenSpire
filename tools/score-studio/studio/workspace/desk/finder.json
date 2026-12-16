@@ -1,0 +1,77 @@
+{
+    "commands": ">",
+    "browse": "@",
+    "tags": "#",
+    "hint": "Use > for commands, @ for collections or # for tags. Enter opens a result. Shift+Enter opens an object draft.",
+    "title": "Find commands",
+    "actions": "actions",
+    "label": "Quick actions",
+    "manager": "manageQuickActions/",
+    "create": "Manage quick actions",
+    "description": "Combine workspace, layout and editor steps",
+    "prefix": "macro/",
+    "row": ".desk-row",
+    "open": ".desk-open",
+    "active": "is-cursor",
+    "count": "results",
+    "scroll": {
+        "block": "nearest"
+    },
+    "aliases": {
+        "staminaCost": [
+            "sp",
+            "stamina cost"
+        ],
+        "manaCost": [
+            "mp",
+            "mana cost"
+        ],
+        "cost": [
+            "cost"
+        ],
+        "rarity": [
+            "rarity"
+        ]
+    },
+    "focusEvent": "focusin",
+    "target": "Inspector",
+    "propertyPrefix": "property/",
+    "fieldLabels": "#props .row > .k:has(+ .field-cell)",
+    "filter": ".pi-filter",
+    "pane": "P",
+    "jump": "button:enabled, input:enabled, select:enabled",
+    "lookup": "Find in Inspector",
+    "shortcuts": [
+        "duplicateInspected",
+        "findReferencesInspected",
+        "copyJsonInspected",
+        "goToJsonInspected",
+        "peekJsonInspected",
+        "nextPane",
+        "previousPane",
+        "openShortcuts"
+    ],
+    "shortcutPrefix": "binding/",
+    "character": "browseKind/character",
+    "collections": [
+        {
+            "key": "browseKind/enemies",
+            "label": "Enemies",
+            "kind": "enemy"
+        },
+        {
+            "key": "browseKind/players",
+            "label": "Players",
+            "kind": "player"
+        }
+    ],
+    "keywords": {
+        "worldStyles/": "world lighting colors environment atmosphere",
+        "settingsLibrary/": "settings configuration"
+    },
+    "inspector": "[data-node=\"P\"]",
+    "launcher": "deskLauncher",
+    "space": " ",
+    "separator": " · ",
+    "chip": "★ "
+}

@@ -172,6 +172,13 @@
       { "action": "keyboardSettings" },
       { "action": "settingsLibrary" },
       { "action": "balanceSheet" },
+      {
+        "action": "bellwornImpact",
+        "label": "Bellworn · Combat feel",
+        "url": "http://localhost:4196/",
+        "close": "Close",
+        "hint": "Start Bellworn’s OpenScorePanel.cmd to connect the local Unity project."
+      },
       { "action": "inspectObjects" },
       { "action": "independentPanel" },
       { "action": "projectHealth" },

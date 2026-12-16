@@ -1,4 +1,5 @@
 import config from './inspectorDesigner.json' with { type: 'json' };
+import bar from './propertyBar.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import layout from '../config/propertyLayout.json' with { type: 'json' };
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
@@ -93,7 +94,9 @@ function acceptsGroups(groups, context, sections)
         const ids = new Set(entries.map(entry => entry.id));
         return rows.every(row => typeof row.hidden === typeof true && (scope === fields
             ? acceptsField(row, ids, sections)
-            : !row.mode || valid(modes, row.mode)));
+            : (!row.mode || valid(modes, row.mode))
+                && (row.category === undefined || row.category === ''
+                    || valid(bar.categories, row.category))));
     });
 }
 

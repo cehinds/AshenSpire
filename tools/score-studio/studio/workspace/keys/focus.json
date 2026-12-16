@@ -1,0 +1,30 @@
+{
+    "panes": [
+        {
+            "root": "#b-row",
+            "first": ".path-start, .path-tab[aria-pressed=true]"
+        },
+        {
+            "root": "#zone-left",
+            "first": "[role=treeitem][tabindex='0']"
+        },
+        {
+            "root": "#gallery",
+            "first": ".sd-view.sd-main :is(input,button,select):enabled, .tile[tabindex='0'], textarea"
+        },
+        {
+            "root": "#zone-right",
+            "first": "[role=tab][aria-selected=true], #props .val"
+        },
+        {
+            "root": "#zone-bottom",
+            "first": "[role=tab][aria-selected=true]"
+        }
+    ],
+    "fallback": "button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex='0']",
+    "skip": "[hidden], [inert], [aria-hidden=true], .zone:not(.flyout-open) .flyout",
+    "scroll": {
+        "block": "nearest",
+        "inline": "nearest"
+    }
+}

@@ -98,6 +98,10 @@ function openRulesSection(sectionId)
 
 /** Menu actions for Content browsing, loadout creation, pane reveal, and Game rules jumps. */
 export const ContentMenuActions = Object.freeze({
+    bellwornImpact: (entry) => ({
+        label: entry.label,
+        run: async () => (await import('./bellworn.js')).OpenImpact(entry),
+    }),
     browseKind: (entry) => ({
         label: StudioText(entry.labelKey),
         run: () => revealKindSection(entry.arg),

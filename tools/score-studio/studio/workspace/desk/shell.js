@@ -1,7 +1,12 @@
 // Contextual shortcuts use the same live commands as the workspace finder.
 // At narrow widths excess commands move into the menu instead of clipping labels.
 import config from './desk.json' with { type: 'json' };
-import { DomEvent, DomTag } from '../../kit/dom.js';
+import { ToolbarSettingsRow } from '../toolbars/toolbarsMenu.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { LayoutRows } from '../menus/windowLayouts.js';
@@ -33,6 +38,28 @@ function button(
     return node;
 }
 
+function navigateTabs(event)
+{
+    const tabs = [...event.currentTarget.children];
+    const at = tabs.indexOf(event.target);
+    if (at < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    {
+        return;
+    }
+    const target = {
+        [KeyName.ArrowLeft]: tabs.at(at - 1),
+        [KeyName.ArrowRight]: tabs[at + 1] ?? tabs[0],
+        [KeyName.Home]: tabs[0],
+        [KeyName.End]: tabs.at(-1),
+    }[event.key];
+    if (target)
+    {
+        event.preventDefault();
+        event.stopPropagation();
+        target.click();
+    }
+}
+
 /**
  * One-click workspaces share the compact workspace selector's persisted mode.
  * @param {HTMLSelectElement} mode The narrow-screen mode selector.
@@ -43,6 +70,7 @@ export function WorkspaceTabs(mode, sets)
 {
     const tabs = El(DomTag.Div, classes.tabs);
     tabs.setAttribute(shell.role, words.role);
+    tabs.addEventListener(DomEvent.KeyDown, navigateTabs);
     tabs.setAttribute(attrs.label, words.tabGroup);
     for (const set of sets)
     {
@@ -55,6 +83,8 @@ export function WorkspaceTabs(mode, sets)
                 mode.onchange();
             },
         );
+        tab.title = [set.label, words.tabTip].join(config.join);
+        tab.tabIndex = set.id === mode.value ? 0 : -1;
         tab.setAttribute(attrs.pressed, String(set.id === mode.value));
         tabs.append(tab);
     }
@@ -73,7 +103,7 @@ export function LayoutMenu()
         words.layouts,
     );
     layouts.title = words.layoutTip;
-    BindMenu(layouts, LayoutRows);
+    BindMenu(layouts, () => [ToolbarSettingsRow(), ...LayoutRows()]);
     return layouts;
 }
 
@@ -86,13 +116,47 @@ function shortcutEntry(item)
     };
 }
 
+function shortcutGroup(item, mode)
+{
+    const id = item.dataset.tool;
+    if (!id)
+    {
+        return words.layoutGroup;
+    }
+    if (mode === config.pinned)
+    {
+        return config.words.pins;
+    }
+    const section = shell.groups.find(group => group.keys.some(prefix => id.startsWith(prefix)));
+    return section?.label ?? config.words.tools;
+}
+
+function groupedCommands(commands, mode)
+{
+    const groups = new Map();
+    for (const item of commands)
+    {
+        const label = shortcutGroup(item, mode);
+        if (!groups.has(label))
+        {
+            groups.set(label, []);
+        }
+        groups.get(label).push(shortcutEntry(item));
+    }
+    return [...groups].flatMap(([head, rows]) => [{ head }, ...rows]);
+}
+
 function fit(links, items)
 {
-    if (!links.clientWidth)
+    let available = links.clientWidth;
+    if (!available)
     {
+        items.forEach(item =>
+        {
+            item.hidden = true;
+        });
         return;
     }
-    let available = links.clientWidth;
     for (const item of items)
     {
         item.hidden = false;
@@ -109,16 +173,17 @@ function fit(links, items)
 /**
  * Keep every tool reachable even when the available space changes.
  * @param {HTMLElement} links Shortcut strip.
- * @param {boolean} hidden Whether shortcuts are folded.
+ * @param {object} value Task workspace and shortcut visibility.
  * @param {object} host Owns resize callbacks until the next redraw.
  * @returns {HTMLButtonElement} Overflow menu.
  */
 export function ShortcutMenu(
     links,
-    hidden,
+    value,
     host,
 )
 {
+    const { mode, hidden } = value;
     host.resize?.disconnect();
     const more = El(
         DomTag.Button,
@@ -131,7 +196,17 @@ export function ShortcutMenu(
     {
         const phoneWidth = matchMedia(phone).matches;
         const commands = items.filter(item => phoneWidth || item.hidden);
-        return commands.map(shortcutEntry);
+        const rows = groupedCommands(commands, mode);
+        if (phoneWidth)
+        {
+            rows.unshift(ToolbarSettingsRow());
+            const browse = host.bar.querySelector(selectors.browse);
+            if (browse && !browse.offsetWidth)
+            {
+                rows.unshift(shortcutEntry(browse));
+            }
+        }
+        return rows;
     };
     BindMenu(more, menu);
     const resize = () =>
@@ -142,7 +217,7 @@ export function ShortcutMenu(
         }
         more.hidden = false;
         fit(links, items);
-        more.hidden = !menu().length;
+        more.hidden = !matchMedia(phone).matches && !items.some(item => item.hidden);
     };
     host.resize = new ResizeObserver(resize);
     host.resize.observe(host.bar);

@@ -124,7 +124,7 @@
         "reset": "Restore defaults",
         "details": "Precise settings",
         "global": "Mode applies to every Inspector. Set exceptions by section in Customize.",
-        "helper": "Drag rows or use the arrows. Check a row to show it. Expand a property to edit its appearance.",
+        "helper": "Drag or use arrows to reorder. Check a section to show it, then choose its mode and category.",
         "sections": "Card basics",
         "newSection": "New section name",
         "addSection": "+ Section",
@@ -292,6 +292,7 @@
     ],
     "sectionKeys": [
         "id",
+        "category",
         "mode",
         "hidden"
     ],

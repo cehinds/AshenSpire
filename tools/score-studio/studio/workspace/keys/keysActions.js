@@ -1,36 +1,22 @@
 // What each key action of config/keys.json does: action id to the Studio or workspace function.
 // An action returns false when it did nothing, so the key is left to the browser and the page.
+import { CyclePane } from './focus.js';
+import { DomEvent } from '../../kit/dom.js';
+import search from '../desk/finder.json' with { type: 'json' };
 import keyTable from '../config/keys.json' with { type: 'json' };
 import { ApplyShownCodeEdits } from '../code/codeView.js';
 import { SaveStudioFiles } from '../../menuBuilder.js';
 import { SaveSelectedCardAs } from '../../paneActionHandlers.js';
 import { NewActions } from '../gallery/galleryActions.js';
-import {
-    RedoChange,
-    UndoChange,
-} from '../gallery/rowBStudio.js';
+import { RedoChange, UndoChange } from '../gallery/rowBStudio.js';
 import { CloseMenu, OpenMenuAnchor } from '../kit/menu.js';
 import { ApplyWindowLayout } from '../menus/layoutActions.js';
-import {
-    CloseWellTabs,
-    ReopenWellTab,
-} from '../panels/panelsWellActions.js';
-import {
-    GalleryGroupId,
-    GroupById,
-} from '../panels/panelsModelWell.js';
+import { CloseWellTabs, ReopenWellTab } from '../panels/panelsWellActions.js';
+import { GalleryGroupId, GroupById } from '../panels/panelsModelWell.js';
 import { Ids } from '../panels/panelsShared.js';
-import {
-    GetFlyout,
-    GetPanels,
-    GetSavedLayouts,
-    SetFlyout,
-} from '../panels/panelsStore.js';
+import { GetFlyout, GetPanels, GetSavedLayouts, SetFlyout } from '../panels/panelsStore.js';
 import { RunChosenTarget } from '../topbar/runMenu.js';
-import {
-    StepPlayDebug,
-    TogglePausePlayDebug,
-} from '../../playDebug/playDebugChannel.js';
+import { StepPlayDebug, TogglePausePlayDebug } from '../../playDebug/playDebugChannel.js';
 import { ExplorerKeyActions } from '../explorer/explorerKeys.js';
 import {
     CopyInspectedJson,
@@ -100,6 +86,15 @@ function closeOverlays()
         CloseMenu();
         return DONE;
     }
+    const panel = document.activeElement?.closest?.(search.inspector);
+    const filter = panel?.querySelector(search.filter);
+    if (filter?.value)
+    {
+        filter.value = '';
+        filter.dispatchEvent(new Event(DomEvent.Input));
+        filter.focus();
+        return DONE;
+    }
     if (!GetFlyout().zone)
     {
         return NOT_DONE;
@@ -117,6 +112,9 @@ function unwired()
 
 /** Action id to function(argument). The key table's every action id is a key here. */
 export const KeyActions = Object.freeze({
+    nextPane: () => CyclePane(1),
+    previousPane: () => CyclePane(-1),
+    quickActions: async () => (await import('../desk/desk.js')).ManageActions(),
     findObject: async () => (await import('../desk/desk.js')).OpenWorkspace(),
     findCommand: async () => (await import('../menus/toolFinder.js')).LaunchFinder(),
     reviewChanges: async () => (await import('../review/review.js')).OpenReview(),

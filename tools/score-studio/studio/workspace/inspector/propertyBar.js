@@ -3,11 +3,12 @@ import design from './inspectorDesigner.json' with { type: 'json' };
 import gallery from '../config/galleryConfig.js';
 import { OnGallerySelectionChanged } from '../../gallerySelection.js';
 import { DomAttr, DomEvent, DomTag, KeyName } from '../../kit/dom.js';
-import { El } from '../kit/el.js';
+import { El, Pixels } from '../kit/el.js';
 import { Button, Feedback, Input } from '../authorControls.js';
 import { BatchLabel, EditSelection } from './batchCards.js';
 import { CardScoreSnapshot } from './fieldContribution.js';
 import { UpdateScoreSummary } from './fieldWeightChip.js';
+import { AddCategories } from './propertyCategories.js';
 import { InspectedCard, InspectorPin, InspectorTarget } from './inspectorState.js';
 
 const {
@@ -17,6 +18,43 @@ const {
     space,
 } = config;
 let selectionBar;
+let sizes;
+
+// The stack scrolls as one, so its sticky controls and keyboard reveal area need the
+// actual height after wrapping, zooming or changing the interface density.
+function measure(body, bar)
+{
+    sizes?.disconnect();
+    const head = body.parentElement?.querySelector(selectors.head);
+    if (!head || !globalThis.ResizeObserver)
+    {
+        return;
+    }
+    const { offset } = config;
+    let observed;
+    sizes = new ResizeObserver(() =>
+    {
+        const stack = body.closest(selectors.scroll);
+        if (!stack)
+        {
+            return;
+        }
+        if (observed !== stack)
+        {
+            observed = stack;
+            sizes.observe(stack);
+        }
+        const top = head.offsetHeight;
+        const tools = top + bar.offsetHeight;
+        const total = tools + (body.querySelector(selectors.designer)?.offsetHeight ?? 0);
+        stack.style.setProperty(offset.head, Pixels(top));
+        stack.style.setProperty(offset.tools, Pixels(tools));
+        stack.style.setProperty(offset.content, Pixels(total));
+        stack.classList.toggle(offset.short, stack.clientHeight < total + offset.minSpace);
+    });
+    sizes.observe(head);
+    sizes.observe(bar);
+}
 
 function selectedButtons()
 {
@@ -168,11 +206,7 @@ function searchBox(body, bar)
             event.preventDefault();
             event.stopPropagation();
             search.value = '';
-            filter(
-                body,
-                search,
-                status,
-            );
+            search.dispatchEvent(new Event(DomEvent.Input));
         }
         if (event.key === KeyName.Enter)
         {
@@ -182,9 +216,14 @@ function searchBox(body, bar)
         }
     });
     bar.append(search, status);
+    return search;
 }
 
-function summary(body, bar)
+function summary(
+    body,
+    bar,
+    reveal,
+)
 {
     const card = InspectedCard();
     if (!card || InspectorTarget()?.kind !== gallery.kinds.card)
@@ -199,6 +238,7 @@ function summary(body, bar)
             bar.querySelector(config.selectors.search).value = '';
             bar.querySelector(config.selectors.status).textContent = '';
             const label = body.querySelector(selectors.score);
+            reveal(label);
             if (label?.matches(selectors.expand))
             {
                 label.click();
@@ -214,13 +254,41 @@ function summary(body, bar)
     UpdateScoreSummary(body, CardScoreSnapshot(card));
 }
 
+function revealButton(bar)
+{
+    const target = InspectorTarget();
+    if (!target)
+    {
+        return;
+    }
+    const button = Button(
+        config.reveal,
+        async () =>
+        {
+            const { RevealCurrent } = await import('../gallery/galleryGrid.js');
+            RevealCurrent(target);
+        },
+        [design.classes.button, classes.reveal].join(space),
+    );
+    button.title = [words.reveal, target.id].join(config.separator);
+    button.setAttribute(DomAttr.ariaLabel, words.reveal);
+    bar.append(button);
+}
+
 /**
  * Search the mounted Inspector without changing saved section order or fold preferences.
  * @param {HTMLElement} body Inspector content.
  * @param {HTMLElement} bar Inspector toolbar.
+ * @param {string} workspace Layout name.
  */
-export function AddPropertyTools(body, bar)
+export function AddPropertyTools(
+    body,
+    bar,
+    workspace,
+)
 {
+    revealButton(bar);
+    measure(body, bar);
     const toolbar = El(DomTag.Div, classes.toolbar);
     if (InspectorPin())
     {
@@ -230,9 +298,19 @@ export function AddPropertyTools(body, bar)
             words.pinned,
         ));
     }
-    searchBox(body, toolbar);
+    const search = searchBox(body, toolbar);
     bar.append(toolbar);
-    summary(body, toolbar);
+    const reveal = AddCategories(
+        body,
+        bar,
+        workspace,
+        search,
+    );
+    summary(
+        body,
+        toolbar,
+        reveal,
+    );
     if (!selectionBar)
     {
         OnGallerySelectionChanged(selectedButtons);

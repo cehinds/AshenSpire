@@ -4,6 +4,8 @@
 
 ## P0 · Workspace and feedback
 
+- [x] Keep Gallery and Code controls contextual. Use one tab stop for the Gallery, a visible cursor, F6 pane navigation and Escape to return from menus.
+
 - [x] Group shortcuts by task. Overflow tools stay accessible under More. Preserve existing layouts, favorites and panel pins.
 - [x] Fold idle diagnostics. Keep Problems, Review changes and the save destination within reach.
 - [x] Show the active Inspector target. Keep explicit Edit actions tied to the chosen object.
@@ -11,6 +13,8 @@
 - [x] Respect the project save destination. Preserve private changes and show how to apply them.
 
 ## P1 · Everyday editing
+
+- [x] Connect search, recent objects, command prefixes, Inspector categories, range selection and spreadsheet edits.
 
 - [x] Find objects, commands and properties from the keyboard. Support shortcut changes, collision warnings and restoring defaults.
 - [x] Offer numeric dragging, property actions, score details and shared-property previews for cards and equipment.
@@ -20,12 +24,16 @@
 
 ## P2 · Authoring and small screens
 
+- [x] Support toolbar placement and visibility per task, Gallery gesture swaps, section categories and project-specific quick actions.
+
 - [x] Synchronize guided controls, graph and validated JSON in Rule Lab. Suggest values and keep invalid edits recoverable.
 - [x] Compare original and proposed combat behavior with identical inputs. Follow a trace back to its node.
 - [x] Save reusable components locally, insert controls, preview and export declarative modules.
 - [x] Provide phone navigation and full-width diagnostics. Keep comparisons usable with larger type.
 
 ## P3 · Verification
+
+- [x] Exercise keyboard navigation, pointer selection, context menu focus return and a mixed card and equipment spreadsheet change with one undo.
 
 - [x] Run `npm test` for the ten daily checks and `npm run test:studio:workflows` for the 14 isolated journeys.
 - [x] Check the review checkpoint after saving a separate project, then reload and confirm the saved name. Renaming the project leaves unsaved edits intact.

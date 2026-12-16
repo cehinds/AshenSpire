@@ -36,7 +36,13 @@ function selected(kind)
         : state.items.filter(item => ids.has(item.key));
 }
 
-function properties(kind, source)
+/**
+ * Read the editable subset of Inspector fields.
+ * @param {string} kind Gallery type.
+ * @param {object} source Live or preview object.
+ * @returns {object[]} Enabled fields and choices used by both bulk editors.
+ */
+export function BatchProperties(kind, source)
 {
     if (kind === kinds.card)
     {
@@ -190,7 +196,6 @@ function commitChange({ source, next }, cards)
 
 function applyBatch(view)
 {
-    const cards = view.kind === kinds.card;
     if (!view.changes.length || view.version !== JSON.stringify(selected(view.kind)))
     {
         Report(
@@ -200,20 +205,41 @@ function applyBatch(view)
         );
         return false;
     }
+    const summary = [
+        words.updated,
+        view.changes.length,
+        config.kindNames[view.kind],
+    ].join(space);
+    CommitBatch(
+        view.changes,
+        summary,
+        view.kind,
+    );
+    return true;
+}
+
+/**
+ * Commit one validated set of row drafts as one undoable history entry.
+ * @param {object[]} changes Previewed changes with source and next objects.
+ * @param {string} summary Feedback shown with Undo.
+ * @param {string} kind Default for homogeneous changes.
+ */
+export function CommitBatch(
+    changes,
+    summary,
+    kind,
+)
+{
+    const cards = changes.some(change => (change.kind ?? kind) === kinds.card);
     PushHistory();
-    view.changes.forEach(change => commitChange(change, cards));
+    changes.forEach(change => commitChange(change, (change.kind ?? kind) === kinds.card));
     if (cards)
     {
         SyncAutoNames({ render: false });
     }
     SyncAllViews();
     SaveDraft({ autoName: cards });
-    ToastWithUndo([
-        words.updated,
-        view.changes.length,
-        config.kindNames[view.kind],
-    ].join(space));
-    return true;
+    ToastWithUndo(summary);
 }
 
 function fill(box, view)
@@ -281,7 +307,7 @@ export function EditSelection(kind)
         return;
     }
     const sources = selected(kind);
-    const all = sources.map(source => properties(kind, source));
+    const all = sources.map(source => BatchProperties(kind, source));
     const fields = (all[0] ?? []).map(row => sharedChoices(row, all))
         .filter(row => row.choices.length);
     if (!fields.length)

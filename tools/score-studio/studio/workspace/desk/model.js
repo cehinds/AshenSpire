@@ -1,9 +1,11 @@
+import search from './finder.json' with { type: 'json' };
 import config from './desk.json' with { type: 'json' };
 
 const { words } = config;
-const strings = list => Array.isArray(list)
-    ? [...new Set(list.filter(item => typeof item === typeof '' && item))]
-    : [];
+const strings = list =>
+    Array.isArray(list)
+        ? [...new Set(list.filter(item => typeof item === typeof '' && item))]
+        : [];
 
 export function DeskSettings(saved, pins)
 {
@@ -44,12 +46,24 @@ export function SourceTool(section)
 
 export function ObjectTool(project, entry)
 {
-    const identity = [project, entry.kind, entry.id].map(encodeURIComponent).join(config.separator);
+    const identity = [
+        project,
+        entry.kind,
+        entry.id,
+    ].map(encodeURIComponent).join(config.separator);
     return {
         key: config.objectPrefix + identity,
         label: entry.name || entry.id,
         name: words.object,
-        group: [entry.kind, entry.cls, entry.id].filter(Boolean).join(config.join),
+        group: [
+            entry.kind,
+            entry.cls,
+            entry.id,
+        ].filter(Boolean).join(config.join),
+        tags: [entry.def?.tags, entry.def?.keywords].flat().filter(Boolean).join(config.space),
+        fields: Object.entries(search.aliases)
+            .filter(([key]) => Object.hasOwn(entry.def ?? {}, key))
+            .flatMap(([, aliases]) => aliases).join(config.space),
         object: entry,
     };
 }
@@ -57,14 +71,39 @@ export function ObjectTool(project, entry)
 export function Groups()
 {
     return [
-        { id: config.all, label: words.all },
-        { id: config.objects, label: words.objects },
-        { id: config.pinned, label: words.pins },
-        { id: config.recent, label: words.recent },
+        {
+            id: config.all,
+            label: words.all,
+        },
+        {
+            id: config.objects,
+            label: words.objects,
+        },
+        {
+            id: config.pinned,
+            label: words.pins,
+        },
+        {
+            id: config.recent,
+            label: words.recent,
+        },
+        {
+            id: search.actions,
+            label: search.label,
+        },
         ...config.sets,
-        { id: config.sections, label: words.sections },
-        { id: config.layout, label: words.layouts },
-        { id: config.templates, label: words.templates },
+        {
+            id: config.sections,
+            label: words.sections,
+        },
+        {
+            id: config.layout,
+            label: words.layouts,
+        },
+        {
+            id: config.templates,
+            label: words.templates,
+        },
     ];
 }
 
@@ -86,17 +125,47 @@ function priority(row, terms)
     return 0;
 }
 
-export function FilterTools(index, settings, group, query, category)
+export function FilterTools(
+    index,
+    settings,
+    group,
+    query,
+    category,
+)
 {
-    const terms = query.toLowerCase().trim().split(/\s+/);
-    const selected = group === config.pinned ? settings.pins
-        : group === config.recent ? settings.recent
-            : config.sets.find(item => item.id === group)?.items;
+    const raw = query.trim().toLowerCase();
+    const prefix = [
+        search.commands,
+        search.browse,
+        search.tags,
+    ].find(item => raw.startsWith(item));
+    const terms = raw.slice(prefix?.length ?? 0).trim().split(/\s+/);
+    const selected = group === config.pinned
+        ? settings.pins
+        : group === config.recent
+        ? settings.recent
+        : config.sets.find(item => item.id === group)?.items;
     const rows = selected
         ? selected.map(key => index.get(key)).filter(Boolean)
         : [...index.values()];
     const matches = rows.filter(row =>
     {
+        if (group === search.actions && !row.macro)
+        {
+            return false;
+        }
+        if (prefix === search.commands && (row.object || row.section || row.template))
+        {
+            return false;
+        }
+        if (prefix === search.browse && !row.key.startsWith(config.browsePrefix))
+        {
+            return false;
+        }
+        if (prefix === search.tags && !row.tags)
+        {
+            return false;
+        }
         if (group === config.templates && !row.template)
         {
             return false;
@@ -117,7 +186,19 @@ export function FilterTools(index, settings, group, query, category)
         {
             return false;
         }
-        const path = [config.titles[row.key], row.label, row.group, row.name, row.source, row.key, row.fields];
+        const path = prefix === search.tags
+            ? [row.tags]
+            : [
+                config.titles[row.key],
+                row.label,
+                row.group,
+                row.name,
+                row.source,
+                row.key,
+                search.keywords[row.key],
+                row.fields,
+                row.tags,
+            ];
         const text = path.join(config.space).toLowerCase();
         return terms.every(term => text.includes(term));
     });
