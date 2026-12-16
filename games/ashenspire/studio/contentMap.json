@@ -12,6 +12,7 @@
     "studioDebugProtocol": "src/dev/studioDebugProtocol.json",
     "spriteRigValidator": "src/model/spriteRigOverrides.js#ValidateSpriteRigTable",
     "spriteFramePlacement": "src/ui/models/SpriteStudioPlacementModel.js#PlaceSpriteStudioFrame",
-    "spriteRigResolver": "src/model/spriteRigOverrides.js#ResolveSpriteRigSelection"
+    "spriteRigResolver": "src/model/spriteRigOverrides.js#ResolveSpriteRigSelection",
+    "spritePlayerSources": "src/ui/services/PlayerSourcePreview.js#PlayerSourcePreview"
   }
 }

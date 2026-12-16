@@ -2,6 +2,7 @@ import { alternativeSelectedStances } from '../../content/alternativeSelectedSta
 import { playerFrameCalibration as calibrationTable } from '../../content/generated/playerFrameCalibration.js';
 import { playerPlacementRules as rules } from '../../content/generated/playerPlacementRules.js';
 import { OriginalAlternativeCardAnimationFamily } from '../../model/cardAnimationFamily.js';
+import { OriginalPlayerDefeatedFrame } from './OriginalPlayerDefeatedFrame.js';
 
 const catalog = new Map();
 let knownFrames = null;
@@ -42,10 +43,19 @@ export function PlayerFramesForClass(classId)
     {
         return null;
     }
-    const frames = Object.fromEntries(Object.values(base.frames)
-        .map(frame => [frame.path, frame]));
+    const frames = Object.fromEntries(
+        Object.values(base.frames)
+            .map(frame => [frame.path, frame]),
+    );
     frames[rules.preview.readyPose] = base.frames[rules.preview.readyPose];
-    for (const [weaponProfile, profile] of Object.entries(alternativeSelectedStances.weaponProfiles))
+    const defeated = OriginalPlayerDefeatedFrame(classId);
+    if (defeated)
+    {
+        frames[defeated.path] = defeated;
+    }
+    for (
+        const [weaponProfile, profile] of Object.entries(alternativeSelectedStances.weaponProfiles)
+    )
     {
         if (profile.classId === classId)
         {

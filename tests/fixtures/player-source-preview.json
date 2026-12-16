@@ -1,0 +1,84 @@
+{
+  "titles": {
+    "profiles": "preview profile pairs remain explicit with painted equipment enabled",
+    "gallery": "raw Studio Gallery includes class held frames and every authored weapon profile",
+    "timing": "virtual stock clips retain exact fractional stock sampler boundaries",
+    "bank": "preview waits for a complete bank and retains one captured source through tier refresh",
+    "sampler": "shared stock timeline preserves prior sampling for every profile at phase boundaries",
+    "optionalDown": "pending optional Down blocks only that selected preview without pinning a blank bank",
+    "freshExplicit": "explicit raw-file placement reads fresh captured calibration without default remapping"
+  },
+  "classes": [
+    "reaver",
+    "rogue",
+    "starseer",
+    "herald"
+  ],
+  "reaver": "reaver",
+  "rogue": "rogue",
+  "herald": "herald",
+  "starter": "starter",
+  "raw": "raw",
+  "pilot": "reaver-greatsword-pilot",
+  "attack": "attack",
+  "offensive": "offensive",
+  "defeated": "defeated",
+  "oldOff": "assets-display/alternative/stances/rogue/offensive.webp",
+  "extraProfile": "test-extra-profile",
+  "extraPath": "fixture/raw-other-profile.webp",
+  "full": "full",
+  "mobile": "mobile",
+  "light": "light",
+  "native": [
+    256,
+    256
+  ],
+  "zero": 0,
+  "one": 1,
+  "two": 2,
+  "epsilon": 1e-7,
+  "nativeTotalMs": 785,
+  "weights": [
+    60,
+    55,
+    50,
+    45,
+    50
+  ],
+  "weightTotal": 260,
+  "speed": {
+    "lungeMs": 785,
+    "impactCapMs": 10000,
+    "minFrameMs": 157,
+    "reactionMs": 280
+  },
+  "samplerBaseline": {
+    "path": "./fixtures/player-sampler-prior.js.txt",
+    "sourceCommit": "07e8f091bbd859dc42e5a971a29caa6bbb01d3a1",
+    "sourcePath": "src/model/alternativeCardAnimation.js",
+    "sha256": "b9a8b2205df03432b1046cb1c969cd0f0f870d4c16b5c752ce0fdbea9eecaac6",
+    "hashAlgorithm": "sha256",
+    "hashEncoding": "hex",
+    "encoding": "utf8",
+    "exportPrefix": "export ",
+    "empty": "",
+    "suffix": ";globalThis.sampler=sampleSequence;",
+    "unplacedDuration": 0,
+    "negativeDuration": -1,
+    "holdCases": [
+      false,
+      true
+    ],
+    "reducedCases": [
+      false,
+      true
+    ]
+  },
+  "contentKinds": {
+    "classes": "classes",
+    "cardAnimations": "alternativeCardAnimations",
+    "selectedStances": "alternativeSelectedStances",
+    "enemyArt": "enemyExpansion",
+    "equipmentAnimations": "equipmentAnimations"
+  }
+}

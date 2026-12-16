@@ -2593,6 +2593,24 @@
     },
     "tools/score-studio/studio/triggerRuleTemplateFile.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/gameSource.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/settings/studioSwitches.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteGameContent.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spritePreviewPlayback.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteSourcePaneSession.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteSourceSelection.js": {
+      "max": 0
     }
   }
 }

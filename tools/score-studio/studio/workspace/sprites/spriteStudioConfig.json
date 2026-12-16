@@ -400,6 +400,7 @@
     "playerModelPrefix": "alternativeRig:",
     "equipmentModelPrefix": "equipmentSet:",
     "pilotModelId": "reaver-greatsword-pilot",
+    "rawHeldPrefix": "held-",
     "enemyAssetPattern": "assets/enemy-poses/expansion/{id}/{pose}.webp",
     "dataPrefix": "data:",
     "msSuffix": "ms",

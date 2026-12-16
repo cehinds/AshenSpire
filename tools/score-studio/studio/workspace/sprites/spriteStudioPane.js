@@ -40,6 +40,7 @@ import {
     SplitSpriteStudioBesidePlaytest,
     SpriteStudioDiff,
     SpriteStudioState,
+    SpriteGroupSelection,
     SpriteStudioValidationIssues,
     SubscribeSpriteStudio,
     TestSpriteRigInCombat,
@@ -49,12 +50,23 @@ import {
     BuildSpriteLineupView,
     CachedSpriteBounds,
     CreateSpriteStudioCanvas,
+    PrepareSpriteStudioSelection,
+    ReleaseSpriteImageCallback,
 } from './spriteStudioStage.js';
-import { ClassRows, FramePlacement, StockRigOverrides } from './spriteGameContent.js';
+import {
+    ClassRows,
+    FramePlacement,
+    StockRigOverrides,
+    SpritePlayerSources,
+} from './spriteGameContent.js';
+import { HostElement, HostedElementOf } from '../hosted/hostElement.js';
+import { CreateSpriteSourcePaneSession } from './spriteSourcePaneSession.js';
+import { SpriteFrameQuery } from './spriteSourceSelection.js';
 import { AnalyzeFrameAnomalies } from './spriteRigAnalysis.js';
 import { BuildSpriteTimeline } from './spriteStudioTimeline.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
+import sourcePaneConfig from './spriteSourcePaneConfig.json' with { type: 'json' };
 
 const {
     paneId,
@@ -92,24 +104,176 @@ const ONE = defaults.combatScale;
 
 let cachedCatalog = null;
 let cachedActors = null;
-let playTimer = null;
-let hostBody = null;
-let subscribed = false;
+let currentPane = null;
+let catalogProvider = null;
+const paneOwners = new WeakMap();
 
 function textOf(subKey, tokens)
 {
     return StudioText([config.textPrefix, subKey].join(separators.dot), tokens);
 }
 
+function sourceText(key, tokens)
+{
+    return textOf([sourcePaneConfig.textPrefix, key].join(separators.dot), tokens);
+}
+
+function sourceRasterStatus(pane, report)
+{
+    const ready = Boolean(report.loaded);
+    const state = ready
+        ? pane.groupReady
+            ? sourcePaneConfig.rasterStates.ready
+            : sourcePaneConfig.rasterStates.waiting
+        : sourcePaneConfig.rasterStates.unavailable;
+    const key = ready
+        ? pane.groupReady
+            ? sourcePaneConfig.text.rasterReady
+            : sourcePaneConfig.text.rasterWaiting
+        : sourcePaneConfig.text.rasterUnavailable;
+    if (pane.sourceStatus)
+    {
+        pane.sourceStatus.dataset[sourcePaneConfig.attributes.raster] = state;
+        pane.sourceStatus.textContent = sourceText(key, {
+            file: report.placement?.frame.path || strings.empty,
+        });
+    }
+}
+
+function buildSourceProfileControl(session, state)
+{
+    const profile = El(DomTag.Select, classes.select);
+    profile.setAttribute(DomAttr.ariaLabel, sourceText(sourcePaneConfig.text.profile));
+    profile.dataset[sourcePaneConfig.attributes.profileId] = state.previewProfileId;
+    for (const choice of session.profiles)
+    {
+        const option = El(
+            DomTag.Option,
+            strings.empty,
+            sourceText(choice.kind, { weapon: choice.weaponProfile }),
+        );
+        option.value = choice.id;
+        option.selected = choice.id === state.previewProfileId;
+        profile.append(option);
+    }
+    profile.value = state.previewProfileId;
+    profile.addEventListener(DomEvent.Change, () => PatchSpriteUi({
+        previewProfileId: profile.value,
+        frameIndex: ZERO,
+        playing: false,
+    }));
+    return profile;
+}
+
+function buildSourceOriginControl(state, selection)
+{
+    const origin = El(DomTag.Select, classes.select);
+    origin.setAttribute(DomAttr.ariaLabel, sourceText(sourcePaneConfig.text.origin));
+    const rawReady = El(DomTag.Option, strings.empty, sourceText(sourcePaneConfig.text.rawReady));
+    rawReady.value = strings.empty;
+    origin.append(rawReady);
+    for (const stance of Object.keys(selection.sourceContext?.assembly.heldFrames || {}))
+    {
+        const option = El(
+            DomTag.Option,
+            strings.empty,
+            sourceText(sourcePaneConfig.text.held, { stance }),
+        );
+        option.value = stance;
+        origin.append(option);
+    }
+    origin.value = state.previewOriginStance || strings.empty;
+    origin.dataset[sourcePaneConfig.attributes.origin] = origin.value;
+    origin.addEventListener(DomEvent.Change, () => PatchSpriteUi({
+        previewOriginStance: origin.value || null,
+        frameIndex: ZERO,
+        playing: false,
+    }));
+    return origin;
+}
+
+function sourceProfilePair(session)
+{
+    const none = sourceText(sourcePaneConfig.text.none);
+    const pair = El(
+        DomTag.Span,
+        classes.panelMeta,
+        sourceText(sourcePaneConfig.text.pair, {
+            weapon: session.profile.weaponProfile || none,
+            smash: session.profile.smashProfile || none,
+        }),
+    );
+    pair.dataset[sourcePaneConfig.attributes.weaponProfile] = session.profile.weaponProfile
+        || strings.empty;
+    pair.dataset[sourcePaneConfig.attributes.smashProfile] = session.profile.smashProfile
+        || strings.empty;
+    return pair;
+}
+
+function sourceBankStatus(session, selection)
+{
+    const none = sourceText(sourcePaneConfig.text.none);
+    const mode = session.provider.current.mode;
+    const phase = session.provider.state.phase;
+    const status = El(
+        DomTag.Span,
+        classes.panelMeta,
+        sourceText(sourcePaneConfig.text.bank, {
+            mode: sourceText(mode || sourcePaneConfig.text.preparing),
+            phase,
+            selected: session.provider.state.selectedSets?.join(separators.comma) || none,
+            blocked: session.provider.state.blockedSets?.join(separators.comma) || none,
+        }),
+    );
+    status.dataset[sourcePaneConfig.attributes.mode] = mode || strings.empty;
+    status.dataset[sourcePaneConfig.attributes.phase] = phase;
+    status.dataset[sourcePaneConfig.attributes.groupOrigin] = selection.groupOrigin;
+    return status;
+}
+
+function buildSourceControls(pane, state, selection)
+{
+    pane.sourceStatus = null;
+    const wrap = El(DomTag.Div, classes.toolbarGroup);
+    const session = pane.session;
+    if (!session.provider)
+    {
+        wrap.append(El(DomTag.Span, classes.panelMeta, sourceText(sourcePaneConfig.text.generic)));
+        return wrap;
+    }
+    pane.sourceStatus = El(DomTag.Span, classes.panelMeta);
+    wrap.append(
+        buildSourceProfileControl(session, state),
+        buildSourceOriginControl(state, selection),
+        sourceProfilePair(session),
+        btn(sourceText(sourcePaneConfig.text.refresh), classes.btn, () =>
+        {
+            void session.provider.refresh(state.rasterTier);
+        }),
+        sourceBankStatus(session, selection),
+        pane.sourceStatus,
+    );
+    return wrap;
+}
+
 function catalogOf()
 {
+    const provider = SpritePlayerSources();
+    if (catalogProvider !== provider)
+    {
+        catalogProvider = provider;
+        cachedCatalog = null;
+    }
     cachedCatalog ??= BuildSpriteCatalog();
     return cachedCatalog;
 }
 
 function actorsOf()
 {
-    cachedActors ??= AllSpriteActors();
+    if (!cachedActors?.length)
+    {
+        cachedActors = AllSpriteActors();
+    }
     return cachedActors;
 }
 
@@ -129,36 +293,33 @@ function btn(label, className, onClick, title = strings.empty)
     return node;
 }
 
-function stopPlayback()
+function mutateGroup(actorInfo, groupId, mutator)
 {
-    if (playTimer)
-    {
-        clearTimeout(playTimer);
-        playTimer = null;
-    }
+    const actorId = actorInfo?.id || SpriteStudioState().actorId;
+    MutateActorRig(mutator, actorId, {
+        materializeGroupId: groupId,
+        classId: actorInfo?.classId || actorId,
+    });
 }
 
-function schedulePlayback(state, frames, durations)
+function mutateActor(actorInfo, mutator)
 {
-    stopPlayback();
-    if (!state.playing || frames.length <= ONE)
-    {
-        return;
-    }
-    const frame = frames[state.frameIndex] ?? frames[ZERO];
-    const baseMs = durations?.[state.frameIndex]
-        || Number(frame?.durationMs) || limits.defaultFrameMs;
-    const waitMs = Math.max(limits.minFrameMs, Math.round(baseMs / (state.speed || ONE)));
-    playTimer = setTimeout(() =>
-    {
-        playTimer = null;
-        if (!SpriteStudioState().playing)
-        {
-            return;
-        }
-        const nextIdx = (SpriteStudioState().frameIndex + ONE) % frames.length;
-        PatchSpriteUi({ frameIndex: nextIdx });
-    }, waitMs);
+    const actorId = actorInfo?.id || SpriteStudioState().actorId;
+    MutateActorRig(mutator, actorId, { classId: actorInfo?.classId || actorId });
+}
+
+function sourceSelectionKey(pane, state, groupId = state.groupId)
+{
+    return JSON.stringify([
+        state.actorId,
+        pane.session.profileKey,
+        state.previewProfileId,
+        groupId,
+        state.frameIndex,
+        state.previewOriginStance,
+        state.compareStock,
+        state.viewMode,
+    ]);
 }
 
 function openDiffDialog(actorId)
@@ -453,50 +614,93 @@ function buildGalleryColumn(state)
     return col;
 }
 
-function buildStageColumn(state, actorInfo, rig, groupId, group)
+function canvasOf(pane, handlers)
+{
+    pane.stageHandlers = handlers;
+    pane.mainCanvas ??= CreateSpriteStudioCanvas({
+        missingLabel: textOf(stKeys.missingFrame),
+        pendingLabel: sourceText(sourcePaneConfig.text.rasterUnavailable),
+        onDragStart: () => pane.session.beginDrag(pane.selection),
+        onDragCancel: pane.queue,
+        onAnchorDrag: (...args) => pane.stageHandlers.onAnchorDrag?.(...args),
+        onAnchorPreview: (...args) => pane.stageHandlers.onAnchorPreview?.(...args),
+        onScaleDrag: (...args) => pane.stageHandlers.onScaleDrag?.(...args),
+        onScalePreview: (...args) => pane.stageHandlers.onScalePreview?.(...args),
+        onAnalysis: report =>
+        {
+            sourceRasterStatus(pane, report);
+            pane.stageHandlers.onAnalysis?.(report);
+        },
+    });
+    return pane.mainCanvas;
+}
+
+function buildStageColumn(state, actorInfo, rig, groupId, group, pane, metadata)
 {
     const col = El(DomTag.Div, classes.colCenter);
-    const selection = {
-        actorId: actorInfo?.id || state.actorId,
-        classId: actorInfo?.classId || state.actorId,
-        rigTable: state.compareStock ? StockRigOverrides() : CurrentSpriteRigTable(),
-        groupId,
-        group,
-        frame: group?.frames?.[state.frameIndex],
-        frameIndex: state.frameIndex,
-        rasterTier: state.rasterTier,
-        zoom: state.zoom,
-        targetDurationMs: (group?.frames?.length || ZERO) * limits.defaultFrameMs,
-    };
+    const interactionKey = sourceSelectionKey(pane, state, groupId);
+    const selection = SpriteFrameQuery(
+        {
+            ...metadata,
+            interactionKey,
+            isCurrent: () =>
+                !pane.disposed
+                && interactionKey === sourceSelectionKey(pane, SpriteStudioState()),
+            actorId: actorInfo?.id || state.actorId,
+            classId: actorInfo?.classId || state.actorId,
+            rigTable: state.compareStock ? StockRigOverrides() : CurrentSpriteRigTable(),
+            groupId,
+            group,
+            frameIndex: state.frameIndex,
+            rasterTier: state.rasterTier,
+            zoom: state.zoom,
+            targetDurationMs: (group?.frames?.length || ZERO) * limits.defaultFrameMs,
+        },
+        group?.frames?.[state.frameIndex],
+        state.frameIndex,
+    );
+    pane.selection = selection;
+    pane.groupReady = PrepareSpriteStudioSelection(selection, pane.queue);
     const placement = FramePlacement(selection);
+    const sourceControls = buildSourceControls(pane, state, selection);
     if (state.viewMode === viewModes.lineup)
     {
-        stopPlayback();
-        col.append(
-            BuildSpriteLineupView({
-                ...selection,
-                rig,
-                activeGroupId: groupId,
-                idleFile: actorInfo?.idleFile || strings.empty,
-                onSelectGroup: (pickedGroupId) => PatchSpriteUi({
-                    groupId: pickedGroupId,
-                    frameIndex: ZERO,
-                    viewMode: viewModes.stage,
+        pane.session.clock.stop();
+        const lineup = BuildSpriteLineupView({
+            ...selection,
+            rig,
+            activeGroupId: groupId,
+            idleFile: actorInfo?.idleFile || strings.empty,
+            pendingLabel: sourceText(sourcePaneConfig.text.rasterUnavailable),
+            selectionForGroup: pickedGroupId =>
+                SpriteGroupSelection(state.actorId, pickedGroupId, {
+                    classId: actorInfo?.classId,
+                    compareStock: state.compareStock,
                 }),
-                onApplyPreset: (targetGroupId, preset) =>
-                {
-                    MutateActorRig((draft) =>
-                    {
-                        const target = draft.groups[targetGroupId];
-                        if (target)
-                        {
-                            target.poseType = preset.id;
-                            target.poseScale = preset.poseScale;
-                            target.lockIdlePixelScale = Boolean(preset.lockIdlePixelScale);
-                        }
-                    });
-                },
+            onSelectGroup: (pickedGroupId) => PatchSpriteUi({
+                groupId: pickedGroupId,
+                frameIndex: ZERO,
+                viewMode: viewModes.stage,
             }),
+            onApplyPreset: (targetGroupId, preset) =>
+            {
+                mutateGroup(actorInfo, targetGroupId, (draft) =>
+                {
+                    const target = draft.groups[targetGroupId];
+                    if (target)
+                    {
+                        target.poseType = preset.id;
+                        target.poseScale = preset.poseScale;
+                        target.lockIdlePixelScale = Boolean(preset.lockIdlePixelScale);
+                    }
+                });
+            },
+        });
+        pane.cleanupRender = () => lineup.Dispose();
+        sourceRasterStatus(pane, { loaded: pane.groupReady, placement });
+        col.append(
+            sourceControls,
+            lineup,
         );
         return col;
     }
@@ -505,28 +709,36 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     const prevFrame = state.frameIndex > ZERO
         ? frames[state.frameIndex - ONE]
         : null;
-    const durations = placement?.durations.length ? placement.durations
+    const durations = placement?.durations.length
+        ? placement.durations
         : frames.map(frame => Number(frame.durationMs) || limits.defaultFrameMs);
     const totalMs = durations.reduce((sum, duration) => sum + duration, ZERO);
     const poseRatio = Number(group?.poseScale) || defaults.poseScale;
-    const formatMeta = (ax, ay, pRatio) => [
-        textOf(stKeys.anchorReadout, { x: ax, y: ay }),
-        textOf(stKeys.scaleReadout, { scale: Number(rig.combatScale || ONE).toFixed(limits.scaleDecimals) }),
-        textOf(stKeys.poseReadout, {
-            pose: group?.poseType || defaults.poseType,
-            ratio: Number(pRatio).toFixed(limits.scaleDecimals),
-        }),
-        textOf(stKeys.totalMsReadout, { ms: totalMs }),
-    ].join(separators.comma);
+    const formatMeta = (ax, ay, pRatio) =>
+        [
+            textOf(stKeys.anchorReadout, { x: ax, y: ay }),
+            textOf(stKeys.scaleReadout, {
+                scale: Number(rig.combatScale || ONE).toFixed(limits.scaleDecimals),
+            }),
+            textOf(stKeys.poseReadout, {
+                pose: group?.poseType || defaults.poseType,
+                ratio: Number(pRatio).toFixed(limits.scaleDecimals),
+            }),
+            textOf(stKeys.totalMsReadout, { ms: totalMs }),
+        ].join(separators.comma);
 
     const metaEl = El(
         DomTag.Span,
         classes.panelMeta,
         formatMeta(rig.anchorX, rig.anchorY, poseRatio),
     );
-    const caliperBadge = El(DomTag.Span, classes.badgeGood, textOf(stKeys.caliperMatch, {
-        ratio: ONE.toFixed(limits.scaleDecimals),
-    }));
+    const caliperBadge = El(
+        DomTag.Span,
+        classes.badgeGood,
+        textOf(stKeys.caliperMatch, {
+            ratio: ONE.toFixed(limits.scaleDecimals),
+        }),
+    );
     const head = El(DomTag.Div, classes.panelHead);
     head.append(
         El(DomTag.Span, classes.panelTitle, textOf(stKeys.title)),
@@ -536,15 +748,14 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     const opponentActor = actorsOf().find((item) => item.id === strings.defaultOpponentId)
         ?? actorsOf().find((item) => item.isEnemy && item.id !== state.actorId);
     const stageWrap = El(DomTag.Div, classes.stageWrap);
-    const canvasStage = CreateSpriteStudioCanvas({
-        missingLabel: textOf(stKeys.missingFrame),
+    const canvasStage = canvasOf(pane, {
         onAnchorPreview: (nextX, nextY) =>
         {
             metaEl.textContent = formatMeta(nextX, nextY, poseRatio);
         },
         onAnchorDrag: (nextX, nextY) =>
         {
-            MutateActorRig((draft) =>
+            mutateActor(actorInfo, (draft) =>
             {
                 draft.anchorX = nextX;
                 draft.anchorY = nextY;
@@ -560,7 +771,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
             {
                 return;
             }
-            MutateActorRig((draft) =>
+            mutateGroup(actorInfo, groupId, (draft) =>
             {
                 if (draft.groups[groupId])
                 {
@@ -573,8 +784,9 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
             if (report.placement)
             {
                 caliperBadge.className = classes.badge;
-                caliperBadge.textContent = textOf(stKeys.placementStatus,
-                    { status: report.placement.receipt.status });
+                caliperBadge.textContent = textOf(stKeys.placementStatus, {
+                    status: report.placement.receipt.status,
+                });
                 return;
             }
             const matched = Math.abs(report.headRatio - ONE) <= analysis.caliperMatchTolerance;
@@ -597,6 +809,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         opponentFile: opponentActor?.idleFile || strings.empty,
         layers: state.layers,
         compareStock: state.compareStock,
+        interactive: pane.groupReady,
     });
     stageWrap.append(
         canvasStage.node,
@@ -658,7 +871,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
                 WorkspaceToast(textOf(tbKeys.autoGroundNoneToast), null);
                 return;
             }
-            MutateActorRig((draft) =>
+            mutateGroup(actorInfo, groupId, (draft) =>
             {
                 const target = draft.groups[groupId]?.frames?.[state.frameIndex];
                 if (target)
@@ -671,10 +884,14 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         },
         textOf(stKeys.autoGroundTip),
     );
-    const readout = El(DomTag.Span, classes.panelMeta, textOf(stKeys.frameReadout, {
-        current: frames.length ? state.frameIndex + ONE : ZERO,
-        total: frames.length,
-    }));
+    const readout = El(
+        DomTag.Span,
+        classes.panelMeta,
+        textOf(stKeys.frameReadout, {
+            current: frames.length ? state.frameIndex + ONE : ZERO,
+            total: frames.length,
+        }),
+    );
     const speedPills = El(DomTag.Div, classes.pills);
     for (const spd of playbackSpeeds)
     {
@@ -689,8 +906,11 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     const rasterPills = El(DomTag.Div, classes.pills);
     for (const tier of config.rasterTiers)
     {
-        const tierButton = btn(textOf(stKeys.rasterTiers[tier]), classes.pillBtn,
-            () => PatchSpriteUi({ rasterTier: tier }));
+        const tierButton = btn(
+            textOf(stKeys.rasterTiers[tier]),
+            classes.pillBtn,
+            () => PatchSpriteUi({ rasterTier: tier }),
+        );
         tierButton.dataset[attributes.rasterTier] = tier;
         tierButton.classList.toggle(classes.active, state.rasterTier === tier);
         rasterPills.append(tierButton);
@@ -698,8 +918,11 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     const zoomPills = El(DomTag.Div, classes.pills);
     for (const zoom of config.stage.zoomOptions)
     {
-        const zoomButton = btn(textOf(stKeys.zoom, { zoom }), classes.pillBtn,
-            () => PatchSpriteUi({ zoom }));
+        const zoomButton = btn(
+            textOf(stKeys.zoom, { zoom }),
+            classes.pillBtn,
+            () => PatchSpriteUi({ zoom }),
+        );
         zoomButton.dataset[attributes.zoom] = String(zoom);
         zoomButton.classList.toggle(classes.active, state.zoom === zoom);
         zoomPills.append(zoomButton);
@@ -709,13 +932,22 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     {
         controls.append(autoGroundBtn);
     }
-    schedulePlayback(state, frames, durations);
+    pane.session.syncPlayback(selection, durations, pane.groupReady);
+    const timeline = BuildSpriteTimeline(
+        state.actorId,
+        groupId,
+        group,
+        state.frameIndex,
+        selection,
+    );
+    pane.cleanupRender = () => timeline.Dispose();
     col.append(
+        sourceControls,
         head,
         stageWrap,
         layerBar,
         controls,
-        BuildSpriteTimeline(state.actorId, groupId, group, state.frameIndex),
+        timeline,
     );
     return col;
 }
@@ -762,7 +994,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         {
             const count = Object.keys(rig.groups ?? {}).length + ONE;
             const nextId = [strings.customGroupPrefix, count].join(strings.empty);
-            MutateActorRig((draft) =>
+            mutateGroup(actorInfo, nextId, (draft) =>
             {
                 draft.groups[nextId] = {
                     label: textOf(iKeys.newGroupDefault, { index: count }),
@@ -815,7 +1047,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         nameInput.value = group.label || groupId;
         nameInput.addEventListener(DomEvent.Change, () =>
         {
-            MutateActorRig((draft) =>
+            mutateGroup(actorInfo, groupId, (draft) =>
             {
                 if (draft.groups[groupId])
                 {
@@ -834,7 +1066,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 classes.pillBtn,
                 () =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         const target = draft.groups[groupId];
                         if (target)
@@ -847,7 +1079,10 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 },
             );
             pBtn.dataset[attributes.posePreset] = preset.id;
-            pBtn.classList.toggle(classes.active, (group.poseType || defaults.poseType) === preset.id);
+            pBtn.classList.toggle(
+                classes.active,
+                (group.poseType || defaults.poseType) === preset.id,
+            );
             poseGrid.append(pBtn);
         }
 
@@ -858,7 +1093,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         lockCheck.checked = Boolean(group.lockIdlePixelScale);
         lockCheck.addEventListener(DomEvent.Change, () =>
         {
-            MutateActorRig((draft) =>
+            mutateGroup(actorInfo, groupId, (draft) =>
             {
                 if (draft.groups[groupId])
                 {
@@ -877,7 +1112,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 classes.pillBtn,
                 () =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         const target = draft.groups[groupId];
                         if (!target)
@@ -913,7 +1148,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 limits.scaleStep,
                 (val) =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         if (draft.groups[groupId])
                         {
@@ -943,9 +1178,11 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
                 ? classes.badgeAccent
                 : classes.badge,
-            textOf(inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
-                ? iKeys.inheritedBadge
-                : iKeys.overriddenBadge),
+            textOf(
+                inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
+                    ? iKeys.inheritedBadge
+                    : iKeys.overriddenBadge,
+            ),
         ),
     );
     rigBlock.append(
@@ -958,7 +1195,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             limits.scaleStep,
             (val) =>
             {
-                MutateActorRig((draft) =>
+                mutateActor(actorInfo, (draft) =>
                 {
                     draft.combatScale = val;
                 });
@@ -972,7 +1209,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             ONE,
             (val) =>
             {
-                MutateActorRig((draft) =>
+                mutateActor(actorInfo, (draft) =>
                 {
                     draft.anchorX = Math.round(val);
                 });
@@ -986,7 +1223,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             ONE,
             (val) =>
             {
-                MutateActorRig((draft) =>
+                mutateActor(actorInfo, (draft) =>
                 {
                     draft.anchorY = Math.round(val);
                 });
@@ -1021,7 +1258,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
                 limits.scaleStep,
                 (val) =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         const target = draft.groups[groupId]?.frames?.[state.frameIndex];
                         if (target)
@@ -1039,7 +1276,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
                 ONE,
                 (val) =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         const target = draft.groups[groupId]?.frames?.[state.frameIndex];
                         if (target)
@@ -1057,7 +1294,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
                 ONE,
                 (val) =>
                 {
-                    MutateActorRig((draft) =>
+                    mutateGroup(actorInfo, groupId, (draft) =>
                     {
                         const target = draft.groups[groupId]?.frames?.[state.frameIndex];
                         if (target)
@@ -1102,11 +1339,31 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
     linksBlock.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)));
     const linkRow = El(DomTag.Div, classes.pills);
     linkRow.append(
-        btn(textOf(iKeys.openOverrides), classes.btn, () => OpenCodeLocation({ file: codeFiles.overrides })),
-        btn(textOf(iKeys.openRules), classes.btn, () => OpenCodeLocation({ file: codeFiles.rules })),
-        btn(textOf(iKeys.openEquipment), classes.btn, () => OpenCodeLocation({ file: codeFiles.equipmentAnimations })),
-        btn(textOf(iKeys.openActionAnims), classes.btn, () => OpenCodeLocation({ file: codeFiles.actionAnimations })),
-        btn(textOf(iKeys.openDefeated), classes.btn, () => OpenCodeLocation({ file: codeFiles.defeatedArt })),
+        btn(
+            textOf(iKeys.openOverrides),
+            classes.btn,
+            () => OpenCodeLocation({ file: codeFiles.overrides }),
+        ),
+        btn(
+            textOf(iKeys.openRules),
+            classes.btn,
+            () => OpenCodeLocation({ file: codeFiles.rules }),
+        ),
+        btn(
+            textOf(iKeys.openEquipment),
+            classes.btn,
+            () => OpenCodeLocation({ file: codeFiles.equipmentAnimations }),
+        ),
+        btn(
+            textOf(iKeys.openActionAnims),
+            classes.btn,
+            () => OpenCodeLocation({ file: codeFiles.actionAnimations }),
+        ),
+        btn(
+            textOf(iKeys.openDefeated),
+            classes.btn,
+            () => OpenCodeLocation({ file: codeFiles.defeatedArt }),
+        ),
     );
     linksBlock.append(linkRow);
     const jsonBlock = El(DomTag.Div, classes.inspectorBlock);
@@ -1122,7 +1379,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
     return col;
 }
 
-function wireKeyboardShortcuts(root, state, frames)
+function wireKeyboardShortcuts(root, state, frames, actorInfo)
 {
     root.setAttribute(DomAttr.tabIndex, strings.zeroTabIndex);
     root.addEventListener(DomEvent.KeyDown, (event) =>
@@ -1170,53 +1427,177 @@ function wireKeyboardShortcuts(root, state, frames)
             return;
         }
         const delta = event.shiftKey ? shortcuts.fastStepPx : shortcuts.stepPx;
-        if (key === shortcuts.nudgeLeft || key === shortcuts.nudgeRight
-            || key === shortcuts.nudgeUp || key === shortcuts.nudgeDown)
+        if (
+            key === shortcuts.nudgeLeft || key === shortcuts.nudgeRight
+            || key === shortcuts.nudgeUp || key === shortcuts.nudgeDown
+        )
         {
             event.preventDefault();
-            const dx = key === shortcuts.nudgeLeft ? -delta : (key === shortcuts.nudgeRight ? delta : ZERO);
-            const dy = key === shortcuts.nudgeUp ? -delta : (key === shortcuts.nudgeDown ? delta : ZERO);
-            MutateActorRig((draft) =>
+            const dx = key === shortcuts.nudgeLeft
+                ? -delta
+                : (key === shortcuts.nudgeRight ? delta : ZERO);
+            const dy = key === shortcuts.nudgeUp
+                ? -delta
+                : (key === shortcuts.nudgeDown ? delta : ZERO);
+            mutateActor(actorInfo, (draft) =>
             {
-                draft.anchorX = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, (draft.anchorX || ZERO) + dx));
-                draft.anchorY = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, (draft.anchorY || ZERO) + dy));
+                draft.anchorX = Math.max(
+                    limits.minAnchor,
+                    Math.min(limits.maxAnchor, (draft.anchorX || ZERO) + dx),
+                );
+                draft.anchorY = Math.max(
+                    limits.minAnchor,
+                    Math.min(limits.maxAnchor, (draft.anchorY || ZERO) + dy),
+                );
             });
         }
     });
 }
 
-function redraw()
+function disposeMainCanvas(pane)
 {
-    if (!hostBody)
+    const stage = pane.mainCanvas;
+    pane.mainCanvas = null;
+    stage?.dispose();
+}
+
+function cleanRender(pane)
+{
+    const cleanup = pane.cleanupRender;
+    pane.cleanupRender = null;
+    cleanup?.();
+}
+
+function cleanupAll(actions)
+{
+    let failure = null;
+    for (const action of actions)
     {
-        stopPlayback();
+        try
+        {
+            action();
+        }
+        catch (error)
+        {
+            failure ??= error;
+        }
+    }
+    return failure;
+}
+
+function queueRedraw(pane)
+{
+    if (pane.disposed || pane.queued)
+    {
         return;
     }
-    const state = SpriteStudioState();
-    const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[ZERO];
-    const { rig, groupId, group } = ActiveSpriteGroup(actorInfo?.classId);
-    const root = El(DomTag.Div, classes.root);
-    const workspace = El(DomTag.Div, classes.workspace);
-    workspace.append(
-        buildGalleryColumn(state),
-        buildStageColumn(state, actorInfo, rig, groupId, group),
-        buildInspectorColumn(state, actorInfo, rig, groupId, group),
-    );
-    root.append(buildToolbar(state, actorInfo), workspace);
-    wireKeyboardShortcuts(root, state, group?.frames ?? []);
-    hostBody.replaceChildren(root);
+    pane.queued = true;
+    queueMicrotask(() =>
+    {
+        pane.queued = false;
+        if (!pane.disposed && currentPane === pane)
+        {
+            redraw(pane);
+        }
+    });
+}
+
+function redraw(pane)
+{
+    if (pane.disposed)
+    {
+        return;
+    }
+    try
+    {
+        const state = SpriteStudioState();
+        const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[ZERO]
+            ?? { id: state.actorId, classId: state.actorId };
+        if (state.viewMode !== viewModes.stage)
+        {
+            disposeMainCanvas(pane);
+        }
+        else
+        {
+            pane.mainCanvas?.cancelInvalidInteraction();
+        }
+        const selection = pane.session.selection(actorInfo);
+        const { rig, groupId, group } = selection;
+        cleanRender(pane);
+        const root = El(DomTag.Div, classes.root);
+        const workspace = El(DomTag.Div, classes.workspace);
+        workspace.append(
+            buildGalleryColumn(state),
+            buildStageColumn(state, actorInfo, rig, groupId, group, pane, selection),
+            buildInspectorColumn(state, actorInfo, rig, groupId, group),
+        );
+        root.append(buildToolbar(state, actorInfo), workspace);
+        wireKeyboardShortcuts(root, state, group?.frames ?? [], actorInfo);
+        pane.shell.replaceChildren(root);
+    }
+    catch (error)
+    {
+        const cleanup = cleanupAll([
+            () => pane.session.clock.stop(),
+            () => disposeMainCanvas(pane),
+        ]);
+        if (cleanup)
+        {
+            error.cause ??= cleanup;
+        }
+        throw error;
+    }
+}
+
+function createPaneOwner(shell)
+{
+    const pane = { shell, disposed: false, queued: false, mainCanvas: null, cleanupRender: null };
+    pane.queue = () => queueRedraw(pane);
+    pane.session = CreateSpriteSourcePaneSession({
+        onChange: pane.queue,
+        onReplace: () => disposeMainCanvas(pane),
+    });
+    pane.unsubscribe = SubscribeSpriteStudio(pane.queue);
+    shell.Dispose = () =>
+    {
+        if (pane.disposed)
+        {
+            return;
+        }
+        pane.disposed = true;
+        pane.unsubscribe();
+        const failure = cleanupAll([
+            () => cleanRender(pane),
+            () => disposeMainCanvas(pane),
+            () => ReleaseSpriteImageCallback(pane.queue),
+            () => pane.session.dispose(),
+        ]);
+        if (currentPane === pane)
+        {
+            currentPane = null;
+            PatchSpriteUi({ playing: false });
+        }
+        if (failure)
+        {
+            throw failure;
+        }
+    };
+    paneOwners.set(shell, pane);
+    return pane;
 }
 
 /** Draws the Sprite & Animation Studio V2 workspace inside pane X:sprites. */
 export function DrawSpriteStudioPane(body)
 {
-    hostBody = body;
-    if (!subscribed)
+    const hosted = HostedElementOf(paneId);
+    let pane = hosted && paneOwners.get(hosted);
+    if (!pane || pane.disposed)
     {
-        subscribed = true;
-        SubscribeSpriteStudio(redraw);
+        pane = createPaneOwner(El(DomTag.Div, classes.root));
     }
-    redraw();
+    currentPane = pane;
+    HostElement(paneId, pane.shell, body, { created: true });
+    redraw(pane);
 }
 
 /** Opens the Sprite Studio pane focused on `actorId` (called from Character Inspector). */

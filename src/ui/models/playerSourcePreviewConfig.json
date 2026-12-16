@@ -1,0 +1,10 @@
+{
+  "profileKinds": { "starter": "starter", "raw": "raw", "configured": "configured" },
+  "heldPrefix": "stance-",
+  "originPose": "origin",
+  "defeatedPose": "defeated",
+  "separator": ":",
+  "fullTier": "full",
+  "owner": "sprite-studio-preview",
+  "groupOrigins": { "virtual": "virtual", "actor": "actor", "class": "class" }
+}
