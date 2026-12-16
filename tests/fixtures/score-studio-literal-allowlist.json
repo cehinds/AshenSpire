@@ -2826,6 +2826,9 @@
     "tools/score-studio/studio/workspace/layers/layersSection.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/menus/bellworn.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {
       "max": 0
     },

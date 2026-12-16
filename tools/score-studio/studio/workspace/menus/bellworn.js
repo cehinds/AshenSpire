@@ -11,10 +11,10 @@ export function OpenImpact(entry)
         text: entry.hint,
         fill(box)
         {
-            const frame = document.createElement('iframe');
+            const frame = document.createElement(entry.frameTag);
             frame.title = entry.label;
             frame.src = entry.url;
-            frame.style.cssText = 'width:100%;height:min(70vh,690px);min-height:300px;border:0;flex:auto';
+            frame.style.cssText = entry.frameStyle;
             box.append(frame);
             return { read: () => null, focus: () => frame.focus() };
         },
