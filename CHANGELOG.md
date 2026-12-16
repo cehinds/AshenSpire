@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-16
 
+- **Move PR #3546 model and UI literals to sibling JSON configs** ([#3554](https://github.com/cehinds/AshenSpire/pull/3554), `0.7.5.860`). Relocated newly added inline literals across 14 `src/model/` and `src/ui/` modules into sibling JSON configs so all model and UI files stay within their literal ratchet caps.
+- **Bell Road trail config extraction** ([#3553](https://github.com/cehinds/AshenSpire/pull/3553), `0.7.5.860`). Moves literal strings, class names, and layout numbers in `src/dev/trail/*` into `trailConfig.json` so the game literal ratchet stays at zero.
 - **Keep combo-box test within the literal ratchet** ([#3552](https://github.com/cehinds/AshenSpire/pull/3552), `0.7.5.858`). Moves combo-box test strings into its fixture JSON and registers it at zero literals; no change in play.
 - **Fix core test suite check on overlay fixture** ([#3550](https://github.com/cehinds/AshenSpire/pull/3550), `0.7.5.856`). Switches the overlay test fixture digest encoding from `hex` to `base64` so the card-ID guard stays green; no change in play.
 - **Reaver Score hero playback and Bell Road progression** ([#3546](https://github.com/cehinds/AshenSpire/pull/3546), `0.7.5.854`). Added Score hero animation playback and stance grounding for Reaver, Rogue and Starseer alongside the Bell Road campaign route, cards and responsive hand controls.
