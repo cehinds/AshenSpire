@@ -68,6 +68,8 @@ export function illustratedArtwork(
   const override = CARD_COMPONENTS.cards[id]?.layers.find(
     layer => layer.bind === BIND.artwork,
   )?.href;
+  const study = !override && registries?.roadArt?.(definition);
+  if (study) return study;
   const existing = playingCardArt(ref, {
     large,
     extended,

@@ -242,3 +242,14 @@ test(squashCase.title, () => {
   assert.equal(surfaces.length, expect.surfaces, expect.surfacesMessage);
   assert.equal(blits.at(-1).length, expect.scaledArgs, expect.scaledMessage);
 });
+
+const { flush } = squashCase;
+test(flush.title, () =>
+{
+  const { renderer, target } = fixture();
+  const draw = () => renderer.draw(target, {}, flush.filter, 0, 0, flush.size, flush.size, { materialize: true });
+  target.getImageData = () => { throw new DOMException(flush.failure, flush.securityError); };
+  assert.equal(draw(), true);
+  target.getImageData = () => { throw new Error(flush.failure); };
+  assert.throws(draw, { message: flush.failure });
+});

@@ -1,0 +1,87 @@
+{
+  "id": "rogueTrail",
+  "label": "The Bell Road · Core campaign",
+  "file": "games/ashenspire/content/rogueTrail.json",
+  "group": "Progression",
+  "fixedEntries": true,
+  "entries": [
+    {
+      "path": "",
+      "label": "Campaign and Act I study"
+    }
+  ],
+  "fields": [
+    {
+      "path": "campaign",
+      "label": "Campaign rules and gear",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "heroCards",
+      "label": "Class Powers",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "enemyDrops",
+      "label": "Enemy card drops",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "rules",
+      "label": "Rules",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "tiers",
+      "label": "Tiers",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "route",
+      "label": "Route",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "gear",
+      "label": "Gear",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "cards",
+      "label": "Cards",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "enemies",
+      "label": "Enemies",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "art",
+      "label": "Art",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "effects",
+      "label": "Effects",
+      "type": "structured",
+      "layout": "wide"
+    },
+    {
+      "path": "text",
+      "label": "Text",
+      "type": "structured",
+      "layout": "wide"
+    }
+  ]
+}

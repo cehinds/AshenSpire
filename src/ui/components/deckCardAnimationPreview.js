@@ -38,7 +38,7 @@ export function deckCardAnimationPlan(registries, run, ref) {
   const assembled = plan.alternative && alternativeCardAnimationFamily(classId, presentation);
   const sequence = assembled?.family.sequences[plan.technique];
   if (sequence) return { animation: null, plan, sequence, frames: sequence.poses,
-    classId, armourId: 'default', presentation,
+    classId, armourId, presentation,
     duration: cardSequenceTiming(sequence, ANIM_SPEEDS[getAnimSpeed()]).totalMs,
     frameMs: 260 / sequence.poses.length };
 
@@ -49,7 +49,7 @@ export function deckCardAnimationPlan(registries, run, ref) {
 }
 
 /** Lazy desktop-only playback. Pausing freezes the exact frame; disposal owns every listener/frame. */
-export function deckCardAnimationPreview({ registries, run, ref, paused = false, onPaused = () => {} }, { createStage = (classId, armourId, options) => createAlternativeCardStage(classId, options) || createPaintedStage(classId, armourId, options) } = {}) {
+export function deckCardAnimationPreview({ registries, run, ref, paused = false, onPaused = () => {} }, { createStage = (classId, armourId, options) => createAlternativeCardStage(classId, { ...options, armourId }) || createPaintedStage(classId, armourId, options) } = {}) {
   const animationsEnabled = figureAnimationsEnabled(run);
   const root = el('section', { class: 'deck-editor-animation', 'aria-label': t('deckEditor.animation') });
   const host = el('div', { class: 'deck-editor-animation-stage', 'aria-hidden': 'true' });

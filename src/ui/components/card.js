@@ -379,6 +379,9 @@ export function renderCard(registries, ref, opts = {}) {
   if (opts.affordable === false) el.classList.add('unaffordable');
   if (model.instanceId) el.dataset.instanceId = model.instanceId;
   el.dataset.cardId = model.id;
+  if (registries.roadArt && def.tags?.includes(registries.balance.combatRules.power.tag)) {
+    el.dataset.roadPower = def.powerDuration || registries.balance.combatRules.power.defaultDuration;
+  }
   if (combatProfile.camp) el.dataset.combatCamp = combatProfile.camp;
   if (combatProfile.maneuver) el.dataset.combatManeuver = combatProfile.maneuver;
   if (combatProfile.school) el.dataset.combatSchool = combatProfile.school;

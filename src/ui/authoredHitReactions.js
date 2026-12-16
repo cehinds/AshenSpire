@@ -11,13 +11,11 @@ const PLAYBACK = HitReactionPlayback({
     internals: combatFeel.hitFxInternals,
 });
 
-export const {
-    ResolveHit,
-    HitFloaterClass,
-    HitFloaterLook,
-    HitSoundCues,
-    HitTintFilter,
-    HitReactionCssVars,
-    HitReactionSquashes,
-    CombatFeelIssues,
-} = PLAYBACK;
+export const ResolveHit = PLAYBACK.ResolveHit;
+export const HitFloaterClass = PLAYBACK.HitFloaterClass;
+export const HitFloaterLook = PLAYBACK.HitFloaterLook;
+export const HitSoundCues = PLAYBACK.HitSoundCues;
+export const HitTintFilter = PLAYBACK.HitTintFilter;
+export const HitReactionCssVars = PLAYBACK.HitReactionCssVars;
+export const HitReactionSquashes = PLAYBACK.HitReactionSquashes;
+export const CombatFeelIssues = PLAYBACK.CombatFeelIssues;

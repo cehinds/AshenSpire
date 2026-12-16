@@ -59,6 +59,7 @@ export function GearTypeRow(piece) {
 
 /** GearPieceMods(piece) -> the mod strings a worn piece carries: its type or armour group base (one body piece wears the whole group base, Thorns and all), then its own mods. */
 export function GearPieceMods(piece, includeType = true) {
+  if (piece?.marchRarity) return [...piece.mods];
   const row = includeType ? GearTypeRow(piece) : null;
   return [...(row?.mods || []), ...(piece?.mods || [])];
 }
