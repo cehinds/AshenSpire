@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-16
 
+- **Fix core test suite check on overlay fixture** ([#3550](https://github.com/cehinds/AshenSpire/pull/3550), `0.7.5.856`). Switches the overlay test fixture digest encoding from `hex` to `base64` so the card-ID guard stays green; no change in play.
 - **Reaver Score hero playback and Bell Road progression** ([#3546](https://github.com/cehinds/AshenSpire/pull/3546), `0.7.5.854`). Added Score hero animation playback and stance grounding for Reaver, Rogue and Starseer alongside the Bell Road campaign route, cards and responsive hand controls.
 - **Remove stale QA and retired feature preview files** ([#3549](https://github.com/cehinds/AshenSpire/pull/3549), `0.7.5.852`). Removes 39 unreferenced historical QA screenshots and retired feature-preview folders from the repository.
 - **Score Studio kit combobox for member tags** ([#3547](https://github.com/cehinds/AshenSpire/pull/3547), `0.7.5.850`). Restores the shared kit combobox with tree-grouped suggestions, closest-match ranking, and a sort menu, and wires member tag editing to use it.
