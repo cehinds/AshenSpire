@@ -3,6 +3,9 @@ import { seedProblem } from '../../model/rng.js';
 import { OpenRoad, RoadDecision, SettleRoad } from './rewards.js';
 import { RoadRegistry, PrepareRoadFight } from './combat.js';
 import { PaintRoad, WatchRoad } from './view.js';
+import trailConfig from './trailConfig.json' with { type: 'json' };
+
+const { actions } = trailConfig;
 
 // Only the explicit in-memory Core shot may opt into this preview.
 export function StartBellRoad({ run, registries, app, shotParams, shotState, start, mapControls })
@@ -32,9 +35,9 @@ export function StartBellRoad({ run, registries, app, shotParams, shotState, sta
     }
     function decide(action, id)
     {
-        if (action === 'reset') state = OpenRoad(data, seed);
-        else if (action === 'retry') state.visit = null;
-        else if (action === 'practice' && state.path.includes(rules.practice)) state.visit = rules.practice;
+        if (action === actions.reset) state = OpenRoad(data, seed);
+        else if (action === actions.retry) state.visit = null;
+        else if (action === actions.practice && state.path.includes(rules.practice)) state.visit = rules.practice;
         else state = RoadDecision(data, state, action, id);
         state.lost = lost = false;
         persist();

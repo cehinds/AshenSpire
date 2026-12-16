@@ -1,13 +1,17 @@
 import { reviewedCardArtCatalog } from '../../content/reviewedCardArt.generated.js';
 import { layeredCardArtCatalog } from '../../content/layeredCardArt.generated.js';
+import trailConfig from './trailConfig.json' with { type: 'json' };
+
+const { art: cfg, empty } = trailConfig;
+const SKIP_OPS = new Set(cfg.skipOps);
 
 export function RoadRecipe(card, art)
 {
     const power = card.tags?.includes(art.tag);
     const ops = power ? card.triggers.flatMap(trigger => trigger.do) : card.effects;
-    if (power) return ops.some(effect => effect.op === 'draw') ? 'powerDraw' : 'powerBlock';
-    if (ops.some(effect => effect.status === art.modifier)) return 'bleed';
-    if (ops.some(effect => effect.hits > 1)) return 'multi';
+    if (power) return ops.some(effect => effect.op === cfg.drawOp) ? cfg.powerDraw : cfg.powerBlock;
+    if (ops.some(effect => effect.status === art.modifier)) return cfg.bleed;
+    if (ops.some(effect => effect.hits > 1)) return cfg.multi;
     return ops[0]?.op;
 }
 
@@ -21,13 +25,13 @@ function sprite(layer, index, aspect, data)
 {
     const row = asset(layer.asset, data);
     const css = {
-        position: 'absolute', objectFit: 'contain', pointerEvents: 'none',
-        left: layer.x + '%', top: layer.y + '%', width: layer.size + '%',
-        height: layer.size * aspect + '%', zIndex: String(index + 1),
-        opacity: String(layer.alpha), mixBlendMode: row.role === 'effect' || layer.asset.includes('glow') ? 'screen' : 'normal',
-        transform: `translate(-50%,-50%) rotate(${layer.angle}deg)`,
+        position: cfg.position, objectFit: cfg.objectFit, pointerEvents: cfg.pointerEvents,
+        left: layer.x + cfg.percent, top: layer.y + cfg.percent, width: layer.size + cfg.percent,
+        height: layer.size * aspect + cfg.percent, zIndex: String(index + 1),
+        opacity: String(layer.alpha), mixBlendMode: row.role === cfg.effectRole || layer.asset.includes(cfg.glowToken) ? cfg.blendScreen : cfg.blendNormal,
+        transform: cfg.transformPrefix + layer.angle + cfg.transformSuffix,
     };
-    return { id: 'object-' + index, assetId: layer.asset, label: row.label || row.name, path: row.path, css };
+    return { id: cfg.objectPrefix + index, assetId: layer.asset, label: row.label || row.name, path: row.path, css };
 }
 
 function composition(card, data)
@@ -35,23 +39,23 @@ function composition(card, data)
     const { actions, patterns } = data.campaign;
     const effects = card.effects || [];
     const keys = [
-        card.id.split('.').at(-1),
+        card.id.split(cfg.dot).at(-1),
         ...effects.map(effect => effect.status),
-        ...effects.map(effect => effect.op).filter(op => op !== 'damage' && op !== 'block'),
+        ...effects.map(effect => effect.op).filter(op => !SKIP_OPS.has(op)),
         ...effects.map(effect => effect.op),
     ];
     const key = keys.find(name => name && Object.hasOwn(actions, name));
     const pool = patterns[card.type];
     if (!key || !pool) return null;
     const [object, glow, background] = actions[key];
-    const seed = [...card.id].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 0);
-    const angle = seed % 31 - 15;
+    const seed = [...card.id].reduce((n, c) => (Math.imul(n, cfg.seedMultiplier) + c.charCodeAt(0)) >>> 0, 0);
+    const angle = seed % cfg.angleMod - cfg.angleOffset;
     return {
         background,
         layers: [
-            { asset: pool[seed % pool.length], x: 50, y: 50, size: 84, angle, alpha: .44 },
-            { asset: object.includes('.') ? object : 'road.' + object, x: 50, y: 50, size: 72, angle: -angle, alpha: 1 },
-            { asset: 'road.' + glow, x: 50 + angle, y: 54, size: 68, angle: 2 * angle, alpha: .85 },
+            { asset: pool[seed % pool.length], x: cfg.centerX, y: cfg.centerY, size: cfg.patternLayer.size, angle, alpha: cfg.patternLayer.alpha },
+            { asset: object.includes(cfg.dot) ? object : cfg.roadPrefix + object, x: cfg.centerX, y: cfg.centerY, size: cfg.objectLayer.size, angle: -angle, alpha: cfg.objectLayer.alpha },
+            { asset: cfg.roadPrefix + glow, x: cfg.centerX + angle, y: cfg.glowY, size: cfg.glowLayer.size, angle: cfg.glowAngleScale * angle, alpha: cfg.glowLayer.alpha },
         ],
     };
 }
@@ -73,8 +77,8 @@ export function ArtForRoad(data, campaign = false)
         const sprites = recipe.layers.map((layer, index) => sprite(layer, index, size.width / size.height, data));
         const componentArt = { code, label: card.name, path, sprites, coordinateSpace: size };
         const art = {
-            kind: 'simple', equipment: false, path, fit: 'cover', position: '50% 50%',
-            componentArt, layers: [], statuses: [], filter: '',
+            kind: cfg.kind, equipment: false, path, fit: cfg.fit, position: cfg.artPosition,
+            componentArt, layers: [], statuses: [], filter: empty,
         };
         cache.set(code, art);
         return art;

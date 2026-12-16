@@ -1,4 +1,7 @@
 import { createRng, seedFromString } from '../../model/rng.js';
+import trailConfig from './trailConfig.json' with { type: 'json' };
+
+const { actions } = trailConfig;
 
 export function OpenRoad({ rules }, seed = rules.seed)
 {
@@ -76,32 +79,32 @@ export function RoadDecision(data, current, action, id)
     const camp = route.find(row => row.id === state.visit && !row.foes.length);
     switch (action)
     {
-        case 'enter':
+        case actions.enter:
             if (!AvailableStops(data, state).includes(id)) return current;
             state.visit = id;
             break;
-        case 'take':
+        case actions.take:
             if (!state.reserve.includes(id)) return current;
             state.reserve.splice(state.reserve.indexOf(id), 1);
             state.extra.push(id);
             break;
-        case 'wear':
+        case actions.wear:
             if (id && !state.gear.includes(id)) return current;
             state.worn = id;
             break;
-        case 'level':
+        case actions.level:
             if (!due || !rules.choices.includes(id) || state.extra.includes(id)) return current;
             state.rank++;
             state.extra.push(id);
             state.max += rules.growth;
             state.hp += rules.growth;
             break;
-        case 'refine':
+        case actions.refine:
             if (!camp || state.upgrade || state.coins < rules.shopCost || !rules.refine.includes(id)) return current;
             state.upgrade = id;
             state.coins -= rules.shopCost;
             break;
-        case 'leave':
+        case actions.leave:
             if (due) return current;
             if (camp)
             {
