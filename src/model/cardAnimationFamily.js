@@ -11,8 +11,18 @@ import { durationFor } from './alternativeCardAnimation.js';
 
 export const CARD_ANIMATION_ALIASES = Object.freeze({ idle: 'ready', guard: 'defend', guardHit: 'defend', cast: 'spell', power: 'spell', buff: 'spell' });
 
-/** Pure shared sprite family: combat and inspection use the same class and reviewed presentation. */
-export function alternativeCardAnimationFamily(classId, { weaponProfile = null, smashProfile = null } = {}) {
+/**
+ * Assembles raw profile frames with explicit contextual held-source policy and no default mapping.
+ * @param {string} classId Player class identity.
+ * @param {object} options Profiles and optional captured source-policy rules.
+ * @returns {object|null} Original family and aliases, or null for an unsupported class.
+ */
+export function OriginalAlternativeCardAnimationFamily(classId, {
+    weaponProfile = null,
+    smashProfile = null,
+    placementRules = playerPlacementRules,
+} = {})
+{
   const base = alternativeCardAnimations.classes[classId];
   if (!base) return null;
   const selected = playerCounterSweepSprites[classId];
@@ -53,7 +63,7 @@ export function alternativeCardAnimationFamily(classId, { weaponProfile = null, 
     ...(family.frames['smash-load'] ? { smash: family.frames['smash-load'] } : {}),
     ...(classSmash ? {smash:classSmash.frames.held} : {}),
     ...(pilotFrames ? { sweep: pilotFrames.sweep, counter: pilotFrames.counter, smash: pilotFrames.smash, evade: pilotFrames.evade, ...(pilotFrames.defend?{defend:pilotFrames.defend,defensive:pilotFrames.defend}:{}) } : {}) };
-  for(const [stance,pose] of Object.entries(playerPlacementRules.heldPoseSelections?.[classId]||{})){
+  for(const [stance,pose] of Object.entries(placementRules.heldPoseSelections?.[classId]||{})){
     if(family.frames[pose])heldFrames[stance]=family.frames[pose];
   }
   family.sequences.evade = pilotFrames
@@ -61,6 +71,17 @@ export function alternativeCardAnimationFamily(classId, { weaponProfile = null, 
     : { ...base.sequences.defend, action: 'evade', fallbackAction: 'defend' };
   const frames = { ...family.frames, ...Object.fromEntries(Object.entries(heldFrames).map(([stance, frame]) => ['stance-'+stance, frame])) };
   return { family, selected, pilotFrames, classSmash, heldFrames, frames };
+}
+
+/**
+ * Returns original profile membership; prepared default projection belongs to its context owner.
+ * @param {string} classId Player class identity.
+ * @param {object} options Authored weapon and smash profiles.
+ * @returns {object|null} Raw original assembly, or null for an unsupported class.
+ */
+export function alternativeCardAnimationFamily(classId, options = {})
+{
+    return OriginalAlternativeCardAnimationFamily(classId, options);
 }
 
 export function cardSequenceTiming(sequence, speed) {

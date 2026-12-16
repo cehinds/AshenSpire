@@ -1,7 +1,7 @@
 import { alternativeSelectedStances } from '../../content/alternativeSelectedStances.js';
 import { playerFrameCalibration as calibrationTable } from '../../content/generated/playerFrameCalibration.js';
 import { playerPlacementRules as rules } from '../../content/generated/playerPlacementRules.js';
-import { alternativeCardAnimationFamily } from '../../model/cardAnimationFamily.js';
+import { OriginalAlternativeCardAnimationFamily } from '../../model/cardAnimationFamily.js';
 
 const catalog = new Map();
 let knownFrames = null;
@@ -37,7 +37,7 @@ export function PlayerFramesForClass(classId)
     {
         return catalog.get(classId);
     }
-    const base = alternativeCardAnimationFamily(classId, { smashProfile: classId });
+    const base = OriginalAlternativeCardAnimationFamily(classId, { smashProfile: classId });
     if (!base)
     {
         return null;
@@ -49,7 +49,8 @@ export function PlayerFramesForClass(classId)
     {
         if (profile.classId === classId)
         {
-            const profileFrames = alternativeCardAnimationFamily(classId, { weaponProfile }).frames;
+            const profileFrames = OriginalAlternativeCardAnimationFamily(classId, { weaponProfile })
+                .frames;
             for (const frame of Object.values(profileFrames))
             {
                 frames[frame.path] = frame;

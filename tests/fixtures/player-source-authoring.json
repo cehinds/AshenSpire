@@ -1,0 +1,23 @@
+{
+  "titles": {
+    "flat": "local availability binds exact flat export paths hashes and native dimensions",
+    "nested": "nested prone exports bind output hashes rather than parent source hashes",
+    "missing": "wrong lite bytes or mismatched export dimensions block the whole selected set",
+    "route": "source context endpoint is read-only and never writes authored or generated inputs"
+  },
+  "prefix": "ashen-player-context-",
+  "gameDirectory": "game",
+  "artDirectory": "art-checkout",
+  "sourceSet": "verified-off",
+  "classId": "rogue",
+  "candidate": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+  "sourceHash": "unrelated-master-source-hash",
+  "post": "POST",
+  "zero": 0,
+  "one": 1,
+  "wrongNative": [
+    3,
+    3
+  ],
+  "encoding": "utf8"
+}

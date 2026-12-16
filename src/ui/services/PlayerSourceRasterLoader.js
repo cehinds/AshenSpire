@@ -1,6 +1,7 @@
 import config from './playerSourceRasterLoaderConfig.json' with { type: 'json' };
 import { sha256Hex } from '../../model/sha256.js';
 import { alternativeArtUrl } from '../alternativeArt.js';
+import { LoadOwnedPlayerImage } from './OwnedPlayerImage.js';
 
 const hashPattern = new RegExp(config.hashPattern);
 
@@ -145,52 +146,9 @@ function captureRequest(descriptor, calibrationFor, resolveUrl, revision)
 function decodeImageBytes(bytes, signal)
 {
     checkAbort(signal);
-    const image = new globalThis.Image();
     const revoke = URL.revokeObjectURL.bind(URL);
     const url = URL.createObjectURL(new Blob([bytes]));
-    const release = releaseOnce(() =>
-    {
-        try
-        {
-            image.src = config.emptySource;
-        }
-        finally
-        {
-            revoke(url);
-        }
-    });
-    return new Promise((resolve, reject) =>
-    {
-        const detach = () =>
-        {
-            image.onload = null;
-            image.onerror = null;
-            signal?.removeEventListener(config.abortEvent, abort);
-        };
-        const fail = error =>
-        {
-            detach();
-            release();
-            reject(error);
-        };
-        const abort = () => fail(abortError());
-        image.onload = () =>
-        {
-            detach();
-            resolve({ image, release });
-        };
-        image.onerror = () => fail(new Error(config.messages.decode));
-        signal?.addEventListener(config.abortEvent, abort, { once: true });
-        try
-        {
-            checkAbort(signal);
-            image.src = url;
-        }
-        catch (error)
-        {
-            fail(error);
-        }
-    });
+    return LoadOwnedPlayerImage({ url, signal, releaseUrl: () => revoke(url) });
 }
 
 async function verifiedBytes(request, signal, fetchImpl, hashBytes)

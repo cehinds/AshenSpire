@@ -255,6 +255,16 @@ function actorRigFrom(source, actorId, classId = strings.empty)
 export function ResolveSpriteRigSelection({ source, actorId, classId, groupId, trigger })
 {
     const rig = actorRigFrom(source, actorId, classId);
+    return ResolveSpriteRigGroupFromRig({ rig, groupId, trigger });
+}
+
+/**
+ * Selects a group from an already captured effective rig without rereading live override state.
+ * @param {object} options Immutable effective rig and optional group or trigger selection.
+ * @returns {object} Captured rig and normalized group with original inheritance provenance.
+ */
+export function ResolveSpriteRigGroupFromRig({ rig, groupId, trigger })
+{
     if (!rig)
     {
         return { rig: null, group: null };
