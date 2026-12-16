@@ -2,8 +2,6 @@
   "title": "rig Saves compile current defaults and report generated ESM without a file watcher",
   "repository": "../",
   "encoding": "utf8",
-  "hash": "sha256",
-  "hashEncoding": "hex",
   "temporaryPrefix": "ashenspire-real-rig-save-",
   "copyFolders": [
     "tools",

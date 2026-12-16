@@ -67,6 +67,21 @@
     "mobileTier": "mobile"
   },
   "sourceSelections": {
-    "enabled": false
-  }
+    "enabled": true,
+    "classes": {
+      "rogue": [
+        "rogue-offensive-reviewed"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "rogue-offensive-reviewed",
+      "classId": "rogue",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp"
+      ],
+      "reviewEvidence": "docs/planning/player-scale-contract/CALIBRATION.md: qualifiedRogueOff source; SourceB actualUI unpublishedtrial."
+    }
+  ]
 }

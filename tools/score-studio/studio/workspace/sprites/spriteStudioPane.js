@@ -1382,7 +1382,7 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
 function wireKeyboardShortcuts(root, state, frames, actorInfo)
 {
     root.setAttribute(DomAttr.tabIndex, strings.zeroTabIndex);
-    root.addEventListener(DomEvent.KeyDown, (event) =>
+    const onKeyDown = (event) =>
     {
         if (shortcuts.ignoreTags.includes(event.target?.tagName))
         {
@@ -1451,7 +1451,31 @@ function wireKeyboardShortcuts(root, state, frames, actorInfo)
                 );
             });
         }
-    });
+    };
+    root.addEventListener(DomEvent.KeyDown, onKeyDown);
+    return () => root.removeEventListener(DomEvent.KeyDown, onKeyDown);
+}
+
+function toolbarIdentity(state, actorInfo)
+{
+    return JSON.stringify([
+        actorsOf().map(item => [
+            item.id,
+            item.label,
+            item.classId,
+            item.isEnemy,
+        ]),
+        actorInfo.id,
+        actorInfo.classId,
+        actorInfo.isEnemy,
+        state.actorId,
+        state.viewMode,
+        state.usePaintedEquipment,
+        state.compareStock,
+        SpriteStudioDiff().length,
+        CanUndoSpriteStudio(),
+        CanRedoSpriteStudio(),
+    ]);
 }
 
 function disposeMainCanvas(pane)
@@ -1510,6 +1534,8 @@ function redraw(pane)
     }
     try
     {
+        pane.releaseKeyboard?.();
+        pane.releaseKeyboard = null;
         const state = SpriteStudioState();
         const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[ZERO]
             ?? { id: state.actorId, classId: state.actorId };
@@ -1524,16 +1550,25 @@ function redraw(pane)
         const selection = pane.session.selection(actorInfo);
         const { rig, groupId, group } = selection;
         cleanRender(pane);
-        const root = El(DomTag.Div, classes.root);
-        const workspace = El(DomTag.Div, classes.workspace);
-        workspace.append(
+        pane.workspace.replaceChildren(
             buildGalleryColumn(state),
             buildStageColumn(state, actorInfo, rig, groupId, group, pane, selection),
             buildInspectorColumn(state, actorInfo, rig, groupId, group),
         );
-        root.append(buildToolbar(state, actorInfo), workspace);
-        wireKeyboardShortcuts(root, state, group?.frames ?? [], actorInfo);
-        pane.shell.replaceChildren(root);
+        const toolbarKey = toolbarIdentity(state, actorInfo);
+        if (pane.toolbarKey !== toolbarKey)
+        {
+            const toolbar = buildToolbar(state, actorInfo);
+            pane.toolbar.replaceWith(toolbar);
+            pane.toolbar = toolbar;
+            pane.toolbarKey = toolbarKey;
+        }
+        pane.releaseKeyboard = wireKeyboardShortcuts(
+            pane.root,
+            state,
+            group?.frames ?? [],
+            actorInfo,
+        );
     }
     catch (error)
     {
@@ -1552,6 +1587,11 @@ function redraw(pane)
 function createPaneOwner(shell)
 {
     const pane = { shell, disposed: false, queued: false, mainCanvas: null, cleanupRender: null };
+    pane.root = El(DomTag.Div, classes.root);
+    pane.workspace = El(DomTag.Div, classes.workspace);
+    pane.toolbar = El(DomTag.Div, classes.toolbar);
+    pane.root.append(pane.toolbar, pane.workspace);
+    shell.append(pane.root);
     pane.queue = () => queueRedraw(pane);
     pane.session = CreateSpriteSourcePaneSession({
         onChange: pane.queue,
@@ -1567,6 +1607,7 @@ function createPaneOwner(shell)
         pane.disposed = true;
         pane.unsubscribe();
         const failure = cleanupAll([
+            () => pane.releaseKeyboard?.(),
             () => cleanRender(pane),
             () => disposeMainCanvas(pane),
             () => ReleaseSpriteImageCallback(pane.queue),

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { TextHash } from '../tools/content-editor-hash.mjs';
 import vm from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
 import fixture from './fixtures/player-source-preview.json' with { type: 'json' };
@@ -273,7 +273,7 @@ test(fixture.titles.sampler, () =>
     const baseline = fixture.samplerBaseline;
     const source = readFileSync(new URL(baseline.path, import.meta.url), baseline.encoding);
     assert.equal(
-        createHash(baseline.hashAlgorithm).update(source).digest(baseline.hashEncoding),
+        TextHash(source),
         baseline.sha256,
     );
     const sandbox = {};

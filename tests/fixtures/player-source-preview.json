@@ -57,8 +57,6 @@
     "sourceCommit": "07e8f091bbd859dc42e5a971a29caa6bbb01d3a1",
     "sourcePath": "src/model/alternativeCardAnimation.js",
     "sha256": "b9a8b2205df03432b1046cb1c969cd0f0f870d4c16b5c752ce0fdbea9eecaac6",
-    "hashAlgorithm": "sha256",
-    "hashEncoding": "hex",
     "encoding": "utf8",
     "exportPrefix": "export ",
     "empty": "",
