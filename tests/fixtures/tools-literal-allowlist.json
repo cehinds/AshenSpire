@@ -4298,6 +4298,9 @@
     "tests/score-studio-code-follow.browser.mjs": {
       "max": 84
     },
+    "tests/score-studio-combo-box.test.mjs": {
+      "max": 0
+    },
     "tests/score-studio-comparison.browser.mjs": {
       "max": 38
     },
