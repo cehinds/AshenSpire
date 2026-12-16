@@ -146,7 +146,7 @@ function queuesChildren(ctx, steps)
         && first.meta?.expansionGroup
         && ctx.combatExpansionVersion >= rulesOf(ctx).queuedFromExpansion
         && !ctx.planningCopy
-        && !ctx._expansionPreview,
+        && (!ctx._expansionPreview || ctx._previewTree),
     );
 }
 
@@ -160,14 +160,19 @@ function freshPlan(step, rules)
     };
 }
 
-function queueChildren(ctx, steps)
+function queueChildren(ctx, steps, parent)
 {
     const rules = rulesOf(ctx);
     const [first] = steps;
     const queuedBefore = ctx.queue.length;
+    const rows = steps.map(step => freshPlan(step, rules));
+    if (ctx._previewTree)
+    {
+        parent.previewChildren = rows;
+    }
     Expanded.enqueueExpandedAction(
         ctx,
-        steps.map(step => freshPlan(step, rules)),
+        rows,
         {
             source: first.source,
             target: first.target,
@@ -177,11 +182,11 @@ function queueChildren(ctx, steps)
     ctx.queue.unshift(...ctx.queue.splice(queuedBefore));
 }
 
-function runSteps(ctx, steps, execute)
+function runSteps(ctx, steps, execute, parent)
 {
     if (steps.length && queuesChildren(ctx, steps))
     {
-        queueChildren(ctx, steps);
+        queueChildren(ctx, steps, parent);
         return;
     }
     withDepth(ctx, () =>
@@ -367,8 +372,16 @@ function runStepsOf(op, execute)
 {
     return (ctx, action, eff) =>
     {
-        const passes = op === rulesOf(ctx).chanceOp && chanceHolds(ctx, action, eff);
-        runSteps(ctx, STEPS[op](ctx, action, eff, stepsOf, passes), execute);
+        const passes = op === rulesOf(ctx).chanceOp && (ctx._previewTree
+            ? Targets.EvalNum(ctx, action, eff.pct, FIRST) > FIRST
+            : chanceHolds(ctx, action, eff));
+        const steps = STEPS[op](ctx, action, eff, stepsOf, passes);
+        runSteps(
+            ctx,
+            steps,
+            execute,
+            action,
+        );
     };
 }
 

@@ -278,20 +278,48 @@ export function PreviewExpandedStep(ctx, sim, actions, options, execute = false)
   const copied = actions.map(action => ({ ...action, source: entity(action.source), owner: entity(action.owner), target: entity(action.target), meta: { ...action.meta } }));
   const group = enqueueExpandedAction(sim, copied, { ...options, source: entity(options.source), target: entity(options.target) });
   beginExpandedAction(sim, group, entity(options.source));
-  const contacts = copied.map(action => (action.meta.expansionContacts || []).flat().map(contact => ({ ...contact,
-    amount: group.targets[contact.key].receipt.hpAmounts?.[contact.index] || 0,
-    receipt: group.targets[contact.key].receipt })));
-  while (sim.queue.length) {
-    const queued = sim.queue.shift();
-    if (execute) Actions.executeAction(sim, queued);
-  }
-  return contacts;
+
+    while (sim.queue.length)
+    {
+        const queued = sim.queue.shift();
+        if (execute)
+        {
+            Actions.executeAction(sim, queued);
+        }
+    }
+    return sim._previewTree
+        ? copied
+        : copied.map(ExpandedPreviewContacts);
+}
+
+/** Read the receipt belonging to this exact occurrence, including repeated children. */
+export function ExpandedPreviewContacts(action)
+{
+    const group = action?.meta.expansionGroup;
+    return (action?.meta.expansionContacts ?? []).flat().flatMap(contact =>
+    {
+        const receipt = group.targets[contact.key].receipt;
+        return receipt
+            ? [{
+                ...contact,
+                amount: receipt.hpAmounts?.[contact.index] ?? 0,
+                receipt,
+            }]
+            : [];
+    });
 }
 
 /** Same once-rounded typed/Ward budget as execution, without spending a roll. */
 export function previewExpandedActions(ctx, actions, options) {
   const sim = CreateExpandedSimulation(ctx);
-  return PreviewExpandedStep(ctx, sim, actions, options);
+    sim._previewTree = Boolean(options.previewTree);
+    return PreviewExpandedStep(
+        ctx,
+        sim,
+        actions,
+        options,
+        sim._previewTree,
+    );
 }
 
 export function completeExpandedAction(ctx, action) {

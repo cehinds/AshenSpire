@@ -964,6 +964,21 @@ function applyExpandedDamage(ctx, source, target, base, tags, carrier = {}) {
   }
   const hpBefore = target.hp;
   if (hpLoss) target.hp -= hpLoss;
+  // A nested group may have spent protection after the parent receipt was priced.
+  if (ctx._previewTree && !ctx.planningCopy)
+  {
+      tactical.hpAmounts[contactIndex] = hpLoss;
+      const hit = tactical.damageReceipt?.hits?.[contactIndex];
+      if (hit)
+      {
+          Object.assign(hit, {
+              blocked: blocked + magicBlocked,
+              wardReduced: liveWardReduction,
+              poiseReduced: poiseAbsorbed,
+              hpLoss,
+          });
+      }
+  }
   // From here `amount` is what the hit did after Poise, as it is after Ward; the log adds each layer back.
   amount -= poiseAbsorbed;
   creditKnowledgeImpact(ctx, target, amount, tactical.knowledgeBonus > 0);

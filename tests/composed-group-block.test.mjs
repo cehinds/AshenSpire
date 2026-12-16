@@ -8,6 +8,7 @@ import {
     MODES,
     ShownRows,
     PlayedHealthLoss,
+    Total,
 } from './helpers/composed-preview-charges.mjs';
 
 for (const name of fixture.blockCases)
@@ -17,9 +18,14 @@ for (const name of fixture.blockCases)
         const options = MODES.at(LAST);
         for (const withCharge of [false, true])
         {
-            const [row] = ShownRows(fixture.effects[name], options, withCharge, fixture.scenarios[name]);
-            const lost = PlayedHealthLoss(fixture.effects[name], options, withCharge, fixture.scenarios[name]);
-            assert.equal(row.value, lost);
+            const args = [
+                fixture.effects[name],
+                options,
+                withCharge,
+                fixture.scenarios[name],
+            ];
+            const shown = ShownRows(...args).map(row => row.value);
+            assert.equal(Total(shown), PlayedHealthLoss(...args));
         }
     });
 }

@@ -14,6 +14,126 @@
     "cappedRepeat"
   ],
   "effects": {
+    "topThenGroup": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 5
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "groupThenTop": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 5
+      }
+    ],
+    "projectStrength": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "applyStatus",
+            "target": "self",
+            "status": "strength",
+            "stacks": 4
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "skipStrength": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "applyStatus",
+            "target": "self",
+            "status": "strength",
+            "stacks": 4,
+            "if": {
+              "p": "hasBlock",
+              "of": "attacker"
+            }
+          },
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "skipParentStrength": [
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "applyStatus",
+            "target": "self",
+            "status": "strength",
+            "stacks": 4
+          }
+        ],
+        "if": {
+          "p": "hasBlock",
+          "of": "attacker"
+        }
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 5
+      }
+    ],
+    "strengthThenGroup": [
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "strength",
+        "stacks": 4
+      },
+      {
+        "op": "repeat",
+        "times": 1,
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "amount": 5
+          }
+        ]
+      }
+    ],
     "repeatDamage": [
       {
         "op": "repeat",
@@ -413,6 +533,14 @@
   ],
   "$note_ordinaryOnlyCases": "Cases compared in ordinary combat only: expanded combat grants Block on entering a stance, which the preview does not yet project into a Block gate; and an expanded preview reports Block-absorbed damage where the event reports the gross hit.",
   "scenarios": {
+    "topThenGroup": {
+      "blockEnemy": 0,
+      "blockAmount": 6
+    },
+    "groupThenTop": {
+      "blockEnemy": 0,
+      "blockAmount": 6
+    },
     "forEachEnemyGate": {
       "blockEnemy": 1,
       "blockAmount": 2
@@ -432,6 +560,14 @@
   },
   "titleSeparator": ": ",
   "blockCases": [
+    "topThenGroup",
+    "groupThenTop",
     "nestedGroupsShareBlock"
+  ],
+  "statusCases": [
+    "projectStrength",
+    "skipStrength",
+    "skipParentStrength",
+    "strengthThenGroup"
   ]
 }
