@@ -1,3 +1,4 @@
+import { MarchCards, MarchRun } from './marches.js';
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
 import { DebugRecordOf } from './debugOverlay.js';
 import { GateBlockBreakFace } from './blockBreakFace.js';
@@ -140,7 +141,10 @@ export function GameModuleDefaults(moduleId)
 }
 export function gameContent(subject, key)
 {
-    return subjectProfile(subject)?.content?.[key];
+    const profile = subjectProfile(subject);
+    const value = profile?.content?.[key];
+    if (key !== 'cards' || (Array.isArray(subject?.deck) && !MarchRun(subject))) return value;
+    return MarchCards(profile, value);
 }
 // The one "is this the Core game" predicate: a profile, or a run/registries carrying one, authored on the supported Core.
 export function isCoreProfile(subject)
@@ -476,7 +480,7 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
             projectGameCard(profile, def.id, { rampless: true })
         );
         // Existing registry schemas use tags through the tagging relation table.
-        const raw = additions.map(({ tags, resourceCosts, kindIds, combatEffectsTiming, ...def }) =>
+        const raw = additions.map(({ tags, resourceCosts, kindIds, combatEffectsTiming, allowedClasses, powerDuration, ...def }) =>
         {
             const hasDamage = [...(def.effects || []), ...(def.upgrade?.effects || [])].some(
                 effect => effect.op === 'damage',

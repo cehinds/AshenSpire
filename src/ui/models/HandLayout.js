@@ -179,12 +179,22 @@ export function responsiveHandLayout(input, sizePlan = handLayout(input)) {
   const fitReserve = (sizePlan.fitReservePx ?? 40) / zoom;
   const cardWidth = Math.min(
     profileWidth,
+    input.formFactor === 'mobile' && input.compact
+      ? sizePlan.cardWidth
+      : profileWidth,
     (height - sizePlan.controlsReserve - fitReserve) * wireframeUi.card.ratio,
   );
   const cardHeight = cardWidth / wireframeUi.card.ratio;
   const angle = style.angle * Math.PI / 180;
+  const readScale = input.compact && input.formFactor === 'mobile' && cardWidth > 0
+      ? Math.max(1, Math.min(profileWidth, compactCard.cardMaxWidthPx / zoom) / cardWidth)
+      : 1;
   const edge = (Math.cos(angle) * cardWidth + Math.sin(angle) * cardHeight - cardWidth) / 2;
-  const side = Math.max(2 / zoom, edge + 2 / zoom);
+  // The illustrated cost flag extends beyond the top left corner of the face.
+  const gutter = input.formFactor === 'mobile'
+      ? compactCard.cardSideGutterPx / zoom + edge
+      : 2 / zoom;
+  const side = Math.max(gutter, edge + gutter);
 
   // Horizontal spacing: a phone fills the full width with no gaps; other form factors keep about
   // five cards overlapping, spread further for fewer and compress for more
@@ -227,6 +237,7 @@ export function responsiveHandLayout(input, sizePlan = handLayout(input)) {
 
   return {
     ...sizePlan,
+    readScale,
     cardWidth,
     cardHeight,
     cards,
@@ -325,6 +336,9 @@ export function handInfoPosition({ card, port, size, gap, viewportWidth, obstacl
   const centers = [...new Set([
     clamp(card.left + card.width / 2),
     clamp(card.right - size / 2),
+    clamp(card.left + size / 2),
+    clamp(card.right + size / 2),
+    clamp(card.left - size / 2),
     right - size / 2,
     left + size / 2,
   ])];
@@ -332,6 +346,13 @@ export function handInfoPosition({ card, port, size, gap, viewportWidth, obstacl
     && center - size / 2 < box.right
     && y + size > box.top
     && y < box.bottom);
+  // Spend a little of the decorative gap before sending the control to a
+  // distant edge. Keep half of the gap between the hit area and the card.
+  const nearer = top + gap / 2;
+  if (blocked(centers[0], top) && !blocked(centers[0], nearer))
+  {
+      return { left: centers[0], top: nearer };
+  }
   const free = centers.find((center) => !blocked(center, top));
   if (free !== undefined) return { left: free, top };
   const above = Math.max(0, Math.min(top, ...obstacles.map((box) => box.top - size - gap)));

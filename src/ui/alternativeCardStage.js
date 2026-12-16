@@ -27,6 +27,8 @@ import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
+import { ArmourClipRules, ArmourReactionFor } from '../model/armourClips.js';
+import { CreateArmourPlayback, ArmourPlacement } from './armourPlayback.js';
 import './liveOverlayBrowserHost.js';
 // The unsquashed body box keys the static aura cache, so a hit squash reuses its bitmap.
 function auraBase(box)
@@ -53,10 +55,16 @@ function load(url) {
 }
 
 /** Base armour actions with explicitly selected reviewed weapon attacks. */
-export function createAlternativeCardStage(classId, { still = false, weaponProfile = null, smashProfile = null } = {}) {
+export function createAlternativeCardStage(classId, { armourId, still = false, weaponProfile = null, smashProfile = null } = {}) {
   const assembled = alternativeCardAnimationFamily(classId, { weaponProfile, smashProfile });
   if (!assembled) return null;
   const { family, selected, pilotFrames, classSmash, heldFrames, frames } = assembled;
+  const createPlayback = () => CreateArmourPlayback(
+    classId,
+    armourId,
+    file => load(alternativeArtUrl(file)).ready,
+  );
+  let playback = createPlayback();
   const el = document.createElement('div');
   el.className = 'pose-stage painted-stage alternative-card-stage';
   // A still (Rendered-style) stage paints no canvas reaction; CSS tints it instead.
@@ -72,7 +80,10 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   // by this head-to-feet body (combatSpriteGeometry), like every enemy.
   if (readyBody) el.dataset.bodyHeightRatio = String(bodyHeight * scale / 190);
   el.dataset.maximumHeightRatio = String((464-Math.min(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[1])))/height);
-  const width = Math.max(256-family.frames.ready.bounds[0], family.frames.ready.bounds[2]-256)*2*scale;
+  // A narrow legacy outfit can underestimate the reach of a Score cape.
+  // Reserve a square around the anchor for the phone's screen-edge clamp.
+  const authoredWidth = Math.max(256-family.frames.ready.bounds[0], family.frames.ready.bounds[2]-256)*2*scale;
+  const width = playback ? Math.max(authoredWidth, ArmourClipRules.baseHeight) : authoredWidth;
   el.dataset.idleWidthRatio = String(width/190);
   // Selected poses share one canvas scale and floor. Reserve their full reach
   // for the viewport edge clamp without shrinking the readable idle body.
@@ -81,13 +92,15 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   el.style.cssText = `position:relative;width:${width}px;height:190px;flex:none;overflow:visible;`;
   // Room to either side keeps the authored dash and aura inside the canvas.
   const canvas = document.createElement('canvas');
-  const topPadding=Math.max(0,-Math.min(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[1])));
-  const horizontalMargin=pilotFrames?.['sweep-contact']?16:0;
+  const topPadding=Math.max(playback ? ArmourClipRules.extraTop : 0,-Math.min(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[1])));
+  const horizontalMargin=playback ? ArmourClipRules.extraSide : pilotFrames?.['sweep-contact']?16:0;
   const leftPadding=Math.max(0,horizontalMargin-Math.min(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[0])));
   const rightPadding=Math.max(0,Math.max(...Object.values(frames).map(frame=>(frame.stageBounds || frame.bounds)[2]))-(768-horizontalMargin));
-  canvas.width = 768+leftPadding+rightPadding; canvas.height = 544+topPadding;
+  const stageCenter = leftPadding + 384;
+  const stageFloor = 480 + topPadding;
+  canvas.width = 768+leftPadding+rightPadding; canvas.height = 544+topPadding+(playback ? ArmourClipRules.extraBottom : 0);
   canvas.setAttribute('aria-label', classId+' base armour character');
-  canvas.style.cssText = `position:absolute;max-width:none;width:${canvas.width*scale}px;height:${canvas.height*scale}px;left:calc(50% - ${(384+leftPadding)*scale}px);top:${190-(480+topPadding)*scale}px;pointer-events:none;`;
+  canvas.style.cssText = `position:absolute;max-width:none;width:${canvas.width*scale}px;height:${canvas.height*scale}px;left:calc(50% - ${(stageCenter)*scale}px);top:${190-(stageFloor)*scale}px;pointer-events:none;`;
   el.append(canvas);
   if (typeof canvas.getContext !== 'function') return null;
   // Action preparation deliberately materializes visible pixels before its clock.
@@ -101,16 +114,21 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   placeholder.setAttribute('role','img');placeholder.setAttribute('aria-label',classId+' character');
   placeholder.style.cssText='position:absolute;inset:0;pointer-events:none;';el.append(placeholder);
   async function preload(){
-    const results=await Promise.allSettled(Object.entries({ ...frames, ...selected.effects }).map(async([name,frame])=>{
+    const motion = playback?.preload({ progressive: true });
+    const results=await Promise.allSettled(Object.entries(playback ? { ready: frames.ready } : { ...frames, ...selected.effects }).map(async([name,frame])=>{
       // Keep the foreground body sharp at its fixed display scale on phones too.
       const image = await load(alternativeArtUrl(frame.path)).ready;
       if (!disposed) images.set(name, image);
     }));
+    const score = await motion;
     if(disposed)return false;
+    if (score) results.push(...score);
     const failed=results.some(result=>result.status==='rejected');
     if(failed){el.dataset.artError='Character artwork could not load.';markArtPlaceholder(el,preload);}
     else{delete el.dataset.artError;el.removeAttribute(ART_PLACEHOLDER_ATTR);delete el.ashenRestoreArt;}
-    placeholder.hidden=images.has('ready');paint();warmBounds();return !failed;
+    placeholder.hidden=images.has('ready');paint();if (!playback) warmBounds();
+    if (playback?.moving()) wake();
+    return !failed;
   }
   // The opaque box of each pose is read once per image and kept (artBounds). Reading them one per
   // idle slot after the artwork lands keeps those readbacks out of the first card play.
@@ -162,19 +180,35 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const flashing=flashAt!==null?flashElapsed:-1;
     const rig = GetActorSpriteRig(classId);
     const rigRev = SpriteRigRevision();
-    const sig=paintSignature({pose,x,effect,rest,stance,lite,off,reduced:reducedMotionRequested(),noFlash,flashing,
+    const motion = playback?.read({
+      now,
+      freeze: still || reducedMotionRequested(),
+      quiet: FxOff('sparks') || document.body.classList.contains('reduce-flashes'),
+      rest,
+      playing,
+      elapsed,
+      bodyReaction,
+      hurt: flashAt === null ? null : flashElapsed / flashMs,
+      stance,
+    });
+    const sig=paintSignature({pose,studioFrame:motion?.file,x,effect,rest,stance,lite,off,reduced:reducedMotionRequested(),noFlash,flashing,
       action:playing?.sequence.action||playing?.action||'',resources:resources.join(','),loaded:images.size,hurt:!!hurt,down:!!down,clip:!bodyReaction&&flashAt!==null&&!!hurt,rigRev});const fresh=paintGate.changed(sig);
     if(!fresh&&!materialize)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     currentArt=null;
     if(el.dataset.effect!=='')el.dataset.effect='';
-    if (pose==='defeated' && down) {
-      // Honor DEFEATED_ART[classId].scale and anchor the defeated figure cleanly onto the stage floor (480 + topPadding).
+    if (motion)
+    {
+      el.dataset.scoreFrame = motion.file;
+      el.dataset.scoreGroup = motion.group.label;
+    }
+    if (!motion && pose==='defeated' && down) {
+      // Honor DEFEATED_ART[classId].scale and anchor the defeated figure cleanly onto the stage floor (stageFloor).
       const defeatScale = (Number(DEFEATED_ART[classId]?.scale) || 1) * (rig?.combatScale || 1);
       const defeatW = 512 * defeatScale;
       const defeatH = 512 * defeatScale;
-      const defeatLeft = leftPadding + 384 - defeatW / 2 + (rig?.anchorX || 0);
-      const defeatTop = 480 + topPadding - defeatH * (464 / 512) + (rig?.anchorY || 0);
+      const defeatLeft = stageCenter - defeatW / 2 + (rig?.anchorX || 0);
+      const defeatTop = stageFloor - defeatH * (464 / 512) + (rig?.anchorY || 0);
       currentArt={canvas,image:down,left:defeatLeft,top:defeatTop,width:defeatW,height:defeatH};
       ctx.drawImage(down,defeatLeft,defeatTop,defeatW,defeatH);
       return;
@@ -185,8 +219,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const reduced=reducedMotionRequested();
     const reacting=flashAt!==null && !reduced;
     // The hurt clip replaces the pose while it runs, registered onto the ready figure.
-    const clipping=!bodyReaction && reacting && hurt && hurtPlacement;
-    const source=clipping?hurt:image;
+    const clipping=!motion && !bodyReaction && reacting && hurt && hurtPlacement;
+    const source=motion?.image ?? (clipping?hurt:image);
     if (!source) return;
     const frame=images.has(pose)?frames[pose]:frames.ready;
     const place=clipping?hurtPlacement:{dx:0,dy:0,scale:1};
@@ -196,7 +230,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
     const authored = { left:leftPadding+offset[0]+bodyX+place.dx+(rig?.anchorX||0), top:16+topPadding+offset[1]+place.dy+(rig?.anchorY||0),
-      width:dimensions[0]*place.scale, height:dimensions[1]*place.scale, anchorX:leftPadding+384+bodyX+(rig?.anchorX||0) };
+      width:dimensions[0]*place.scale, height:dimensions[1]*place.scale, anchorX:stageCenter+bodyX+(rig?.anchorX||0) };
     const landmarks = !clipping && COMBAT_BODY_LANDMARKS[frame?.path];
     // Held stance bodies match the ready body's head-to-sole distance. Action
     // frames retain their authored progression, including jumps and crouches.
@@ -210,8 +244,10 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const activeTrigger = playing?.action || playing?.sequence?.action || (rest === 'defeated' ? 'defeated' : '');
     const triggerGroup = activeTrigger ? GetActorTriggerOverride(classId, activeTrigger, classId) : null;
     const poseMetrics = ResolveEffectivePoseScale(rig, triggerGroup, null);
-    const normalized = !landmarks ? authored
-      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
+    const normalized = motion
+      ? ArmourPlacement(motion, source, bodyHeight, stageCenter, stageFloor, rig)
+      : !landmarks ? authored
+      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, stageFloor, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
         : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     // The reaction's blocks carry their own gates, so a squash that Reduced motion blocks is already absent.
     const resized = track ? ResizeBox(normalized, track) : normalized;
@@ -226,7 +262,7 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Loaded outfit and hurt images never change their pixels after decoding.
     auraRenderer.draw(ctx,source,filterFor(pose,playing?.sequence.action || playing?.action),left,top,width,height,{materialize:materialize&&!FxOff('glow'),still:FxOff('glow'),base:auraBase(normalized),immutable:true,reuse:!!classSmash&&playing?.action==='smash'&&!clipping&&!reacting});ctx.restore();
     // Trails share body registration, but never enter its aura or hit mask.
-    if(effect && !still && !FxOff('sparks') &&!reducedMotionRequested() && !document.body.classList.contains('reduce-flashes')) {
+    if(!motion && effect && !still && !FxOff('sparks') &&!reducedMotionRequested() && !document.body.classList.contains('reduce-flashes')) {
       const overlay=images.get(effect);
       if(overlay){ctx.drawImage(overlay,128+leftPadding+x,16+topPadding,512,512);if(el.dataset.effect!==effect)el.dataset.effect=effect;}
     }
@@ -263,11 +299,21 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     }
     // A queued RAF can carry a timestamp from before synchronous first-paint
     // work. Never move the action clock backwards and count that work twice.
-    last=Math.max(last,now);paint(now);
-    if (playing || flashAt!==null || bodyReaction) request=requestAnimationFrame(tick);
+    last=Math.max(last,now);
+    // A held pose can span many refreshes. Keep action clocks responsive
+    // without resolving the rig and aura settings for identical idle pixels.
+    if (playing || flashAt!==null || bodyReaction || !playback || now >= playback.nextFrame()) paint(now);
+    if (playing || flashAt!==null || bodyReaction || (playback?.moving() && el.isConnected))
+    {
+      request=requestAnimationFrame(tick);
+    }
   }
   const wake=()=>{ if (request===null && !disposed) {last=performance.now();request=requestAnimationFrame(tick);} };
-  function settle() { playing=null;resources=[];elapsed=0;pose=restPose();paint(); }
+  function settle()
+  {
+    playing=null;resources=[];elapsed=0;pose=restPose();paint();
+    if (playback?.moving()) wake();
+  }
   // Routine renders (setRestPose) settle the action only; a running hit reaction
   // keeps its own clock. A click-skip passes { reaction:true } to end it too.
   function endReaction() { if(flashAt===null&&!bodyReaction)return false;flashAt=null;bodyReaction=null;flashElapsed=0;holdUntil=0;if(!playing)pose=restPose();paint();return true; }
@@ -276,7 +322,17 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   function hit(ms=220,reaction=null) { if (still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashReaction=reaction||GatedHit();flashElapsed=0;wake();return true; }
   const ready=preload();
   // Registered before the return below, so dispose can always remove it.
-  const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
+  const onVisualRefresh = async () =>
+  {
+    playback = createPlayback();
+    if (!playback) return preload();
+    await playback.preload({ progressive: true });
+    if (!disposed)
+    {
+      paint(performance.now(), true);
+      if (playback?.moving()) wake();
+    }
+  };
   globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   return Object.freeze({ el, ready, ownsMotion:true, animationSetId:'class-cards-'+classId,
     poses:[...Object.keys(family.frames),...Object.keys(family.sequences),'idle','guard','hit','defeated','cast','power'],
@@ -287,12 +343,19 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // The neutral ready frame's placement, whatever pose is showing: the pose-independent box the battlefield
     // anchors the player's HUD to (owner 2026-11-05: layout is fixed once combat starts, poses never move it).
     get restArt(){
+      const base = playback?.readyPose();
+      if (base)
+      {
+        const rig = GetActorSpriteRig(classId);
+        const box = ArmourPlacement(base, base.image, bodyHeight, stageCenter, stageFloor, rig);
+        return { canvas, image: base.image, ...box };
+      }
       const image=images.get('ready'),frame=frames.ready;
       if(!image||!frame)return null;
       const offset=frame.drawOffset||[128,0],dimensions=frame.drawOffset?frame.size:[512,512];
-      const authored={left:leftPadding+offset[0],top:16+topPadding+offset[1],width:dimensions[0],height:dimensions[1],anchorX:leftPadding+384};
+      const authored={left:leftPadding+offset[0],top:16+topPadding+offset[1],width:dimensions[0],height:dimensions[1],anchorX:stageCenter};
       const landmarks=COMBAT_BODY_LANDMARKS[frame.path];
-      const placed=landmarks?bodyPlacement(authored,landmarks,bodyHeight,480+topPadding):authored;
+      const placed=landmarks?bodyPlacement(authored,landmarks,bodyHeight,stageFloor):authored;
       const {left,top,width,height}=placed;
       return {canvas,image,left,top,width,height,body:placed.body||(landmarks?{headY:top+landmarks.headY*height/landmarks.height,feetY:top+landmarks.feetY*height/landmarks.height,source:'authored'}:null)};
     },
@@ -301,10 +364,21 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Capability belongs to the selected profile, not transient bitmap readiness.
     // The receipt callback is chosen before its paced reaction runs, so an image
     // that finishes loading during the wind-up must still be eligible to play.
-    get reactionPoses(){return pilotFrames ? ['evade','guard-break','fully-defended','defend'].filter(kind=>selectedWeaponSequence(kind).poses.every(pose=>frames[pose])) : [];},
+    reactionForHit(event, fallback)
+    {
+      return playback ? ArmourReactionFor(event, fallback) : fallback;
+    },
+    get reactionPoses()
+    {
+      if (!pilotFrames) return playback ? [ArmourClipRules.guard.reaction] : [];
+      return ['evade','guard-break','fully-defended','defend'].filter(kind=>selectedWeaponSequence(kind).poses.every(pose=>frames[pose]));
+    },
     reactionTiming(kind,speed=ANIM_SPEEDS.normal){return selectedWeaponSequenceTiming(selectedWeaponSequence(kind),speed);},
     reactPose(kind, ms=280){
-      if(disposed || rest==='defeated' || !pilotFrames || !['evade','guard-break','fully-defended','defend'].includes(kind) || !selectedWeaponSequence(kind).poses.every(pose=>images.has(pose)))return false;
+      if(disposed || rest==='defeated')return false;
+      const block = playback && kind === ArmourClipRules.guard.reaction;
+      if (block && (still || reducedMotionRequested())) return false;
+      if (!block && (!pilotFrames || !['evade','guard-break','fully-defended','defend'].includes(kind) || !selectedWeaponSequence(kind).poses.every(pose=>images.has(pose))))return false;
       bodyReaction={kind,sequence:selectedWeaponSequence(kind),elapsed:0,last:performance.now(),duration:Number.isFinite(ms)&&ms>0?ms:280};
       paint();bodyReaction.last=performance.now();wake();return true;
     },
@@ -317,14 +391,20 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       if(normalized===stance && el.dataset.stance!==undefined && (playing || pose===restPose()))return !!stance;
       stance=normalized;
       el.dataset.stance=stance||'neutral';
-      if(!playing){pose=restPose();paint();}
+      if(!playing){pose=restPose();paint();if(playback?.moving())wake();}
       return !!stance;
     },
     setPose(next){if(family.frames[next]){playing=null;pose=next;paint();return true;}return false;},
     seek(action, time, duration=260){
       const sequence=family.sequences[action];if(!sequence||disposed)return false;
       if(request!==null)cancelAnimationFrame(request);request=null;
-      playing={action,sequence,duration};elapsed=time;paint();return true;
+      playing={action,sequence,duration};elapsed=time;paint();
+      // A paused scrub has no next RAF to pick up a cold frame.
+      const sought = playing;
+      playback?.pendingFrame()?.then(() => {
+        if (!disposed && playing === sought) paint();
+      }, () => {});
+      return true;
     },
     setRestPose(next='idle',{resume,immediate=false}={}){
       if(next===rest&&playing&&!resume)return;

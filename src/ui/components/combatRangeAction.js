@@ -31,7 +31,15 @@ export function combatRangeAction(preview, { onChoose, onCancel, disabled = fals
   if (selected) {
     const odds = document.createElement('div'); odds.className = 'combat-range-odds';
     odds.setAttribute('aria-live', 'polite');
-    for (const target of selected.odds) { const row = document.createElement('div'); row.textContent = target.text; odds.append(row); }
+    for (const target of selected.odds)
+    {
+        const row = document.createElement('div');
+        row.textContent = target.text;
+        row.dataset.compact = target.compact;
+        row.title = target.text;
+        row.setAttribute('aria-label', target.text);
+        odds.append(row);
+    }
     root.append(odds);
   }
   return root;
@@ -53,8 +61,77 @@ export function mountCombatRangeAction(card, preview, options) {
     // 360 / 16 / 8 are canvas px and the clamp is the canvas's box, not the real window (owner, 2026-11-14).
     const fit = CanvasBox().scale, frame = viewViewportBox();
     const width = Math.min(360 * fit, frame.width - 16 * fit);
-    const center = Math.max(frame.left + 8 * fit + width / 2, Math.min(frame.right - 8 * fit - width / 2, box.left + box.width / 2));
-    Object.assign(node.style, { width: `${width / zoom}px`, left: `${(center - parent.left) / zoom}px`, top: `${(box.top - parent.top) / zoom}px` });
+    const margin = 8 * fit;
+    const clamp = x => Math.max(frame.left + margin + width / 2,
+        Math.min(frame.right - margin - width / 2, x));
+    const center = clamp(box.left + box.width / 2);
+    node.style.width = `${width / zoom}px`;
+    const compact = host.closest('.combat')?.dataset.compactCombat === 'true';
+    for (const row of node.querySelectorAll('.combat-range-odds > div'))
+    {
+        row.textContent = compact ? row.dataset.compact : row.title;
+    }
+    const height = node.getBoundingClientRect().height + margin;
+    const combat = host.closest('.combat');
+    const avoid = [
+        '.combatant:not(.dead) > .target-hud-overhead-meters',
+        '.enemy:not(.dead) .sprite',
+        '.hand-info-portal',
+    ];
+    const boxes = Array.from(combat?.querySelectorAll(avoid.join(',')) || [])
+        .filter(item => item.checkVisibility?.({ checkOpacity: true }) !== false)
+        .map(item => item.getBoundingClientRect())
+        .filter(rect => rect.width && rect.height);
+    const player = combat?.querySelector('.player .sprite')?.getBoundingClientRect();
+    if (player)
+    {
+        // The top of the sprite includes transparent headroom. Leave the
+        // middle and lower body free when the quote spans the phone.
+        boxes.push({
+            left: player.left,
+            right: player.right,
+            top: compact ? player.top + player.height / 2 : player.top,
+            bottom: player.bottom,
+        });
+    }
+    const fieldTop = combat?.querySelector('.field')?.getBoundingClientRect().top;
+    const candidates = [center];
+    for (const rect of boxes)
+    {
+        candidates.push(clamp(rect.right + margin + width / 2));
+        candidates.push(clamp(rect.left - margin - width / 2));
+    }
+    // When the panel spans a narrow screen, move it up into the gap between rows.
+    const bottoms = [box.top, ...boxes.map(rect => rect.top - margin)]
+        .filter(y => y <= box.top && y - height >= (fieldTop ?? frame.top))
+        .sort((a, b) => b - a);
+    let best = Infinity;
+    for (const bottom of bottoms)
+    {
+        for (const x of candidates)
+        {
+            let score = Math.abs(x - center) + box.top - bottom;
+            for (const rect of boxes)
+            {
+                if (rect.left < x + width / 2 && rect.right > x - width / 2
+                    && rect.top < bottom && rect.bottom > bottom - height)
+                {
+                    score += frame.width + frame.height;
+                }
+            }
+            if (score < best)
+            {
+                best = score;
+                node.style.left = `${(x - parent.left) / zoom}px`;
+                node.style.top = `${(bottom - parent.top) / zoom}px`;
+            }
+        }
+    }
+    if (!bottoms.length)
+    {
+        node.style.left = `${(center - parent.left) / zoom}px`;
+        node.style.top = `${(box.top - parent.top) / zoom}px`;
+    }
   };
   const schedule = () => { if (queued == null) queued = requestAnimationFrame(place); };
   const resize = globalThis.ResizeObserver && new ResizeObserver(schedule);

@@ -82,7 +82,7 @@ export function runMods(registries, loadout, classId, run = null) {
     const pieceRef = piece.kind === 'armor' ? `armor/${classId}/${piece.id}` : `armament/${piece.id}`;
     const resolvedPiece = resolvedRefs.has(pieceRef), resolvedSource = gear.sources.find(source => source.sourceId === pieceRef);
     // The piece's type or armour group base reads like its own mods (owner, 2026-11-18; games/ashenspire/content/equipmentTypes.json).
-    const typeModCount = GearTypeDefaultsEnabled(subject) ? (GearTypeRow(piece)?.mods?.length || 0) : 0;
+    const typeModCount = piece.marchTypeCount ?? (GearTypeDefaultsEnabled(subject) ? (GearTypeRow(piece)?.mods?.length || 0) : 0);
     for (const [modIndex, raw] of GearPieceMods(piece, GearTypeDefaultsEnabled(subject)).entries()) {
       const fromType = modIndex < typeModCount;
       const mod = parseMod(raw);
