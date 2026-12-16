@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `41857754d9882e15960f7c27f894891da471eca7`
+- Source commit: `fb4367249b56f95d369ca6692913f64ea2659c8b`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -21,18 +21,18 @@
 
 | Area | Path | Tracked files |
 |---|---|---:|
-| Domain models and contracts | `src/model/` | 532 |
+| Domain models and contracts | `src/model/` | 536 |
 | Headless simulation/services | `src/engine/` | 130 |
 | Application lifecycle and action services | `src/services/` | 5 |
 | Screen presenters/hosts | `src/ui/screens/` | 26 |
 | Presentation projections | `src/ui/viewModels/` | 1 |
 | Component models and behavior records | `src/ui/models/` | 139 |
 | DOM components and observer adapters | `src/ui/components/` | 199 |
-| Code-side content adapters | `src/content/` | 361 |
-| Authoritative JSON/CSV content | `games/ashenspire/content/` | 226 |
+| Code-side content adapters | `src/content/` | 362 |
+| Authoritative JSON/CSV content | `games/ashenspire/content/` | 227 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 3153 |
-| Architecture/tooling | `tools/` | 3207 |
+| Tests | `tests/` | 3157 |
+| Architecture/tooling | `tools/` | 3211 |
 
 ## Current implementation signals
 
@@ -40,7 +40,7 @@
 - Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.
 - Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.
 - Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.
-- Authoritative content inputs: 199 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
+- Authoritative content inputs: 200 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
 
 ## Automated boundary checks
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **11518**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 156, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 66, `.js` 3044, `.json` 4155, `.md` 736, `.mjs` 3057, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 119, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 7.
+Tracked files: **11568**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 157, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 66, `.js` 3057, `.json` 4159, `.md` 736, `.mjs` 3062, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 146, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 7.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
