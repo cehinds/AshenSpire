@@ -306,7 +306,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 224.0,
+      "headYLogical": 224,
       "headSourceSha256": "cc4b77ca51d02300db188b38c927051269f4b349e3228e6453d13a88599fe48b"
     },
     "assets-display/alternative/card-reaver-attack-contact.webp": {
@@ -329,7 +329,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 222.0,
+      "headYLogical": 222,
       "headSourceSha256": "b251f607c9bbd05659964babe1494a101441fcd9d762c76e866593f75842227c"
     },
     "assets-display/alternative/card-reaver-ready.webp": {
@@ -352,7 +352,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 203.0,
+      "headYLogical": 203,
       "headSourceSha256": "2bacbe2b5f1ee3fc418a0f6754fefd6d50e8db861b3e1fb764c103c18de88e17"
     },
     "assets-display/alternative/card-reaver-smash-load.webp": {
@@ -375,7 +375,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark. Crown partly occluded by raised forearms; expanded Y budget."
       },
-      "headYLogical": 216.0,
+      "headYLogical": 216,
       "headSourceSha256": "3534450d8b0a5683aef06b003b0b839e9e1041cc76822532b2fa8c3a2ea7b153"
     },
     "assets-display/alternative/card-reaver-smash-contact.webp": {
@@ -398,7 +398,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 238.0,
+      "headYLogical": 238,
       "headSourceSha256": "871155250e2a85a2c8f70d03a98c9ddeeaf533f2877fe8446c4a7f095ad91253"
     },
     "assets-display/alternative/card-reaver-smash-return.webp": {
@@ -421,7 +421,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 216.0,
+      "headYLogical": 216,
       "headSourceSha256": "52d1a2fdd41673705fb441bcc24c377070fdaadb12c362d6cd72ad62c7a24357"
     },
     "assets-display/alternative/card-reaver-sweep-load.webp": {
@@ -465,7 +465,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 198.0,
+      "headYLogical": 198,
       "headSourceSha256": "33a5e317f2bae5a6208e697c1af9655109f2b814697d6c6798157377292f2c16"
     },
     "assets-display/alternative/card-reaver-guard-brace.webp": {
@@ -488,7 +488,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "63d4bfb21cec147b78b67dc216fdef0244b517c11042586c6cab94d8edaec223"
     },
     "assets-display/alternative/card-reaver-guard-return.webp": {
@@ -511,7 +511,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 204.0,
+      "headYLogical": 204,
       "headSourceSha256": "3390fa60fbc24639f6ec3ffffd55ca6d764986790b18f8452f266eb2ed533e81"
     },
     "assets-display/alternative/card-reaver-counter-load.webp": {
@@ -555,7 +555,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "19a3095b85fdfe8dc35c76303de56cf187c4d59b3fcbda3c12a832bf8e71bac3"
     },
     "assets-display/alternative/card-reaver-spell-release.webp": {
@@ -578,7 +578,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "b8824026bdc2e2e1e7e49c37b973a6168e56352dd21c8067028bd01f2a528a60"
     },
     "assets-display/alternative/card-reaver-spell-return.webp": {
@@ -601,7 +601,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 204.0,
+      "headYLogical": 204,
       "headSourceSha256": "890e59095dab560eca88beb0ca8b86e6d364d30a3edd5d9e6aca12d465f50e99"
     },
     "assets-display/alternative/card-reaver-ranged-load.webp": {
@@ -624,7 +624,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "2da0f6ddaf81ab2aa3f20ccf86c75405c6ed347bffb59680f72ae7f1cb8ee4e5"
     },
     "assets-display/alternative/card-reaver-ranged-aim.webp": {
@@ -647,7 +647,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 204.0,
+      "headYLogical": 204,
       "headSourceSha256": "d6617a41928870746a4d7b809f160ead1d14d48349cd72bcd413183f4aedcd26"
     },
     "assets-display/alternative/card-reaver-ranged-release.webp": {
@@ -670,7 +670,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 204.0,
+      "headYLogical": 204,
       "headSourceSha256": "83abdba242208c9d66f79b4f3afbf79091ab2c5d67c70e97688c90356b06cac6"
     },
     "assets-display/alternative/card-reaver-magic-load.webp": {
@@ -693,7 +693,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "37be5d5b40b2a2cb35f9e2e4c574c1916a9e5d11b12be901f016db21877de337"
     },
     "assets-display/alternative/card-reaver-magic-release.webp": {
@@ -716,7 +716,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "67212b098d72c26c26f87f5085add60cf6d6a668a292e0a55daed24760a68da8"
     },
     "assets-display/alternative/card-reaver-magic-return.webp": {
@@ -739,7 +739,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "8d1c07b091ad59ae5b7d8a8bcfae9d842b72cbf767bf99b3f1c6f4fc9284caa2"
     },
     "assets/animations/player-counter-sweep/reaver/counter/stance.webp": {
@@ -762,7 +762,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 196.0,
+      "headYLogical": 196,
       "headSourceSha256": "5fce824a2a07905a5c458657f5895c06a530996712592bd29dfdd3c2d4c9ada9"
     },
     "assets/animations/player-counter-sweep/reaver/counter/contact.webp": {
@@ -785,7 +785,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 212.0,
+      "headYLogical": 212,
       "headSourceSha256": "5432e7473102c9566a370b91065e09d24dd4e53f96b1f94833d6fed22724bec9"
     },
     "assets/animations/player-counter-sweep/reaver/counter/recovery.webp": {
@@ -808,7 +808,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "828e1bea28ea2a97cdb086458632295b287e174aa1470471ddbca8d5b65137de"
     },
     "assets/animations/player-counter-sweep/reaver/sweep/stance.webp": {
@@ -831,7 +831,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 210.0,
+      "headYLogical": 210,
       "headSourceSha256": "e6325b7c72191e35135e58def186e2aeb50466174f97be9e00f5f0046120d369"
     },
     "assets/animations/player-counter-sweep/reaver/sweep/contact.webp": {
@@ -854,7 +854,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 216.0,
+      "headYLogical": 216,
       "headSourceSha256": "319e404f3ced5d97f8be1073bd59fe93a1886410723a65d0b5edc992195d5c53"
     },
     "assets/animations/player-counter-sweep/reaver/sweep/recovery.webp": {
@@ -877,7 +877,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 204.0,
+      "headYLogical": 204,
       "headSourceSha256": "577a4597d9ce00844e2ef9dd455ba33669d1b2c796de327088620eca12e78d8e"
     },
     "assets-display/alternative/stances/reaver/offensive.webp": {
@@ -900,7 +900,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 178.0,
+      "headYLogical": 178,
       "headSourceSha256": "7ab6090bdab58ffed228cad90f466189a147ca44d810d37c2b80b7873f9de832"
     },
     "assets-display/alternative/stances/reaver/defensive.webp": {
@@ -923,7 +923,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 200.0,
+      "headYLogical": 200,
       "headSourceSha256": "06cb45583fdc525df8e15d5c7e887794e31d03cb0ba5ba6b1b9e0005cde936c1"
     },
     "assets-display/alternative/stances/reaver/casting.webp": {
@@ -946,7 +946,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 12
       },
-      "headYLogical": 72.0,
+      "headYLogical": 72,
       "headSourceSha256": "9a6b8295963ff65e06f525cd81d83cb306d92da9962f07d841caa3c7c72d4b41"
     },
     "assets-display/alternative/card-rogue-attack-load.webp": {
@@ -969,7 +969,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 168.0,
+      "headYLogical": 168,
       "headSourceSha256": "5815819d1dc9682000b922be3a9435db3ed7da6c64193c316c4fad2d1dba1d8f"
     },
     "assets-display/alternative/card-rogue-attack-contact.webp": {
@@ -992,7 +992,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 164.0,
+      "headYLogical": 164,
       "headSourceSha256": "8da06d05a7668010063c8a3ec27d397daf1a05c85c4cf2bb762be7641f04e08b"
     },
     "assets-display/alternative/card-rogue-ready.webp": {
@@ -1015,7 +1015,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 138.0,
+      "headYLogical": 138,
       "headSourceSha256": "689dd8d9f6f4b938a55d99ecfca450bdb73bf43df76cf8120a89ac41c8ed3b00"
     },
     "assets-display/alternative/card-rogue-smash-load.webp": {
@@ -1038,7 +1038,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 152.0,
+      "headYLogical": 152,
       "headSourceSha256": "dcf86eab9b7d55aacc628517439b4e8dcaa3a0622f09c73e1808a75a4c027f7e"
     },
     "assets-display/alternative/card-rogue-smash-contact.webp": {
@@ -1061,7 +1061,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 212.0,
+      "headYLogical": 212,
       "headSourceSha256": "5dcd4961b249b7518a0d28a81277dc21f4ad7e085686b69947a6c50748dac470"
     },
     "assets-display/alternative/card-rogue-smash-return.webp": {
@@ -1084,7 +1084,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 130.0,
+      "headYLogical": 130,
       "headSourceSha256": "20120cf7183ca5a5bd182bca770b2ff7dc7463fc24929364ae9e884c41a72c2f"
     },
     "assets-display/alternative/card-rogue-sweep-load.webp": {
@@ -1128,7 +1128,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "ab77f004cc5987c1d05097c919123e12324ef87cdab60744fcfecbd15de8c871"
     },
     "assets-display/alternative/card-rogue-guard-brace.webp": {
@@ -1151,7 +1151,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "246275a9ce3a99d12e7aee1c78ff14d50c6ec2ff6392f4106b993c307a579158"
     },
     "assets-display/alternative/card-rogue-guard-return.webp": {
@@ -1174,7 +1174,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "79255402e030edec472b72047543c6819483f62fbb141e46b81cb745f81222ed"
     },
     "assets-display/alternative/card-rogue-counter-load.webp": {
@@ -1218,7 +1218,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "463882eb88295a4acc2dcf632174998f138fc12ae21197c50739eb2da57e48b6"
     },
     "assets-display/alternative/card-rogue-spell-release.webp": {
@@ -1241,7 +1241,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "885fbf016a6be847d331c17cd0c742f6f99b3645ec80fb0a9a784dfd56e3bb0d"
     },
     "assets-display/alternative/card-rogue-spell-return.webp": {
@@ -1264,7 +1264,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "6a6003cb18bce1a433b0c43e7f1c0382c7e2958bda83eab8355b3f2aca83046e"
     },
     "assets-display/alternative/card-rogue-ranged-load.webp": {
@@ -1287,7 +1287,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 146.0,
+      "headYLogical": 146,
       "headSourceSha256": "feb23ed771e5501d34e6f44865fba4ae4d2b8d02a3a508bb8da8982d129c4efd"
     },
     "assets-display/alternative/card-rogue-ranged-aim.webp": {
@@ -1310,7 +1310,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 148.0,
+      "headYLogical": 148,
       "headSourceSha256": "2143929cc6d2ff73da5dc9fd152b878606b6d50a3999c20329dcc21b13541ce4"
     },
     "assets-display/alternative/card-rogue-ranged-release.webp": {
@@ -1333,7 +1333,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 148.0,
+      "headYLogical": 148,
       "headSourceSha256": "f2f5ad521dcbcc578dec1281e80ffedef96e53554780d6ae16d299bf7d4ded0e"
     },
     "assets-display/alternative/card-rogue-magic-load.webp": {
@@ -1356,7 +1356,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 154.0,
+      "headYLogical": 154,
       "headSourceSha256": "0c197dcddce86fe6006e653f288354a245ec44391eb6be0c4e852da39575160a"
     },
     "assets-display/alternative/card-rogue-magic-release.webp": {
@@ -1379,7 +1379,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 152.0,
+      "headYLogical": 152,
       "headSourceSha256": "abba45a1b225fb4624bb9b7ac8d96315f5211f8868aea5d2efbd9e2d32b4f229"
     },
     "assets-display/alternative/card-rogue-magic-return.webp": {
@@ -1402,7 +1402,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 152.0,
+      "headYLogical": 152,
       "headSourceSha256": "59429656c07ef70f60d897db5837c5658aea36dbd271ef0080ccd275b8014c21"
     },
     "assets/animations/player-counter-sweep/rogue/counter/stance.webp": {
@@ -1425,7 +1425,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 136.0,
+      "headYLogical": 136,
       "headSourceSha256": "36726fe23ee8606d5013c1e72e459f2ae4fcdda851428d7509beb65b20d34b74"
     },
     "assets/animations/player-counter-sweep/rogue/counter/contact.webp": {
@@ -1448,7 +1448,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "47f96f30967aa39f4353566a8b218fb55554d5ed366f4bc89498fe5645fa18cb"
     },
     "assets/animations/player-counter-sweep/rogue/counter/recovery.webp": {
@@ -1471,7 +1471,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "17f079bd45d1b34c8974236f45814402216fcd113905021ba482eba2d654bc17"
     },
     "assets/animations/player-counter-sweep/rogue/sweep/stance.webp": {
@@ -1494,7 +1494,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "6fab64ef7da7bab2ee2eae4c7af868fecfa207310ad789ffc2def7acd6516861"
     },
     "assets/animations/player-counter-sweep/rogue/sweep/contact.webp": {
@@ -1517,7 +1517,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 176.0,
+      "headYLogical": 176,
       "headSourceSha256": "c71aadb8626138fd5dc52e27c4270c78d0606e9e19105f16aa72f2f064aa8597"
     },
     "assets/animations/player-counter-sweep/rogue/sweep/recovery.webp": {
@@ -1563,7 +1563,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 144.0,
+      "headYLogical": 144,
       "headSourceSha256": "3d4e79805e4afc3c23452fda14ef5e31c16d12fe4ead8e14c27e41cce6586657"
     },
     "assets-display/alternative/stances/rogue/defensive.webp": {
@@ -1586,7 +1586,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 44.0,
+      "headYLogical": 44,
       "headSourceSha256": "301fab06270f119fe2fea2227e3ad9ebfaa7ab672b327413446281bb19d6644a"
     },
     "assets-display/alternative/stances/rogue/casting.webp": {
@@ -1609,7 +1609,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 87.0,
+      "headYLogical": 87,
       "headSourceSha256": "6cce8547c352aa76d135c88bc2663d197a340d4e4f25f166227e620ffac02ad2"
     },
     "assets-display/alternative/card-starseer-attack-load.webp": {
@@ -1632,7 +1632,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 198.0,
+      "headYLogical": 198,
       "headSourceSha256": "eeb3af71eff027382503f9fec71db5005a58f5d9eba5c92bdca109fa5bdbf040"
     },
     "assets-display/alternative/card-starseer-attack-contact.webp": {
@@ -1655,7 +1655,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "8e0213cc5fbc53ddb91d3c25f8666256497b0ebd4e42de25a05dbf331066c11b"
     },
     "assets-display/alternative/card-starseer-ready.webp": {
@@ -1678,7 +1678,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 170.0,
+      "headYLogical": 170,
       "headSourceSha256": "33f34a784254ca1494d793c3d9c806f63f96620ae002359d82ac1246c3c7972c"
     },
     "assets-display/alternative/card-starseer-smash-load.webp": {
@@ -1701,7 +1701,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 184.0,
+      "headYLogical": 184,
       "headSourceSha256": "eb033e39fae14d2d991f5b1c7b6a8c1c5a9780d00476ceb3d087a1c90149791a"
     },
     "assets-display/alternative/card-starseer-smash-contact.webp": {
@@ -1724,7 +1724,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 232.0,
+      "headYLogical": 232,
       "headSourceSha256": "cf60ae3028f3f2447bc17faa34021d8b91bc88c7e7b1bb2f70e6b244c72ac67e"
     },
     "assets-display/alternative/card-starseer-smash-return.webp": {
@@ -1747,7 +1747,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 192.0,
+      "headYLogical": 192,
       "headSourceSha256": "8f8635181b709644bfd98d2cac86da2504e77a6dcb8f0d48f643e5c3b2645b7c"
     },
     "assets-display/alternative/card-starseer-sweep-load.webp": {
@@ -1791,7 +1791,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 128.0,
+      "headYLogical": 128,
       "headSourceSha256": "c60bf79fc2295d411f29c8f9d3029a448e42f9ec99b469314d8135213a47401d"
     },
     "assets-display/alternative/card-starseer-guard-brace.webp": {
@@ -1814,7 +1814,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 147.0,
+      "headYLogical": 147,
       "headSourceSha256": "f03a74fbe5fd061fccaac6f109ae7ce88e108b782ef328b5c97837e438122cce"
     },
     "assets-display/alternative/card-starseer-guard-return.webp": {
@@ -1837,7 +1837,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 148.0,
+      "headYLogical": 148,
       "headSourceSha256": "769f9749a1caac46224bd2ef9456cdbfa60633178d852c5a5fe1583385e10855"
     },
     "assets-display/alternative/card-starseer-counter-load.webp": {
@@ -1881,7 +1881,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 196.0,
+      "headYLogical": 196,
       "headSourceSha256": "cbfff06077f94687031cc97058601d1aed2c8c999eb240a182035e1b04fd7138"
     },
     "assets-display/alternative/card-starseer-spell-release.webp": {
@@ -1904,7 +1904,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 194.0,
+      "headYLogical": 194,
       "headSourceSha256": "f369c513f4f48d97e0d643bd7e3a0abdc9c8de6f70ec8577bfba5f4996cbd8b9"
     },
     "assets-display/alternative/card-starseer-spell-return.webp": {
@@ -1927,7 +1927,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 194.0,
+      "headYLogical": 194,
       "headSourceSha256": "45f0bdb3c4cd91904aef3777e2e13e227815f6ad782e9fc562fabd1ede6f0513"
     },
     "assets-display/alternative/card-starseer-ranged-load.webp": {
@@ -1950,7 +1950,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 198.0,
+      "headYLogical": 198,
       "headSourceSha256": "7291b049a83500bc7b076c2443674df8fa517427aa2367fdce751d0c45594826"
     },
     "assets-display/alternative/card-starseer-ranged-aim.webp": {
@@ -1973,7 +1973,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 194.0,
+      "headYLogical": 194,
       "headSourceSha256": "b20186c2f60f70ce233e8aaa07e626f4a115a62b46a567a1d2a24ad7e36aaac9"
     },
     "assets-display/alternative/card-starseer-ranged-release.webp": {
@@ -1996,7 +1996,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 196.0,
+      "headYLogical": 196,
       "headSourceSha256": "2bcf88a5c01de2c6386aedbd6dafd85a147aeab18d0de79a648490d7d19ee632"
     },
     "assets/animations/player-counter-sweep/starseer/counter/stance.webp": {
@@ -2019,7 +2019,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 184.0,
+      "headYLogical": 184,
       "headSourceSha256": "dd4f566aa1d7e78bce1705e3bf612de7b2200d5d86e3a1e89d956cc77e603bf9"
     },
     "assets/animations/player-counter-sweep/starseer/counter/contact.webp": {
@@ -2042,7 +2042,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 184.0,
+      "headYLogical": 184,
       "headSourceSha256": "a0bf12319f8d1e9297af996db604912a6a0fe3844c55553c7901c5e14ea9b0c5"
     },
     "assets/animations/player-counter-sweep/starseer/counter/recovery.webp": {
@@ -2065,7 +2065,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 184.0,
+      "headYLogical": 184,
       "headSourceSha256": "61c2fdac368bb60ccf432c8e19a64709fe6c9059e6ed42e1e7ee08f8a9de777a"
     },
     "assets/animations/player-counter-sweep/starseer/sweep/stance.webp": {
@@ -2088,7 +2088,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 207.0,
+      "headYLogical": 207,
       "headSourceSha256": "8ecdaa7f39b62c3fe1d25e4c782d2253e374ab5909bf638359062859061b32b6"
     },
     "assets/animations/player-counter-sweep/starseer/sweep/contact.webp": {
@@ -2111,7 +2111,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "9f3f03f5f53d345155c3d51e5f21bb9258e949db739157d965d141a0696fbf9f"
     },
     "assets/animations/player-counter-sweep/starseer/sweep/recovery.webp": {
@@ -2134,7 +2134,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 168.0,
+      "headYLogical": 168,
       "headSourceSha256": "50df92b7c40b7666ee1c92dd6d9a21820890fc0804365b09c686d476de759104"
     },
     "assets-display/alternative/stances/starseer/offensive.webp": {
@@ -2157,7 +2157,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 132.0,
+      "headYLogical": 132,
       "headSourceSha256": "ed77fe06fe5c8624410005f9cd2aae73afa9a26be21794383a2bc8580ddfdaf0"
     },
     "assets-display/alternative/stances/starseer/defensive.webp": {
@@ -2180,7 +2180,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 124.0,
+      "headYLogical": 124,
       "headSourceSha256": "cc022196050cf017c7663ace9dd5cdd13f383c0bdca616320ab575db801898a8"
     },
     "assets-display/alternative/stances/starseer/casting.webp": {
@@ -2203,7 +2203,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 140.0,
+      "headYLogical": 140,
       "headSourceSha256": "088cf317a421d51936625df8277cc21ffbe58f39b863d9dd9d02c9ef087c10ed"
     },
     "assets-display/alternative/card-herald-attack-load.webp": {
@@ -2226,7 +2226,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 166.0,
+      "headYLogical": 166,
       "headSourceSha256": "f3a86a332e0b87536e6be3038d553cb4cfec5d73d49d828011e2db90d5bb694c"
     },
     "assets-display/alternative/card-herald-attack-contact.webp": {
@@ -2249,7 +2249,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 170.0,
+      "headYLogical": 170,
       "headSourceSha256": "120670a08cdc5572e9a7de0f218abdfed033a86531eca1255ef1455688725f78"
     },
     "assets-display/alternative/card-herald-ready.webp": {
@@ -2272,7 +2272,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 161.0,
+      "headYLogical": 161,
       "headSourceSha256": "bff8a93491651ce5f103871170e7e85245eaae6665e01eed6f4024af132e4e29"
     },
     "assets-display/alternative/card-herald-smash-load.webp": {
@@ -2295,7 +2295,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 172.0,
+      "headYLogical": 172,
       "headSourceSha256": "f38131ed6af96e460dc83ab9893a7344d53d5e03f43f02a2ad942a8c241f7865"
     },
     "assets-display/alternative/card-herald-smash-contact.webp": {
@@ -2318,7 +2318,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "4c45a5db2773a4d46ceff4ebae3aec6c41aed9ce67e4f38011457dcf4d582a3c"
     },
     "assets-display/alternative/card-herald-smash-return.webp": {
@@ -2341,7 +2341,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible helmet/hood crown only; excludes raised hands, weapon, cape and effects. Spatial keepout annotation, never scale normalization; approximate X is not a targeting landmark."
       },
-      "headYLogical": 170.0,
+      "headYLogical": 170,
       "headSourceSha256": "ac1a4355d1916887268eb1d2752b1eec4883fae772ba7cf675822ee636eb92c0"
     },
     "assets-display/alternative/card-herald-sweep-load.webp": {
@@ -2385,7 +2385,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 154.0,
+      "headYLogical": 154,
       "headSourceSha256": "0b3522328e13d29563314b3d25d77e80a11c0657782c9f047dca61f4e65d63c3"
     },
     "assets-display/alternative/card-herald-guard-brace.webp": {
@@ -2408,7 +2408,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 169.0,
+      "headYLogical": 169,
       "headSourceSha256": "b1a7177b22ac34a00269593bb5f2b8f43fc4d2c20b7a2da268a071315f3f6e52"
     },
     "assets-display/alternative/card-herald-guard-return.webp": {
@@ -2431,7 +2431,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 162.0,
+      "headYLogical": 162,
       "headSourceSha256": "236e58546561bb91eb1bdd8a52ab8ccc9f12a1cac448191053b26c1190d4dba9"
     },
     "assets-display/alternative/card-herald-counter-load.webp": {
@@ -2475,7 +2475,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 154.0,
+      "headYLogical": 154,
       "headSourceSha256": "bbc453955d393a38af11124634afc31b3a87653ed04cb83ba9afa87d78bc2581"
     },
     "assets-display/alternative/card-herald-spell-release.webp": {
@@ -2498,7 +2498,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 160.0,
+      "headYLogical": 160,
       "headSourceSha256": "07c967bd55d11eb343c6d6a563ed7a2e2fb4ce8557795fb8b2137736804dd474"
     },
     "assets-display/alternative/card-herald-spell-return.webp": {
@@ -2521,7 +2521,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 160.0,
+      "headYLogical": 160,
       "headSourceSha256": "4b444d05f532e74ef3e1f9508a0ff0a9aa87060fa1d826f6b2252c6c1a4e983f"
     },
     "assets-display/alternative/card-herald-ranged-load.webp": {
@@ -2544,7 +2544,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 158.0,
+      "headYLogical": 158,
       "headSourceSha256": "b00debfc817c2bcbf969b918990e70c5d74dbd36274fabc57a43d7b7a76ca748"
     },
     "assets-display/alternative/card-herald-ranged-aim.webp": {
@@ -2567,7 +2567,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 158.0,
+      "headYLogical": 158,
       "headSourceSha256": "c2b2ca1c0aca2246f9613ca124884f12d7be52689d35ebb4f18ee3afb6e04ba5"
     },
     "assets-display/alternative/card-herald-ranged-release.webp": {
@@ -2590,7 +2590,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 162.0,
+      "headYLogical": 162,
       "headSourceSha256": "63d8ca7d7ee20702c3072fe79086fbcbcda91c03f92ba6a093529e07f18fbb0a"
     },
     "assets/animations/player-counter-sweep/herald/counter/stance.webp": {
@@ -2613,7 +2613,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 149.0,
+      "headYLogical": 149,
       "headSourceSha256": "b7883ae9e40545dfa5ed646b77e102f4606b068550dfa49379b3255201442d6f"
     },
     "assets/animations/player-counter-sweep/herald/counter/contact.webp": {
@@ -2636,7 +2636,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 152.0,
+      "headYLogical": 152,
       "headSourceSha256": "6fcbb6c78a3f11bbd486713726ce494cf05bcdf0de81f49139eb25b8c2026295"
     },
     "assets/animations/player-counter-sweep/herald/counter/recovery.webp": {
@@ -2659,7 +2659,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 156.0,
+      "headYLogical": 156,
       "headSourceSha256": "275e1045feadde2d4ad384e29e539fb09775903b5fdf2af845d0b638b747e477"
     },
     "assets/animations/player-counter-sweep/herald/sweep/stance.webp": {
@@ -2682,7 +2682,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 164.0,
+      "headYLogical": 164,
       "headSourceSha256": "a66d4aa2bdcbec751ef1e8644fa8ea5ae616a783309fb5fb3a2ec51af05d9449"
     },
     "assets/animations/player-counter-sweep/herald/sweep/contact.webp": {
@@ -2705,7 +2705,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 174.0,
+      "headYLogical": 174,
       "headSourceSha256": "f4e28714484b53e5de4dd3e2fd53bd61b2b4159c512ef8e1f155c121e6a529f2"
     },
     "assets/animations/player-counter-sweep/herald/sweep/recovery.webp": {
@@ -2728,7 +2728,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 162.0,
+      "headYLogical": 162,
       "headSourceSha256": "f156b8f28310dac5637fc55aaf35f8db6adc4d6634212b0ce0d48560af23dfda"
     },
     "assets-display/alternative/stances/herald/offensive.webp": {
@@ -2751,7 +2751,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 47.0,
+      "headYLogical": 47,
       "headSourceSha256": "8bc808afae8a43deb4bbec908c02ad37bc9ddf6462755332399df81d88564a0f"
     },
     "assets-display/alternative/stances/herald/defensive.webp": {
@@ -2774,7 +2774,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 57.0,
+      "headYLogical": 57,
       "headSourceSha256": "90550d3667cbfbf786054230e39449c030aa68b1f4c5f29930837de6c7d20737"
     },
     "assets-display/alternative/stances/herald/casting.webp": {
@@ -2797,7 +2797,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 44.0,
+      "headYLogical": 44,
       "headSourceSha256": "9e07fb484c03998ce69ebabb3bb5f60ca47c9f6ea4d4224e11359a0e0491682a"
     },
     "assets-display/alternative/class-smash-starseer-held.webp": {
@@ -2957,7 +2957,7 @@
       },
       "headYLogical": 82.1902834008097,
       "headSourceSha256": "c6f18707ac621845043934d6dc3cef84e66b75a47691f97b27c2c8a390c4151e",
-      "scale": 1.0,
+      "scale": 1,
       "status": "critical-preview",
       "reviewReason": "Diagnostic only after user rejected visible growth. Width/height native contour evidence in smash-full-contour-review-v2.json; same fixed Ready reference. Actual uniform tradeoff trial: head and limb proportions conflict; reducing leg bulk can make the hood smaller. No anatomical acceptance. Retain entire source, authored registration root and motion; verify actual normal/slow gameplay before any acceptance.",
       "confidence": "diagnostic-source-proportion-tradeoff"
@@ -3144,7 +3144,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 112.0,
+      "headYLogical": 112,
       "headSourceSha256": "667464ea845f0af44e2efad3c58c995661f810103c1a07ef39c65b2fdeca670e",
       "scale": 0.64,
       "status": "critical-preview",
@@ -3170,7 +3170,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 116.0,
+      "headYLogical": 116,
       "headSourceSha256": "69ff5522214d93cf6f91390e8ab37df20ceb88533df3b7918be47450c99aff43",
       "scale": 0.62,
       "confidence": "independent-refined-full-contour-diagnostic",
@@ -3205,7 +3205,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 234.0,
+      "headYLogical": 234,
       "headSourceSha256": "eb500ae71c6dee7d71c8040cbf7971cc4b4bd643aedddd26f70442bd1c501f22",
       "scale": 0.6,
       "status": "critical-preview",
@@ -3232,7 +3232,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 405.0,
+      "headYLogical": 405,
       "headSourceSha256": "81d348d0382b9a99c1f72d5d23dab4975bbe648b3db979d8f725fc250d02db7c"
     },
     "assets-display/alternative/reaver-greatsword-pilot-smash.webp": {
@@ -3255,7 +3255,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 135.0,
+      "headYLogical": 135,
       "headSourceSha256": "9abfefe7258a3bfa2238e7c0516396c61baa5ca009a649b8408183b91fcdf6e2",
       "scale": 0.68,
       "status": "critical-preview",
@@ -3281,7 +3281,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 132.0,
+      "headYLogical": 132,
       "headSourceSha256": "74957dcadbbdcc3565168c32edc43bacd08f0ade78519233c6bbc6c2d8032deb"
     },
     "assets-display/alternative/reaver-greatsword-pilot-impact-v.webp": {
@@ -3304,7 +3304,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 194.0,
+      "headYLogical": 194,
       "headSourceSha256": "034649efb97e8fe63368c393ff1843217aac02a83d7bcb7676ad96edecbab593"
     },
     "assets-display/alternative/reaver-greatsword-pilot-impact-g.webp": {
@@ -3327,7 +3327,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 141.0,
+      "headYLogical": 141,
       "headSourceSha256": "96b7d0dabbf60110d5e3f7a6c5225a231e1e70a6d8da156fa8e90234f7ab8e7e"
     },
     "assets-display/alternative/reaver-greatsword-pilot-impact-h.webp": {
@@ -3350,7 +3350,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 150.0,
+      "headYLogical": 150,
       "headSourceSha256": "91425e5d5cdf1fcb52e84d14d49e8ea1501a2887a9bc5092a8d2536c4c97b7a9"
     },
     "assets-display/alternative/reaver-greatsword-pilot-evade-1.webp": {
@@ -3373,7 +3373,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 176.0,
+      "headYLogical": 176,
       "headSourceSha256": "eb3ea191823f185e726de9fd1d622ee693b77e3f6fec129223ac85482525af51",
       "scale": 0.67
     },
@@ -3397,7 +3397,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 173.0,
+      "headYLogical": 173,
       "headSourceSha256": "ba2a1f889be43fefc0803d85604847edd694190b090161fd2683cdec347929a9",
       "scale": 0.67
     },
@@ -3421,7 +3421,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 137.0,
+      "headYLogical": 137,
       "headSourceSha256": "5afa126afe772c37faad04753d602e43a132652255ce75e26d6ab33bdecb09f6",
       "scale": 0.66,
       "status": "critical-preview",
@@ -3448,7 +3448,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 172.0,
+      "headYLogical": 172,
       "headSourceSha256": "186b0ef5763abf0de84c9795be6559c503e3cc598ac7008a5ee8200defe486a1"
     },
     "assets-display/alternative/reaver-greatsword-pilot-attack-3.webp": {
@@ -3471,7 +3471,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 144.0,
+      "headYLogical": 144,
       "headSourceSha256": "fba5777cc513b41e7c714d635ff1231cb9282b6f9e070e255ceb89df8ab1a05d"
     },
     "assets-display/alternative/reaver-greatsword-pilot-attack-4.webp": {
@@ -3494,7 +3494,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 148.0,
+      "headYLogical": 148,
       "headSourceSha256": "71e8895ec8fcfa062965e20d67b49b74c7ebc4a89dc443dcf4ffd7bda7e40366",
       "scale": 0.64,
       "status": "critical-preview",
@@ -3521,7 +3521,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 303.0,
+      "headYLogical": 303,
       "headSourceSha256": "3ea4253510405611871fecb84d896f251a16d0acfcf7fd3bf03875ab1a2be5ba",
       "scale": 0.78,
       "status": "critical-preview",
@@ -3548,7 +3548,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 277.0,
+      "headYLogical": 277,
       "headSourceSha256": "c4ac87cae60eba72c3ecfdb3b2ece7361d7134b22818f56362d353e0a86b0041",
       "scale": 0.84,
       "status": "critical-preview",
@@ -3575,7 +3575,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 403.0,
+      "headYLogical": 403,
       "headSourceSha256": "3962cbdeccb8dae3c2a93e4f84c60bf7172bdda56c26c42ad521d167e13ca945",
       "scale": 0.76,
       "status": "critical-preview",
@@ -3602,7 +3602,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 392.0,
+      "headYLogical": 392,
       "headSourceSha256": "e42ea1976a0a162c78098cb7a13010cc1b855d5baf6f4fe0fe90e42cc9991f4d",
       "scale": 0.48,
       "reviewReason": "Bounded actual trial after shared0.56 showed source pop. Independent full shell/forearm measures support0.48 for this exact path; held and finish stay0.56. Contact boots retain a roughly13-16percent review flag. No anatomy acceptance or root/lift change."
@@ -3627,7 +3627,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 406.0,
+      "headYLogical": 406,
       "headSourceSha256": "2f57d14e2f17a7366977829957514d0a97f64adf91cb24c26ede51a25e56bbb2",
       "scale": 0.48,
       "reviewReason": "Bounded actual trial after shared0.56 showed source pop. Independent full shell/forearm measures support0.48 for this exact path; held and finish stay0.56. Contact boots retain a roughly13-16percent review flag. No anatomy acceptance or root/lift change."
@@ -3652,7 +3652,7 @@
         "notes": "Visible helmet crown/apex only; excludes weapon, cape and effects. Spatial annotation only, never scale normalization. Y is the keepout estimate; approximate X is not a targeting landmark.",
         "uncertaintyXNativePx": 20
       },
-      "headYLogical": 493.0,
+      "headYLogical": 493,
       "headSourceSha256": "96a520910a6962ade28c268da0cc34fed5c747b309b6a60580a32ebdd58c429b"
     },
     "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp": {
@@ -3702,7 +3702,7 @@
       "exportSha256": "7834ab0ae1fb629c6b64fbf3eb0e9c8acb6006333f548d5a8d50cdd21f63d0a6",
       "exportManifest": "art/player-proportions-critical-pass/exports-held-offensive-v2.json",
       "rootNative": [
-        627.0,
+        627,
         1089.1409471649486
       ],
       "rootUncertaintySourceNativePx": {
@@ -4000,7 +4000,7 @@
         "bounds": [
           92.33333333333333,
           174.66666666666666,
-          315.0,
+          315,
           387.3333333333333
         ],
         "drawOffset": [
@@ -4634,7 +4634,7 @@
       "confidence": "convergent-hood-and-boot-width-height-diagnostic-not-accepted",
       "scale": 1.05,
       "root": [
-        256.0,
+        256,
         408.3392612859097
       ],
       "rootMeaning": "Virtual world registration, not literal sole or mace point: X inherits original impact registration174/348*1462=731. Y is the visible lowest mace-spike contact plane. Keep actual mace contact X separately.",
@@ -4772,7 +4772,7 @@
       "confidence": "independent-source-proportion-review-not-accepted",
       "scale": 1.09,
       "root": [
-        308.0,
+        308,
         437.3333333333333
       ],
       "rootMeaning": "Transfer original SM03 common source-world root[462,656] from its logical768/native768 composition into new logical512 square. Anchor is independent of foot or burst alpha bounds; do not place root at lowest particle or sole.",
@@ -5343,7 +5343,7 @@
       "confidence": "critical-prone-axis-qualified-multiple-feature-trial-not-accepted",
       "scale": 1.2,
       "root": [
-        256.0,
+        256,
         345.4162679425837
       ],
       "rootMeaning": "Authored prone world registration at sourcecenterX627 and explicitly measured projected front-boot support planeY. X is not literal soleX. Preserve differing shoulder/sole depths; never normalize prone silhouette to standing height or pin each ankle.",
@@ -5523,11 +5523,11 @@
           "candidateNativeEndpoints": [
             [
               928,
-              813.0
+              813
             ],
             [
               1062,
-              813.0
+              813
             ]
           ],
           "nativeContourBounds": [
@@ -5550,11 +5550,11 @@
           "id": "boot-height",
           "candidateNativeEndpoints": [
             [
-              995.0,
+              995,
               780
             ],
             [
-              995.0,
+              995,
               846
             ]
           ],
@@ -5579,11 +5579,11 @@
           "candidateNativeEndpoints": [
             [
               841,
-              795.0
+              795
             ],
             [
               955,
-              795.0
+              795
             ]
           ],
           "nativeContourBounds": [
@@ -5606,11 +5606,11 @@
           "id": "greave-height",
           "candidateNativeEndpoints": [
             [
-              898.0,
+              898,
               767
             ],
             [
-              898.0,
+              898,
               823
             ]
           ],
@@ -5655,7 +5655,7 @@
       "confidence": "critical-prone-axis-qualified-multiple-feature-trial-not-accepted",
       "scale": 0.9,
       "root": [
-        256.0,
+        256,
         338.066985645933
       ],
       "rootMeaning": "Authored prone world registration at sourcecenterX627 and explicitly measured projected front-boot support planeY. X is not literal soleX. Preserve differing shoulder/sole depths; never normalize prone silhouette to standing height or pin each ankle.",
@@ -5779,11 +5779,11 @@
           "candidateNativeEndpoints": [
             [
               211,
-              641.0
+              641
             ],
             [
               340,
-              641.0
+              641
             ]
           ],
           "nativeContourBounds": [
@@ -5835,11 +5835,11 @@
           "candidateNativeEndpoints": [
             [
               902,
-              795.0
+              795
             ],
             [
               1040,
-              795.0
+              795
             ]
           ],
           "nativeContourBounds": [
@@ -5862,11 +5862,11 @@
           "id": "boot-height",
           "candidateNativeEndpoints": [
             [
-              971.0,
+              971,
               762
             ],
             [
-              971.0,
+              971,
               828
             ]
           ],
@@ -5911,7 +5911,7 @@
       "confidence": "critical-prone-axis-qualified-multiple-feature-trial-not-accepted",
       "scale": 1.05,
       "root": [
-        256.0,
+        256,
         326.6347687400319
       ],
       "rootMeaning": "Authored prone world registration at sourcecenterX627 and explicitly measured projected front-boot support planeY. X is not literal soleX. Preserve differing shoulder/sole depths; never normalize prone silhouette to standing height or pin each ankle.",
@@ -6035,11 +6035,11 @@
           "candidateNativeEndpoints": [
             [
               220,
-              648.0
+              648
             ],
             [
               355,
-              648.0
+              648
             ]
           ],
           "nativeContourBounds": [
@@ -6091,11 +6091,11 @@
           "candidateNativeEndpoints": [
             [
               889,
-              763.0
+              763
             ],
             [
               1023,
-              763.0
+              763
             ]
           ],
           "nativeContourBounds": [
@@ -6118,11 +6118,11 @@
           "id": "boot-height",
           "candidateNativeEndpoints": [
             [
-              956.0,
+              956,
               726
             ],
             [
-              956.0,
+              956,
               800
             ]
           ],
@@ -6147,11 +6147,11 @@
           "candidateNativeEndpoints": [
             [
               797,
-              726.0
+              726
             ],
             [
               914,
-              726.0
+              726
             ]
           ],
           "nativeContourBounds": [
@@ -6281,7 +6281,7 @@
           512
         ],
         "bounds": [
-          48.0,
+          48,
           142.66666666666666,
           450.6666666666667,
           450.6666666666667
@@ -6405,7 +6405,7 @@
         "confidence": "moderate source-view fullmetal crown; spatial only",
         "uncertaintyNativePx": 2
       },
-      "headYLogical": 220.0,
+      "headYLogical": 220,
       "headSourceSha256": "bd679a6689af995025e31f2b839ea53488cab7f12b0d3ce69699c6bb85a65aca",
       "nativeReferenceSize": [
         384,
@@ -6447,8 +6447,8 @@
           512
         ],
         "bounds": [
-          24.0,
-          216.0,
+          24,
+          216,
           465.3333333333333,
           445.3333333333333
         ],
@@ -6614,8 +6614,8 @@
         ],
         "bounds": [
           45.333333333333336,
-          128.0,
-          424.0,
+          128,
+          424,
           449.3333333333333
         ],
         "drawOffset": [
@@ -6721,7 +6721,7 @@
       "confidence": "shared-strip-source-review-not-accepted",
       "scale": 1.1,
       "root": [
-        256.0,
+        256,
         451.19186338523355
       ],
       "rootMeaning": "Virtual world registration: same cellX272 for every source; phaseY from measured source support plus explicitly preserved original authored lift, never standing-height normalization or zero-lift foot pin. ImpactY uses visible blade contact point; projected boot depth is retained.",
@@ -6946,21 +6946,21 @@
           "sourceNativeEndpoints": [
             [
               762,
-              557.0
+              557
             ],
             [
               789,
-              557.0
+              557
             ]
           ],
           "candidateNativeEndpoints": [
             [
               309,
-              557.0
+              557
             ],
             [
               336,
-              557.0
+              557
             ]
           ],
           "readyFullBoundsNative": [
@@ -7074,21 +7074,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              760.0,
+              760,
               588
             ],
             [
-              760.0,
+              760,
               633
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              307.0,
+              307,
               588
             ],
             [
-              307.0,
+              307,
               633
             ]
           ],
@@ -7122,7 +7122,7 @@
       "confidence": "shared-strip-source-review-not-accepted",
       "scale": 1.1,
       "root": [
-        256.0,
+        256,
         402.6599698643897
       ],
       "rootMeaning": "Virtual world registration: same cellX272 for every source; phaseY from measured source support plus explicitly preserved original authored lift, never standing-height normalization or zero-lift foot pin. ImpactY uses visible blade contact point; projected boot depth is retained.",
@@ -7261,21 +7261,21 @@
           "sourceNativeEndpoints": [
             [
               1342,
-              232.0
+              232
             ],
             [
               1385,
-              232.0
+              232
             ]
           ],
           "candidateNativeEndpoints": [
             [
               346,
-              232.0
+              232
             ],
             [
               389,
-              232.0
+              232
             ]
           ],
           "readyFullBoundsNative": [
@@ -7347,21 +7347,21 @@
           "sourceNativeEndpoints": [
             [
               1293,
-              423.0
+              423
             ],
             [
               1335,
-              423.0
+              423
             ]
           ],
           "candidateNativeEndpoints": [
             [
               297,
-              423.0
+              423
             ],
             [
               339,
-              423.0
+              423
             ]
           ],
           "readyFullBoundsNative": [
@@ -7389,21 +7389,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1314.0,
+              1314,
               407
             ],
             [
-              1314.0,
+              1314,
               439
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              318.0,
+              318,
               407
             ],
             [
-              318.0,
+              318,
               439
             ]
           ],
@@ -7433,21 +7433,21 @@
           "sourceNativeEndpoints": [
             [
               1284,
-              458.0
+              458
             ],
             [
               1306,
-              458.0
+              458
             ]
           ],
           "candidateNativeEndpoints": [
             [
               288,
-              458.0
+              458
             ],
             [
               310,
-              458.0
+              458
             ]
           ],
           "readyFullBoundsNative": [
@@ -7475,21 +7475,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1295.0,
+              1295,
               433
             ],
             [
-              1295.0,
+              1295,
               483
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              299.0,
+              299,
               433
             ],
             [
-              299.0,
+              299,
               483
             ]
           ],
@@ -7523,7 +7523,7 @@
       "confidence": "shared-strip-source-review-not-accepted",
       "scale": 1.1,
       "root": [
-        256.0,
+        256,
         452.5966850828729
       ],
       "rootMeaning": "Virtual world registration: same cellX272 for every source; phaseY from measured source support plus explicitly preserved original authored lift, never standing-height normalization or zero-lift foot pin. ImpactY uses visible blade contact point; projected boot depth is retained.",
@@ -7662,21 +7662,21 @@
           "sourceNativeEndpoints": [
             [
               1878,
-              433.0
+              433
             ],
             [
               1934,
-              433.0
+              433
             ]
           ],
           "candidateNativeEndpoints": [
             [
               339,
-              433.0
+              433
             ],
             [
               395,
-              433.0
+              433
             ]
           ],
           "readyFullBoundsNative": [
@@ -7704,21 +7704,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1906.0,
+              1906,
               403
             ],
             [
-              1906.0,
+              1906,
               463
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              367.0,
+              367,
               403
             ],
             [
-              367.0,
+              367,
               463
             ]
           ],
@@ -7748,21 +7748,21 @@
           "sourceNativeEndpoints": [
             [
               1878,
-              584.0
+              584
             ],
             [
               1908,
-              584.0
+              584
             ]
           ],
           "candidateNativeEndpoints": [
             [
               339,
-              584.0
+              584
             ],
             [
               369,
-              584.0
+              584
             ]
           ],
           "readyFullBoundsNative": [
@@ -7790,21 +7790,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1893.0,
+              1893,
               548
             ],
             [
-              1893.0,
+              1893,
               620
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              354.0,
+              354,
               548
             ],
             [
-              354.0,
+              354,
               620
             ]
           ],
@@ -7834,21 +7834,21 @@
           "sourceNativeEndpoints": [
             [
               1871,
-              633.0
+              633
             ],
             [
               1933,
-              633.0
+              633
             ]
           ],
           "candidateNativeEndpoints": [
             [
               332,
-              633.0
+              633
             ],
             [
               394,
-              633.0
+              633
             ]
           ],
           "readyFullBoundsNative": [
@@ -7876,21 +7876,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1902.0,
+              1902,
               618
             ],
             [
-              1902.0,
+              1902,
               648
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              363.0,
+              363,
               618
             ],
             [
-              363.0,
+              363,
               648
             ]
           ],
@@ -8152,21 +8152,21 @@
           "sourceNativeEndpoints": [
             [
               765,
-              558.0
+              558
             ],
             [
               792,
-              558.0
+              558
             ]
           ],
           "candidateNativeEndpoints": [
             [
               312,
-              558.0
+              558
             ],
             [
               339,
-              558.0
+              558
             ]
           ],
           "readyFullBoundsNative": [
@@ -8280,21 +8280,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              763.0,
+              763,
               589
             ],
             [
-              763.0,
+              763,
               634
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              310.0,
+              310,
               589
             ],
             [
-              310.0,
+              310,
               634
             ]
           ],
@@ -8518,21 +8518,21 @@
           "sourceNativeEndpoints": [
             [
               1354,
-              233.0
+              233
             ],
             [
               1397,
-              233.0
+              233
             ]
           ],
           "candidateNativeEndpoints": [
             [
               358,
-              233.0
+              233
             ],
             [
               401,
-              233.0
+              233
             ]
           ],
           "readyFullBoundsNative": [
@@ -8604,21 +8604,21 @@
           "sourceNativeEndpoints": [
             [
               1305,
-              424.0
+              424
             ],
             [
               1347,
-              424.0
+              424
             ]
           ],
           "candidateNativeEndpoints": [
             [
               309,
-              424.0
+              424
             ],
             [
               351,
-              424.0
+              424
             ]
           ],
           "readyFullBoundsNative": [
@@ -8646,21 +8646,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1326.0,
+              1326,
               408
             ],
             [
-              1326.0,
+              1326,
               440
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              330.0,
+              330,
               408
             ],
             [
-              330.0,
+              330,
               440
             ]
           ],
@@ -8690,21 +8690,21 @@
           "sourceNativeEndpoints": [
             [
               1296,
-              459.0
+              459
             ],
             [
               1318,
-              459.0
+              459
             ]
           ],
           "candidateNativeEndpoints": [
             [
               300,
-              459.0
+              459
             ],
             [
               322,
-              459.0
+              459
             ]
           ],
           "readyFullBoundsNative": [
@@ -8732,21 +8732,21 @@
           ],
           "sourceNativeEndpoints": [
             [
-              1307.0,
+              1307,
               434
             ],
             [
-              1307.0,
+              1307,
               484
             ]
           ],
           "candidateNativeEndpoints": [
             [
-              311.0,
+              311,
               434
             ],
             [
-              311.0,
+              311,
               484
             ]
           ],
@@ -8813,7 +8813,7 @@
         ],
         "nativeBladeLength": 252.22410669878485,
         "logicalBladeLength": 196.20527195131996,
-        "originalSelectedPilotLogicalBladeLength": 188.0,
+        "originalSelectedPilotLogicalBladeLength": 188,
         "newToOriginalPilotRatio": 1.0436450635708507,
         "endpointUncertaintyNativePx": 3,
         "logicalLengthUncertainty": 4.667403314917127,
@@ -8837,7 +8837,7 @@
       "rootMeaning": "One common source ground row654 and original slot center, not a literal soleX; no perpose bottom alignment or posedheight fit.",
       "head": {
         "point": [
-          367.0,
+          367,
           311
         ],
         "nativeSize": [
@@ -8889,9 +8889,9 @@
         ],
         "bounds": [
           98.66666666666667,
-          66.0,
-          308.0,
-          438.0
+          66,
+          308,
+          438
         ],
         "drawOffset": [
           128,
@@ -9150,7 +9150,7 @@
       "rootMeaning": "One common source ground row654 and original slot center, not a literal soleX; no perpose bottom alignment or posedheight fit.",
       "head": {
         "point": [
-          308.0,
+          308,
           309
         ],
         "nativeSize": [
@@ -9160,7 +9160,7 @@
         "uncertaintyNativePx": 3,
         "confidence": "moderate visible shell; H pitch/partial arm occlusion is explicit review flag"
       },
-      "headYLogical": 206.0,
+      "headYLogical": 206,
       "headSourceSha256": "b885746ec6dc20421bfa14108d5d86f5739cf54a03f5001ab4ba10b59578656d",
       "nativeReferenceSize": [
         768,
@@ -9201,10 +9201,10 @@
           512
         ],
         "bounds": [
-          80.0,
+          80,
           117.33333333333333,
-          378.0,
-          438.0
+          378,
+          438
         ],
         "drawOffset": [
           128,
@@ -9470,7 +9470,7 @@
         "uncertaintyNativePx": 3,
         "confidence": "moderate visible shell; H pitch/partial arm occlusion is explicit review flag"
       },
-      "headYLogical": 202.0,
+      "headYLogical": 202,
       "headSourceSha256": "b885746ec6dc20421bfa14108d5d86f5739cf54a03f5001ab4ba10b59578656d",
       "nativeReferenceSize": [
         768,
@@ -9512,7 +9512,7 @@
         ],
         "bounds": [
           96.66666666666667,
-          162.0,
+          162,
           405.3333333333333,
           439.3333333333333
         ],
@@ -9666,7 +9666,7 @@
             37
           ],
           "logicalWHAtSharedScale": [
-            48.0,
+            48,
             23.68
           ],
           "frozenReadyLogicalWH": [
@@ -9901,7 +9901,7 @@
             439
           ],
           "newToOldSpanRatio": [
-            1.0,
+            1,
             1.0217391304347827
           ],
           "endpointUncertaintyNativePx": 6,
@@ -9954,140 +9954,6 @@
         ]
       },
       "supportMeaning": "Boot contacts are separate perspective-depth references, not separately pinned onto dagger plane. Rear soleY1018 uncertain +/-5; forwardsole1007 +/-4. Dust extends below/around contact and does not register the body."
-    },
-    "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp": {
-      "status": "critical-preview",
-      "evidence": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/broader-uniform-trial-annotation.json",
-      "confidence": "source-reviewed-broader-uniform-trial-not-accepted",
-      "scale": 0.86,
-      "root": [
-        256,
-        469.9457735247209
-      ],
-      "rootMeaning": "X retains original canvas virtual axis; Y is fresh material front-sole plane1151, not whole posed-height fit or independent foot centering. Rear sole1144 remains above that plane.",
-      "rootNative": [
-        627,
-        1151
-      ],
-      "rootUncertaintySourceNativePx": [
-        12,
-        6
-      ],
-      "head": {
-        "point": [
-          705,
-          303
-        ],
-        "nativeSize": [
-          1254,
-          1254
-        ],
-        "confidence": "moderate visible cloth-shell crown, neutral nearest-pixel source view",
-        "uncertaintyNativePx": 4,
-        "uncertaintyXNativePx": 10,
-        "notes": "Crown is first visible hood material at alpha>=40 within isolated native hood ROI X650..755,Y285..350. Supersedes coarse [696,304] estimate. Excludes cape and weapons.",
-        "sourceView": "rogue-candidate-fresh-native-head-crown-grid.png"
-      },
-      "headYLogical": 123.71291866028709,
-      "headSourceSha256": "ab46047d23dcdedc8a606d7ac6ca59b34d208001dda3b4adb34c5213772c2f16",
-      "nativeReferenceSize": [
-        1254,
-        1254
-      ],
-      "sourceNativeSize": [
-        1254,
-        1254
-      ],
-      "logicalSize": [
-        512,
-        512
-      ],
-      "sourcePaddingLeftTopRightBottom": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "sourcePath": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/rogue-offensive-hood-v1-raw.png",
-      "sourceSha256": "ab46047d23dcdedc8a606d7ac6ca59b34d208001dda3b4adb34c5213772c2f16",
-      "exportSha256": "5a342d033d2a2e84501bfa104b02c3809b2ba646271dcae5e1a24cd79b233f46",
-      "exportManifest": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-broader-uniform-trial-v1.json",
-      "replacesPath": "assets-display/alternative/stances/rogue/offensive.webp",
-      "defaultSelection": false,
-      "artPinUnchanged": true,
-      "authoredFrame": {
-        "size": [
-          512,
-          512
-        ],
-        "bounds": [
-          94.3157894736842,
-          122.896331738437,
-          421.35885167464113,
-          472.8038277511962
-        ],
-        "drawOffset": [
-          128,
-          0
-        ],
-        "lite": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1-256.webp"
-      },
-      "authoredFrameBoundsProvenance": {
-        "paddedExportPaintBoundsNative": [
-          231,
-          301,
-          1032,
-          1158
-        ],
-        "alphaThresholdExclusive": 1,
-        "sourceAnyNonzeroAlphaBoundsNative": [
-          0,
-          19,
-          1240,
-          1254
-        ],
-        "sourceAlphaAbove8BoundsNative": [
-          233,
-          303,
-          1031,
-          1152
-        ],
-        "above1ToAbove8EdgeDifferenceNativePx": [
-          2,
-          2,
-          1,
-          6
-        ],
-        "noiseNotes": "Conservative reach only. Full RGBA retained, including low-alpha fringe and hidden RGB. Material front sole1151 supplies root independently of reach bottom1158. No body-height fit or perpose alpha cleanup.",
-        "consumerPolicy": "authoredFrame alpha>1 reach only; existing artBounds.js alpha>=40 consumer unchanged."
-      },
-      "features": [
-        "full-visible-hood-shell",
-        "full-visible-forward-boot"
-      ],
-      "reviewReason": "Source-reviewed full hood220x182 and boot181x98 at .86 produce hood77.249x63.907 vsReady78x60 and boot63.555x34.411 vsReady70x32; greave occlusion, forearm perspective and repainted daggers remain qualified. Alpha bounds are reach-only.",
-      "weaponReview": "Daggers retained, but broader repainted blade contours and small tip shifts need actual runtime review; no weapon invariance acceptance.",
-      "originalLocalizedRejection": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/rejection-manifest.json",
-      "broaderGoalSourceReview": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/broader-goal-source-review-v2.json",
-      "authoredLiftProvenance": "Fresh front sole plane1151; rearsole1144 remains about2.46stagepx above it. No pose-height or independent-foot fit.",
-      "rasterVariants": {
-        "lite": {
-          "path": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1-256.webp",
-          "sha256": "e5c75a73085d9cf5eaa53f009f90ce0a88342653f51ea14fd7f8ee66b9beb9e5",
-          "nativeSize": [
-            256,
-            256
-          ],
-          "logicalSize": [
-            512,
-            512
-          ],
-          "manifest": "art/player-proportions-critical-pass/rogue-offensive-hood-v1/exports-mobile-broader-uniform-trial-v1.json",
-          "method": "Entire full square converted to premultiplied RGBa, uniform256square LANCZOS, then straight RGBA and exact lossless WebP. No crop or body fit.",
-          "resampledRgbaSha256": "a71a451f8806be8ff52ecb8a2022637f8f6e70f42cff12345f8c17655a346a3b"
-        }
-      },
-      "headSupersession": "Fresh nearest-pixel crown inspection [705,303] supersedes coarse [696,304]; material alpha>=40. Native reference remains1254 for both full and mobile rasters."
     }
   }
 }
