@@ -2,12 +2,21 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { rogueTrail } from '../src/content/generated/rogueTrail.js';
+import config from './bell-road-preview.json' with { type: 'json' };
 
-const game = 'download/AshenSpire.html';
-if (!existsSync(resolve('build', game))) throw Error('Build the standalone game first.');
-const params = JSON.stringify(rogueTrail.rules.entry).replaceAll('<', '\\u003c');
-const launch = '<!doctype html><meta charset="utf-8"><title>Bell Road</title>' +
-    '<script>location.replace("' + game + '" + (location.search || ' + params + ') + location.hash)</script>';
-const output = resolve('build', 'BellRoad.html');
+if (!existsSync(resolve(config.buildDir, config.gamePath)))
+{
+    throw Error(config.missingBuildError);
+}
+
+const params = JSON.stringify(rogueTrail.rules.entry)
+    .replaceAll(config.escapeTarget, config.escapeReplacement);
+const launch = config.htmlPrefix
+    + config.gamePath
+    + config.htmlMiddle
+    + params
+    + config.htmlSuffix;
+const output = resolve(config.buildDir, config.outputFile);
+
 writeFileSync(output, launch);
-console.log(output, Buffer.byteLength(launch), 'bytes');
+console.log(output, Buffer.byteLength(launch), config.bytesLabel);

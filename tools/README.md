@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->347<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->349<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -97,6 +97,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `balance-runs-check.mjs` | THE RECORDED REPORT'S CONFIGURATION, CHECKED AGAINST CONTENT. | tests balance-runs-check; tools balance; docs DEVELOPER.md |
 | `balance.mjs` | balance — headless balance analysis (SPEC §9 M3). | tests balance-doc, balance-runs-check, card-cost-fastpath +3; tools balance-intent, balance-runs-check; docs DEVELOPER.md, docs/BALANCE.md, docs/FINISH.md +2; other src/engine/runCombat.js, src/model/encounterTier.js |
 | `base-cards.mjs` | JSON is the authoring source; this projection supports import-only/file:// builds. | tests base-card-pack-source, base-card-pack, engine-export; tools content-build, engine-export, game-config; docs DEVELOPER.md, docs/ai/json-game-modules/CONTINUE.md, games/ashenspire/packs/base-cards/guide.md; other src/content/generated/baseCards.js, workbench/core/files.mjs |
+| `bell-road-preview.mjs` | Share the offline build. Keep the old pilot link and its explicit query overrides. | tools bell-road-preview.json |
 | `browser.mjs` | browser — THE ONE HOME FOR "START A BROWSER AND TAKE ITS PROFILE | wf ci; tests battlefield-layout.browser, browser-launch-floor, browser-serve +12; tools about-changelog, actends, actionreach +148; docs DEVELOPER.md, docs/BOOK-ART.md, docs/BOOK-LIBRARY.md +14; other docs/preview/display-appearance-0.7.1.1163/capture.mjs, pose-studio/stances/update-stances/sequence-review/check-player.mjs +3 |
 | `build-game.mjs` | build-game - compiles every authored JSON layer into one serialized, deterministic artifact | tests build-game; tools ui-validate; docs CHANGELOG.md, docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md, engine/export/README.md +1; other .gitignore, games/ashenspire/build.summary.json +2 |
 | `build-stamp.mjs` | build-stamp — THE BUILD NUMBER IS PRODUCED AFTER THE MERGE, NOT BEFORE IT. | wf build-stamp; tests build-stamp; tools about-changelog, receipts; docs DEVELOPER.md |

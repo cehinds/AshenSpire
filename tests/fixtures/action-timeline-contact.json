@@ -1,0 +1,34 @@
+{
+  "$note": "Fixture data for the contact-recovery overlap case in tests/action-timeline.test.mjs.",
+  "title": "contact feedback overlaps recovery without cutting it short",
+  "beat": {
+    "actorId": "player",
+    "kind": "attack"
+  },
+  "sprite": {
+    "impactMs": 80,
+    "totalMs": 400
+  },
+  "releasedStage": "released",
+  "contactMs": 40,
+  "reactionMs": 100,
+  "timing": {
+    "afterSpriteMs": 500,
+    "resultMs": 500,
+    "reactionMs": 500
+  },
+  "beforeReleaseMs": 439,
+  "contactSlice": -5,
+  "expectedContactStages": [
+    ["contact", 80],
+    ["result", 80],
+    ["reaction", 80],
+    ["damage", 80],
+    ["hud", 80]
+  ],
+  "releaseSlice": -2,
+  "expectedReleaseStages": [
+    ["released", 440],
+    ["resolution", 440]
+  ]
+}

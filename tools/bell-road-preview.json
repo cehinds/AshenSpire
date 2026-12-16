@@ -1,0 +1,13 @@
+{
+  "$note": "Paths, launcher HTML fragments and messages for tools/bell-road-preview.mjs.",
+  "buildDir": "build",
+  "gamePath": "download/AshenSpire.html",
+  "outputFile": "BellRoad.html",
+  "missingBuildError": "Build the standalone game first.",
+  "escapeTarget": "<",
+  "escapeReplacement": "\\u003c",
+  "htmlPrefix": "<!doctype html><meta charset=\"utf-8\"><title>Bell Road</title><script>location.replace(\"",
+  "htmlMiddle": "\" + (location.search || ",
+  "htmlSuffix": ") + location.hash)</script>",
+  "bytesLabel": "bytes"
+}
