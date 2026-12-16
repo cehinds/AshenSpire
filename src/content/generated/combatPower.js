@@ -4,7 +4,7 @@
 
 export const cardCombatPower = {
  "blightTouch": {"raw":-5,"cp":1,"rank":1,"rarity":"rare","overridden":true},
- "core.acidSplash": {"raw":15,"cp":15,"rank":1,"rarity":"common"},
+ "core.acidSplash": {"raw":20,"cp":20,"rank":1,"rarity":"common"},
  "core.advance": {"raw":-2,"cp":-2,"rank":0,"rarity":"common"},
  "core.arcaneSiphon": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
  "core.arcaneWard": {"raw":-9,"cp":-9,"rank":0,"rarity":"common"},

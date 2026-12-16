@@ -4348,7 +4348,7 @@
         "op": "applyStatus",
         "target": "enemy",
         "status": "frail",
-        "stacks": 2
+        "stacks": 3
       },
       {
         "op": "applyStatus",

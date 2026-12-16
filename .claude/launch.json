@@ -46,6 +46,39 @@
         "4191"
       ],
       "port": 4191
+    },
+    {
+      "name": "score-studio-blank-project",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/repos/AshenSpire-worktrees/studio-blank-project/tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4193"
+      ],
+      "port": 4193
+    },
+    {
+      "name": "score-studio-reaction-grant",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/repos/AshenSpire/.claude/worktrees/agent-af3407a0f15e927d2/tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4194"
+      ],
+      "port": 4194
+    },
+    {
+      "name": "score-studio-art-source",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/repos/AshenSpire/.claude/worktrees/agent-a71eb22fef8b5dc42/tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4195"
+      ],
+      "port": 4195
     }
   ]
 }
