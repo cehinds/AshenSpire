@@ -705,7 +705,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         let totalMs = plan.family === 'neutral'
             ? 0
             : authoredTiming?.totalMs ?? Math.round(speed.lungeMs * tempo);
-        const reservation = totalMs && plan.pose && fxCtx.figureAnimations !== false
+        const animateFigures = fxCtx.figureAnimations !== false;
+        const reservation = totalMs && plan.pose && animateFigures
             ? stage?.reserveAction?.(plan.pose, tempoSpeed)
             : null;
         if (reservation?.timing)
@@ -749,9 +750,10 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
             const actionClass = ['slash', 'thrust', 'strike', 'projectile'].includes(plan.family)
                 ? 'act-attack'
                 : 'act-move';
+            const duration = totalMs + 'ms';
             const overrides = {
-                'animation-duration': totalMs + 'ms',
-                '--enemy-attack-duration': totalMs + 'ms',
+                'animation-duration': duration,
+                '--enemy-attack-duration': duration,
                 '--action-travel': `${direction * 26 * reach}px`,
                 '--action-recoil': `${-direction * 12 * reach}px`,
                 // Tilt does not grow past reach 1: at reach 2 a sweep swung 48 degrees.
@@ -762,8 +764,9 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
             const original = Object.keys(overrides).map((
                 name,
             ) => [name, actorEl.style.getPropertyValue(name), actorEl.style.getPropertyPriority(name)]);
+            const enemyAttackPose = 'enemy-attack-pose';
             let contactCue = null;
-            if (totalMs && fxCtx.figureAnimations !== false)
+            if (totalMs && animateFigures)
             {
                 // A class that is not on needs no flush to restart its animation.
                 if (actorEl.classList.contains(actionClass))
@@ -783,7 +786,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
                 // family remains a cast rather than being changed into a melee lunge.
                 if (enemyAttack)
                 {
-                    actorEl.classList.add('enemy-attack-pose');
+                    actorEl.classList.add(enemyAttackPose);
                 }
                 if (plan.pose)
                 {
@@ -806,7 +809,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
                     ?? Math.round(totalMs * COMBAT_TIMING.windupFraction),
                 hold: (ms) =>
                 {
-                    if (fxCtx.figureAnimations !== false)
+                    if (animateFigures)
                     {
                         stage?.hold?.(ms);
                     }
@@ -814,7 +817,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
                 cancel: () =>
                 {
                     reservation?.cancel();
-                    if (fxCtx.figureAnimations === false)
+                    if (!animateFigures)
                     {
                         cancelEffect();
                         stage?.settle();
@@ -823,7 +826,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
                     actorEl.classList.remove(actionClass);
                     if (enemyAttack)
                     {
-                        actorEl.classList.remove('enemy-attack-pose');
+                        actorEl.classList.remove(enemyAttackPose);
                     }
                     for (const [name, value, priority] of original)
                     {

@@ -66,9 +66,9 @@ export function alternativeCombatComposition(options) {
     const margin = placementRules.edgeMargin * (options.unit || 1);
     const minimum = halfReach + margin;
     const maximum = options.width - halfReach - margin;
-    return { ...size, x: minimum <= maximum
-      ? Math.max(minimum, Math.min(maximum, size.x)) : options.width * placementRules.centerFraction,
-      actionReachFits: minimum <= maximum };
+    // Preserve the idle silhouette cell anchor so a wider action envelope never
+    // pulls a phone fighter into the centre and squeezes the beside HUD out.
+    return { ...size, actionReachFits: minimum <= maximum };
   });
 }
 

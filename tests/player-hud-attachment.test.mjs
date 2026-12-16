@@ -14,7 +14,7 @@ for (const row of fixture.cases)
     test(row.title, () => assert.deepEqual(PlayerHudBeside(row.options), row.expected));
 }
 
-function overheadHarness()
+function overheadHarness(fieldRect = fixture.integration.field)
 {
     const spec = fixture.integration;
     const values = new Map();
@@ -48,7 +48,7 @@ function overheadHarness()
         clientWidth: spec.clientWidth,
         clientHeight: spec.clientHeight,
         querySelectorAll: () => [frame],
-        getBoundingClientRect: () => spec.field,
+        getBoundingClientRect: () => fieldRect,
         closest: () => ({}),
     };
     const sourcePath = fileURLToPath(new URL(spec.sourcePath, import.meta.url));
@@ -84,7 +84,7 @@ function overheadHarness()
 test(fixture.integration.title, () =>
 {
     const spec = fixture.integration;
-    const harness = overheadHarness();
+    const harness = overheadHarness(spec.narrowField);
     for (const size of spec.rackSizes)
     {
         harness.setSize(size);
@@ -102,6 +102,21 @@ test(fixture.integration.title, () =>
         const gap = uiConfig.presentation.combatFormationModel.positioning.perspectiveGrid
             .playerMiniHudSpriteGapPx * spec.fit;
         assert.ok(top + size.height <= spec.stableHeadY - gap + fixture.epsilon);
-        assert.ok(left >= spec.field.left && left + size.width <= spec.field.right);
+        assert.ok(left >= spec.narrowField.left && left + size.width <= spec.narrowField.right);
     }
+});
+
+test(fixture.integration.besideTitle, () =>
+{
+    const spec = fixture.integration;
+    const harness = overheadHarness(spec.field);
+    harness.setSize(spec.rackSizes[0]);
+    harness.place();
+    assert.equal(harness.frame.dataset.hudBeside, spec.besideValue);
+    assert.equal(harness.frame.dataset.hudSide, spec.besideSide);
+    const left = spec.frame.left
+        + parseFloat(harness.values.get(spec.besideLeftProperty)) * spec.zoom;
+    const gap = uiConfig.presentation.combatFormationModel.positioning.perspectiveGrid
+        .playerHud.gapPx * spec.fit;
+    assert.ok(Math.abs(left - (spec.neutralArt.right + gap)) < fixture.epsilon);
 });

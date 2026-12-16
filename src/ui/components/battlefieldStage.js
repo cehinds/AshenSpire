@@ -418,22 +418,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
           drop: frame.classList?.contains('player') ? config.playerMiniHudDropFraction ?? 0 : 0 }) });
         // Owner, 2026-11-17: the player's HUD stands beside the figure, at a readable size, not over its head.
         const beside = frame.classList?.contains('player') && config.playerHud?.placement === 'beside';
-        // Neutral art anchors a nearby HUD. Other actions' reach rejects unsafe slots;
-        // it never pushes this anchor away from the neutral body.
-        const keepout = stage?.hudKeepout;
-        const keepoutCanvas = keepout?.canvas.getBoundingClientRect();
-        const keepoutBounds = keepout && keepoutCanvas
-            ? {
-                left: keepoutCanvas.left
-                    + keepout.left * keepoutCanvas.width / keepout.canvas.width,
-                right: keepoutCanvas.left
-                    + keepout.right * keepoutCanvas.width / keepout.canvas.width,
-                top: keepoutCanvas.top
-                    + keepout.top * keepoutCanvas.height / keepout.canvas.height,
-                bottom: keepoutCanvas.top
-                    + keepout.bottom * keepoutCanvas.height / keepout.canvas.height,
-            }
-            : null;
+        // Neutral art anchors the beside HUD; action travel keepout never detaches it or forces it above the head.
         const art = beside ? currentSpriteArtBounds(sprite, scheduleArt) : null;
         // Trails, capes and raised props can extend well beyond the resting figure.
         const footprint = beside ? sprite.getBoundingClientRect?.() : null;
@@ -446,7 +431,6 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
                     right: footprint ? Math.min(footprint.right, art.right) : art.right,
                 },
                 frame: frameBox,
-                keepout: keepoutBounds,
                 height: Math.max(miniHudGroupHeight(config) * fit, rackHeight),
                 fieldLeft: (fieldBox ||= field.getBoundingClientRect()).left,
                 fieldRight: fieldBox.right,

@@ -143,6 +143,20 @@
       "bottom": 521.027759552002,
       "left": 0
     },
+    "narrowField": {
+      "x": 90,
+      "y": 39.8194465637207,
+      "width": 350,
+      "height": 481.20831298828125,
+      "top": 39.8194465637207,
+      "right": 440,
+      "bottom": 521.027759552002,
+      "left": 90
+    },
+    "besideTitle": "desktop overhead pass anchors beside HUD to neutral art without action keepout detachment",
+    "besideValue": "true",
+    "besideSide": "right",
+    "besideLeftProperty": "--combat-player-hud-left",
     "clientWidth": 1309,
     "clientHeight": 492,
     "neutralBody": {

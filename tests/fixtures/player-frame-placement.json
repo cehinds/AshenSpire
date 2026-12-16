@@ -102,7 +102,7 @@
     "candidate": "candidate"
   },
   "reach": {
-    "title": "action reach translates an idle-sized body and flags impossible reach",
+    "title": "action reach preserves the idle-sized body anchor and flags impossible reach",
     "options": {
       "perspectiveGrid": true,
       "actors": [
@@ -129,9 +129,9 @@
         }
       ]
     },
-    "x": 126,
+    "x": 46,
     "impossibleWidth": 200,
-    "impossibleX": 100
+    "impossibleX": 46
   },
   "crop": {
     "title": "cropped source bounds use authored stage coordinates rather than original source pixels",
