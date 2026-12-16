@@ -1,6 +1,5 @@
 // Searchable pickers and structured editors for one stance or tag entry inside the
 // Stance rules modal: bonus row picker, related tag chips, combat effects, and triggers.
-import names from './domNames.json' with { type: 'json' };
 import { RankFeatureChoices } from '../studio/addFeatureSearch.js';
 import { NewEffect, NewStatusEffect } from '../studio/featureDefaults.js';
 import { state } from '../studio/studioState.js';
@@ -23,6 +22,8 @@ import {
     TriggersAddLink,
 } from '../studio/workspace/inspector/triggersEditor.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
+import { ComboBox } from '../studio/workspace/kit/comboBox.js';
+import { KnownPrefixes, TagCatalogue } from './tagCatalogue.js';
 import { Button, El } from './dom.js';
 import {
     DomTag,
@@ -30,7 +31,6 @@ import {
     InputType,
 } from '../studio/kit/dom.js';
 
-const ENTER_KEY = names.enterKey;
 const NO_CARD = Object.freeze({});
 
 function effectFromChoice(featureValue, editor)
@@ -162,19 +162,19 @@ function renderTagChips(chipsHost, draft, text, classes, editor)
     )));
 }
 
-let suggestionCounter = 0;
-
-// The known tag ids offered as the box's suggestions, so one box both types and picks.
-function tagSuggestions(input)
+// One searchable box that lists every known tag by group, filters as you type and keeps free text.
+function tagBox(draft, text, onPick)
 {
-    suggestionCounter += 1;
-    const list = El(DomTag.DataList, { attributes: { id: `ct-tag-suggestions-${suggestionCounter}` } });
-    list.append(...TagChoices().map((choice) => El(DomTag.Option, {
-        attributes: { value: choice.value },
-        text: choice.label,
-    })));
-    input.setAttribute('list', list.id);
-    return list;
+    return ComboBox({
+        id: text.tagBoxId,
+        tree: true,
+        prefixes: KnownPrefixes(),
+        choices: () => TagCatalogue(),
+        exclude: () => draft.relatedTags,
+        clearOnCommit: true,
+        placeholder: text.customTagPlaceholder,
+        onCommit: onPick,
+    });
 }
 
 /** Removable chips + searchable card-constructor TagChoices picker + custom tag input. */
@@ -216,43 +216,23 @@ export function RelatedTagsEditor({
             { placeholder: text.searchTag },
         );
     });
-    const customInput = El(DomTag.Input, {
-        className: classes.control,
-        attributes: {
-            type: InputType.text,
-            placeholder: text.customTagPlaceholder,
-        },
-    });
-    customInput.addEventListener(DomEvent.KeyDown, (event) =>
-    {
-        if (event.key !== ENTER_KEY)
-        {
-            return;
-        }
-        event.preventDefault();
-        addTag(customInput.value);
-        customInput.value = '';
-    });
+    const tagInput = tagBox(draft, text, addTag);
     renderTagChips(chipsHost, draft, text, classes, editor);
     if (bare)
     {
         // One add control, in the header: it opens the block and focuses the box; Enter adds.
-        const suggestions = tagSuggestions(customInput);
         const focusAdd = ExpandingAddButton({
             glyph: text.addGlyph,
             word: text.addWord,
             tip: text.addMemberTip,
-            onClick: () => queueMicrotask(() => customInput.focus()),
+            onClick: () => queueMicrotask(() => tagInput.input.focus()),
         });
         return {
             refresh: () => renderTagChips(chipsHost, draft, text, classes, editor),
             actions: [focusAdd],
             body: [
                 chipsHost,
-                El(DomTag.Div, { className: classes.addRow }, [
-                    customInput,
-                    suggestions,
-                ]),
+                El(DomTag.Div, { className: classes.addRow }, [tagInput.node]),
             ],
         };
     }
@@ -261,7 +241,7 @@ export function RelatedTagsEditor({
         chipsHost,
         El(DomTag.Div, { className: classes.addRow }, [
             pickButton,
-            customInput,
+            tagInput.node,
         ]),
     ]);
 }

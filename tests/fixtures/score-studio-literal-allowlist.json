@@ -2733,6 +2733,12 @@
     "tools/score-studio/studio/workspace/kit/columnGridModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/kit/comboBox.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/comboBoxModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },

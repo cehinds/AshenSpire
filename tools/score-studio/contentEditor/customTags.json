@@ -136,6 +136,7 @@
     "addMemberTip": "Add a member tag: type its id and press Enter, or pick a suggestion",
     "addTagTip": "Search and add a member tag",
     "searchTag": "Search tags…",
+    "tagBoxId": "tags",
     "customTagPlaceholder": "Type a tag id + Enter",
     "effectsTitle": "Direct effects",
     "effectsTip": "Appended when a card carries this tag.",

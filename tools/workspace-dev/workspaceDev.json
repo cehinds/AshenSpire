@@ -326,6 +326,13 @@
         ]
       },
       {
+        "match": "^(?:tools/score-studio/studio/workspace/kit/comboBox|tests/fixtures/studio-combo-box\\.json$)",
+        "why": "kit combobox",
+        "tests": [
+          "tests/score-studio-combo-box.test.mjs"
+        ]
+      },
+      {
         "match": "^tools/score-studio/studio/workspace/(?:desk/|menus/|kit/)",
         "why": "workspace commands",
         "tests": [
