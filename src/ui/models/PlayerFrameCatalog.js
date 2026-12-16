@@ -38,7 +38,7 @@ export function PlayerFramesForClass(classId)
     {
         return catalog.get(classId);
     }
-    const base = OriginalAlternativeCardAnimationFamily(classId, { smashProfile: classId });
+    const base = OriginalAlternativeCardAnimationFamily(classId, { smashProfile: classId, placementRules: rules });
     if (!base)
     {
         return null;
@@ -59,7 +59,7 @@ export function PlayerFramesForClass(classId)
     {
         if (profile.classId === classId)
         {
-            const profileFrames = OriginalAlternativeCardAnimationFamily(classId, { weaponProfile })
+            const profileFrames = OriginalAlternativeCardAnimationFamily(classId, { weaponProfile, placementRules: rules })
                 .frames;
             for (const frame of Object.values(profileFrames))
             {

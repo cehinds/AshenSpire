@@ -326,7 +326,7 @@
     "src/ui/alternativeCardStage.js",
     "src/ui/models/CombatBodyModel.js",
     "src/ui/models/PlayerFramePlacement.js",
-    "src/content/playerFrameCalibration.js",
+    "src/ui/models/PlayerFrameCalibration.js",
     "src/model/PlayerFrameCalibration.js",
     "src/model/spriteRigOverrides.js",
     "src/ui/components/combatSpriteGeometry.js",

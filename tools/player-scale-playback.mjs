@@ -437,7 +437,7 @@ async function applyOpeningArtPreview(page, classId, action)
         const qaValues = globalThis.playerScaleQa.codeValues;
         const rigs = await import('/src/model/spriteRigOverrides.js');
         const { playerPlacementRules } = await import('/src/content/generated/playerPlacementRules.js');
-        const { playerFrameCalibration } = await import('/src/content/playerFrameCalibration.js');
+        const { PlayerFrameCalibration: playerFrameCalibration } = await import('/src/ui/models/PlayerFrameCalibration.js');
         const { alternativeCardAnimationFamily, cardSequenceTiming } = await import('/src/model/cardAnimationFamily.js');
         const { selectedWeaponSequence } = await import('/src/model/selectedWeaponSequences.js');
         const { actionPacing } = await import('/src/ui/animationPace.js');
@@ -448,7 +448,7 @@ async function applyOpeningArtPreview(page, classId, action)
         const profiles = combatWeaponProfilesFor({ classId,
             armourId: figureSpec(combat.registries, run.loadout, classId).armourId,
             grip: gripOf(combat.registries, run.loadout, classId) });
-        const family = alternativeCardAnimationFamily(classId, profiles);
+        const family = alternativeCardAnimationFamily(classId, { ...profiles, placementRules: playerPlacementRules });
         const frames = family.frames || family.family.frames;
         const defaultRoot = [playerPlacementRules.logicalSize[0] * configuration.centerFraction,
             playerPlacementRules.stageRoot[1]];
@@ -1189,12 +1189,15 @@ async function applyOverlay(page, classId, action)
         const { stageFor } = await import('/src/ui/services/PoseAnimator.js');
         const rigs = await import('/src/model/spriteRigOverrides.js');
         const familyModule = await import('/src/model/cardAnimationFamily.js');
+        const { playerPlacementRules } = await import('/src/content/generated/playerPlacementRules.js');
         const { combatWeaponProfilesFor } = await import('/src/model/combatWeaponPresentation.js');
         const sprite = document.querySelector(qaValues.combatantPlayerSprite);
         const stage = stageFor(sprite?.querySelector(
             globalThis.playerScaleQa.selectors.actualStage) || sprite);
-        const family = familyModule.alternativeCardAnimationFamily(classId,
-            combatWeaponProfilesFor({ classId }));
+        const family = familyModule.alternativeCardAnimationFamily(classId, {
+            ...combatWeaponProfilesFor({ classId }),
+            placementRules: playerPlacementRules,
+        });
         const trigger = { attack: qaValues.attack, guard: qaValues.defend, cast: qaValues.spell, counter: qaValues.counterPrepare }[action.id] || action.id;
         const sequence = family.family?.sequences?.[trigger] || family.sequences?.[trigger];
         const frames = family.frames || family.family?.frames || {};

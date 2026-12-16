@@ -1,0 +1,39 @@
+{
+  "dataUrlPrefix": "data:",
+  "readyPose": "ready",
+  "guardBracePose": "guard-brace",
+  "stancePrefix": "stance-",
+  "reactionKinds": [
+    "evade",
+    "guard-break",
+    "fully-defended",
+    "defend"
+  ],
+  "baseCanvasWidth": 768,
+  "baseCanvasHeight": 544,
+  "doubleFactor": 2,
+  "zero": 0,
+  "one": 1,
+  "leftIndex": 0,
+  "topIndex": 1,
+  "rightIndex": 2,
+  "stageHeightPx": 190,
+  "readyCenterPx": 256,
+  "sweepContactPose": "sweep-contact",
+  "sweepHorizontalMargin": 16,
+  "loadErrorMessage": "Character artwork could not load.",
+  "defeatedRest": "defeated",
+  "counterRest": "counter",
+  "pilotCounterPose": "pilot-counter",
+  "guardRests": [
+    "defend",
+    "guard",
+    "evade"
+  ],
+  "rejectedStatus": "rejected",
+  "canvasStylePrefix": "position:absolute;max-width:none;width:",
+  "canvasStyleHeight": "px;height:",
+  "canvasStyleLeft": "px;left:calc(50% - ",
+  "canvasStyleTop": "px);top:",
+  "canvasStyleSuffix": "px;pointer-events:none;"
+}

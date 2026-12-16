@@ -1,6 +1,6 @@
 import fixture from './fixtures/player-frame-placement.json' with {type:'json'};
 import { PlacePlayerFrame } from '../src/ui/models/PlayerFramePlacement.js';
-import { playerFrameCalibration } from '../src/content/playerFrameCalibration.js';
+import { PlayerFrameCalibration as playerFrameCalibration } from '../src/ui/models/PlayerFrameCalibration.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bodyPlacement, projectBodyBounds } from '../src/ui/models/CombatBodyModel.js';
@@ -24,12 +24,13 @@ test('missing semantic metadata preserves authored animation placement',()=>{
 });
 
 import { alternativeCardAnimationFamily } from '../src/model/cardAnimationFamily.js';
+import { playerPlacementRules } from '../src/content/generated/playerPlacementRules.js';
 import { COMBAT_BODY_LANDMARKS } from '../src/content/combatBodyLandmarks.js';
 
 test(fixture.held.title,()=>{
   const samePaths=new Map();
   for(const classId of fixture.held.classes){
-    const {family,heldFrames}=alternativeCardAnimationFamily(classId,{weaponProfile:fixture.held.profile,smashProfile:classId});
+    const {family,heldFrames}=alternativeCardAnimationFamily(classId,{weaponProfile:fixture.held.profile,smashProfile:classId,placementRules:playerPlacementRules});
     for(const frame of Object.values(heldFrames)){
       const calibration=playerFrameCalibration(frame.path);
       assert(calibration&&calibration.scale>0&&calibration.root.every(Number.isFinite));

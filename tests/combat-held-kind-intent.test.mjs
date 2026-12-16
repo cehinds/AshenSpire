@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { alternativeCardAnimationFamily } from '../src/model/cardAnimationFamily.js';
+import { ResolvePlayerBookendPose } from '../src/ui/models/PlayerBookendPose.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { createStanceLedger, kindForCard, stanceForCard } from '../src/model/alternativeStance.js';
 
@@ -199,6 +200,8 @@ test('the card stage holds smash on the smash wind-up and swings from the held s
   const source = readFileSync(new URL('../src/ui/alternativeCardStage.js', import.meta.url), 'utf8');
   const assembled = alternativeCardAnimationFamily('reaver');
   assert.equal(assembled.heldFrames.smash, assembled.pilotFrames?.smash || assembled.classSmash?.frames.held || assembled.family.frames['smash-load'], 'assembled selected weapon/class owns the actual smash wind-up');
-  assert.match(source, /if \(pose==='ready' && stance\) pose='stance-'\+stance;/);
+  assert.match(source, /ResolvePlayerBookendPose\(/);
+  assert.equal(ResolvePlayerBookendPose('ready', { stance: 'smash' }).pose, 'stance-smash');
+  assert.equal(ResolvePlayerBookendPose('origin', { originPose: 'stance-smash', stance: 'smash' }).pose, 'stance-smash');
   assert.equal(kindForCard({ id: 'm', cardTags: ['camp:physical', 'maneuver:smash'] }).maneuver, 'smash');
 });

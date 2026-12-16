@@ -1,4 +1,3 @@
-import { playerPlacementRules } from '../content/generated/playerPlacementRules.js';
 import { DEFAULT_COMBAT_WEAPONS } from './combatWeaponPresentation.js';
 import { classSmashSequence } from './classSmashAnimations.js';
 import { classSmashAnimations } from '../content/classSmashAnimations.js';
@@ -20,7 +19,7 @@ export const CARD_ANIMATION_ALIASES = Object.freeze({ idle: 'ready', guard: 'def
 export function OriginalAlternativeCardAnimationFamily(classId, {
     weaponProfile = null,
     smashProfile = null,
-    placementRules = playerPlacementRules,
+    placementRules = {},
 } = {})
 {
   const base = alternativeCardAnimations.classes[classId];
@@ -63,7 +62,7 @@ export function OriginalAlternativeCardAnimationFamily(classId, {
     ...(family.frames['smash-load'] ? { smash: family.frames['smash-load'] } : {}),
     ...(classSmash ? {smash:classSmash.frames.held} : {}),
     ...(pilotFrames ? { sweep: pilotFrames.sweep, counter: pilotFrames.counter, smash: pilotFrames.smash, evade: pilotFrames.evade, ...(pilotFrames.defend?{defend:pilotFrames.defend,defensive:pilotFrames.defend}:{}) } : {}) };
-  for(const [stance,pose] of Object.entries(placementRules.heldPoseSelections?.[classId]||{})){
+  for(const [stance,pose] of Object.entries(placementRules?.heldPoseSelections?.[classId]||{})){
     if(family.frames[pose])heldFrames[stance]=family.frames[pose];
   }
   family.sequences.evade = pilotFrames

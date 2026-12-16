@@ -1,5 +1,5 @@
 import config from './playerCalibrationCandidateConfig.json' with { type: 'json' };
-import { PlayerSourceFrame } from '../../../src/model/PlayerSourceSelection.js';
+import { PlayerSourceFrame } from '../engineAdapter.js';
 import { PlayerSourceExportRecords } from '../../lib/player-source-export-records.mjs';
 
 const candidatePattern = new RegExp(config.candidatePattern);

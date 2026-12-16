@@ -1,5 +1,5 @@
 import config from './playerCalibrationCandidateConfig.json' with { type: 'json' };
-import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { FillTemplate } from '../engineAdapter.js';
 import { RegisterSectionAction } from './sectionActions.js';
 import { PlayerCalibrationCandidate } from './playerCalibrationCandidateModel.js';
 import { PlayerCalibrationCandidateDialog } from './playerCalibrationCandidateDialog.js';

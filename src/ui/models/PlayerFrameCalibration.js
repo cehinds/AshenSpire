@@ -1,5 +1,5 @@
-import { playerFrameCalibration as configuration } from './generated/playerFrameCalibration.js';
-import { ResolvePlayerFrameCalibration } from '../model/PlayerFrameCalibration.js';
+import { playerFrameCalibration as configuration } from '../../content/generated/playerFrameCalibration.js';
+import { ResolvePlayerFrameCalibration } from '../../model/PlayerFrameCalibration.js';
 
 const calibrations = Object.freeze(Object.fromEntries(
     Object.keys(configuration.frames).map(path => [
@@ -13,7 +13,7 @@ const calibrations = Object.freeze(Object.fromEntries(
  * @param {string} path Runtime asset identity, independent of native resolution.
  * @returns {object|null} Local logical root, scale, source evidence and review status.
  */
-export function playerFrameCalibration(path)
+export function PlayerFrameCalibration(path)
 {
     return calibrations[path] || configuration.missing;
 }

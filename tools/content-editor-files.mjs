@@ -220,20 +220,20 @@ export async function SaveContentFile(root, path, text, baseHash)
     }
     const absolutePath = writablePath(root, path);
     const prepared = PrepareContentText(text, path);
-    const canonicalPath = slashPath(relative(await realpath(root), await realpath(absolutePath)));
-    const problem = PlayerCalibrationSaveProblem(canonicalPath, prepared)
-        || PlayerSourceRulesSaveProblem(canonicalPath, prepared);
-    if (problem)
-    {
-        throw new ContentError(CONTENT_STATUS.badRequest, problem);
-    }
-    const playerSourceFile = IsPlayerCalibrationPath(canonicalPath)
-        || IsPlayerSourceRulesPath(canonicalPath);
-    const savedPath = playerSourceFile
-        ? canonicalPath
-        : slashPath(path);
     return WithPathLock(absolutePath, async () =>
     {
+        const canonicalPath = slashPath(relative(await realpath(root), await realpath(absolutePath)));
+        const problem = PlayerCalibrationSaveProblem(canonicalPath, prepared)
+            || PlayerSourceRulesSaveProblem(canonicalPath, prepared);
+        if (problem)
+        {
+            throw new ContentError(CONTENT_STATUS.badRequest, problem);
+        }
+        const playerSourceFile = IsPlayerCalibrationPath(canonicalPath)
+            || IsPlayerSourceRulesPath(canonicalPath);
+        const savedPath = playerSourceFile
+            ? canonicalPath
+            : slashPath(path);
         const onDisk = await readFile(absolutePath, TEXT_ENCODING);
         if (TextHash(onDisk) !== baseHash)
         {

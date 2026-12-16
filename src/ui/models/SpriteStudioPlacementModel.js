@@ -1,5 +1,5 @@
 import { COMBAT_BODY_LANDMARKS } from '../../content/combatBodyLandmarks.js';
-import { playerFrameCalibration } from '../../content/playerFrameCalibration.js';
+import { PlayerFrameCalibration as playerFrameCalibration } from './PlayerFrameCalibration.js';
 import { ResolvePlayerFrameCalibration } from '../../model/PlayerFrameCalibration.js';
 import sourceConfig from './playerSourcePreviewConfig.json' with { type: 'json' };
 import { PlayerPreviewDefaultFrame } from './PlayerSourcePreviewModel.js';
