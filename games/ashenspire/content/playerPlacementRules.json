@@ -67,6 +67,21 @@
     "mobileTier": "mobile"
   },
   "sourceSelections": {
-    "enabled": false
-  }
+    "enabled": true,
+    "classes": {
+      "starseer": [
+        "starseer-defeated"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "starseer-defeated",
+      "classId": "starseer",
+      "members": [
+        "assets-display/alternative/player-reactions/starseer-defeated.webp"
+      ],
+      "reviewEvidence": "SOURCE-INTEGRATION-ELIGIBILITY.json: qualified Starseer terminal body; local unpublished current-code trial."
+    }
+  ]
 }
