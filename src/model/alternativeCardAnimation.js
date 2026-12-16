@@ -3,6 +3,8 @@ import { combatProfileFor } from './combatCardProfile.js';
 import { isPureDodge } from '../framework/importer.js';
 import { cardKind } from './tree.js';
 
+const ZERO = 0;
+
 export const CARD_ACTION_CLASSES = Object.freeze(['reaver', 'rogue', 'starseer', 'herald']);
 export const CARD_ACTIONS = Object.freeze(['attack', 'smash', 'sweep', 'counter', 'defend', 'spell', 'ranged', 'rangedMagic']);
 
@@ -52,15 +54,65 @@ export function durationFor(sequence, speed) {
   return base * scale;
 }
 
-export function sampleSequence(sequence, elapsed, duration, { reduced = false } = {}) {
-  const base = sequence.durations.reduce((sum, ms) => sum + ms, 0);
-  if (reduced || duration <= 0) return { index: sequence.hold ? sequence.poses.length-1 : 0, x: 0, progress: 1, finished: true };
-  const progress = Math.max(0, Math.min(1, elapsed / duration));
-  let index = 0, boundary = sequence.durations[0];
-  while (index < sequence.poses.length-1 && progress * base >= boundary) boundary += sequence.durations[++index];
-  const phase = (progress * base - boundary + sequence.durations[index]) / sequence.durations[index];
-  const x = sequence.travel[index] + ((sequence.travel[index+1] ?? 0)-sequence.travel[index]) * Math.max(0,Math.min(1,phase));
-  return { index, x: progress === 1 ? 0 : x, progress, finished: progress === 1 };
+function sequenceTimeline(sequence)
+{
+    let boundary = ZERO;
+    const boundaries = sequence.durations.map(duration =>
+    {
+        boundary += duration;
+        return boundary;
+    });
+    return { base: boundary, boundaries };
+}
+
+/**
+ * Reads the exact stock sampler's effective frame intervals without override normalization.
+ * @param {object} sequence Stock sequence weights.
+ * @param {number} duration Native total duration from cardSequenceTiming.
+ * @returns {number[]} Fractional frame intervals whose boundaries match stock sampling.
+ */
+export function SequenceFrameDurations(sequence, duration)
+{
+    const { base, boundaries } = sequenceTimeline(sequence);
+    let previous = ZERO;
+    return boundaries.map(boundary =>
+    {
+        const next = duration * boundary / base;
+        const interval = next - previous;
+        previous = next;
+        return interval;
+    });
+}
+
+export function sampleSequence(sequence, elapsed, duration, { reduced = false } = {})
+{
+    const { base, boundaries } = sequenceTimeline(sequence);
+    if (reduced || duration <= ZERO)
+    {
+        return {
+            index: sequence.hold ? sequence.poses.length - 1 : ZERO,
+            x: ZERO,
+            progress: 1,
+            finished: true,
+        };
+    }
+    const progress = Math.max(ZERO, Math.min(1, elapsed / duration));
+    let index = ZERO;
+    while (index < sequence.poses.length - 1 && progress * base >= boundaries[index])
+    {
+        index++;
+    }
+    const phase = (progress * base - boundaries[index] + sequence.durations[index])
+        / sequence.durations[index];
+    const x = sequence.travel[index]
+        + ((sequence.travel[index + 1] ?? ZERO) - sequence.travel[index])
+            * Math.max(ZERO, Math.min(1, phase));
+    return {
+        index,
+        x: progress === 1 ? ZERO : x,
+        progress,
+        finished: progress === 1,
+    };
 }
 
 /**

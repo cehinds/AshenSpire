@@ -1,5 +1,5 @@
 // Live state, undo/redo history, class-level inheritance, dirty/diff/validation tracking, disk
-// persistence (games/ashenspire/content/spriteRigOverrides.json), Split Beside Playtest, and instant live
+// persistence, Split Beside Playtest, and instant live
 // Playtest hot-patch bridge for Score Studio's Sprite & Animation Studio V2.
 import playDebugConfig from '../../playDebug/playDebug.json' with { type: 'json' };
 import { UpdateSandboxScenario } from '../../playDebug/playSandboxScenarioModel.js';
@@ -15,10 +15,12 @@ import {
     StockRigLoaded,
     StockRigOverrides,
     RigSelection,
+    SpritePlayerSources,
     ValidateRigTable,
 } from './spriteGameContent.js';
 import { BuildSpriteRigDiff } from './spriteRigAnalysis.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
+import sourceConfig from './spriteSourcePreviewConfig.json' with { type: 'json' };
 
 const {
     playPaneId,
@@ -38,6 +40,7 @@ const redoStack = [];
 
 let initialStockTable = null;
 let stockApplied = false;
+let previewSource = null;
 
 const store = {
     overrides: {},
@@ -46,6 +49,9 @@ const store = {
     groupId: strings.empty,
     frameIndex: defaults.frameIndex,
     playing: defaults.playing,
+    previewProfileId: strings.empty,
+    previewOriginStance: null,
+    playbackRevision: defaults.frameIndex,
     speed: defaults.speed,
     rasterTier: defaults.rasterTier,
     zoom: defaults.zoom,
@@ -114,6 +120,80 @@ function notify()
     listeners.forEach((fn) => fn(store));
 }
 
+function defaultGroupsFor(actorId)
+{
+    return previewSource?.actorId === actorId
+        ? previewSource.defaults.groups
+        : DefaultActorGroups(actorId);
+}
+
+function explicitGroups(table, actorId, classId)
+{
+    return {
+        ...table.classes?.[classId || actorId]?.groups,
+        ...table.actors?.[actorId]?.groups,
+    };
+}
+
+function editableRig(actorId, classId = strings.empty)
+{
+    const draft = cloneJson(ActorRigOf(actorId, classId));
+    draft.groups = cloneJson(explicitGroups(CurrentSpriteRigTable(), actorId, classId));
+    return draft;
+}
+
+function authoredBoundary()
+{
+    store.playing = defaults.playing;
+    store.playbackRevision += defaults.combatScale;
+}
+
+function selectedClassId()
+{
+    return previewSource?.actorId === store.actorId
+        ? previewSource.context.classId
+        : store.actorId;
+}
+
+function validatedUiPatch(patch)
+{
+    const next = { ...patch };
+    if (Object.hasOwn(next, sourceConfig.uiFields.profile))
+    {
+        const profiles = SpritePlayerSources()?.Profiles(selectedClassId()) || [];
+        if (!profiles.some(profile => profile.id === next.previewProfileId))
+        {
+            next.previewProfileId = profiles[defaults.frameIndex]?.id ?? strings.empty;
+        }
+    }
+    if (Object.hasOwn(next, sourceConfig.uiFields.origin))
+    {
+        const held = previewSource?.actorId === store.actorId
+            ? previewSource.context.assembly.heldFrames
+            : {};
+        if (!Object.hasOwn(held, next.previewOriginStance))
+        {
+            next.previewOriginStance = null;
+        }
+    }
+    return next;
+}
+
+/** Installs nonserialized source metadata without notifying the pane that owns its redraw. */
+export function SetSpritePreviewSource(owner, source)
+{
+    previewSource = { ...source, owner };
+}
+
+/** Clears only the current source owner, so a retired pane cannot clear its replacement. */
+export function ClearSpritePreviewSource(owner)
+{
+    if (previewSource?.owner === owner)
+    {
+        previewSource = null;
+    }
+}
+
 /** Subscribes a view callback to Sprite Studio state updates. */
 export function SubscribeSpriteStudio(fn)
 {
@@ -132,17 +212,19 @@ export function SpriteStudioState()
 function resolvedActorRig(table, actorId, classId)
 {
     const resolved = RigSelection({ source: table, actorId, classId });
-    return resolved?.rig ? {
-        ...resolved.rig,
-        groups: { ...DefaultActorGroups(actorId), ...resolved.rig.groups },
-    } : null;
+    return resolved?.rig
+        ? {
+            ...resolved.rig,
+            groups: { ...defaultGroupsFor(actorId), ...resolved.rig.groups },
+        }
+        : null;
 }
 
 /** Returns the unmodified stock rig entry for an actor (for A/B Stock Compare). */
-export function StockActorRigOf(actorId)
+export function StockActorRigOf(actorId, classId = strings.empty)
 {
     const id = actorId || currentActorId() || DefaultActorId();
-    const resolved = resolvedActorRig(StockRigOverrides(), id, id);
+    const resolved = resolvedActorRig(StockRigOverrides(), id, classId || id);
     if (resolved)
     {
         return resolved;
@@ -158,7 +240,7 @@ export function StockActorRigOf(actorId)
         anchorY: defaults.anchorY,
         lockIdlePixelScale: defaults.lockIdlePixelScale,
         usePaintedEquipment: defaults.usePaintedEquipment,
-        groups: DefaultActorGroups(id),
+        groups: defaultGroupsFor(id),
     };
 }
 
@@ -183,11 +265,13 @@ export function ActorRigOf(actorId, classId = strings.empty)
             combatScale: classDefault.combatScale ?? defaults.combatScale,
             anchorX: classDefault.anchorX ?? defaults.anchorX,
             anchorY: classDefault.anchorY ?? defaults.anchorY,
-            lockIdlePixelScale: Boolean(classDefault.lockIdlePixelScale ?? defaults.lockIdlePixelScale),
+            lockIdlePixelScale: Boolean(
+                classDefault.lockIdlePixelScale ?? defaults.lockIdlePixelScale,
+            ),
             usePaintedEquipment: store.usePaintedEquipment,
             inheritedFromClass: true,
             groups: {
-                ...DefaultActorGroups(id),
+                ...defaultGroupsFor(id),
                 ...cloneJson(classDefault.groups ?? {}),
             },
         };
@@ -199,11 +283,11 @@ export function ActorRigOf(actorId, classId = strings.empty)
         lockIdlePixelScale: defaults.lockIdlePixelScale,
         usePaintedEquipment: store.usePaintedEquipment,
         inheritedFromClass: false,
-        groups: DefaultActorGroups(id),
+        groups: defaultGroupsFor(id),
     };
 }
 
-/** Returns whether `actorId` currently inherits a class-level default vs. having an explicit override. */
+/** Reports explicit actor overrides and inherited class defaults. */
 export function ActorInheritanceInfo(actorId, classId = strings.empty)
 {
     ensureStock();
@@ -218,12 +302,47 @@ export function ActorInheritanceInfo(actorId, classId = strings.empty)
     };
 }
 
-/** Returns the active animation group object and key for the currently selected actor. */
+/** Selects a group with ownership metadata derived before virtual defaults are merged. */
+export function SpriteGroupSelection(actorId, groupId, {
+    classId = strings.empty,
+    compareStock = false,
+} = {})
+{
+    const rig = compareStock
+        ? StockActorRigOf(actorId, classId)
+        : ActorRigOf(actorId, classId);
+    const table = compareStock ? StockRigOverrides() : CurrentSpriteRigTable();
+    const origins = sourceConfig.groupOrigins;
+    const actorGroups = table.actors?.[actorId]?.groups || {};
+    const classGroups = table.classes?.[classId || actorId]?.groups || {};
+    let groupOrigin = origins.virtual;
+    if (Object.hasOwn(classGroups, groupId))
+    {
+        groupOrigin = origins.class;
+    }
+    if (Object.hasOwn(actorGroups, groupId))
+    {
+        groupOrigin = origins.actor;
+    }
+    const source = previewSource?.actorId === actorId ? previewSource : null;
+    return {
+        rig,
+        groupId,
+        group: rig.groups?.[groupId] || null,
+        groupOrigin,
+        sourceContext: source?.context || null,
+        defaultAliases: groupOrigin === origins.virtual
+            ? source?.defaults.aliases[groupId] || null
+            : null,
+    };
+}
+
+/** Returns the selected group with source metadata derived from raw ownership membership. */
 export function ActiveSpriteGroup(classId = strings.empty)
 {
-    const rig = store.compareStock
-        ? StockActorRigOf(currentActorId())
-        : ActorRigOf(currentActorId(), classId);
+    const options = { classId, compareStock: store.compareStock };
+    let selection = SpriteGroupSelection(currentActorId(), store.groupId, options);
+    const { rig } = selection;
     const keys = Object.keys(rig.groups ?? {});
     const chosen = rig.groups?.[store.groupId]
         ? store.groupId
@@ -231,20 +350,20 @@ export function ActiveSpriteGroup(classId = strings.empty)
     if (chosen !== store.groupId)
     {
         store.groupId = chosen;
+        selection = SpriteGroupSelection(currentActorId(), chosen, options);
     }
     const group = chosen
         ? rig.groups[chosen]
         : null;
-    const maxIdx = Math.max(defaults.frameIndex, (group?.frames?.length ?? defaults.combatScale) - defaults.combatScale);
+    const maxIdx = Math.max(
+        defaults.frameIndex,
+        (group?.frames?.length ?? defaults.combatScale) - defaults.combatScale,
+    );
     if (store.frameIndex > maxIdx)
     {
         store.frameIndex = maxIdx;
     }
-    return {
-        rig,
-        groupId: chosen,
-        group,
-    };
+    return selection;
 }
 
 /** Selects an actor (and optionally a specific group) inside Sprite Studio. */
@@ -259,6 +378,9 @@ export function SelectSpriteActor(actorId, groupId = strings.empty)
     store.groupId = groupId || strings.empty;
     store.frameIndex = defaults.frameIndex;
     store.playing = defaults.playing;
+    store.previewProfileId = strings.empty;
+    store.previewOriginStance = null;
+    store.playbackRevision += defaults.combatScale;
     notify();
 }
 
@@ -266,18 +388,41 @@ export function SelectSpriteActor(actorId, groupId = strings.empty)
 export function PatchSpriteUi(patch)
 {
     ensureStock();
-    Object.assign(store, patch);
+    Object.assign(store, validatedUiPatch(patch));
+    if (sourceConfig.playbackBoundaryKeys.some(key => Object.hasOwn(patch, key)))
+    {
+        store.playbackRevision += defaults.combatScale;
+    }
+    notify();
+}
+
+/** Advances the owned playback clock without turning its internal frame tick into a new intent. */
+export function PatchSpritePlaybackFrame(frameIndex)
+{
+    store.frameIndex = frameIndex;
     notify();
 }
 
 /** Records an undo snapshot and mutates the active actor's editable sprite rig, pushing live. */
-export function MutateActorRig(mutator, actorId = currentActorId())
+export function MutateActorRig(mutator, actorId = currentActorId(), {
+    materializeGroupId,
+    classId = strings.empty,
+} = {})
 {
-    pushUndoSnapshot();
     const id = actorId || DefaultActorId();
-    const draft = cloneJson(ActorRigOf(id));
+    const draft = editableRig(id, classId);
+    if (materializeGroupId && !Object.hasOwn(draft.groups, materializeGroupId))
+    {
+        const group = ActorRigOf(id, classId).groups?.[materializeGroupId];
+        if (group)
+        {
+            draft.groups[materializeGroupId] = cloneJson(group);
+        }
+    }
     mutator(draft);
+    pushUndoSnapshot();
     store.overrides[id] = draft;
+    authoredBoundary();
     PushSpriteRigLive();
     notify();
 }
@@ -290,7 +435,7 @@ export function ApplyCalibrationToClassDefault(classId, actorId = currentActorId
         return false;
     }
     pushUndoSnapshot();
-    const draft = cloneJson(ActorRigOf(actorId, classId));
+    const draft = editableRig(actorId, classId);
     store.classOverrides[classId] = {
         combatScale: draft.combatScale ?? defaults.combatScale,
         anchorX: draft.anchorX ?? defaults.anchorX,
@@ -299,6 +444,7 @@ export function ApplyCalibrationToClassDefault(classId, actorId = currentActorId
         usePaintedEquipment: Boolean(draft.usePaintedEquipment ?? defaults.usePaintedEquipment),
         groups: cloneJson(draft.groups ?? {}),
     };
+    authoredBoundary();
     PushSpriteRigLive();
     notify();
     return true;
@@ -327,6 +473,7 @@ export function UndoSpriteStudio()
     const prev = undoStack.pop();
     store.overrides = prev.overrides;
     store.classOverrides = prev.classOverrides;
+    authoredBoundary();
     PushSpriteRigLive();
     notify();
     return true;
@@ -343,6 +490,7 @@ export function RedoSpriteStudio()
     const next = redoStack.pop();
     store.overrides = next.overrides;
     store.classOverrides = next.classOverrides;
+    authoredBoundary();
     PushSpriteRigLive();
     notify();
     return true;
@@ -358,6 +506,7 @@ export function ResetActorRig(actorId = currentActorId())
     pushUndoSnapshot();
     delete store.overrides[actorId];
     store.frameIndex = defaults.frameIndex;
+    authoredBoundary();
     PushSpriteRigLive();
     notify();
     return true;

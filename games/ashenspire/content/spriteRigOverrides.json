@@ -1,6 +1,72 @@
 {
-  "$note": "Declarative combat sprite rig overrides authored in Score Studio Sprite Studio: class-level defaults (classes) inherited by actor rigs (actors) with combatScale, foot anchor offsets (anchorX/anchorY), lockIdlePixelScale, painted equipment Playtest toggle, and custom animation groups with poseType/poseScale/triggers/frame timings.",
   "version": 1,
   "classes": {},
-  "actors": {}
+  "actors": {
+    "rogue": {
+      "combatScale": 1,
+      "anchorX": 0,
+      "anchorY": 0,
+      "lockIdlePixelScale": false,
+      "usePaintedEquipment": false,
+      "groups": {
+        "attack": {
+          "label": "attack",
+          "classId": "rogue",
+          "poseType": "standing",
+          "poseScale": 1,
+          "lockIdlePixelScale": false,
+          "triggers": [
+            "attack"
+          ],
+          "frames": [
+            {
+              "file": "assets-display/alternative/stances/rogue/offensive.webp",
+              "weight": 163.84615384615384,
+              "scale": 1,
+              "offsetX": 0,
+              "offsetY": 0,
+              "isContact": false,
+              "durationMs": 163.84615384615384
+            },
+            {
+              "file": "assets-display/alternative/card-rogue-attack-load.webp",
+              "weight": 150.1923076923077,
+              "scale": 1,
+              "offsetX": 0,
+              "offsetY": 0,
+              "isContact": false,
+              "durationMs": 150.1923076923077
+            },
+            {
+              "file": "assets-display/alternative/card-rogue-attack-contact.webp",
+              "weight": 136.53846153846155,
+              "scale": 1,
+              "offsetX": 0,
+              "offsetY": 0,
+              "isContact": true,
+              "durationMs": 136.53846153846155
+            },
+            {
+              "file": "assets-display/alternative/card-rogue-attack-contact.webp",
+              "weight": 122.88461538461536,
+              "scale": 1,
+              "offsetX": 0,
+              "offsetY": 0,
+              "isContact": false,
+              "durationMs": 122.88461538461536
+            },
+            {
+              "file": "assets-display/alternative/card-rogue-ready.webp",
+              "weight": 136.53846153846155,
+              "scale": 1,
+              "offsetX": 0,
+              "offsetY": 0,
+              "isContact": false,
+              "durationMs": 136.53846153846155
+            }
+          ]
+        }
+      }
+    }
+  }
 }

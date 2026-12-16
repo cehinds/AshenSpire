@@ -2,6 +2,7 @@
 // so the pane still draws when the game's content has not loaded.
 import { GameContent } from '../../gameSource.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
+import sourcePreview from './spriteSourcePreviewConfig.json' with { type: 'json' };
 
 const { contentKinds } = config;
 const FIRST_INDEX = 0;
@@ -149,4 +150,16 @@ export function RigSelection(options)
 {
     const resolver = GameContent(contentKinds.rigResolver);
     return resolver instanceof Function ? resolver(options) : null;
+}
+
+/** Reads the game-owned prepared player bank/profile/default-preview interface. */
+export function SpritePlayerSources()
+{
+    return GameContent(sourcePreview.contentKind) ?? null;
+}
+
+/** Reads every canonical original player frame through the game's existing raw catalog. */
+export function RawPlayerFrames(classId)
+{
+    return SpritePlayerSources()?.RawFrames?.(classId) ?? {};
 }

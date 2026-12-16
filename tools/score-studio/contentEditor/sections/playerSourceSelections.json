@@ -7,10 +7,10 @@
   "fields": [
     {
       "path": "sourceSelections.enabled",
-      "label": "Enable released source sets",
+      "label": "Enable selected source sets",
       "type": "boolean",
       "default": false,
-      "hint": "Inactive until enabled. Every member and full/mobile hash must match the pinned release; otherwise the original set remains selected."
+      "hint": "Inactive until enabled. Local authoring validates every member and full/mobile hash against the attached art workspace. Bundled builds validate the pinned release. A missing or mismatched member keeps the whole original set. Local validation does not publish assets."
     },
     {
       "path": "sourceSelections.classes.reaver",
