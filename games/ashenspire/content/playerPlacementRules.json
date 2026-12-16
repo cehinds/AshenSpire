@@ -67,6 +67,22 @@
     "mobileTier": "mobile"
   },
   "sourceSelections": {
-    "enabled": false
-  }
+    "enabled": true,
+    "classes": {
+      "rogue": [
+        "rogue-smash"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "rogue-smash",
+      "classId": "rogue",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/rogue-smash-held-proportion-v2.webp",
+        "assets-display/alternative/player-proportion-candidates/rogue-smash-impact-v3-fx.webp"
+      ],
+      "reviewEvidence": "SOURCE-INTEGRATION-ELIGIBILITY.json: qualified Rogue Smash held V2 + FX impact V3; local unpublished current-code trial."
+    }
+  ]
 }
