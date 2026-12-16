@@ -327,6 +327,7 @@
     "src/ui/models/CombatBodyModel.js",
     "src/ui/models/PlayerFramePlacement.js",
     "src/content/playerFrameCalibration.js",
+    "src/model/PlayerFrameCalibration.js",
     "src/model/spriteRigOverrides.js",
     "src/ui/components/combatSpriteGeometry.js",
     "games/ashenspire/content/playerFrameCalibration.json",

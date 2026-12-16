@@ -32,6 +32,9 @@
   "heldPoseSelections": {
     "reaver": {
       "casting": "spell-release"
+    },
+    "rogue": {
+      "defensive": "guard-brace"
     }
   },
   "hitReactionPolicies": {
@@ -62,5 +65,23 @@
     "xIndex": 0,
     "yIndex": 1,
     "mobileTier": "mobile"
-  }
+  },
+  "sourceSelections": {
+    "enabled": false,
+    "classes": {
+      "rogue": [
+        "qa-inactive-roundtrip"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "qa-inactive-roundtrip",
+      "classId": "rogue",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp"
+      ],
+      "reviewEvidence": "Isolated UI typed-control proof only; inactive and unselected."
+    }
+  ]
 }

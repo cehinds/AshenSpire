@@ -988,6 +988,15 @@
   },
   "sections": [
     {
+      "$include": "sections/playerSourceSelections.json"
+    },
+    {
+      "$include": "sections/playerCalibrationFamilies.json"
+    },
+    {
+      "$include": "sections/playerCalibrationFrames.json"
+    },
+    {
       "$include": "sections/stances.json"
     },
     {

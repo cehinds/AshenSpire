@@ -53,6 +53,8 @@
 // an array. Quoted fields may contain commas.
 
 import { DebugConfigModules } from './debug-config.mjs';
+import { WithPlayerSourceAvailability } from './lib/player-source-availability.mjs';
+import { CheckPlayerCalibrationTable } from './lib/player-calibration-validation.mjs';
 import {
     readFileSync,
     writeFileSync,
@@ -741,6 +743,8 @@ function compileDir(srcDir, outDir, { write } = {})
         {
             data = [...data, ...CustomTagNodes(parsed.get('balanceCustomTags'), data)];
         }
+        CheckPlayerCalibrationTable(name, data);
+        data = WithPlayerSourceAvailability(ROOT, name, data, parsed);
         parsed.set(name, data);
         stale += place(outDir, name, emit(name, data, file), write, produced);
         results.push({

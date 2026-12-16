@@ -1,13 +1,10 @@
 import { playerFrameCalibration as configuration } from './generated/playerFrameCalibration.js';
+import { ResolvePlayerFrameCalibration } from '../model/PlayerFrameCalibration.js';
 
 const calibrations = Object.freeze(Object.fromEntries(
-    Object.entries(configuration.frames).map(([path, frame]) => [
+    Object.keys(configuration.frames).map(path => [
         path,
-        Object.freeze({
-            ...configuration.defaults,
-            ...configuration.families[frame.family],
-            ...frame,
-        }),
+        Object.freeze(ResolvePlayerFrameCalibration(configuration, path)),
     ]),
 ));
 

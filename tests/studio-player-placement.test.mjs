@@ -109,7 +109,10 @@ test(fixture.title, async () =>
             group: fixture.rig.classes[fixture.classId].groups[fixture.groupId],
             frame: fixture.rig.classes[fixture.classId].groups[fixture.groupId].frames[fixture.frameIndex],
             idleFile: fixture.readyPath,
-            layers: fixture.layers,
+            layers: Object.fromEntries(config.layerKeys.map(key => [
+                key,
+                fixture.visibleLayers.includes(key),
+            ])),
         };
         stage.render(render);
         const reference = PlaceSpriteStudioFrame({ ...render, reference: true });
