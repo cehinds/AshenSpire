@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:307c91f9b93e3912380286f0350189b10714e7f0bda852a2efa9a5fe6a306b3a",
+      "hash": "sha256:d44c21c2e288b28c8df34af775a201b38143d0585ed372e028debed8a1146b42",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -634,7 +634,7 @@
           "path": "games/ashenspire/packs/core/cards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:8ffae1f809e164fd6165fe54c054b3a7d8dc3e8f2c0f2b805cbf90f0af9e241f"
+          "hash": "sha256:45edd4f8168bcd3721e0172d45424f0622bbb42558e7a9fa1c332f0cca193b18"
         },
         {
           "path": "games/ashenspire/packs/core/characters.json",
@@ -688,7 +688,7 @@
           "path": "games/ashenspire/packs/core/resourceVariants.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:66961e58aadca484d5025b69ac0036e33e926494c607cabb320b6295862de7c5"
+          "hash": "sha256:1b846a702509e4301df18d1ea5300fccd73d9dfd137bd6ca1b9dadeea2987d22"
         },
         {
           "path": "games/ashenspire/packs/core/rests.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:aeb9724a5377144066d906822a07725892c66cac2e935155c192b4712836a350"
     },
     "core": {
-      "hash": "sha256:307c91f9b93e3912380286f0350189b10714e7f0bda852a2efa9a5fe6a306b3a",
+      "hash": "sha256:d44c21c2e288b28c8df34af775a201b38143d0585ed372e028debed8a1146b42",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1364,7 +1364,7 @@
           "path": "games/ashenspire/packs/core/cards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:8ffae1f809e164fd6165fe54c054b3a7d8dc3e8f2c0f2b805cbf90f0af9e241f"
+          "hash": "sha256:45edd4f8168bcd3721e0172d45424f0622bbb42558e7a9fa1c332f0cca193b18"
         },
         {
           "path": "games/ashenspire/packs/core/characters.json",
@@ -1418,7 +1418,7 @@
           "path": "games/ashenspire/packs/core/resourceVariants.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:66961e58aadca484d5025b69ac0036e33e926494c607cabb320b6295862de7c5"
+          "hash": "sha256:1b846a702509e4301df18d1ea5300fccd73d9dfd137bd6ca1b9dadeea2987d22"
         },
         {
           "path": "games/ashenspire/packs/core/rests.json",
