@@ -1,5 +1,7 @@
 // Row B's count, group and display controls (B9, B10a, B11): the item count text and one button
 // that shows the grouping and the display, opening a picker for both.
+import input from '../config/galleryInput.json' with { type: 'json' };
+import { OpenSheet } from './spreadsheet.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
@@ -154,6 +156,11 @@ function changeGrouping(pickedId)
 
 function pickChoice(pickedId)
 {
+    if (pickedId === input.sheet.id)
+    {
+        OpenSheet();
+        return;
+    }
     if (pickedId.startsWith(views.groupPrefix))
     {
         lastPicked = PICKED_GROUP;
@@ -179,8 +186,16 @@ export function GroupAndDisplayButton()
         ? grouping
         : display;
     button.append(
-        El(DomTag.Span, classes.icon, shownChoice.icon),
-        El(DomTag.Span, classes.caret, glyphs.caret),
+        El(
+            DomTag.Span,
+            classes.icon,
+            shownChoice.icon,
+        ),
+        El(
+            DomTag.Span,
+            classes.caret,
+            glyphs.caret,
+        ),
     );
     button.title = StudioText(textKeys.viewTip, {
         group: grouping.label,
@@ -189,19 +204,35 @@ export function GroupAndDisplayButton()
     button.id = ids.viewButton;
     button.dataset[kit.menu.anchorDataKey] = kit.menu.anchorDataValue;
     const choices = [
-        { head: StudioText(textKeys.groupHead) },
+        {
+            head: StudioText(textKeys.groupHead),
+        },
         ...GroupChoices(),
         SEPARATOR_ENTRY,
-        { head: StudioText(textKeys.displayHead) },
+        {
+            head: StudioText(textKeys.displayHead),
+        },
         ...displays,
+        input.sheet,
         SEPARATOR_ENTRY,
-        { head: StudioText(galleryViews.cardSizes.headKey) },
+        {
+            head: StudioText(galleryViews.cardSizes.headKey),
+        },
         ...SizeChoices(),
     ];
     button.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
-        IconPicker(button, choices, [groupId, display.id, mode], pickChoice);
+        IconPicker(
+            button,
+            choices,
+            [
+                groupId,
+                display.id,
+                mode,
+            ],
+            pickChoice,
+        );
     });
     return button;
 }

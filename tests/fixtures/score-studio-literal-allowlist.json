@@ -1947,7 +1947,13 @@
     "tools/score-studio/studio/workspace/desk/desk.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/desk/macros.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/desk/model.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/desk/navigation.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/desk/shell.js": {
@@ -2127,6 +2133,9 @@
     "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/gallery/navigation.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/rowB.js": {
       "max": 2
     },
@@ -2162,6 +2171,9 @@
     },
     "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/spreadsheet.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/health/findings.js": {
       "max": 0
@@ -2484,6 +2496,9 @@
     "tools/score-studio/studio/workspace/inspector/propertyBar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/propertyCategories.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/propertyLayout.js": {
       "max": 0
     },
@@ -2655,6 +2670,12 @@
     "tools/score-studio/studio/workspace/keys/editor.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/keys/focus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/keys/gestures.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
       "max": 0
     },
@@ -2803,6 +2824,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/layers/layersSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/menus/bellworn.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {
@@ -3247,6 +3271,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/systems/tuning.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarContext.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/toolbars/toolbarsDrag.js": {

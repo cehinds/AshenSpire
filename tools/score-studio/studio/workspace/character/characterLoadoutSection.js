@@ -105,8 +105,8 @@ function itemThumbnailFor(kind, piece, classId)
     }
     if (kind === itemKinds.relic)
     {
-        return relicArtAsset(piece)
-            || FillTemplate(assetPatterns.relicArt, { id: piece.id });
+        // Unpainted relics use the existing empty-slot glyph.
+        return relicArtAsset(piece) ?? strings.empty;
     }
     return armamentIconAsset(piece)
         || FillTemplate(assetPatterns.weaponIcon, { id: piece.id });

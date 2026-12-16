@@ -1,7 +1,9 @@
+import mouse from './gestures.json' with { type: 'json' };
+import { MouseBindings } from './gestures.js';
 import config from './preferences.json' with { type: 'json' };
 import table from '../config/keys.json' with { type: 'json' };
 import { BindingConflict, CaptureChord, PreferredKeys, SaveBindings } from './preferences.js';
-import { Button, Feedback, Group, Input, Report } from '../authorControls.js';
+import { Button, Feedback, Group, Input, Report, Select } from '../authorControls.js';
 import { El } from '../kit/el.js';
 import { CustomModal } from '../kit/modal.js';
 
@@ -107,6 +109,60 @@ function shortcutRow(view, index)
     return row;
 }
 
+function mouseRows(view, query)
+{
+    const choices = Object.entries(mouse.actions).map(([value, label]) => ({ value, label }));
+    const selects = [];
+    mouse.bindings.forEach((entry, index) =>
+    {
+        const current = view.gestures[index];
+        const title = [
+            entry.label,
+            mouse.scope,
+            mouse.actions[current],
+        ].join(config.join);
+        if (!title.toLowerCase().includes(query))
+        {
+            return;
+        }
+        const select = Select(choices, current);
+        selects[index] = select;
+        select.setAttribute(config.attributes.aria, entry.label);
+        select.title = [config.default, mouse.actions[entry.action]].join(config.join);
+        select.onchange = () =>
+        {
+            const other = view.gestures.indexOf(select.value);
+            view.gestures[other] = view.gestures[index];
+            view.gestures[index] = select.value;
+            if (selects[other])
+            {
+                selects[other].value = view.gestures[other];
+            }
+            Report(
+                view.status,
+                [mouse.bindings[other].label, mouse.actions[view.gestures[other]]].join(
+                    config.join,
+                ),
+            );
+        };
+        const row = El(config.tag, config.line);
+        row.append(
+            El(
+                config.titleTag,
+                '',
+                entry.label,
+            ),
+            El(
+                config.labelTag,
+                '',
+                mouse.scope,
+            ),
+            select,
+        );
+        view.list.append(row);
+    });
+}
+
 function draw(view)
 {
     const query = view.search.value.toLowerCase().trim();
@@ -118,6 +174,21 @@ function draw(view)
             view.list.append(shortcutRow(view, index));
         }
     });
+    mouseRows(view, query);
+    for (const parts of config.references)
+    {
+        if (parts.join(config.join).toLowerCase().includes(query))
+        {
+            const row = El(config.tag, config.line);
+            const [name, scope, chord] = parts;
+            row.append(
+                El(config.titleTag, '', name),
+                El(config.labelTag, '', scope),
+                El(config.titleTag, '', chord),
+            );
+            view.list.append(row);
+        }
+    }
     if (!view.list.childElementCount)
     {
         view.list.textContent = config.empty;
@@ -131,9 +202,11 @@ function fill(box)
         status: Feedback(),
         search: Input(''),
         entries: PreferredKeys(),
+        gestures: MouseBindings(),
     };
     const reset = Button(config.reset, () =>
     {
+        view.gestures = MouseBindings(true);
         view.entries = structuredClone(table.entries);
         Report(view.status, '');
         draw(view);
@@ -150,7 +223,7 @@ function fill(box)
         read: () => true,
         canClose: answer =>
         {
-            if (!answer || SaveBindings(view.entries))
+            if (!answer || SaveBindings(view.entries, view.gestures))
             {
                 return true;
             }
@@ -176,5 +249,12 @@ export function OpenShortcuts()
         confirm: config.save,
         cancelLabel: config.cancel,
         fill,
+    }).then(async saved =>
+    {
+        if (saved)
+        {
+            (await import('../desk/desk.js')).RefreshDesk();
+        }
+        return saved;
     });
 }

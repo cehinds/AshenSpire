@@ -2,7 +2,7 @@
     "title": "Keyboard shortcuts",
     "storage": "scoreStudio.workspace.shortcuts.v1",
     "filter": "Filter by action or shortcut",
-    "instructions": "Choose a shortcut, then press the new keys. Escape cancels recording. Changes apply in this browser.",
+    "instructions": "Choose a shortcut and press new keys, or swap two Gallery mouse actions. Escape cancels recording.",
     "record": "Press keys…",
     "failed": "Could not save keyboard shortcuts. Browser storage is unavailable.",
     "invalid": "Use Ctrl, Alt or a function key. Tab and Escape stay available for navigation.",
@@ -84,7 +84,10 @@
         "findObject": "Search workspace",
         "findCommand": "Find tools",
         "reviewChanges": "Review changes",
-        "openShortcuts": "Keyboard shortcuts"
+        "openShortcuts": "Keyboard shortcuts",
+        "nextPane": "Focus next pane",
+        "previousPane": "Focus previous pane",
+        "quickActions": "Manage quick actions"
     },
     "menuActions": {
         "menu-studio-save": "save",
@@ -95,5 +98,57 @@
         "reviewChanges": "reviewChanges",
         "keyboardSettings": "openShortcuts"
     },
-    "scopeJoin": " / "
+    "scopeJoin": " / ",
+    "references": [
+        [
+            "Move between objects",
+            "Gallery",
+            "Arrow keys"
+        ],
+        [
+            "Mark an object",
+            "Gallery",
+            "Space"
+        ],
+        [
+            "Extend selection",
+            "Gallery",
+            "Shift + arrows"
+        ],
+        [
+            "Inspect object",
+            "Gallery",
+            "Enter"
+        ],
+        [
+            "Open a draft",
+            "Gallery",
+            "Shift + Enter"
+        ],
+        [
+            "Rename object",
+            "Gallery",
+            "F2"
+        ],
+        [
+            "Object or field menu",
+            "Gallery / Inspector",
+            "Shift + F10"
+        ],
+        [
+            "Fine or large adjustment",
+            "Inspector",
+            "↑ ↓ / Shift + ↑ ↓"
+        ],
+        [
+            "Back / forward",
+            "Workspace",
+            "Alt + PgUp / PgDn"
+        ],
+        [
+            "Edit cell",
+            "Spreadsheet",
+            "Enter / F2"
+        ]
+    ]
 }

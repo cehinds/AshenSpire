@@ -94,9 +94,7 @@
   },
   "enemyStatePoses": {
     "hurt": "hurt",
-    "fullyDefended": "defend",
-    "guardBreak": "staggered",
-    "evade": "evade"
+    "fullyDefended": "guardHit"
   },
   "sourceKinds": {
     "inherited": "inherited",

@@ -1,6 +1,9 @@
 // The gallery's sections, the mockup's sectionTiles and renderGrid: each section's tile holder is
 // filled with a New tile and the rows of its kind, in the display the section is set to. Row B
 // plugs its search, filter and display in through ConfigureGallery.
+import { FocusTile, PreserveCursor, VisibleTiles } from './navigation.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import input from '../config/galleryInput.json' with { type: 'json' };
 import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -208,8 +211,13 @@ function fillHolder(tiles, rows, view, heads)
 }
 
 /** Fills a tile holder with the New tile and the rows of the kinds, and sets its head count. */
-export function FillTiles(tiles, kindList, head)
+export function FillTiles(
+    tiles,
+    kindList,
+    head,
+)
 {
+    PreserveCursor();
     const isCharacters = kindList.length === 1 && kindList[0] === kinds.character;
     const rawRows = rowsOf(kindList);
     let rows = isCharacters
@@ -227,12 +235,22 @@ export function FillTiles(tiles, kindList, head)
     const mode = settings.displayOf(kindList[0]);
     const columns = ListColumnsFor(kindList);
     const view = tileView(mode, columns);
-    setMode(tiles, mode, kindList, columns);
+    setMode(
+        tiles,
+        mode,
+        kindList,
+        columns,
+    );
     fillHolder(
         tiles,
         rows,
         view,
-        headNodes(kindList, isCharacters, columns, view),
+        headNodes(
+            kindList,
+            isCharacters,
+            columns,
+            view,
+        ),
     );
     const count = head?.querySelector(selectors.headCount);
     if (count)
@@ -311,6 +329,23 @@ export function RevealGalleryEntry(kind, id)
     const tile = [...document.querySelectorAll(query)]
         .find(candidate => candidate.dataset.tileKind === kind);
     tile?.scrollIntoView(gallery.scrollOptions);
+}
+
+/**
+ * Reveal an object without changing filters or selection.
+ * @param {object} target Object kind and id.
+ */
+export function RevealCurrent(target = InspectorTarget())
+{
+    const tile = VisibleTiles().find(node =>
+        node.dataset.tileKind === target?.kind && node.dataset.key === target.id
+    );
+    if (tile)
+    {
+        FocusTile(tile);
+        return;
+    }
+    WorkspaceToast(input.missing);
 }
 
 function flashNew(entries)
@@ -399,6 +434,7 @@ function revealInitialSelection()
 /** Draws every section of the gallery again from Studio's data. */
 export function RedrawGallery()
 {
+    PreserveCursor();
     BeginFaces();
     ForgetAllWaitingFills();
     const entries = sharedEntries();
