@@ -18,6 +18,9 @@ import { RegisterFightSetupActions } from './fightSetupActions.js';
 import { HIDDEN_FIELDS_KEY } from '../contentEditor/fieldVisibility.js';
 import { DraftTagNodesPath } from './draftTagNodes.js';
 import { RegisterHitReactionActions } from './hitReactionActions.js';
+import {
+    PlayerCalibrationCandidateAction,
+} from '../contentEditor/playerCalibrationCandidateAction.js';
 import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
@@ -214,6 +217,7 @@ export function OpenGameRules()
     RegisterStudioRecordSources();
     RegisterFightSetupActions();
     RegisterHitReactionActions();
+    PlayerCalibrationCandidateAction.Register();
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,

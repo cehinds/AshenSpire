@@ -1,0 +1,78 @@
+{
+  "path": "assets-display/alternative/player-proportion-candidates/contract-example.webp",
+  "calibration": {
+    "exportSha256": "full-export",
+    "nativeReferenceSize": [768, 512],
+    "authoredFrame": { "size": [768, 512] },
+    "rasterVariants": {
+      "lite": {
+        "path": "assets-display/alternative/player-proportion-candidates/contract-example-lite.webp",
+        "sha256": "lite-export",
+        "nativeSize": [384, 256],
+        "logicalSize": [768, 512]
+      }
+    }
+  },
+  "cases": [
+    {
+      "title": "full export query refuses an empty record list",
+      "query": "Full",
+      "manifest": { "entries": [] },
+      "expected": false
+    },
+    {
+      "title": "full export query refuses duplicate canonical records",
+      "query": "Full",
+      "manifest": {
+        "entries": [
+          {
+            "runtimeId": "assets-display/alternative/player-proportion-candidates/contract-example.webp",
+            "sha256": "full-export",
+            "nativeSize": [768, 512],
+            "logicalSize": [768, 512]
+          },
+          {
+            "runtimeId": "assets-display/alternative/player-proportion-candidates/contract-example.webp",
+            "sha256": "full-export",
+            "nativeSize": [768, 512],
+            "logicalSize": [768, 512]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "title": "lite export query refuses an empty record list",
+      "query": "Lite",
+      "manifest": { "entries": [] },
+      "expected": false
+    },
+    {
+      "title": "lite export query refuses duplicate canonical records",
+      "query": "Lite",
+      "manifest": {
+        "entries": [
+          {
+            "runtimeId": "assets-display/alternative/player-proportion-candidates/contract-example.webp",
+            "fullSha256": "full-export",
+            "liteRuntimeId": "assets-display/alternative/player-proportion-candidates/contract-example-lite.webp",
+            "liteSha256": "lite-export",
+            "fullNativeSize": [768, 512],
+            "liteNativeSize": [384, 256],
+            "logicalSize": [768, 512]
+          },
+          {
+            "runtimeId": "assets-display/alternative/player-proportion-candidates/contract-example.webp",
+            "fullSha256": "full-export",
+            "liteRuntimeId": "assets-display/alternative/player-proportion-candidates/contract-example-lite.webp",
+            "liteSha256": "lite-export",
+            "fullNativeSize": [768, 512],
+            "liteNativeSize": [384, 256],
+            "logicalSize": [768, 512]
+          }
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

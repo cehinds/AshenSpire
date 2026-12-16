@@ -1,5 +1,5 @@
 {
-  "$note": "Inputs of tests/bundle-json-import.test.mjs: the small projects the bundler is run on, the import attribute keywords, and what each must bind or refuse.",
+  "$note": "Inputs of tests/bundle-json-import.test.mjs: the small projects the bundler is run on, the import attribute keywords, data-fidelity JSON payloads, and what each must bind or refuse.",
   "token": {
     "open": "{",
     "close": "}"
@@ -50,5 +50,34 @@
       2,
       1
     ]
+  },
+  "fidelity": {
+    "title": "adjacent JSON defaults preserve __proto__, -0, huge numbers, and embedded import/export text",
+    "files": {
+      "main.js": "import first from './first.json' with { type: 'json' };\nimport second from './second.json' with { type: 'json' };\nimport { answer } from './next.js';\nglobalThis.seen = { first, second, answer };\n",
+      "first.json": "{\"note\": \"import phantom from './missing.js';\\nexport const phantom = true;\\n</script>\", \"__proto__\": {\"polluted\": true},\"negativeZero\":-0,\"huge\":1e400}",
+      "second.json": "{\"values\":[1,2,3]}",
+      "next.js": "export const answer = 42;\n"
+    },
+    "expectedNote": "import phantom from './missing.js';\nexport const phantom = true;\n</script>",
+    "expectedAnswer": 42,
+    "expectedValues": [
+      1,
+      2,
+      3
+    ],
+    "protoKey": "__proto__",
+    "pollutionKey": "polluted",
+    "negativeZeroKey": "negativeZero",
+    "hugeKey": "huge",
+    "zero": 0
+  },
+  "commentBraces": {
+    "title": "multiline named imports with comment braces bind cleanly",
+    "files": {
+      "main.js": "import {\n  /* { retained comment } */ answer\n} from './next.js';\nglobalThis.seen = { answer };\n",
+      "next.js": "export const answer = 42;\n"
+    },
+    "expectedAnswer": 42
   }
 }

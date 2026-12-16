@@ -1,5 +1,5 @@
 // Reads, lists and writes the owner's game JSON and CSV for the Score Studio "Game content" tab.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
@@ -14,6 +14,14 @@ import {
 } from './lib/gameSettings.mjs';
 import { GuardedWritePath } from './lib/writeGuard.mjs';
 import { ReadKeyText, WriteKeyText } from './score-studio/contentEditor/keyedPath.js';
+import {
+    PlayerCalibrationSaveProblem,
+    IsPlayerCalibrationPath,
+} from './lib/player-calibration-validation.mjs';
+import {
+    PlayerSourceRulesSaveProblem,
+    IsPlayerSourceRulesPath,
+} from './lib/player-source-availability.mjs';
 
 const BACKSLASH = /\\/g;
 const FORWARD_SLASH = '/';
@@ -212,6 +220,18 @@ export async function SaveContentFile(root, path, text, baseHash)
     }
     const absolutePath = writablePath(root, path);
     const prepared = PrepareContentText(text, path);
+    const canonicalPath = slashPath(relative(await realpath(root), await realpath(absolutePath)));
+    const problem = PlayerCalibrationSaveProblem(canonicalPath, prepared)
+        || PlayerSourceRulesSaveProblem(canonicalPath, prepared);
+    if (problem)
+    {
+        throw new ContentError(CONTENT_STATUS.badRequest, problem);
+    }
+    const playerSourceFile = IsPlayerCalibrationPath(canonicalPath)
+        || IsPlayerSourceRulesPath(canonicalPath);
+    const savedPath = playerSourceFile
+        ? canonicalPath
+        : slashPath(path);
     return WithPathLock(absolutePath, async () =>
     {
         const onDisk = await readFile(absolutePath, TEXT_ENCODING);
@@ -220,7 +240,7 @@ export async function SaveContentFile(root, path, text, baseHash)
             throw staleError(slashPath(path));
         }
         await writeFile(absolutePath, prepared, TEXT_ENCODING);
-        return { path: slashPath(path) };
+        return { path: savedPath };
     });
 }
 

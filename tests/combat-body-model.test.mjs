@@ -1,3 +1,6 @@
+import fixture from './fixtures/player-frame-placement.json' with {type:'json'};
+import { PlacePlayerFrame } from '../src/ui/models/PlayerFramePlacement.js';
+import { playerFrameCalibration } from '../src/content/playerFrameCalibration.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bodyPlacement, projectBodyBounds } from '../src/ui/models/CombatBodyModel.js';
@@ -23,20 +26,32 @@ test('missing semantic metadata preserves authored animation placement',()=>{
 import { alternativeCardAnimationFamily } from '../src/model/cardAnimationFamily.js';
 import { COMBAT_BODY_LANDMARKS } from '../src/content/combatBodyLandmarks.js';
 
-test('all four class held stances share their own unchanged ready body height', () => {
-  for (const classId of ['reaver','rogue','starseer','herald']) {
-    const {family,heldFrames}=alternativeCardAnimationFamily(classId,{weaponProfile:'reaver-greatsword-pilot',smashProfile:classId});
-    const ready=COMBAT_BODY_LANDMARKS[family.frames.ready.path];
-    assert(ready,`${classId} ready metadata`);
-    const reference=(ready.feetY-ready.headY)*(family.frames.ready.size?.[1]||512)/ready.height;
-    for(const [stance,frame] of Object.entries({ ...heldFrames, guarded:family.frames['guard-brace'] })) {
-      const body=COMBAT_BODY_LANDMARKS[frame.path];
-      assert(body,`${classId} ${stance} semantic landmarks`);
-      assert(body.headY>=0&&body.feetY<=body.height&&body.headY<body.feetY);
-      const [width,height]=frame.size||[512,512], [left,top]=frame.drawOffset||[128,0];
-      const draw=bodyPlacement({left,top:16+top,width,height,anchorX:384},body,reference,480);
-      assert(Math.abs(draw.body.feetY-draw.body.headY-reference)<1e-6);
-      assert.equal(draw.body.feetY,480,'stance does not move the shadow floor');
+test(fixture.held.title,()=>{
+  const samePaths=new Map();
+  for(const classId of fixture.held.classes){
+    const {family,heldFrames}=alternativeCardAnimationFamily(classId,{weaponProfile:fixture.held.profile,smashProfile:classId});
+    for(const frame of Object.values(heldFrames)){
+      const calibration=playerFrameCalibration(frame.path);
+      assert(calibration&&calibration.scale>0&&calibration.root.every(Number.isFinite));
+      assert(calibration.head?.nativeSize.every(value=>value>0));
+      const logical=frame.size||fixture.held.defaultLogicalSize;
+      const draw=PlacePlayerFrame({frame,calibration,floor:fixture.held.floor,
+        referenceBodyHeight:fixture.held.referenceBodyHeight});
+      assert(Number.isFinite(draw.head?.y));
+      assert(Math.abs(draw.width/logical[0]-draw.height/logical[1])<=Number.EPSILON);
+      if(samePaths.has(frame.path))assert.equal(calibration,samePaths.get(frame.path));
+      samePaths.set(frame.path,calibration);
+    }
+    if(classId===fixture.held.reaver){
+      const ready=PlacePlayerFrame({frame:family.frames.ready,
+        calibration:playerFrameCalibration(family.frames.ready.path),floor:fixture.held.floor,
+        referenceBodyHeight:fixture.held.referenceBodyHeight});
+      const frame=heldFrames[fixture.held.evade];
+      const evade=PlacePlayerFrame({frame,calibration:playerFrameCalibration(frame.path),
+        floor:fixture.held.floor,referenceBodyHeight:fixture.held.referenceBodyHeight});
+      assert.equal(ready.head.y,fixture.held.readyHead);
+      assert.equal(evade.head.y,fixture.held.evadeHead);
+      assert(evade.head.y>ready.head.y);
     }
   }
 });

@@ -2,6 +2,7 @@
 // so the pane still draws when the game's content has not loaded.
 import { GameContent } from '../../gameSource.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
+import sourcePreview from './spriteSourcePreviewConfig.json' with { type: 'json' };
 
 const { contentKinds } = config;
 const FIRST_INDEX = 0;
@@ -121,10 +122,44 @@ export function ValidateRigTable(table)
 }
 
 /**
+ * Asks the game to place a sprite using its own logical geometry and calibration contract.
+ * @param {object} options Explicit actor, rig table, frame selection and decoded native size.
+ * @returns {object|null} Game placement, or null when that actor has no provider.
+ */
+export function FramePlacement(options)
+{
+    const provider = GameContent(contentKinds.framePlacement);
+    return provider instanceof Function ? provider(options) : null;
+}
+
+/**
  * Picks the actor shown first: the first class the game lists.
  * @returns {string} The actor id, or empty when no class is loaded.
  */
 export function DefaultActorId()
 {
     return ClassRows()[FIRST_INDEX]?.id ?? config.strings.empty;
+}
+
+/**
+ * Resolves inheritance and normalization through the game's pure table adapter.
+ * @param {object} options Explicit table and actor/class selection.
+ * @returns {object|null} Normalized rig selection, or null without a game adapter.
+ */
+export function RigSelection(options)
+{
+    const resolver = GameContent(contentKinds.rigResolver);
+    return resolver instanceof Function ? resolver(options) : null;
+}
+
+/** Reads the game-owned prepared player bank/profile/default-preview interface. */
+export function SpritePlayerSources()
+{
+    return GameContent(sourcePreview.contentKind) ?? null;
+}
+
+/** Reads every canonical original player frame through the game's existing raw catalog. */
+export function RawPlayerFrames(classId)
+{
+    return SpritePlayerSources()?.RawFrames?.(classId) ?? {};
 }

@@ -1,3 +1,4 @@
+import { playerPlacementRules as placementRules } from '../../content/generated/playerPlacementRules.js';
 import { uiConfig } from '../../config/generated/ui.js';
 import { separateRow } from './CombatViewportSizeModel.js';
 
@@ -55,9 +56,20 @@ export const SPACIOUS_RIBBON_RESERVE = 30;
 // for any caller that passes no perspectiveGrid; every form factor takes the
 // same placement.
 export function alternativeCombatComposition(options) {
-  return options.perspectiveGrid
+  const placed = options.perspectiveGrid
     ? perspectiveGridComposition(options)
     : legacyAlternativeComposition(options);
+  return placed.map(size => {
+    const actor = options.actors.find(actor => actor.slot.id === size.id);
+    const halfReach = actor.edgeWidth * size.scale * placementRules.centerFraction;
+    if (!(halfReach > 0)) return size;
+    const margin = placementRules.edgeMargin * (options.unit || 1);
+    const minimum = halfReach + margin;
+    const maximum = options.width - halfReach - margin;
+    return { ...size, x: minimum <= maximum
+      ? Math.max(minimum, Math.min(maximum, size.x)) : options.width * placementRules.centerFraction,
+      actionReachFits: minimum <= maximum };
+  });
 }
 
 // The perspective grid places every body on its cell's foot anchor: the

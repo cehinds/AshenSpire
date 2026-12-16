@@ -123,6 +123,12 @@
     "stepLabel": "Build content tables",
     "rules": [
       {
+        "pathPattern": "^games/ashenspire/content/(playerPlacementRules|playerFrameCalibration|spriteRigOverrides)\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
         "pathPattern": "^games/ashenspire/content/(attributes|attributeRules|derivedStatRules|creationModes|spellTraditions|fixCoreMechanics)\\.json$",
         "stepLabels": [
           "Build content tables",

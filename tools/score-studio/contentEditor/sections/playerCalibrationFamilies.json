@@ -1,0 +1,17 @@
+{
+  "id": "playerCalibrationFamilies",
+  "label": "Player calibration families",
+  "file": "games/ashenspire/content/playerFrameCalibration.json",
+  "fixedEntries": true,
+  "entries": [{ "each": "families" }],
+  "fields": [
+    {
+      "path": "scale",
+      "label": "Family uniform scale",
+      "type": "number",
+      "hint": "Anatomy calibration for frames naming this family, unless a frame has its own scale. Native raster resolution and posed height do not set this number."
+    },
+    { "path": "confidence", "label": "Source confidence", "type": "text", "readOnly": true },
+    { "path": "features", "label": "Measured features", "type": "list", "itemType": "text", "readOnly": true }
+  ]
+}

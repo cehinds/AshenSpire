@@ -1,0 +1,10 @@
+{
+  "rulesTable": "playerPlacementRules",
+  "rulesFile": "games/ashenspire/content/playerPlacementRules.json",
+  "calibrationTable": "playerFrameCalibration",
+  "releaseFile": "art-release.json",
+  "manifestFile": "art-manifest.json",
+  "hashAlgorithm": "sha256",
+  "hashEncoding": "hex",
+  "manifestTier": "common"
+}

@@ -139,6 +139,7 @@ import {
     GuardedWritePath,
     IsLocalRequest,
 } from './lib/writeGuard.mjs';
+import { HandlePlayerSourceContextRequest } from './lib/player-source-authoring-context.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -588,6 +589,13 @@ export function serve({
     try {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
       if (urlPath.includes('\\')) { res.writeHead(403); res.end('Forbidden'); return; }
+      if (HandlePlayerSourceContextRequest({
+        urlPath,
+        method: req.method,
+        response: res,
+        root: rootResolved,
+        assetRoot: artCheckout,
+      })) return;
       // --watch only: the live-reload stream (events are sent by startWatch below).
       if (watch && urlPath === DEV_EVENTS_PATH) {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Content-Type-Options': 'nosniff' });

@@ -102,3 +102,43 @@ test(cases.reExport.title, () =>
     removeFixture(root);
   }
 });
+
+test(cases.fidelity.title, () =>
+{
+  const root = fixture(cases.fidelity.files);
+  try
+  {
+    const { context } = bundleAndRun(root);
+    assert.equal(context.seen.answer, cases.fidelity.expectedAnswer);
+    assert.equal(context.seen.first.note, cases.fidelity.expectedNote);
+    assert.equal(
+      Object.is(context.seen.first[cases.fidelity.negativeZeroKey], -cases.fidelity.zero),
+      true,
+    );
+    assert.equal(context.seen.first[cases.fidelity.hugeKey], Number.POSITIVE_INFINITY);
+    assert.deepEqual([...context.seen.second.values], cases.fidelity.expectedValues);
+    assert.equal(Object.hasOwn(context.seen.first, cases.fidelity.protoKey), true);
+    assert.equal(
+      Object.getPrototypeOf(context.seen.first)[cases.fidelity.pollutionKey],
+      undefined,
+    );
+  }
+  finally
+  {
+    removeFixture(root);
+  }
+});
+
+test(cases.commentBraces.title, () =>
+{
+  const root = fixture(cases.commentBraces.files);
+  try
+  {
+    const { context } = bundleAndRun(root);
+    assert.equal(context.seen.answer, cases.commentBraces.expectedAnswer);
+  }
+  finally
+  {
+    removeFixture(root);
+  }
+});

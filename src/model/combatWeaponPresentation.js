@@ -22,9 +22,26 @@ const starterHands = {
   herald: {mode:'one',right:'boneSceptre',left:null},
 };
 
-export function combatWeaponProfilesFor({classId,armourId,grip} = {}) {
-  const useDefault = DEFAULT_COMBAT_WEAPONS && !studioPaintedEquipmentOverride;
-  const presentation = {classId,armourId:useDefault ? 'default' : armourId,
-    grip:useDefault ? starterHands[classId] : grip};
-  return {weaponProfile:selectedWeaponProfileFor(presentation),smashProfile:classSmashProfileFor(presentation)};
+/**
+ * Resolves the real presentation policy, with an explicit policy choice for labelled Studio views.
+ * @param {object} options Actor equipment and optional painted-equipment presentation policy.
+ * @returns {object} Matching weapon and smash profile identities.
+ */
+export function combatWeaponProfilesFor({
+    classId,
+    armourId,
+    grip,
+    paintedEquipment = studioPaintedEquipmentOverride,
+} = {})
+{
+    const useDefault = DEFAULT_COMBAT_WEAPONS && !paintedEquipment;
+    const presentation = {
+        classId,
+        armourId: useDefault ? 'default' : armourId,
+        grip: useDefault ? starterHands[classId] : grip,
+    };
+    return {
+        weaponProfile: selectedWeaponProfileFor(presentation),
+        smashProfile: classSmashProfileFor(presentation),
+    };
 }

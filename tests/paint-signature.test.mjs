@@ -21,9 +21,9 @@ test('a changed pose, offset, flash or flag paints again', () => {
   stage.paint({ ...base, flashing: 40 }); stage.paint({ ...base, flashing: 40, lite: true });
   assert.equal(stage.calls.clearRect, 5);
 });
-test('the stage gates paint() before it clears and never resizes its canvas', () => {
+test('the stage gates paint() before it clears and never resizes during paint', () => {
   const src = readFileSync(new URL('../src/ui/alternativeCardStage.js', import.meta.url), 'utf8');
   const body = src.slice(src.indexOf('function paint('), src.indexOf('function tick('));
   assert.ok(body.indexOf('paintGate.changed') > 0 && body.indexOf('paintGate.changed') < body.indexOf('ctx.clearRect'));
-  assert.equal((src.match(/canvas\.(width|height)\s*=[^=]/g) || []).length, 2, 'canvas sized once (width and height), at creation');
+  assert.equal((body.match(/canvas\.(width|height)\s*=[^=]/g) || []).length, 0, 'geometry refresh owns size; painting never resizes');
 });

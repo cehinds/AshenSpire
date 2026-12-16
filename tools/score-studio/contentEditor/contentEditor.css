@@ -853,6 +853,63 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
   padding: 12px;
 }
 .ce-conflict-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.ce-player-candidate-dialog
+{
+    width: var(--ce-player-candidate-width);
+    max-width: var(--ce-player-candidate-width);
+    max-height: var(--ce-player-candidate-height);
+    padding: 0;
+}
+.ce-player-candidate-dialog > .ce-player-candidate-panel
+{
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    width: var(--ce-player-candidate-width);
+    max-width: 100%;
+    height: var(--ce-player-candidate-height);
+    max-height: var(--ce-player-candidate-height);
+    min-width: 0;
+    min-height: 0;
+    gap: var(--ce-player-candidate-gap);
+    padding: var(--ce-player-candidate-padding);
+    overflow: hidden;
+}
+.ce-player-candidate-panel > .ce-player-candidate-body
+{
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--ce-player-candidate-gap);
+    overflow: auto;
+}
+.ce-player-candidate-panel > .ce-player-candidate-heading
+{
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.ce-player-candidate-panel > .ce-player-candidate-actions
+{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    margin: 0;
+    gap: var(--ce-player-candidate-gap);
+}
+.ce-player-candidate-dialog .ce-player-candidate-body > .ce-player-candidate-status
+{
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
 .ce-conflict-actions {
   display: flex;
   justify-content: flex-end;
