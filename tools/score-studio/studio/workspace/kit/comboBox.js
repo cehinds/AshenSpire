@@ -4,7 +4,7 @@
 // is drawn inside the box's open dialog so it sits above a modal. Words and classes are in
 // comboBox.json; the rules are in comboBoxModel.js.
 import config from './comboBox.json' with { type: 'json' };
-import { FillTemplate } from '../../../../../src/model/textTemplate.js';
+import { FillTemplate } from '../../../../../engine/runtime/textTemplate.js';
 import { DomEvent, DomTag, KeyName } from '../../kit/dom.js';
 import { El, Highlight } from './el.js';
 import { ShowMenu } from './menu.js';

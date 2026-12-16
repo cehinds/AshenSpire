@@ -82,7 +82,7 @@
     ],
     "defaultSort": "alphabetical",
     "recentLimit": 30,
-    "storageKeyPrefix": "ashenspire:combo:",
+    "storageKeyPrefix": "studio:combo:",
     "recentSort": "recent",
     "domainSort": "domain",
     "storageSeparator": ":",
