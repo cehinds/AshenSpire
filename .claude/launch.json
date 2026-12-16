@@ -35,6 +35,17 @@
         "4174"
       ],
       "port": 4174
+    },
+    {
+      "name": "score-studio-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/repos/AshenSpire-worktrees/pin-fit/tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4242"
+      ],
+      "port": 4242
     }
   ]
 }
