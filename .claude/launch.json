@@ -46,6 +46,17 @@
         "4191"
       ],
       "port": 4191
+    },
+    {
+      "name": "parity-extras",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4196"
+      ],
+      "port": 4196
     }
   ]
 }
