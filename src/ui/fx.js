@@ -1353,7 +1353,7 @@ export function playTimeline(events, ctx, done) {
   addEventListener('blur', blur);
   globalThis.document?.addEventListener?.('visibilitychange', visibility);
   dbg.open = (dbg.open || 0) + 1;
-  const contactAttack = beat => Boolean(ctx.combatEl?.classList?.contains('road-fight')
+  const contactAttack = beat => Boolean(ctx.combatEl?.dataset?.bellRoad === 'true'
       && beat.actorId === 'player'
       && !beat.prepared
       && !counterRoles.has(beat)

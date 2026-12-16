@@ -7,6 +7,7 @@ export function WatchRoad(app, data, combat, state)
     const stop = state && data.route.find(row => row.id === state.visit);
     const root = app.querySelector('.combat');
     root.classList.add('road-fight');
+    if (state) root.dataset.bellRoad = 'true';
     const ribbon = document.createElement('aside');
     ribbon.className = 'road-call';
     const info = document.createElement('span');
@@ -75,6 +76,7 @@ export function WatchRoad(app, data, combat, state)
     return () =>
     {
         delete combat.registries.roadBeat;
+        delete root.dataset.bellRoad;
         ribbon.remove();
     };
 }
