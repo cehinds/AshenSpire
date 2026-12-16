@@ -1,0 +1,9 @@
+{
+  "armorKind": "armor",
+  "twoHandedPrefix": "self.twoHanded=",
+  "modSeparator": "=",
+  "equipmentSlots": [
+    "armaments",
+    "armour"
+  ]
+}

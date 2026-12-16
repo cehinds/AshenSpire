@@ -1,4 +1,5 @@
 import { UiPaint } from '../uiPaint.js';
+import roadEvents from './combatRoadEvents.json' with { type: 'json' };
 import { SetFaceCostCombat, ReleaseFaceCostCombat } from '../../model/faceCosts.js';
 import { engravedIcon } from '../components/engravedIcon.js';
 import { enemyIntentRead } from '../models/EnemyIntentReadModel.js';
@@ -512,7 +513,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       appliedVisualEvents.add(event);
       // A damaging play already has a recipient effect at contact. A generic
       // cast on the target during wind-up makes it look like an early hit.
-      if (event.type !== 'cardPlayed' || !sourceEvents.some(e => e.type === 'damageDealt'))
+      if (event.type !== roadEvents.cardPlayedEvent || !sourceEvents.some(e => e.type === roadEvents.damageDealtEvent))
       {
           combat.registries?.roadBeat?.(event);
       }

@@ -1,0 +1,4 @@
+{
+  "paintedStageSelector": ":scope > .painted-stage[data-maximum-width-ratio]",
+  "figureHostSelector": ":scope > :not(.aim-silho, .rd-cue)"
+}

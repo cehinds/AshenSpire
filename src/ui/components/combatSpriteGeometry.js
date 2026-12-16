@@ -4,6 +4,7 @@ import { stageFor } from '../services/PoseAnimator.js';
 import { projectBodyBounds } from '../models/CombatBodyModel.js';
 import { measure, invalidateMeasures } from '../frameMeasure.js';
 import { imageBounds } from '../artBounds.js';
+import geometrySelectors from './combatSpriteGeometry.json' with { type: 'json' };
 // Painted enemy art shares a floor at 364/384 of its canvas height. The light
 // tier resizes that canvas to 120px; pixel 364 is not a floor in that image.
 const paintedGround = img => img.naturalHeight * (364 / 384);
@@ -59,8 +60,8 @@ export function visibleArtBox(host, refresh) {
 // The aim outline can be prepended during a row change. Only measure the actual figure.
 export function CombatFigureHost(sprite)
 {
-    return sprite.querySelector?.(':scope > .painted-stage[data-maximum-width-ratio]')
-        || sprite.querySelector?.(':scope > :not(.aim-silho, .rd-cue)')
+    return sprite.querySelector?.(geometrySelectors.paintedStageSelector)
+        || sprite.querySelector?.(geometrySelectors.figureHostSelector)
         || sprite.firstElementChild;
 }
 

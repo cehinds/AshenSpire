@@ -1,4 +1,4 @@
-import { MarchCards, MarchRun } from './marches.js';
+import { MarchCards, MarchCardsKey, MarchRun } from './marches.js';
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
 import { DebugRecordOf } from './debugOverlay.js';
 import { GateBlockBreakFace } from './blockBreakFace.js';
@@ -143,7 +143,7 @@ export function gameContent(subject, key)
 {
     const profile = subjectProfile(subject);
     const value = profile?.content?.[key];
-    if (key !== 'cards' || (Array.isArray(subject?.deck) && !MarchRun(subject))) return value;
+    if (key !== MarchCardsKey || (Array.isArray(subject?.deck) && !MarchRun(subject))) return value;
     return MarchCards(profile, value);
 }
 // The one "is this the Core game" predicate: a profile, or a run/registries carrying one, authored on the supported Core.
