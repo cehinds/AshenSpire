@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-16
+
+- **Record the CI and balance audit follow-up backlog** ([#3545](https://github.com/cehinds/AshenSpire/pull/3545), `0.7.5.848`). Added `TODO-CI-CD.md` capturing the six follow-up epics from the CI/CD and balance audit.
+
 ## 2026-12-13
 
 - **Review Score Studio edits before saving** ([#3543](https://github.com/cehinds/AshenSpire/pull/3543), `0.7.5.846`). Compare scoring impact, test rules, reuse components and tune worlds from a compact workspace.
