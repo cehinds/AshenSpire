@@ -1,5 +1,12 @@
 {
   "$note": "Data for score-studio-combo-box.test.mjs: ids, prefixes, queries and the orders they must give.",
+  "tests": {
+    "splitPath": "an id splits into its parents and its own word",
+    "nestGroups": "groups nest by path and every level is alphabetical",
+    "matchScores": "closer matches score higher and a non-match scores nothing",
+    "rankedOrder": "ranked choices put the closest first"
+  },
+  "targetingGroup": "targeting",
   "prefixes": ["custom", "school"],
   "paths": [
     { "id": "targeting.self", "path": ["targeting", "self"] },

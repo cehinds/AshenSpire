@@ -1,7 +1,7 @@
 // The combobox rules: ids to nested sorted groups, and closest-match ranking.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import fixture from './fixtures/studio-combo-box.json' with { type: 'json' };
 import {
     BuildTree,
     MatchScore,
@@ -9,9 +9,7 @@ import {
     RankChoices,
 } from '../tools/score-studio/studio/workspace/kit/comboBoxModel.js';
 
-const fixture = ReadTestFixture('studio-combo-box.json');
-
-test('an id splits into its parents and its own word', () =>
+test(fixture.tests.splitPath, () =>
 {
     for (const { id, path } of fixture.paths)
     {
@@ -19,23 +17,23 @@ test('an id splits into its parents and its own word', () =>
     }
 });
 
-test('groups nest by path and every level is alphabetical', () =>
+test(fixture.tests.nestGroups, () =>
 {
     const root = BuildTree(fixture.choices, fixture.prefixes);
     assert.deepEqual(root.children.map((child) => child.label), fixture.treeLabels);
-    const targeting = root.children.find((child) => child.label === 'targeting');
+    const targeting = root.children.find((child) => child.label === fixture.targetingGroup);
     assert.deepEqual(targeting.items.map((item) => item.label), fixture.targetingItems);
     const deep = root.children[0].children[0];
     assert.deepEqual(deep.path, fixture.deepPath);
 });
 
-test('closer matches score higher and a non-match scores nothing', () =>
+test(fixture.tests.matchScores, () =>
 {
     const { texts, query, scores } = fixture.ranking;
     assert.deepEqual(texts.map((text) => MatchScore(query, text)), scores);
 });
 
-test('ranked choices put the closest first', () =>
+test(fixture.tests.rankedOrder, () =>
 {
     const { query, order } = fixture.ranked;
     const ranked = RankChoices(fixture.choices, query).map((choice) => choice.label);
