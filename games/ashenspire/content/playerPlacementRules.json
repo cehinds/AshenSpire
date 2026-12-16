@@ -67,6 +67,24 @@
     "mobileTier": "mobile"
   },
   "sourceSelections": {
-    "enabled": false
-  }
+    "enabled": true,
+    "classes": {
+      "rogue": [],
+      "reaver": [
+        "reaver-defense-vgh-reviewed"
+      ]
+    }
+  },
+  "sourceSets": [
+    {
+      "id": "reaver-defense-vgh-reviewed",
+      "classId": "reaver",
+      "members": [
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-v.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-g.webp",
+        "assets-display/alternative/player-proportion-candidates/reaver-defense-strip-v1-impact-h.webp"
+      ],
+      "reviewEvidence": "docs/planning/player-scale-contract/CALIBRATION.md: qualified coherent atomic Reaver V/G/H3; SOURCE-INTEGRATION-ELIGIBILITY.json"
+    }
+  ]
 }
