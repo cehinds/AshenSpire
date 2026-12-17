@@ -704,6 +704,25 @@
           "to": "colorless"
         },
         {
+          "file": "{gameRoot}/content/rogueTrail.json",
+          "at": "cards",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/rogueTrail.json",
+          "at": "heroCards",
+          "action": "reassignRows",
+          "field": "class",
+          "to": "colorless"
+        },
+        {
+          "file": "{gameRoot}/content/rogueTrail.json",
+          "at": "campaign.deckPower",
+          "action": "dropKeys"
+        },
+        {
           "file": "{gameRoot}/content/classTree.csv",
           "action": "dropCsvRows",
           "column": "classId"
