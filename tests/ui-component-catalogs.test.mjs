@@ -199,7 +199,7 @@ test('a single-quoted grid-template-areas that drops meters fails C12', () => {
 // optional prefix, so dropping it fails C12.
 test('dropping the authored map title fails C12', () => {
   const r = receipt();
-  const map = r.map.replace('title: mapAdapter?.title || ActTitle(', 'title: ActTitle(');
+  const map = r.map.replace('const title = mapAdapter?.title || (parchment ? parchmentTitle : ActTitle)(', 'const title = (parchment ? parchmentTitle : ActTitle)(');
   assert.notEqual(map, r.map);
   assert.equal(c12({ ...r, map }).length, 1);
 });

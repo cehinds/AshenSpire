@@ -22,15 +22,18 @@ const files = (folder, ext) => readdirSync(new URL(folder, import.meta.url), { r
 
 test(sheetTest, () =>
 {
-    const keys = [];
+    const keys = new Set();
     for (const file of files(sample.sheetFolder, sample.css))
     {
         const text = read(file);
-        keys.push(...Array.from(text.matchAll(/var\((--paint-[\w-]+),/g), m => m[1]));
+        for (const match of text.matchAll(/var\((--paint-[\w-]+),/g))
+        {
+            keys.add(match[1]);
+        }
         assert.doesNotMatch(PaletteFallback(text), /var\(--paint-/);
     }
     const sheets = JSON.parse(read(sample.root + sample.styles));
-    assert.deepEqual(keys.sort(), swatches(sheets).sort());
+    assert.deepEqual([...keys].sort(), swatches(sheets).sort());
     assert.deepEqual(PaletteProblems(sample.styles, sheets), []);
 });
 
