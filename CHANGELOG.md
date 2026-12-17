@@ -32,6 +32,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-17
+
+- **Fix review shard checks for palette, map HUD contract, and Bell Road preview tool** ([#3558](https://github.com/cehinds/AshenSpire/pull/3558), `0.7.5.864`). Deduplicates shared CSS palette variables in the palette check, updates the map route-strip contract check for Bell Road's shared title binding, and exposes the Bell Road preview script; no change in play.
+- **Move bare hex colors from combat, polish, and road stylesheets into root tokens** ([#3557](https://github.com/cehinds/AshenSpire/pull/3557), `0.7.5.864`). Replaced bare hex colors in `styles/combat-target-responsive.css`, `styles/player-polish.css`, and `styles/road.css` with matching CSS custom properties in `styles/base.css` so `style-lint` stays within baseline without changing rendered colors.
+- **Layered card art packaged count fix** ([#3556](https://github.com/cehinds/AshenSpire/pull/3556), `0.7.5.864`). Included the Bell Road art catalog in the packaged cutout asset count verified by `tests/layered-card-art.test.mjs`.
+- **Player scale contract and Studio candidate calibration UI** ([#3551](https://github.com/cehinds/AshenSpire/pull/3551), `0.7.5.864`). Added uniform calibrated player sprite placement, atomic player source loading, root-anchored player HUD clearance, and Score Studio's reviewed candidate calibration import dialog.
+
 ## 2026-12-16
 
 - **Test and tool literal ratchet cleanup** ([#3555](https://github.com/cehinds/AshenSpire/pull/3555), `0.7.5.862`). Moved inline literals in the Bell Road and timeline/hand test and tool files into JSON fixtures and removed real card ID references from the Bell Road test suite.
