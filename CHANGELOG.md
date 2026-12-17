@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-17
 
+- **Player-scale playback tool indexing** ([#3561](https://github.com/cehinds/AshenSpire/pull/3561), `0.7.5.868`). Indexed `tools/player-scale-playback.mjs` in `tools/README.md`, refreshed tool counts, and wired its `package.json` script.
 - **Fix review shard checks for asset catalog, build identity, overlay class removals, and Bell Road HP label** ([#3560](https://github.com/cehinds/AshenSpire/pull/3560), `0.7.5.866`). Refreshes the derived asset catalog summary, adds bundler-imported cutout and sprite helper files to build identity, scrubs removed class references in Bell Road content during project overlay builds, and replaces the embedded heart glyph in Bell Road config with plain HP text.
 - **Combat range action zoom positioning** ([#3559](https://github.com/cehinds/AshenSpire/pull/3559), `0.7.5.866`). Routes `combatRangeAction` placement through `anchorLocalBox` so inline geometry stays zoom-consistent and clears `zoomunits`.
 - **Fix review shard checks for palette, map HUD contract, and Bell Road preview tool** ([#3558](https://github.com/cehinds/AshenSpire/pull/3558), `0.7.5.864`). Deduplicates shared CSS palette variables in the palette check, updates the map route-strip contract check for Bell Road's shared title binding, and exposes the Bell Road preview script; no change in play.
