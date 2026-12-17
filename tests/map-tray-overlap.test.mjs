@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readSourceTextSync} from './helpers/read-source.mjs';
 import {runInNewContext} from 'node:vm';
+import mapBellRoad from '../src/ui/screens/map.json' with { type: 'json' };
 const screen=readSourceTextSync(new URL('../src/ui/screens/map.js',import.meta.url));
 const component=readSourceTextSync(new URL('../src/ui/components/mapboard.js',import.meta.url));
 function section(text,start,end){const a=text.indexOf(start),b=text.indexOf(end,a);assert.ok(a>=0&&b>a,`actual source boundary ${start}`);return text.slice(a,b);}
@@ -23,7 +24,7 @@ function fixture({top=152.546875,height=660.140625,clientHeight=733,offsetHeight
  const board={scroll,centerOnNode:camera.centerOnNode,holdLook:camera.holdLook};
  let manualNode=null;
  const physicalCenter=()=>geometry.top+((target.y-content.y0)*cameraContext.zoom-scroll.scrollTop)*geometry.height/geometry.offsetHeight;
- const context={board,tray,trayReveal:reveal,Number,Math,selection:{selectedId:'n1_5'},COMFORT_MARGIN_PX:24,lastPickPointerType:'mouse',
+ const context={board,tray,trayReveal:reveal,mapBellRoad,Number,Math,selection:{selectedId:'n1_5'},COMFORT_MARGIN_PX:24,lastPickPointerType:'mouse',
   app:{querySelector:()=>({getBoundingClientRect:()=>manualNode||{left:170,right:215,top:physicalCenter()-20,bottom:physicalCenter()+20}})},
   trayCentred:false,trayTimer:0,clearTimeout:()=>{},wait:(_ms,fn)=>fn(),trayTiming:{openDelayMs:0,slideMs:0},glideMs:()=>0,
   isEngaged:()=>false,enterButton:{disabled:false},focusElement:()=>assert.fail('fixture does not engage focus')};
