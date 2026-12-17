@@ -285,18 +285,18 @@ function selftest() {
     restore(rel, original);
   }
 
-  // 2 — THE PILES DEFECT ITSELF: a set that IS read, whose reader re-types the
-  // values as an inline literal instead. Take the live reader out of the
-  // validator and put the literal back exactly as it stood at cd3da94.
+  // 2 — THE PILES DEFECT ITSELF: a set that IS read, whose readers re-type the
+  // values as an inline literal instead. Replace every live PILES reference in
+  // the copied tree so the scanner must catch PILES becoming unreferenced again.
   {
-    const rel = 'src/model/validate/effectGrammar.js';
-    const original = read(rel);
-    write(rel, original
-      .replace('!PILES.includes(eff.pile)', "!['draw', 'hand', 'discard', 'exhaust'].includes(eff.pile)")
-      .replace('(legal: ${PILES.join(\', \')})', '')
-      .replace(/^  PILES,$/m, ''));
+    const live = (collect(tmp).sets.find((s) => s.name === 'PILES') || {}).readers || [];
+    const files = [...new Set(live.map((loc) => loc.replace(/:\d+$/, '').replace(/\\/g, '/')))];
+    const saved = files.map((rel) => [rel, read(rel)]);
+    for (const [rel, original] of saved) {
+      write(rel, original.replace(/\bPILES\b/g, "['draw', 'hand', 'discard', 'exhaust']"));
+    }
     planted('PILES', 'a set whose reader re-types it as a literal goes red again');
-    restore(rel, original);
+    for (const [rel, original] of saved) restore(rel, original);
   }
 
   // 3 — THE COMMENT TRAP. `// SPEC PASSIVE_KEYS` is how that set looked alive

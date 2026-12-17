@@ -169,6 +169,10 @@
         ".fieldSets.deckSettings.classSpecials",
         ".sections.cardCharge.fields.costFields",
         ".sections.cardPools.fields.byTag",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.herald",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.reaver",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.rogue",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.starseer",
         ".sections.testSuites.fields.configs",
         ".sections.testSuites.fields.criteria.off"
       ],
