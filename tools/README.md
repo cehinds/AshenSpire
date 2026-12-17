@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (<!-- count:tools-top-level -->349<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
+## Tools something references (<!-- count:tools-top-level -->350<!-- /count --> tool files, plus the <!-- count:tools-subfolders -->21<!-- /count --> subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -281,6 +281,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `plantsites.mjs` | Issue #498: 28 plant sites across 9 gates had drifted — their find-strings no | wf dev-preview; tools doorplant, placement, plantsites-baseline.json +2; docs DEVELOPER.md, docs/MOBILE-PERFORMANCE.md, docs/ai/AI-ROUTING.md +1; other package.json |
 | `player-hud-clearance-qa.mjs` | Geometry and screenshots from the real screenshot route and mountCombat. | wf player-hud-clearance; docs docs/preview/full-combat-audit/resumed/css-followup.md |
 | `player-hurt-registration.py` | Register each class's HURT outfit art onto its ready card figure. | tests player-hurt-registration-paths; other src/content/playerHurtFrames.js |
+| `player-scale-playback.mjs` | Player-scale playback and calibration capture probe driven by tests/fixtures/player-scale/scenarios.json. | npm qa:player-scale-playback |
 | `pointer-target.mjs` | Serialized into browser probes; chooses input coordinates without dispatching | tests pointer-target; tools click-impact-probe, combat-card-stability-qa, combat-layer-qa +4 |
 | `pose-cutout.mjs` | pose-cutout — cut generated full-body combat poses out of their | tools concept-cutout; docs CREDITS.md, docs/ART-REPO-PLAN.md, docs/art-evidence/2026-09-03/poses/README.md +3; other asset-data/sprites/class-sprites.manifest.json |
 | `pose-ship.mjs` | pose-ship — publish a subset of the pose sprites into assets/. | tests run-node; docs CREDITS.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md, docs/design/player-polish-asset-kit-2026-10-02/CANONICAL-CREDITS.md; other asset-data/poses/pose-sprites.manifest.json, src/content/poseSprites.js |
