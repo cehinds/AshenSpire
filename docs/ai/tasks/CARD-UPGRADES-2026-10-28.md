@@ -87,7 +87,7 @@ The owner made these decisions on 2026-10-28. Co-op is ignored. This applies to 
    - Add the strings to the strings CSV.
 10. Blacksmith:
     - Generalise `upgradeArt` in `src/model/blacksmith.js:283-332` into a card upgrade on any deck card, at the same cost rule, unlimited per visit while the player can pay.
-    - Give Core shop nodes a Blacksmith 25% of the time: `content/source/shops.json` kindWeights, or a Core shop setting, then run content-build.
+    - Give Core shop nodes a Blacksmith 25% of the time: `games/ashenspire/content/shops.json` kindWeights, or a Core shop setting, then run content-build.
     - Update `src/ui/screens/blacksmith.js`.
 11. Make `src/engine/actions.js:2158-2169` (`upgradeCard`) respect the cap and append a step.
 12. SPEC.md: one section with the rules above, marked as an owner ruling dated 2026-10-28.

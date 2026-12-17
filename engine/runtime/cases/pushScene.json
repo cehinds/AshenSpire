@@ -1,0 +1,156 @@
+{
+    "$note": "Pushes the current scene and enters another. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "pushScene",
+    "cases": [
+        {
+            "name": "pushes the current scene",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "scene": {
+                    "id": "title",
+                    "stack": []
+                }
+            },
+            "step": {
+                "op": "pushScene",
+                "scene": "battle"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "battle",
+                        "stack": [
+                            "title"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "pushes onto the stack top",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "scene": {
+                    "id": "battle",
+                    "stack": [
+                        "title"
+                    ]
+                }
+            },
+            "step": {
+                "op": "pushScene",
+                "scene": "pause"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "pause",
+                        "stack": [
+                            "title",
+                            "battle"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "needs a scene",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "pushScene"
+            },
+            "expect": {
+                "error": "op pushScene needs 'scene'"
+            }
+        }
+    ]
+}

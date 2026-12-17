@@ -8,6 +8,7 @@ import { DAMAGE_SCHOOLS } from '../schemas.js';
 import { parseMod } from './modStrings.js';
 import { GearPieceMods, ParseGearMod } from '../gearEffects.js';
 import { GEAR_TYPES } from '../../content/gearTypes.js';
+import { ITEM_PROPERTIES } from '../../content/itemProperties.js';
 import {
   HANDS, EQUIPMENT_ROLES, armamentIntrinsicStatProblems, slotHand, pieceHand, fitsSlot,
 } from './hands.js';
@@ -59,6 +60,30 @@ function gearModProblems(id, raw) {
   return out;
 }
 
+/**
+ * An item property's `fx.gearMods` (itemProperties.json) are card rules only:
+ * registered gear-scope fields, selectors and conditions.
+ */
+function propertyGearModProblems(fields)
+{
+  const problems = [];
+  for (const property of ITEM_PROPERTIES)
+  {
+    const id = `itemProperties.json: '${property.id}'`;
+    for (const raw of property.fx?.gearMods || [])
+    {
+      const spec = fields[ParseGearMod(raw)?.field];
+      if (spec?.scope !== 'gear')
+      {
+        problems.push(`${id} gear mod '${raw}' must name a gear-scope field of equipMods.csv`);
+        continue;
+      }
+      problems.push(...gearModProblems(id, raw));
+    }
+  }
+  return problems;
+}
+
 function collectEquipmentProblems(registries, problems = []) {
   const eq = registries.equipment || {};
   const fields = eq.modFields || {};
@@ -75,7 +100,7 @@ function collectEquipmentProblems(registries, problems = []) {
   if (profilesPresent) {
     if (!Array.isArray(eq.equipmentRequirements)) problems.push('equipmentRequirements.csv: missing generated table');
     if (!Array.isArray(eq.cardEquipmentExceptions)) problems.push('cardEquipmentExceptions.csv: missing generated table');
-    if (!Array.isArray(eq.cardTagging)) problems.push('cardTagging: missing the registered card-tag table (content/source/tagging.csv)');
+    if (!Array.isArray(eq.cardTagging)) problems.push('cardTagging: missing the registered card-tag table (games/ashenspire/content/tagging.csv)');
   }
   const requirementKeys = new Set();
   for (const row of eq.equipmentRequirements || []) {
@@ -192,6 +217,7 @@ function collectEquipmentProblems(registries, problems = []) {
       else if (spec.scope !== 'run' || mod.selector !== 'self') problems.push(`equipmentTypes.json: '${id}' mod '${raw}' must be a gear mod or a self.* run mod`);
     }
   }
+  problems.push(...propertyGearModProblems(fields));
 
   // ---- the `apply` vocabulary, which nothing checked until A8 --------------
   // equipMods.csv's header calls `apply` a closed set; `cardMods`, `runMods`

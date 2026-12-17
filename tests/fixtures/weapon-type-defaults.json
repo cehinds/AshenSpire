@@ -1,0 +1,39 @@
+{
+  "titles": {
+    "on": "type defaults apply when the project does not switch them off",
+    "off": "a project that switches type defaults off keeps only the piece's own mods",
+    "noPass": "without the gear type pass no type default applies"
+  },
+  "piece": {
+    "id": "ashGreatSword",
+    "kind": "weapon",
+    "gearType": "greatsword",
+    "mods": []
+  },
+  "withDefaults": {
+    "gameProfile": {
+      "modules": {
+        "gear": {
+          "typeEffectsVersion": 1
+        }
+      }
+    }
+  },
+  "withoutDefaults": {
+    "gameProfile": {
+      "modules": {
+        "gear": {
+          "typeEffectsVersion": 1,
+          "weaponTypeDefaults": false
+        }
+      }
+    }
+  },
+  "noPass": {
+    "gameProfile": {
+      "modules": {
+        "gear": {}
+      }
+    }
+  }
+}

@@ -8,7 +8,16 @@ import { counterstrikeAmount, counterstrikePct, hasStanceAdvantage, stanceManeuv
 // Read predicates at invocation so the shipped CommonJS loader keeps the cycle live.
 import * as Triggers from './triggers.js';
 import { cardRatingBonus } from './combatRatings.js';
-import { armCombatCounter, matchupRules, combatExpansionEnabled, setCombatStance, prepareCombatEvade, GrantEnemyCounterBadge } from './combatMatchups.js';
+import {
+  armCombatCounter,
+  matchupRules,
+  combatExpansionEnabled,
+  setCombatStance,
+  prepareCombatEvade,
+  GrantEnemyCounterBadge,
+  ArmTagCounter,
+} from './combatMatchups.js';
+import { CounterTagArms } from './counterRule.js';
 import { attackDescriptor } from '../model/attackTags.js';
 import { canonicalDamageType, isPhysicalDamageType, techniqueNeedsWeaponType } from '../model/combatRatings.js';
 import { enemyMoveDamage } from '../model/state.js';
@@ -142,6 +151,22 @@ function counterstrikeEffects(ctx, source, target, carrier, effects, arm) {
   return scaled;
 }
 
+// A non-Counter card with a counter:<mode> tag arms that Counter and grants its stacks.
+// Its own effects still resolve as printed.
+function withTagCounter(ctx, source, carrier, effects, arm)
+{
+  const mode = CounterTagArms(ctx, source, carrier);
+  if (!arm || !mode)
+  {
+    return effects;
+  }
+  ArmTagCounter(ctx, source, carrier, mode);
+  return [
+    ...effects,
+    { op: 'gainCounterStacks', target: 'self' },
+  ];
+}
+
 /** Counter keeps support actions, postponing its printed damage to retaliation. */
 export function prepareTacticalCard(ctx, source, target, carrier, effects, meta = {}, { arm = true, damageBonus = 0, poiseBonus = 0 } = {}) {
   // A reaction Sweep intercepts the physical melee attacker's break pools.
@@ -166,6 +191,7 @@ export function prepareTacticalCard(ctx, source, target, carrier, effects, meta 
     setCombatStance(ctx, source, carrier);
     // Evade's entry stack is granted only by a real stance change.
   }
+  effects = withTagCounter(ctx, source, carrier, effects, arm);
   if (carrier.combatProfile?.maneuver !== 'counter') return counterstrikeEffects(ctx, source, target, carrier, effects, arm);
   const rules = matchupRules(ctx).counter;
   if (arm) {
@@ -296,10 +322,67 @@ export function expandedEnemyMove(enemy, move, moveId, ctx = null) {
   return result;
 }
 
-export function enemyMoveCarrier(enemy, move, moveId, ctx = null) {
-  const projected = expandedEnemyMove(enemy, move, moveId, ctx);
-  const carrier = tacticalCarrier(projected, { enemyId: enemy.enemyId, moveId, type: 'attack' }, ctx, enemy);
-  return combatExpansionEnabled(ctx) ? expansionCarrierTraits(carrier, enemy) : carrier;
+// A move played from a card is that card, so the tags gear rules match on (martial, ...) come along.
+function sourceCardTags(enemy, moveId, context)
+{
+  const registries = context?.registries;
+  const cardId = registries?.enemies?.get?.(enemy.enemyId)?.moveSources?.[moveId]?.cardId;
+  const card = cardId ? registries.cards?.get?.(cardId) : null;
+
+  return card?.tags ?? [];
+}
+
+// A move built from a card has no maneuver of its own; the card's tags name it.
+function takeManeuverFromCardTags(carrier, cardTags, moveId)
+{
+  if (carrier.combatProfile.maneuver)
+  {
+    return;
+  }
+
+  const derived = combatProfileFor({ id: moveId, tags: cardTags });
+  carrier.combatProfile.maneuver = derived.maneuver;
+}
+
+export function enemyMoveCarrier(enemy, move, moveId, context = null)
+{
+  const projectedMove = expandedEnemyMove(enemy, move, moveId, context);
+  const carrier = tacticalCarrier(
+    projectedMove,
+    {
+      enemyId: enemy.enemyId,
+      moveId,
+      type: 'attack',
+    },
+    context,
+    enemy,
+  );
+
+  const cardTags = sourceCardTags(enemy, moveId, context);
+
+  if (cardTags.length > 0)
+  {
+    carrier.authoredTags = [...(carrier.authoredTags ?? []), ...cardTags];
+    takeManeuverFromCardTags(carrier, cardTags, moveId);
+  }
+
+  // Copy flat break so enemy intent previews match live Block/Poise loss.
+  const damageEffect = projectedMove?.effects?.find(effect => effect?.op === 'damage');
+  const flatBlockBreak = damageEffect?.breakBlock ?? damageEffect?.blockBreak;
+
+  if (flatBlockBreak > 0)
+  {
+    carrier.breakBlock = flatBlockBreak;
+  }
+
+  if (damageEffect?.breakPoise > 0)
+  {
+    carrier.breakPoise = damageEffect.breakPoise;
+  }
+
+  return combatExpansionEnabled(context)
+    ? expansionCarrierTraits(carrier, enemy)
+    : carrier;
 }
 
 /** The selected intent remembers preparation even after its reaction is spent. */

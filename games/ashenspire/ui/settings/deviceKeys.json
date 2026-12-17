@@ -1,0 +1,22 @@
+{
+    "deviceKeys": [
+        "uiScale",
+        "viewPreset",
+        "textSize",
+        "tapFloor",
+        "fullscreen",
+        "quickNav",
+        "armamentsPhonePlacement",
+        "effects",
+        "motionAttack",
+        "motionHit",
+        "motionIdle",
+        "motionDefeat",
+        "fxGlow",
+        "fxSparks",
+        "fxFlash",
+        "fxHitStop",
+        "fxBlur",
+        "fxShadows"
+    ]
+}

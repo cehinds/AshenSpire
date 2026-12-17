@@ -1,0 +1,168 @@
+{
+  "requestFile": "acceptance.class-buffs.request.json",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "iron-vow-try-it",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-game-content.json"
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsClassBuffs"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Iron Vow"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Block per stack\"]",
+            "text": "5"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Iron Vow",
+          "selector": ".ce-form-title",
+          "includes": "Iron Vow"
+        },
+        {
+          "kind": "visible",
+          "label": "Block per stack is one value line",
+          "selector": ".ce-feature-line input[aria-label=\"Block per stack\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Try it shows the tooltip with the new Block",
+          "selector": ".ce-feature-panels",
+          "includes": "gain 5 Block per stack"
+        },
+        {
+          "kind": "text",
+          "label": "Rules in plain words use the new Block",
+          "selector": ".ce-feature-panels",
+          "includes": "it gains 5 Block for each stack"
+        },
+        {
+          "kind": "text",
+          "label": "Iron Vow has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Try it still shows the old 3 Block",
+          "selector": ".ce-feature-panels",
+          "includes": "gain 3 Block per stack"
+        },
+        {
+          "$include": "shared/studio-feature-no-problem.json"
+        }
+      ]
+    },
+    {
+      "name": "modifiers-still-clean",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-game-content.json"
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsModifiers"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Vulnerable"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows a Vulnerable feature",
+          "selector": ".ce-form-title",
+          "includes": "Vulnerable"
+        },
+        {
+          "kind": "text",
+          "label": "Vulnerable has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "$include": "shared/studio-feature-no-problem.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,413 @@
+{
+  "$note": "Test-only cards for the play chain, power and hand glow tests. Each card lists its own tags. A watcher is a card in hand whose trigger reads the chain.",
+  "chainBlock": 10,
+  "moverBlock": 1,
+  "cards": [
+    {
+      "id": "fixture.chain.smash",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill"
+      ]
+    },
+    {
+      "id": "fixture.chain.guard",
+      "name": "fixture.chain.guard",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ]
+    },
+    {
+      "id": "fixture.chain.watch",
+      "name": "fixture.chain.watch",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:"
+          },
+          "highlight": true,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.power.fight",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.power.turn",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ],
+      "powerDuration": "turn"
+    },
+    {
+      "id": "fixture.chain.watchRun",
+      "name": "fixture.chain.watch",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:",
+            "atLeast": 2
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.power.glow",
+      "name": "fixture.chain.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.skill",
+        "trait:power"
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:",
+            "value": "smash"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ],
+          "highlight": true
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "smash smash smash chains twice",
+      "plays": [
+        "fixture.chain.smash",
+        "fixture.chain.smash",
+        "fixture.chain.smash"
+      ],
+      "expectBlock": 23
+    },
+    {
+      "name": "smash guard smash never chains",
+      "plays": [
+        "fixture.chain.smash",
+        "fixture.chain.guard",
+        "fixture.chain.smash"
+      ],
+      "expectBlock": 3
+    },
+    {
+      "name": "smash then guard guard chains once",
+      "plays": [
+        "fixture.chain.smash",
+        "fixture.chain.guard",
+        "fixture.chain.guard"
+      ],
+      "expectBlock": 13
+    }
+  ],
+  "tagFamily": "card",
+  "watchId": "fixture.chain.watch",
+  "family": "maneuver:",
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "seed": 9,
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "chainCases": [
+    {
+      "previous": [
+        "maneuver:smash"
+      ],
+      "candidate": [
+        "maneuver:smash"
+      ],
+      "value": null,
+      "holds": true
+    },
+    {
+      "previous": [
+        "maneuver:smash"
+      ],
+      "candidate": [
+        "maneuver:smash"
+      ],
+      "value": "smash",
+      "holds": true
+    },
+    {
+      "previous": [
+        "maneuver:smash"
+      ],
+      "candidate": [
+        "maneuver:smash"
+      ],
+      "value": "stance:guard",
+      "holds": false
+    },
+    {
+      "previous": [
+        "maneuver:smash"
+      ],
+      "candidate": [
+        "maneuver:defend"
+      ],
+      "value": null,
+      "holds": false
+    },
+    {
+      "previous": null,
+      "candidate": [
+        "maneuver:smash"
+      ],
+      "value": null,
+      "holds": false
+    }
+  ],
+  "groupCase": {
+    "tags": [
+      "maneuver:smash"
+    ],
+    "value": "smash"
+  },
+  "logAfterOnePlay": 1,
+  "logAfterReset": 0,
+  "firstCard": 0,
+  "power": {
+    "fightId": "fixture.power.fight",
+    "turnId": "fixture.power.turn",
+    "exhaustPile": "exhaust",
+    "moverId": "fixture.chain.smash",
+    "stateKey": "powers",
+    "moverBlock": 1,
+    "triggerBlock": 10
+  },
+  "runScenario": {
+    "watchId": "fixture.chain.watchRun",
+    "plays": [
+      "fixture.chain.smash",
+      "fixture.chain.smash",
+      "fixture.chain.smash"
+    ],
+    "expectBlock": 13
+  },
+  "glow": {
+    "powerId": "fixture.power.glow",
+    "smashId": "fixture.chain.smash",
+    "guardId": "fixture.chain.guard",
+    "smashHand": 1,
+    "guardHand": 2
+  }
+}

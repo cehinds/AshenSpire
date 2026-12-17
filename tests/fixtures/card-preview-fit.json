@@ -1,0 +1,82 @@
+{
+  "titles": {
+    "fits": "fit mode keeps every card inside the pane, in width and height, with no overflow",
+    "shared": "two cards share the width and still fit",
+    "zoom": "a zoom above fit sizes the card from the base width and only then may scroll",
+    "samePipeline": "the preview draws its faces with the same face builder as the Gallery tiles",
+    "stress": "stress cards are the shortest and longest rules text, empty ones ignored"
+  },
+  "panes": [
+    {
+      "width": 900,
+      "height": 350,
+      "count": 1
+    },
+    {
+      "width": 900,
+      "height": 220,
+      "count": 1
+    },
+    {
+      "width": 400,
+      "height": 600,
+      "count": 1
+    },
+    {
+      "width": 900,
+      "height": 410,
+      "count": 2
+    },
+    {
+      "width": 300,
+      "height": 300,
+      "count": 2
+    }
+  ],
+  "zoomIds": {
+    "fit": "fit",
+    "large": "150"
+  },
+  "unknownZoom": "nonsense",
+  "builder": "CardFaceStage",
+  "sources": [
+    "tools/score-studio/studio/workspace/gallery/galleryFaces.js",
+    "tools/score-studio/studio/workspace/cardPreview/cardPreviewFaces.js"
+  ],
+  "encoding": "utf8",
+  "stressLengths": [
+    {
+      "id": "a",
+      "length": 0
+    },
+    {
+      "id": "b",
+      "length": 12
+    },
+    {
+      "id": "c",
+      "length": 40
+    },
+    {
+      "id": "d",
+      "length": 5
+    }
+  ],
+  "stressExpected": [
+    "d",
+    "c"
+  ],
+  "stressSingle": [
+    {
+      "id": "a",
+      "length": 0
+    },
+    {
+      "id": "b",
+      "length": 7
+    }
+  ],
+  "stressSingleExpected": [
+    "b"
+  ]
+}

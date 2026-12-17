@@ -32,7 +32,7 @@ function authoredRules() {
 const context = (patch = {}) => ({ combatMechanics: ResolveMechanicsTable({ ...authoredRules(), ...patch }) });
 
 test('compiled mechanics exactly project every current raw JSON entry, value and field provenance', () => {
-  const dir = fileURLToPath(new URL('../content/source/mechanics/', import.meta.url));
+  const dir = fileURLToPath(new URL('../games/ashenspire/content/mechanics/', import.meta.url));
   const raw = {};
   for (const name of readdirSync(dir).filter(name => name.endsWith('.json')).sort()) {
     for (const [id, entry] of Object.entries(JSON.parse(readFileSync(join(dir, name), 'utf8')))) {

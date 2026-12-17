@@ -1,0 +1,16 @@
+{
+  "$note": "The class card tile beside the relics: its class names, label, dataset key and tooltip template.",
+  "tileClass": "relic class-card",
+  "label": "Class card",
+  "labelJoin": ": ",
+  "bracesPattern": "[{}]",
+  "bracesFlags": "g",
+  "tipTemplate": "<div class=\"tt-title\">{name}</div>{label}: {text}",
+  "tokens": {
+    "name": "{name}",
+    "label": "{label}",
+    "text": "{text}"
+  },
+  "datasetKey": "classCardId",
+  "fallbackGlyph": "skill"
+}

@@ -1,0 +1,3 @@
+body.studio-body .path-field { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+body.studio-body .path-field-input { flex: 1; min-width: 0; height: var(--studio-control-h); box-sizing: border-box; background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: var(--studio-radius); padding: 0 8px; font: inherit; }
+body.studio-body .path-field-browse { height: var(--studio-control-h); padding: 0 10px; white-space: nowrap; }

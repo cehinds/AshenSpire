@@ -4,9 +4,9 @@
 // 'tone' and 'noise' — and each recipe is a list of layers spoken in that
 // closed vocabulary. Tuning a sound (hit too loud, click too shrill) is a table
 // edit, never an engine edit: the same rule the music beds in music.js and the
-// cards follow. The tables are authored in content/source/sfxRecipes.json,
+// cards follow. The tables are authored in games/ashenspire/content/sfxRecipes.json,
 // sfxFamilyIds.json and sfxHitTiers.json (the layer fields, the id scheme, and
-// what each row is for are in content/source/CONTENT-NOTES.md, "Sound
+// what each row is for are in games/ashenspire/content/CONTENT-NOTES.md, "Sound
 // effects"); content-build compiles them to src/content/generated/. Edit the
 // JSON; this file freezes the shared tables and keeps the functions. Schema:
 // SFX_LAYER_SCHEMAS in model/schemas.js; validated at boot and in tests via the
@@ -21,6 +21,7 @@
 import { sfxRecipes } from './generated/sfxRecipes.js';
 import { sfxFamilyIds } from './generated/sfxFamilyIds.js';
 import { sfxHitTiers } from './generated/sfxHitTiers.js';
+import { sfxVariance } from './generated/sfxVariance.js';
 
 // A recipe id automatically tries assets/sfx/<encoded-id>.ogg before using its
 // synth recipe. Add a row here only to override that path or format; both the
@@ -37,6 +38,9 @@ export const SFX_MANIFEST = {
 // the content-build reachability check both consume this list; neither guesses
 // that every row before an underscore is intended as a composed-id family.
 export const SFX_FAMILY_IDS = Object.freeze(sfxFamilyIds);
+
+// How far a cue's pitch may wander (sfxVariance.json); ui/audio.js reads it.
+export const SFX_PITCH_SPREAD = sfxVariance.spread;
 
 // HIT TIERS (FINISH §5, D48): the thresholds are data (owner ruling D1).
 export const SFX_HIT_TIERS = Object.freeze(sfxHitTiers.map((row) => Object.freeze(row)));

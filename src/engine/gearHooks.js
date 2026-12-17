@@ -1,6 +1,7 @@
 // src/engine/gearHooks.js — what a fight does with the gear vocabulary (`player.itemProps`, built by model/gearEffects.js GearSummary).
 // Headless. Card numbers change on the card DEFINITION (GearCardDefinition), so the face, the quote and the play read one number; turn and play
 // grants queue ordinary effect ops, as engine/itemPropertyHooks.js does.
+import { CardChargeRules } from '../model/chargedCost.js';
 import { ApplyGearCardRules, GearStatusRules, GearCondMet, GearSelectorMatches, GearSummary, GearItemProps, GearTypeEffectsEnabled } from '../model/gearEffects.js';
 import { GearState, GearProps } from './gearReceipt.js';
 
@@ -13,7 +14,8 @@ export function GearCardDefinition(ctx, def) {
   const player = ctx?.player;
   if (!player || !def) return def;
   const rules = [...(GearProps(player)?.cardRules || []), ...GearStatusRules(player.statuses)];
-  return rules.length ? ApplyGearCardRules(rules, def, GearState(ctx, player)) : def;
+  const chargeRules = CardChargeRules(ctx.registries);
+  return rules.length ? ApplyGearCardRules(rules, def, GearState(ctx, player), chargeRules) : def;
 }
 
 /** Stamina the first turn changes by (Encumbered is -1; Gutter Leathers +1): added once at the first turn start. */

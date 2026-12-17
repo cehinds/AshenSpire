@@ -1,0 +1,28 @@
+{
+  "$note": "Ids, classes, tags and timings for the project dialogs and label (projects/projectUi.js).",
+  "ids": {
+    "label": "studio-project-name",
+    "exportToGameItem": "menu-project-export-game",
+    "recentPanel": "studio-project-recent-menu",
+    "fileMenuButton": "menu-file",
+    "renameItem": "menu-project-rename",
+    "deleteItem": "menu-project-delete",
+    "revertItem": "menu-project-revert",
+    "changesItem": "menu-project-changes"
+  },
+  "fields": {
+    "name": "name",
+    "hint": "hint",
+    "template": "template"
+  },
+  "dataKey": "projectId",
+  "importAccept": ".json,application/json",
+  "refreshDelayMs": 250,
+  "recentLimit": 8,
+  "hiddenClass": "hidden",
+  "changesStylesheet": "contentEditor/changeList.css",
+  "stylesheetSelector": "link[rel=\"stylesheet\"]",
+  "stylesheetTag": "link",
+  "stylesheetRel": "stylesheet",
+  "changesDialogClass": "project-changes-dialog"
+}

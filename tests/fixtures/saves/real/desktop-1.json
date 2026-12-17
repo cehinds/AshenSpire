@@ -1,0 +1,11 @@
+{
+  "format": "ashenspire-save-transfer",
+  "version": 1,
+  "epoch": 2,
+  "entries": {
+    "sote_meta_v1": "{\"schemaVersion\":4,\"settings\":{},\"results\":[],\"discoveredArmaments\":[],\"discoveryReceipts\":[],\"enemyKnowledge\":{\"version\":1,\"enemies\":{}},\"settingsChoiceBuild\":\"0.7.5.740\"}",
+    "sote_run_v1": null,
+    "sote_run_v1_s2": null,
+    "sote_run_v1_s3": null
+  }
+}

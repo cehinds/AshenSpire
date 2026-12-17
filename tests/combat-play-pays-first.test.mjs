@@ -7,7 +7,15 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch, previewCard, getEntity } from '../src/engine/combat.js';
 import { resolveCombatCard } from '../src/engine/combatExpansion.js';
 import { createRng } from '../src/engine/rng.js';
-import { ApplyCombatBeat, CaptureCombatDisplay, PlayCostEvents, RequoteHeldHand } from '../src/ui/models/CombatPlaybackModel.js';
+import {
+  ApplyCombatBeat,
+  CaptureCombatDisplay,
+  CarryPaidReceipts,
+  PlayCostEvents,
+  RequoteHeldHand,
+} from '../src/ui/models/CombatPlaybackModel.js';
+import { decorateCombatEffects } from '../src/model/combatEffectEvents.js';
+import { DecorateRecipientEffects, CreateRecipientEffectState } from '../src/ui/recipientEffectEvents.js';
 import { withKitDom } from './helpers/dom.mjs';
 
 // Owner: "when I play a card, before anything else happens, the cost must be paid then the effects and animations
@@ -15,7 +23,8 @@ import { withKitDom } from './helpers/dom.mjs';
 // frame before the action timeline starts, the orb shows the cost paid, the played card is gone, and a card that the
 // play's stance discounts shows its new price.
 const source = readFileSync(new URL('../src/ui/screens/combat.js', import.meta.url), 'utf8');
-const names = ['renderHand', 'playCard', 'commitPlay', 'enqueuePlay', 'queuedPlayProblem', 'drainPlayQueue', 'canQueue', 'inputBusy', 'payPlayAtCommit', 'applyBeatToDisp'];
+const names = ['renderHand', 'playCard', 'commitPlay', 'enqueuePlay', 'queuedPlayProblem', 'drainPlayQueue', 'canQueue', 'inputBusy', 'payPlayAtCommit', 'applyBeatToDisp',
+  'decoratePlaybackEvents', 'decorateRecipients'];
 const shipped = names.map(name => {
   const start = source.indexOf(`  function ${name}(`), end = source.indexOf('\n  }', start);
   assert.ok(start >= 0 && end > start, name);
@@ -39,6 +48,8 @@ function fixture(document) {
     heldTurnHand: null, playQueue: [], endTurnAfterQueue: false, disp: null, busy: false, enemyPlayback: false, upcastPreviewRefresh: false,
     handRenderKey: null, handPreviewCache: { stateKey: null, cards: new Map() }, upcastRanksByCard: new Map(), rangeRoutesByCard: new Map(),
     resolveCombatCard, previewCard, dispatch, getEntity, esc: String, ApplyCombatBeat, PlayCostEvents, RequoteHeldHand,
+    CarryPaidReceipts, decorateCombatEffects, DecorateRecipientEffects, barrierVisuals: new Map(),
+    recipientVisualState: CreateRecipientEffectState(), resolvePlayedCombatCard: () => ({}), EnemyEventMoveOf: () => null,
     paidAtCommit: new WeakSet(), projectCombatIntent: () => null, findInst: () => null, playbackEvents: null, reduceFollowRows() {},
     $: selector => combatEl.querySelector(selector), readSettings: () => ({}),
     stackedCardIds: () => new Set(), isUnplayable: () => false, playAvailability: () => true,
@@ -87,4 +98,40 @@ test('the timeline does not charge the commit-time payment a second time', () =>
   assert.ok(paid.length >= 1);
   f.context.applyBeatToDisp({ events: paid });
   assert.equal(f.context.disp.ents.player.stamina, 29, 'replaying the lead events leaves the orb alone');
+}));
+
+const COST_RECEIPTS = new Set([
+  'energySpent',
+  'staminaSpent',
+  'manaSpent',
+]);
+
+// The playback decorators copy every receipt: the copy of a cost paid at commit must not be charged again after the hit.
+test('the decorated timeline does not charge the commit-time payment a second time', () => withKitDom(({ document }) =>
+{
+  const f = fixture(document);
+  f.context.renderHand();
+  const strike = f.combat.piles.hand.find(c => c.cardId === 'strike');
+  const start = f.combat.eventLog.length;
+  f.context.playCard(strike.instanceId, f.combat.enemies[0].id);
+  const raw = f.combat.eventLog.slice(start);
+  const decorated = f.context.decoratePlaybackEvents(raw);
+  const paid = PlayCostEvents(decorated);
+  assert.ok(paid.length >= 1);
+  assert.ok(paid.every(event => !raw.includes(event)), 'the decorators hand the timeline copies');
+  f.context.applyBeatToDisp({ events: decorated });
+  assert.equal(f.context.disp.ents.player.stamina, 29, 'only the commit-time payment reached the orb');
+}));
+
+test('the engine pays a card cost before any of its effects', () => withKitDom(({ document }) =>
+{
+  const f = fixture(document);
+  const strike = f.combat.piles.hand.find(c => c.cardId === 'strike');
+  const start = f.combat.eventLog.length;
+  dispatch(f.combat, { type: 'playCard', cardInstanceId: strike.instanceId, targetId: f.combat.enemies[0].id });
+  const types = f.combat.eventLog.slice(start).map(event => event.type);
+  const lastCost = types.findLastIndex(type => COST_RECEIPTS.has(type));
+  assert.ok(lastCost >= 0, 'the play paid a cost');
+  assert.ok(lastCost < types.indexOf('cardPlayed'), 'cost before the play is announced: ' + types);
+  assert.ok(lastCost < types.indexOf('damageDealt'), 'cost before the damage: ' + types);
 }));

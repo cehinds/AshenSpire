@@ -1,0 +1,4 @@
+{
+  "$note": "Words for tests/sfx-pitch-spread.test.mjs.",
+  "title": "the audio pitch spread starts at the value authored in sfxVariance.json"
+}

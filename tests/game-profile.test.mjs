@@ -70,11 +70,16 @@ test('actual Continue lands a failed saved-context load before presenting its er
   ]);
 });
 
-test('saved Core2 context matches the previous two-pass load for current and historical pins', () => {
+test('saved Core2 context matches the two-pass load for a current pin and re-pins a historical one', () => {
   const fixture = readFileSync(new URL('./fixtures/dev-profile-73ef.json.gz', import.meta.url));
   const old = validateGameProfileSnapshot(JSON.parse(gunzipSync(fixture)));
+  const current = resolveGameProfile('default');
   const registry = profile => bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
-  for (const profile of [resolveGameProfile('default'), old]) {
+  for (const profile of [current, old]) {
+    // A fight-free run on an older catalog profile loads on today's profile (owner, 2026-11-28).
+    const loadsAs = profile === old
+      ? current
+      : profile;
     const storage = createMemoryStorage();
     const manager = createSaveManager(storage);
     const run = createRunState({ seed: 511, classId: 'reaver', registries: registry(profile) });
@@ -93,16 +98,24 @@ test('saved Core2 context matches the previous two-pass load for current and his
     let seenConfiguration;
     const context = LoadSavedRunContext(manager, 1, {
       validate(pin, configuration, authored) {
-        assert.equal(pin.hash, savedProfile.hash);
+        assert.equal(pin.hash, loadsAs.hash);
         seenConfiguration = configuration;
         return validateContent(authored);
       },
     });
-    assert.deepEqual(context.run, previous);
+    if (loadsAs === profile)
+    {
+      assert.deepEqual(context.run, previous);
+      assert.deepEqual(context.registries.balance, previousRegistries.balance);
+    }
+    else
+    {
+      assert.equal(context.run.gameProfile.hash, current.hash);
+      assert.deepEqual(context.registries.balance, registry(current).balance);
+    }
     assert.deepEqual(context.configuration, first.advancedConfigSnapshot);
     assert.deepEqual(seenConfiguration.overrides, overrides);
-    assert.deepEqual(context.registries.balance, previousRegistries.balance);
-    assert.equal(context.gameProfile.hash, savedProfile.hash);
+    assert.equal(context.gameProfile.hash, loadsAs.hash);
     assert.equal(storage.getItem(runKey()), original);
   }
 });

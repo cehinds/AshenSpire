@@ -1,0 +1,31 @@
+{
+  "$note": "Fixture values the combat audit builds its scenarios with, read by cards.mjs and relic-enemy.mjs.",
+  "counterLifecycle": {
+    "$note": "counterVersusAttackMultiplier is the stance multiplier the audit expects a Counter reply to get against an Attack. leakingHitStrength is the Strength the unblocked scenario gives the enemy, so its hit leaks past the turn's Block whatever the enemy authors.",
+    "counterVersusAttackMultiplier": 1.5,
+    "leakingHitStrength": 50
+  },
+  "enemyReactions": {
+    "$note": "reactionFixtureDamage is the least damage a fired reaction move deals in the audit, so it lands past the player's Block whatever the shipped move authors.",
+    "reactionFixtureDamage": 20,
+    "guard": {
+      "$note": "The guard reaction audit: classId fights enemyId with seed. Each case plays cardId; expected says whether moveId reacts (a qualifying case gets Strength up to the move's minIncoming).",
+      "classId": "reaver",
+      "enemyId": "gildedKnight",
+      "moveId": "gildedGuard",
+      "seed": 7412,
+      "cases": [
+        {
+          "caseId": "qualifying",
+          "cardId": "stomp",
+          "expected": true
+        },
+        {
+          "caseId": "below-threshold",
+          "cardId": "strike",
+          "expected": false
+        }
+      ]
+    }
+  }
+}

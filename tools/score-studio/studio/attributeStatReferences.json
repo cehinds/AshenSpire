@@ -1,0 +1,19 @@
+{
+  "$note": "How the Studio finds what in the game still names a derived stat: the value sources whose `key` is a stat, the bundle keys the walk skips, the content door's message to match and how a validator path splits into an owner and the rest.",
+  "sourceField": "f",
+  "keyField": "key",
+  "sourceKinds": [
+    "stat",
+    "statOf"
+  ],
+  "skippedBundleKeys": [
+    "derivedStatRules"
+  ],
+  "danglingMessageKey": "danglingStatKey",
+  "keyToken": "{key}",
+  "pathSplit": ".",
+  "ownerSegments": 2,
+  "firstIndex": 0,
+  "statSource": "stat",
+  "statOfSource": "statOf"
+}

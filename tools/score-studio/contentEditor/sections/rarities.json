@@ -1,0 +1,26 @@
+{
+  "id": "rarities",
+  "label": "Rarity rules",
+  "file": "games/ashenspire/content/settings/cards.json#balanceRarities",
+  "code": [
+    {
+      "file": "src/model/schemas.js",
+      "find": "CARD_RARITIES"
+    }
+  ],
+  "keyField": "id",
+  "labelField": "name",
+  "entries": [
+    {
+      "each": "rarities"
+    }
+  ],
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text",
+      "hint": "The word the Rarity picker shows. Reward and shop odds per rarity are in Rewards and Shops."
+    }
+  ]
+}

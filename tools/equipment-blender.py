@@ -2,7 +2,7 @@
 #
 #   blender --background --factory-startup --python tools/equipment-blender.py -- <outDir>
 #
-# Reads the SAME CSVs the game reads (content/source/weapons.csv and
+# Reads the SAME CSVs the game reads (games/ashenspire/content/weapons.csv and
 # outfits.csv), so the art can never drift from the data — adding a row gives
 # you a rendered sprite on the next run, with no edit here.
 #
@@ -26,7 +26,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(argv[0])
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "content", "source")
+SRC = os.path.join(ROOT, "games", "ashenspire", "content")
 
 RES_X, RES_Y = 450, 570
 

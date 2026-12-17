@@ -1,0 +1,24 @@
+.sd-presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    align-items: start;
+    gap: 14px;
+    margin-top: 14px;
+}
+.sd-layer { display: grid; min-width: 0; gap: var(--sd-gap); padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.sd-layer .sd-heading { color: var(--accent); font-size: 1.08em; margin-bottom: 6px; }
+.sd-layer label.author-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, 44%); align-items: center; gap: 6px; margin: 3px 0; }
+.sd-layer :is(select.ctl, input.ctl) { min-width: 0; width: 100%; }
+.sd-layer input[type=checkbox] { width: auto; justify-self: end; }
+.sd-layer input:invalid { outline: 1px solid var(--red); }
+.sd-section-block { padding-block: 6px; }
+.sd-section-block summary { cursor: pointer; color: var(--accent); }
+.sd-section-block[open] summary { margin-bottom: 8px; }
+.sd-section-block .ctl { margin-right: 4px; }
+.sd-section-block label:has([type=checkbox]) { grid-template-columns: 1fr auto; }
+.modal-backdrop .mt { white-space: pre-line; overflow-wrap: anywhere; max-height: 50dvh; overflow-y: auto; }
+.sd-weight-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr)); gap:4px 18px; overflow:auto; min-height:0; padding:10px 0; }
+.sd-weight-grid label.author-field {display:grid; grid-template-columns: minmax(0,1fr) 90px; align-items:center; overflow-wrap:anywhere;}
+.sd-weight-grid input.ctl { width:100%; min-width:0; text-align:right; font-variant-numeric:tabular-nums; }
+.sd-section-block label:has(textarea.sd-option) { display: grid; grid-template-columns: 1fr; }
+.sd-section-block textarea.sd-option { min-width: 0; min-height: 12em; width: 100%; resize: vertical; color: inherit; background: var(--bg); line-height: 1.5; font: inherit; }

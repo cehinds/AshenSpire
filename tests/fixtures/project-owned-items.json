@@ -1,0 +1,30 @@
+{
+  "$note": "The project's own equipment as Items gallery entries (tests/project-owned-items.test.mjs).",
+  "titles": {
+    "listed": "a weapon and an armour the project owns become item entries",
+    "stock": "an item the list already holds is not listed again",
+    "triggers": "an owned piece carries the triggers of its gear row",
+    "none": "no project equipment files list nothing",
+    "flag": "every entry is flagged as the project's own",
+    "carry": "the triggers the project authors reach the listed item"
+  },
+  "content": {
+    "games/ashenspire/content/weapons.csv": "id,name,kind,hand,rarity,geom,scale,metal,accent,attackProfile,guardProfile,techniqueProfile,mods,unlock,blurb,dropWeight,artKey,poiseThreshold,weight,weaponArtManaCost,uniqueSkillStaminaCost,inventoryArtKey,physicalDamageType,range,material\nfixtureBlade,Fixture blade,weapon,either,uncommon,colossal,1.00,B8B0A0,C9A227,bladeAttack,weaponGuard,weaponTechnique,,,,10,,8,8,1,0,,slashing,melee,metal\ngreatsword,Greatsword,weapon,either,uncommon,colossal,1.00,B8B0A0,C9A227,bladeAttack,weaponGuard,weaponTechnique,,,,10,,8,8,1,0,,slashing,melee,metal\n",
+    "games/ashenspire/content/outfits.csv": "# comment\nid,classId,name,plate,plateLt,leather,under,mods,unlock,blurb,poiseThreshold,artKey,sharedSet,artClassId,inventoryArtKey,material,gearId\nfixtureMail,fixtureClass,Fixture mail,6B6B6B,8C8C8C,4B3522,332A1E,,,,6,,,,,metal,\n",
+    "games/ashenspire/packs/core/gear.json": "[{\"id\":\"fixtureBlade\",\"source\":{\"file\":\"games/ashenspire/content/weapons.csv\",\"id\":\"fixtureBlade\"},\"tags\":[\"greatsword\"],\"triggers\":[{\"name\":\"Fixture\",\"on\":\"passive\",\"do\":[]}]}]"
+  },
+  "keys": {
+    "weapon": "weapon:fixtureBlade",
+    "armour": "armour:fixtureClass.fixtureMail",
+    "stock": "weapon:greatsword"
+  },
+  "flag": "projectOwned",
+  "triggerName": "Fixture",
+  "listed": {
+    "kind": "weapon",
+    "raw": {
+      "id": "fixtureBlade"
+    }
+  },
+  "carried": 1
+}

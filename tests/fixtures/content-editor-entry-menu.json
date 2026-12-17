@@ -1,0 +1,14 @@
+{
+  "$note": "Expectations for the Game rules entry header: one menu, the entry name once.",
+  "titles": {
+    "menuItems": "the entry menu lists Import, Export, Code and Delete from config",
+    "noInlineButtons": "the entry header builds no icon buttons outside the menu",
+    "nameOnce": "an entry key that only repeats the name in another case is left out"
+  },
+  "items": ["loadJson", "exportJson", "code", "sectionActions", "delete"],
+  "removedMethods": ["LoadJsonButton", "ExportJsonButton", "CodeButton", "DeleteButton", "SectionActionButtons"],
+  "sectionFile": "tools/score-studio/contentEditor/contentSection.js",
+  "listFile": "tools/score-studio/contentEditor/entryList.js",
+  "caseFold": ".toLowerCase()",
+  "encoding": "utf8"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "harbingerOfBlight",
+  "name": "Harbinger of Blight",
+  "extends": "classBuffBase",
+  "$note": "Harbinger of Blight heals its holder each time it applies Crimson or Necrotic Blight, by its stacks.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "harbingerOfBlight",
+  "parts": {
+    "status": {
+      "name": "Harbinger of Blight",
+      "icon": "blight",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "statusApplied",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "any",
+                "preds": [
+                  {
+                    "p": "eventStatusIs",
+                    "status": "crimsonBlight"
+                  },
+                  {
+                    "p": "eventStatusIs",
+                    "status": "necroticBlight"
+                  }
+                ]
+              },
+              {
+                "p": "eventSourceIsOwner"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "heal",
+              "target": "owner",
+              "amount": {
+                "f": "stacks",
+                "status": "harbingerOfBlight",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you apply Blight (Crimson or Necrotic) to an enemy, heal 1 HP per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "statusApplied",
+      "do": [
+        {
+          "method": "ifStatusIsEither",
+          "status": "crimsonBlight",
+          "otherStatus": "necroticBlight"
+        },
+        {
+          "method": "ifItIsSource"
+        },
+        {
+          "method": "healPerStack"
+        }
+      ]
+    }
+  ]
+}

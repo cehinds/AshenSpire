@@ -1,0 +1,304 @@
+{
+  "$note": "The three stance matchup bonuses authored as trigger parts on relics: Smash vs Defend with a broken guard, Attack vs Smash with a successive attack, Defend vs Attack with a held guard.",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.matchup.attack",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "relics": [
+    {
+      "id": "fixture.relic.smashVsDefend",
+      "name": "fixture.relic.smashVsDefend",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.smashVsDefend",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "stance:guard",
+                "of": "target"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "broken"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "vulnerable",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.attackVsSmash",
+      "name": "fixture.relic.attackVsSmash",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.attackVsSmash",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "target"
+              },
+              {
+                "p": "chain",
+                "family": "maneuver:",
+                "atLeast": 1
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "target"
+              },
+              {
+                "p": "chain",
+                "family": "maneuver:",
+                "atLeast": 2
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.defendVsAttack",
+      "name": "fixture.relic.defendVsAttack",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.defendVsAttack",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventTargetIsOwner"
+              },
+              {
+                "p": "inStance",
+                "stance": "stance:guard",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "attacker"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "held"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "attacker",
+              "status": "weak",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "smashId": "fixture.guard.strike",
+  "attackId": "fixture.matchup.attack",
+  "brokenCase": {
+    "relics": [
+      "fixture.relic.smashVsDefend"
+    ],
+    "enemyStance": "stance:guard",
+    "enemyBlock": 3,
+    "status": "vulnerable",
+    "stacks": 1
+  },
+  "heldCase": {
+    "relics": [
+      "fixture.relic.smashVsDefend"
+    ],
+    "enemyStance": "stance:guard",
+    "enemyBlock": 30,
+    "status": "vulnerable",
+    "stacks": 0
+  },
+  "wrongStanceCase": {
+    "relics": [
+      "fixture.relic.smashVsDefend"
+    ],
+    "enemyStance": "attack",
+    "enemyBlock": 3,
+    "status": "vulnerable",
+    "stacks": 0
+  },
+  "successive": {
+    "relics": [
+      "fixture.relic.attackVsSmash"
+    ],
+    "enemyStance": "smash",
+    "extraPerPlay": [
+      0,
+      1,
+      2
+    ]
+  },
+  "successiveElsewhere": {
+    "relics": [
+      "fixture.relic.attackVsSmash"
+    ],
+    "enemyStance": "stance:guard",
+    "extraPerPlay": [
+      0,
+      0,
+      0
+    ]
+  },
+  "heldHit": {
+    "relics": [
+      "fixture.relic.defendVsAttack"
+    ],
+    "playerStance": "stance:guard",
+    "enemyStance": "attack",
+    "playerBlock": 500,
+    "status": "weak",
+    "stacks": 1,
+    "turns": 2
+  },
+  "profile": "core",
+  "stanceCarrier": {
+    "combatProfile": {
+      "camp": "physical",
+      "range": "melee"
+    }
+  },
+  "statusEvent": "statusApplied"
+}

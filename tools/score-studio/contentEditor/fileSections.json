@@ -1,0 +1,9 @@
+{
+  "$note": "The keys of a filesIn section that fileSections.js reads and writes. siblingFolder is set on each expanded section: the folder its file sits in.",
+  "keys": {
+    "filesIn": "filesIn",
+    "fileSuffix": "fileSuffix",
+    "fileExclude": "fileExclude",
+    "siblingFolder": "siblingFolder"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "request": "Smash vs stance: +50% damage against Defend (currently smashVsDefensive.damageMultiplier 1.25 in content/source/fixCoreMechanics.json) and −25% against Counter (new). This goes in a separate fix PR (fix/SmashStanceRule) from dev, not in this branch.",
+  "request": "Smash vs stance: +50% damage against Defend (currently smashVsDefensive.damageMultiplier 1.25 in games/ashenspire/content/fixCoreMechanics.json) and −25% against Counter (new). This goes in a separate fix PR (fix/SmashStanceRule) from dev, not in this branch.",
   "viewports": [
     {
       "name": "desktop",

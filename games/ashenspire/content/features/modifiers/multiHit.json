@@ -1,0 +1,40 @@
+{
+  "id": "multiHit",
+  "name": "Multi-hit",
+  "extends": "statusBase",
+  "$note": "Multi-hit repeats the holder's attack once per stack and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/model/gearEffects.js",
+    "symbol": "GearStatusRules"
+  },
+  "statusId": "multiHit",
+  "parts": {
+    "status": {
+      "name": "Multi-hit",
+      "icon": "attack",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Each stack repeats the holder's attack once more: 1 stack makes 1 attack into 2. 1 stack expires each turn."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "repeatAttack"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnEnd",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

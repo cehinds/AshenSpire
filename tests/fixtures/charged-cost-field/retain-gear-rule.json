@@ -1,0 +1,8 @@
+{
+  "stat": "retain",
+  "selector": "any",
+  "arg": null,
+  "amount": 1,
+  "conds": [],
+  "source": "test.chargedCost"
+}

@@ -1,0 +1,44 @@
+{
+  "$note": "How the open deck's rows are grouped and sorted, read by deckSort.js. groupBy names what a group is: classType (class then type), cost, rarity, type, or none for one group. Words are in studioText/gallery.json under deckSort.",
+  "defaultMode": "classType",
+  "modes": [
+    {
+      "id": "classType",
+      "textKey": "gallery.deckSort.classType",
+      "groupBy": "classType"
+    },
+    {
+      "id": "cost",
+      "textKey": "gallery.deckSort.cost",
+      "groupBy": "cost"
+    },
+    {
+      "id": "type",
+      "textKey": "gallery.deckSort.type",
+      "groupBy": "type"
+    },
+    {
+      "id": "rarity",
+      "textKey": "gallery.deckSort.rarity",
+      "groupBy": "rarity"
+    },
+    {
+      "id": "name",
+      "textKey": "gallery.deckSort.name",
+      "groupBy": "none"
+    }
+  ],
+  "rarityOrder": [
+    "starter",
+    "common",
+    "uncommon",
+    "rare",
+    "special"
+  ],
+  "fallbackType": "card",
+  "fallbackRarity": "common",
+  "stats": {
+    "$note": "The stats strip: how many cost buckets it counts before folding the rest into the last.",
+    "costBuckets": 6
+  }
+}

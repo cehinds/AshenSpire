@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, relicPropertyRules } from '../src/model/registries.js';
 import { equipmentCardModel } from '../src/model/equipmentCard.js';
+import { weaponArtName } from '../src/model/equipmentCompare.js';
 import { wireframeUi } from '../src/content/wireframeUi.js';
 import {
   possessionVariant, equipmentKind, relicEffectModes, consumablePurposes,
@@ -15,6 +16,9 @@ const equipment = (piece) => {
   return possessionVariant(r, piece, { kind: 'equipment', bonuses: model.bonuses,
     attributeRequirement: model.requirement.startsWith('Requires ') ? model.requirement : null });
 };
+// The package row names whatever art card the armament grants, so a Studio rename cannot break it.
+const ART_LABEL_PREFIX = 'Weapon art: ';
+const artLabel = (piece) => `${ART_LABEL_PREFIX}${weaponArtName(r, piece)}`;
 const text = (variant) => variant.lines.map((row) => row.text);
 const ids = (variant) => variant.lines.map((row) => row.id);
 
@@ -37,14 +41,14 @@ test('WC2a1 weapon: hand / requirements, then the granted card package with its 
   const oddHand = possessionVariant(r, { ...armament('straightSword'), hand: 'tail' }, { kind: 'equipment' });
   assert.equal(oddHand.requirement, null, 'an unlabelled hand is left off, not guessed');
   assert.equal(sword.heading, 'Granted card package');
-  assert.deepEqual(sword.entries.map((e) => e.label), ['Weapon art: Guard Counter']);
+  assert.deepEqual(sword.entries.map((e) => e.label), [artLabel(armament('straightSword'))]);
   assert.deepEqual([...sword.regions.facts], ['WC2a1.body.detail1']);
   const currentGreatsword = armament('greatsword');
-  assert.equal(equipment(currentGreatsword).entries[0].label, 'Weapon art: Sundering Hew');
+  assert.equal(equipment(currentGreatsword).entries[0].label, artLabel(currentGreatsword));
   // A pre-type wireframe deliberately consumes only legacy signatures. Use the pre-rework modifier list.
   const legacyGreatsword = { ...currentGreatsword, mods: ['strike.cost=+1', 'strike.poise=+3'] };
   const greatsword = equipment(legacyGreatsword);
-  assert.equal(greatsword.entries[0].label, 'Weapon art: Sundering Hew');
+  assert.equal(greatsword.entries[0].label, artLabel(currentGreatsword));
   assert.equal(greatsword.entries.length, 1 + legacyGreatsword.mods.length);
   // Scaling and the equipped comparison are not authored; they are noted, not drawn.
   assert.ok(sword.omitted.some((o) => o.id === 'WC2a1.body.detail1' && o.part === 'scaling'));

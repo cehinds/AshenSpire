@@ -1,4 +1,9 @@
 import { baseCardDefinitions, baseCardTagging, baseCardRewardIds, baseCardStatuses, baseCardStatusRules } from './generated/baseCards.js';
+import { contentTemplates } from './generated/contentTemplates.js';
+import { featureCatalog } from './generated/featureCatalog.js';
+import { recipes as recipeFile } from './generated/recipes.js';
+import { scoring as shippedScoring } from './generated/scoring.js';
+import { EXTENDS_KEY, ExtendsResolver } from '../config/extendsMerge.js';
 // src/content/index.js — the content bundle (shape: ENGINE-API §1)
 //
 // Aggregates every content file into the bundle createRegistries() consumes.
@@ -18,7 +23,7 @@ import { consumables } from './consumables.js';
 import { companions } from './companions.js';
 import { statuses } from './statuses.js';
 import { stances } from './stances.js';
-import { resources } from './resources.js';
+import { HudBarRows } from './hudBarRows.js';
 import { keywords } from './keywords.js';
 import { reaverCards } from './cards/reaver.js';
 import { starseerCards } from './cards/starseer.js';
@@ -44,6 +49,7 @@ import { events, eventHistoryRequirements, eventChoiceIds, questChains, eventSpe
 import { speakers } from './generated/speakers.js';
 import { classes, LOCKED_CLASSES } from './classes.js';
 import { mapConfigs } from './mapconfig.js';
+import { WorldMapConfigs } from '../config/worldPresets.js';
 import { TAGS, TAG_DOMAINS, TAG_FAMILIES, TAG_FAMILY_DOMAINS, TAGGING } from './tags.js';
 import { PROPERTY_RULES } from './propertyRules.js';
 import { nodes } from './generated/nodes.js';
@@ -75,6 +81,7 @@ import { deriveEnemyMoves } from '../model/enemyMoveSources.js';
 const expansionCards = [...corruptedCards, ...combatExpansionNewCards, ...combatExpansionCombos].map(({ tags, cardTags, ...card }) => ({ ...card, flavor: combatExpansionLore[card.id] }));
 const authoredCards = [...reaverCards, ...starseerCards, ...heraldCards, ...rogueCards, ...colorlessCards, ...coopCards, ...armamentCards, ...expansionCards, ...baseCardDefinitions];
 const enemies = [...act1Enemies, ...act2Enemies, ...act3Enemies];
+const resources = HudBarRows(balance.hudBars);
 const enemyMoves = deriveEnemyMoves(enemies);
 const exposureByCard = new Map(CARD_EXPOSURE.map((row) => [row.cardId, row]));
 const cards = authoredCards.map((card) => {
@@ -124,15 +131,16 @@ export const coreContentBundle = {
   events,
   eventHistoryRequirements,
   // Plan phase 10a: quest chains complete through one door, and every chain
-  // step is spoken by a speaker row (content/source/speakers.csv).
+  // step is spoken by a speaker row (games/ashenspire/content/speakers.csv).
   eventChoiceIds,
   questChains,
   eventSpeakers,
   speakers,
   flasks,
   classes: classes.map(row => ({ ...row, cardPool: [...row.cardPool, ...baseCardRewardIds] })),
-  mapConfigs,
+  mapConfigs: WorldMapConfigs(mapConfigs),
   scripts,
+  recipes: recipeFile.recipes,
   // SFX recipes ride the bundle so validateContent rules on them at boot and
   // in tests (#46); the audio engine imports the same table from content/sfx.js.
   sfx: SFX_RECIPES,
@@ -174,7 +182,7 @@ export const coreContentBundle = {
   // What each `property` tag confers — one rule per tag (content/propertyRules.js).
   propertyRules: PROPERTY_RULES,
   // THE TREE the five tag tables and the property rules are views of
-  // (content/source/nodes.csv and its six companions; tools/content-build.mjs
+  // (games/ashenspire/content/nodes.csv and its six companions; tools/content-build.mjs
   // derives tags/tagDomains/tagFamilyDomains/propertyRules/propertyRuleEffects
   // and the framework's properties/relations from these). They ride the bundle
   // so validate.js can check the tree itself — parents, cycles, edges,
@@ -199,6 +207,6 @@ export const coreContentBundle = {
 };
 
 // Not part of the bundle (UI-only data / M1 flow):
-export { LOCKED_CLASSES };
+export { LOCKED_CLASSES, contentTemplates, EXTENDS_KEY, ExtendsResolver, featureCatalog, shippedScoring };
 
 export const contentBundle = composeProgressionContent(coreContentBundle, [progressionCardModule, progressionFeatModule, progressionRelicModule], { rules: progressionRules, unlocks: progressionUnlocks });

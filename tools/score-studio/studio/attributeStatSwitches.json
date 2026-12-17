@@ -1,0 +1,10 @@
+{
+  "$note": "Words the stat On column reads: the mode of a row that is not in the derived-stat catalog, and the row field that switches a base or custom row off.",
+  "customMode": "custom",
+  "rowField": "enabled",
+  "switchableModes": [
+    "base",
+    "feature",
+    "custom"
+  ]
+}

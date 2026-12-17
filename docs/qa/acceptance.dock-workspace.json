@@ -1,0 +1,138 @@
+{
+  "request": "The Score Studio workspace is the default layout, as in the workspace mockup: the Gallery in the centre as card-shaped tiles, the Inspector (Properties) showing the selected card over Deploy and Lists in the right dock, a Terminal edge tab along the bottom, a menu bar on top and a status bar at the bottom. Window, Layouts applies Playtesting (the Playtest pane joins).",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "default load shows the workspace",
+      "url": "/tools/score-studio/index.html?layout=mockup",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "wait": {
+            "ms": 3000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The workspace frame is present",
+          "selector": "#frame[data-workspace-ready]"
+        },
+        {
+          "kind": "visible",
+          "label": "The Gallery is the centre document tab",
+          "selector": "#gallery"
+        },
+        {
+          "kind": "count",
+          "label": "The gallery has card-shaped tiles",
+          "selector": "#grid .tile.card-shape",
+          "min": 20
+        },
+        {
+          "kind": "visible",
+          "label": "The Inspector header shows the selected card",
+          "selector": "#zone-right .d-head"
+        },
+        {
+          "kind": "count",
+          "label": "The Inspector pane is in the right dock",
+          "selector": "#zone-right .node[data-node=\"P\"]",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Deploy rows are listed",
+          "selector": "#pane-list .list-row",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Terminal is an edge tab along the bottom",
+          "selector": ".edge-tab"
+        },
+        {
+          "kind": "visible",
+          "label": "The menu bar is on top",
+          "selector": ".topbar [data-menu]"
+        },
+        {
+          "kind": "visible",
+          "label": "Status bar at the bottom",
+          "selector": ".status-bar"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old tab bar is still showing",
+          "selector": ".studio-tabs"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    },
+    {
+      "name": "Window, Layouts applies Playtesting",
+      "url": "/tools/score-studio/index.html?layout=mockup",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "wait": {
+            "ms": 3000
+          }
+        },
+        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "click": ".menu .mi:has-text(\"Playtesting\")"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The Playtest pane joins the workspace",
+          "selector": ".node[data-node=\"J\"]",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    }
+  ]
+}

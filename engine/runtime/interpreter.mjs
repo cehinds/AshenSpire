@@ -5,14 +5,70 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { compileBindings, evaluateModifiers, queryBinding } from './bindings.mjs';
 import { createRuntime as createPureRuntime, createState } from './evaluator.mjs';
+import { BuildOpCatalog, OpFiles } from './opCatalog.js';
 export { createState, MAX_DEPTH, PORTABLE_OPS } from './evaluator.mjs';
 export function createRuntime(options = {}) { return createPureRuntime({ ...options, ops: options.ops ?? loadOps() }); }
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
-export function loadOps() {
-  return readJson(join(here, 'ops.json'));
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+// Each module folder's ops file, keyed by module id; folders whose module.json names none are left out.
+function readModuleOps(moduleFolders, root)
+{
+    const entries = moduleFolders.flatMap((folder) =>
+    {
+        const dir = join(
+            root,
+            folder.path,
+        );
+        const manifest = readJson(join(
+            dir,
+            OpFiles.manifest,
+        ));
+        const file = manifest[OpFiles.key];
+        if (file === undefined)
+        {
+            return [];
+        }
+
+        return [[folder.id, readJson(join(dir, file))]];
+    });
+
+    return Object.fromEntries(entries);
+}
+
+/**
+ * Loads the op catalog: ops.json, or with switches the catalog the runtime.ops switches pick.
+ * @param {object} [options] switches (game switch values), modules (the profile's modules),
+ *     moduleFolders ({ id, path } relative to root) and root (defaults to the repository).
+ * @returns {object} The catalog in the ops.json shape.
+ */
+export function loadOps(options = {})
+{
+    const legacy = readJson(join(
+        here,
+        OpFiles.legacy,
+    ));
+    if (options.switches === undefined)
+    {
+        return legacy;
+    }
+
+    return BuildOpCatalog({
+        legacy,
+        owners: readJson(join(
+            here,
+            OpFiles.owners,
+        )).owners,
+        moduleOps: readModuleOps(
+            options.moduleFolders ?? [],
+            options.root ?? repoRoot,
+        ),
+        switches: options.switches,
+        modules: options.modules,
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +112,7 @@ export function loadMechanics(rootDir = fileURLToPath(new URL('../mechanics/', i
 // Cases
 // ---------------------------------------------------------------------------
 
-function partialMatch(actual, expected, path) {
+export function partialMatch(actual, expected, path) {
   if (expected !== null && typeof expected === 'object' && !Array.isArray(expected)) {
     if (actual === null || typeof actual !== 'object') throw new Error(`${path}: expected an object, got ${JSON.stringify(actual)}`);
     for (const [k, v] of Object.entries(expected)) partialMatch(actual[k], v, `${path}.${k}`);
@@ -65,11 +121,15 @@ function partialMatch(actual, expected, path) {
   if (!isDeepStrictEqual(actual, expected)) throw new Error(`${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
 }
 
-/** runCases(mechanic, runtime) -> [{ name, ok, error }] */
-export function runCases(mechanic, runtime) {
+/**
+ * runCases(mechanic, runtime, adapter?) -> [{ name, ok, error }].
+ * With adapter { ToV2, ToV1 } each v1 case runs on v2 state and is checked as v1.
+ */
+export function runCases(mechanic, runtime, adapter = null) {
   return (mechanic.cases || []).map(testCase => {
     try {
-      const state = createState(testCase.given || {});
+      const given = createState(testCase.given || {});
+      const state = adapter ? adapter.ToV2(given) : given;
       const when = testCase.when || {};
       const then = testCase.then || {};
       const unknown = Object.keys(then).filter(k => !['entities', 'piles', 'mechanics', 'events', 'value', 'error'].includes(k));
@@ -100,8 +160,9 @@ export function runCases(mechanic, runtime) {
         return { name: testCase.name, ok: true };
       }
       run();
+      const finalState = adapter ? adapter.ToV1(result.state) : result.state;
       for (const section of ['entities', 'piles', 'mechanics']) {
-        if (then[section]) partialMatch(result.state[section], then[section], section);
+        if (then[section]) partialMatch(finalState[section], then[section], section);
       }
       if (then.events) {
         const names = result.events.map(e => e.name);

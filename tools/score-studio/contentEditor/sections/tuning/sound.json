@@ -1,0 +1,11 @@
+[
+  {
+    "id": "tuneSoundSoundFamilies",
+    "label": "Audio · Sound families",
+    "group": "Audio",
+    "file": "{gameRoot}/content/sfxFamilyIds.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Sound families"}],
+    "fields": [{"path": "", "label": "Sound families", "type": "structured", "layout": "wide"}]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "$note": "Settings for tests/disabled-lists.test.mjs: where the disabled lists, the registry and the allowed entry kinds live, and the kind that must carry its own reason.",
+  "disabledDir": "tests/disabled",
+  "listSuffix": ".json",
+  "registryPath": "tests/registry.json",
+  "kindsPath": "tests/fixtures/disabled-entry-kinds.json",
+  "ownReasonKind": "ownerPending",
+  "templateSlot": "\\\\\\$\\\\\\{[^}]*\\\\\\}",
+  "templateSlotFlags": "g",
+  "anyText": ".+"
+}

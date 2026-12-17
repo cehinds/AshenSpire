@@ -1,0 +1,19 @@
+{
+  "$note": "A built trigger list saved as a recipe, attached to two cards, edited once, then detached from one.",
+  "names": {
+    "save": "saving a list as a recipe adds a row; saving the same id again replaces it",
+    "attach": "attaching adds only a reference, so editing the recipe changes every carrier",
+    "detach": "detach copy replaces the reference with the recipe's own rows"
+  },
+  "recipe": {
+    "id": "grit",
+    "name": "Grit",
+    "kind": "trigger",
+    "list": [
+      { "on": "cardPlayed", "do": [{ "op": "block", "amount": 2 }] }
+    ]
+  },
+  "editedList": [
+    { "on": "cardPlayed", "do": [{ "op": "block", "amount": 5 }] }
+  ]
+}

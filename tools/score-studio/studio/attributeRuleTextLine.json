@@ -1,0 +1,40 @@
+{
+  "$note": "Config for the one-line text of a triggered rule under its name (attributeRuleTextLine.js): style classes, the live check delay, and where its words live in studioText. The read-only tip lists the reasons the engine gives for what the sentence cannot say.",
+  "classes": {
+    "line": "rb-text",
+    "row": "rb-text-row",
+    "box": "rb-text-box",
+    "mirror": "rb-text-mirror",
+    "field": "rb-text-field",
+    "bad": "rb-text-bad",
+    "error": "rb-text-error",
+    "invalid": "is-invalid",
+    "previewing": "is-previewing",
+    "readOnly": "is-readonly"
+  },
+  "liveCheckMs": 300,
+  "textPath": "attributes.section.ruleText",
+  "pathJoin": ".",
+  "words": {
+    "readOnlyTip": "readOnlyTip",
+    "ariaLabel": "ariaLabel",
+    "suggestTip": "suggestTip",
+    "gaps": "gaps"
+  },
+  "rows": 1,
+  "ruleKeys": {
+    "when": "when",
+    "do": "do",
+    "odds": "odds",
+    "clauses": [
+      "when",
+      "if",
+      "limit",
+      "limits",
+      "odds",
+      "do"
+    ]
+  },
+  "minBadWidth": 1,
+  "listJoin": ", "
+}

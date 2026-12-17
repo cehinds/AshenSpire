@@ -1,0 +1,19 @@
+{
+  "$note": "The owner's Grit and Guard with Card category defaults > Category mark on right edge off. For tests/rail-category-flag.test.mjs.",
+  "title": "with the category mark flag off in the saved draft, Guard's right edge is empty and Grit's has no category mark",
+  "flagOffDefaults": { "showsCategoryRailMark": false },
+  "cards": {
+    "guard": {
+      "type": "skill",
+      "tags": ["classification.skill", "maneuver:defend", "targeting.self", "camp:physical"],
+      "effects": []
+    },
+    "grit": {
+      "type": "skill",
+      "tags": ["classification.skill", "trait:power", "trait:chain", "targeting.self", "camp:physical"],
+      "effects": []
+    }
+  },
+  "categoryIcon": "action:skill",
+  "tagLabels": { "blurb": "" }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.routes",
+  "title": "AshenSpire routes settings",
+  "type": "object",
+  "required": [
+    "balanceEndless",
+    "balanceGauntlet"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceEndless": {
+      "type": "object"
+    },
+    "balanceGauntlet": {
+      "type": "object"
+    }
+  }
+}

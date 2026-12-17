@@ -1,9 +1,9 @@
 // src/content/actionCosts.js — the action-cost tunables (owner decisions, 2026-10-12).
 //
 // WHAT IS JSON, AND WHAT STAYS HERE. Every number a card's Stamina (SP) and Mana (MP) cost reads, and every number an
-// enemy move's SP and an enemy's SP pool read, is authored in content/source/actionCosts.json (one object, a key per
+// enemy move's SP and an enemy's SP pool read, is authored in games/ashenspire/content/actionCosts.json (one object, a key per
 // export below); content-build compiles it to src/content/generated/actionCosts.js. Edit the JSON, not this file. The
-// comments that lived here are in content/source/CONTENT-NOTES.md, under "Action costs".
+// comments that lived here are in games/ashenspire/content/CONTENT-NOTES.md, under "Action costs".
 //
 // What stays JS is the part JSON cannot say: Object.freeze at the depth each constant always had, and
 // TWO_COST_EFFECT_MULTIPLIER, which is read off COST_BUDGET rather than typed twice. src/model/actionCosts.js validates
@@ -19,6 +19,13 @@ export const COST_TAGS = freeze(source.COST_TAGS);
 export const KEYWORD_TAGS = freeze(source.KEYWORD_TAGS);
 export const DRAWBACK_KEYWORD_TAGS = freeze(source.DRAWBACK_KEYWORD_TAGS);
 export const DRAWBACK_OPS = freeze(source.DRAWBACK_OPS);
+export const CARD_LIMITS = freeze({
+  ...source.CARD_LIMITS,
+  cardFiles: freeze(source.CARD_LIMITS.cardFiles),
+  selfDebuffStatuses: freeze(source.CARD_LIMITS.selfDebuffStatuses),
+  text: freeze(source.CARD_LIMITS.text),
+  drawbackOpRequires: freeze(source.CARD_LIMITS.drawbackOpRequires),
+});
 export const RANGE_WEIGHTS = freeze(source.RANGE_WEIGHTS);
 export const RANGE_TAGS = freeze(source.RANGE_TAGS);
 export const CAST_TAGS = freeze(source.CAST_TAGS);

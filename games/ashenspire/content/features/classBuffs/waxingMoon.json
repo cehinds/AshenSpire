@@ -1,0 +1,65 @@
+{
+  "id": "waxingMoon",
+  "name": "Waxing Moon",
+  "extends": "classBuffBase",
+  "$note": "Waxing Moon puts Vulnerable on every enemy at the start of each of its holder's turns.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "waxingMoon",
+  "values": {
+    "vulnerablePerStack": 2
+  },
+  "fields": {
+    "values.vulnerablePerStack": {
+      "label": "Vulnerable per stack",
+      "hint": "Vulnerable every enemy gains per stack at the start of its holder's turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Waxing Moon",
+      "icon": "progression",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "allEnemies",
+              "status": "vulnerable",
+              "stacks": {
+                "f": "mul",
+                "args": [
+                  "{values.vulnerablePerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "waxingMoon",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn, apply {values.vulnerablePerStack} Vulnerable to ALL enemies per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "gainStatusPerStack",
+          "entity": "allEnemies",
+          "status": "vulnerable",
+          "amount": "{values.vulnerablePerStack}"
+        }
+      ]
+    }
+  ]
+}

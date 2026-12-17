@@ -137,7 +137,7 @@ if [ "${1:-}" = "--selftest" ]; then
   echo
   cp -r "$ROOT/tools" "$WORK/tools"
   mkdir -p "$WORK/content" "$WORK/assets"
-  cp -r "$ROOT/content/source" "$WORK/content/source"
+  cp -r "$ROOT/games/ashenspire/content" "$WORK/games/ashenspire/content"
   cp -r "$(cd "$ROOT" && cd "$(node tools/art-source.mjs --dir assets)" && pwd)/equipment" "$WORK/assets/equipment"
 
   BAD=0
@@ -174,7 +174,7 @@ if [ "${1:-}" = "--selftest" ]; then
   # is a FINDING about these palettes and not a permanent red everyone learns to
   # ignore. If this one cannot reach 0, the exit-code split has stopped meaning
   # anything and this script's own removal condition has fired.
-  sed -i 's/^warden,reaver,Warden Mail,3F4C5A,64798E,3A3226,24272A,/warden,reaver,Warden Mail,5B3F7A,8A64B0,4A3A5E,2E2436,/' "$WORK/content/source/outfits.csv"
+  sed -i 's/^warden,reaver,Warden Mail,3F4C5A,64798E,3A3226,24272A,/warden,reaver,Warden Mail,5B3F7A,8A64B0,4A3A5E,2E2436,/' "$WORK/games/ashenspire/content/outfits.csv"
   arm "repaint (exit 0)" 0 "warden's four authored hexes moved to a violet in outfits.csv; instruments and art both clean"
 
   echo
@@ -287,7 +287,7 @@ if [ "$RESULT" != "RESULT=PASS" ]; then
 fi
 
 echo
-echo "=== 3/3  the authored hex in content/source/outfits.csv ==="
+echo "=== 3/3  the authored hex in games/ashenspire/content/outfits.csv ==="
 if ! python3 "$DIR/palette-audit.py" --source-audit; then
   echo
   echo "INSTRUMENTS OK — but the art has a collision. This is a finding about the"

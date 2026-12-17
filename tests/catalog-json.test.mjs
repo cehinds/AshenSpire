@@ -66,7 +66,7 @@ test('packed content tables retain their canonical definitions through native im
       `${name}: the real classic compiler and loader retain the complete table`);
   }
   for (const [name, value] of Object.entries({ scoring, sharedOutfitArt })) {
-    const source = JSON.parse(readFileSync(new URL(`../content/source/${name}.json`, import.meta.url), 'utf8'));
+    const source = JSON.parse(readFileSync(new URL(`../games/ashenspire/content/${name}.json`, import.meta.url), 'utf8'));
     assert.equal(JSON.stringify(value), JSON.stringify(source), `${name}: authored JSON reaches the runtime unchanged`);
   }
 });

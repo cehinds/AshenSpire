@@ -1,0 +1,94 @@
+{
+  "$note": "Intent reads under the stance triangle: charging, promoted and follow-up intents name stances by role (helpers/triangle-stances.mjs); hidden reads stay as hidden as before.",
+  "override": "maneuversOn",
+  "roles": [
+    "hitter",
+    "breaker",
+    "guard",
+    "idle"
+  ],
+  "charging": {
+    "kind": "attack",
+    "damage": 8,
+    "charging": {
+      "turnsLeft": 1
+    }
+  },
+  "followUpIcon": "cast",
+  "hiddenReads": [
+    {
+      "visibility": "clue",
+      "label": "Attack?"
+    },
+    {
+      "visibility": "clue",
+      "label": "Magic?"
+    },
+    {
+      "visibility": "clue",
+      "label": "Preparing?"
+    },
+    {
+      "visibility": "unknown",
+      "label": "?"
+    }
+  ],
+  "actionSerial": 1,
+  "readKeys": {
+    "$note": "triangle.reads and triangle.predictionStances patched in at runtime; stances by role, a tagged category takes the first triangle tag that has a word.",
+    "reads": {
+      "defending": "guard",
+      "casting": "idle"
+    },
+    "unmappedFamilies": {
+      "attacking": "hitter",
+      "preparing": "idle"
+    },
+    "mappedPartial": {
+      "defending": "guard"
+    },
+    "predictionStances": {
+      "Attack": "hitter",
+      "Smash": "breaker",
+      "Counter": "guard"
+    },
+    "taggedCategory": "Counter",
+    "unmappedCategory": "Preparing",
+    "knowledgeEnemy": {
+      "id": "fixtureReader",
+      "moves": {
+        "chant": {
+          "intent": "buff",
+          "tags": [
+            "camp:spell"
+          ]
+        },
+        "swing": {
+          "intent": "attack",
+          "damage": 4,
+          "tags": [
+            "maneuver:attack"
+          ]
+        }
+      }
+    },
+    "knowledgeStage": 3
+  },
+  "sameStanceNumbers": {
+    "$note": "A damaging spell head and a damaging spell follow-up: the follow-up stays unpriced, as before the triangle look.",
+    "head": {
+      "icon": "cast",
+      "value": "6"
+    },
+    "followUpIcon": "cast",
+    "followUpCarrier": {
+      "combatProfile": {
+        "camp": "spell"
+      },
+      "damage": 6
+    },
+    "price": {
+      "label": "6"
+    }
+  }
+}

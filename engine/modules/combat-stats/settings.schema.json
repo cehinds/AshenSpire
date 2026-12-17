@@ -1,0 +1,6 @@
+{
+    "type": "object",
+    "description": "combat-stats has no settings yet; its component defaults live in components.schema.json.",
+    "properties": {},
+    "additionalProperties": false
+}

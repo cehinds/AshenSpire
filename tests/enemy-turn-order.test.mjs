@@ -12,6 +12,8 @@ import { dispatch, trimEnemyPlanDuringTurn } from '../src/engine/combat.js';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+// A seed whose Fell Warden plans two follow-ups after its head move.
+const TWO_FOLLOW_UP_SEED = 1;
 function fight(id, seed) {
   const run = createRunState({ registries, classId: 'reaver', seed });
   const combat = createRunCombat({ registries, run, rng: createRng(seed), enemyIds: [id] });
@@ -40,7 +42,7 @@ test('every move the enemy plays is paid for first: enemyStaminaSpent precedes i
 });
 
 test('an SP loss during the enemy turn trims the plan from the right-most move, with an enemyPlanTrimmed receipt', () => {
-  const combat = fight('fellWarden', 511);
+  const combat = fight('fellWarden', TWO_FOLLOW_UP_SEED);
   const enemy = combat.enemies[0];
   assert.ok(enemy.plannedMoves.length >= 2, 'the fixture has a plan');
   const plan = enemy.plannedMoves.map(row => row.moveId);

@@ -1,0 +1,17 @@
+{
+  "pointDimensions": 2,
+  "boundsDimensions": 4,
+  "aspectTolerance": 1e-9,
+  "stringType": "string",
+  "objectType": "object",
+  "booleanType": "boolean",
+  "sha256Pattern": "^[a-f0-9]{64}$",
+  "messages": {
+    "rules": "Player source rules must be an object.",
+    "sets": "sourceSets must be a list of atomic source-set definitions.",
+    "definition": "sourceSets[{index}] needs nonempty id/classId and a nonempty list of distinct member paths.",
+    "duplicates": "sourceSets IDs must be distinct.",
+    "intent": "sourceSelections must be an object with an optional boolean enabled flag.",
+    "classes": "sourceSelections.classes must map class IDs to lists of nonempty source-set IDs."
+  }
+}

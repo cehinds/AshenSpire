@@ -1,5 +1,11 @@
 import { configuredModule } from '../model/profileModule.js';
-import { armsAsCoreCounter, isSpellCounter, configuredStance } from '../model/profileStance.js';
+import {
+    armsAsCoreCounter,
+    isSpellCounter,
+    configuredStance,
+    StanceTag,
+} from '../model/profileStance.js';
+import { TriangleRules, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { profileDamageReceipt } from './gameProfileCombat.js';
 import {
     previewDamageHits,
@@ -8,6 +14,8 @@ import {
 } from './combatDamagePreview.js';
 import { expandedEnemyMove, enemyMoveCarrier } from './combatCardTactics.js';
 import { CounterBlockGrant } from './combatMatchups.js';
+import { PreviewHitBlocked } from './previewPrevention.js';
+import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
 import { counterCoversAttack } from './combatReactions.js';
 import { rememberCombatStance } from './concurrentStances.js';
 import {
@@ -21,6 +29,27 @@ import {
 import { counterStackCount } from './guardStacks.js';
 import { FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
 import { EnemyMoveOf } from '../model/enemyMoveSet.js';
+import { enemyMoveDamage } from '../model/state.js';
+
+// A hit Evade takes for certain has no chance to connect (Core Evade is a held stack).
+const CERTAIN_MISS = 0;
+
+// Under the triangle the forecast stands the defender in the row the play really enters: the
+// card's triangle stance and its tag (setProfileStance), not the old maneuver.
+export function TriangleCounterRow(ctx, card, legacyRow)
+{
+    if (!TriangleRules(ctx))
+    {
+        return legacyRow;
+    }
+    const carrier = card || { combatProfile: legacyRow };
+    const tag = StanceTag(carrier, ctx);
+    return {
+        ...legacyRow,
+        maneuver: configuredStance(carrier, ctx),
+        ...(tag ? { tag } : {}),
+    };
+}
 
 /** Forecasts a Counter from a revealed attack, using its committed move on detached combatants. */
 export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected = null, baseHp = 0)
@@ -61,18 +90,22 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         ctx,
     );
     const carrier = enemyMoveCarrier(enemy, move, intent.moveId, ctx);
+    // Live plays the move's current damage (enemyMoveActions), so the return is priced from it too;
+    // an id the registry cannot resolve keeps the intent's own damage.
+    const moveDamage = enemyMoveDamage(enemy, move) ?? enemy.intent.damage;
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);
+    const legacyRow = spell
+        ? {
+            maneuver: configuredStance(card),
+            camp: 'spell',
+            range: card.combatProfile?.range || 'reach',
+        }
+        : { maneuver: COUNTER_MANEUVER, camp: 'physical', range: 'melee' };
     const defender = {
         ...base,
-        combatStance: spell
-            ? {
-                maneuver: configuredStance(card),
-                camp: 'spell',
-                range: card.combatProfile?.range || 'reach',
-            }
-            : { maneuver: 'counter', camp: 'physical', range: 'melee' },
+        combatStance: TriangleCounterRow(ctx, card, legacyRow),
     };
     // Many Forms retains the stance the defender leaves.
     rememberCombatStance(ctx, defender, base.combatStance);
@@ -85,6 +118,9 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         : Math.max(1, Math.floor(enemy.intent.hits ?? 1));
     const advantaged = counterBeats(ctx, maneuver);
     const state = damagePreviewState(ctx, defender);
+    let prevented = null;
+    let missedHits = 0;
+    let returnsPriced = 0;
     const total = { hp: 0, poise: 0, block: 0 };
     let incoming = 0;
     // A new Counter adds its resulting Block as stacks before contact.
@@ -101,20 +137,43 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
     {
         // Later contacts see earlier Reflect, Poise and stance changes on the detached state.
         const view = previewAttackerView(state, enemy);
-        const seen = profileDamageReceipt(
+        // A hit Invulnerability or Decoy blocks lands nothing: the Counter neither spends nor returns.
+        const blocked = PreviewHitBlocked(state, state.defender, view.previewCtx, {
+            source: enemy,
+            attacker: view.attacker,
+            carrier,
+            amount: enemy.intent.damage,
+        });
+        if (blocked)
+        {
+            prevented = blocked;
+            missedHits += 1;
+            continue;
+        }
+        const probe = profileDamageReceipt(
             view.previewCtx,
             view.attacker,
             state.defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier,
-        ).damageReceipt?.hits?.[0]?.incoming ?? 0;
+        );
+        const seen = probe.damageReceipt?.hits?.[0]?.incoming ?? 0;
+        // A hit Evade takes answers only when counter.answerEvadedHits says so, as live.
+        const evaded = probe.hitChance === CERTAIN_MISS;
+        missedHits += evaded
+            ? 1
+            : 0;
         // Card-stack rule (same predicate as counterReturnForReceipt): a hit answers only while stacks are held and it has incoming damage; each answered hit spends consumePerHit.
-        const answered = !cardStacks || CounterHitAnswers(held, seen);
+        const answersHit = !evaded || CounterAnswersEvadedHits(ctx);
+        const answered = answersHit && (!cardStacks || CounterHitAnswers(held, seen));
         const row = !answered
             ? { hp: 0, poise: 0, block: 0 }
             : cardStacks
             ? counterReturn(ctx, seen, advantaged, { stacks: held, base: baseHp })
-            : counterReturn(ctx, seen, advantaged, { stacks, base: hit === 0 ? baseHp : 0 });
+            : counterReturn(ctx, seen, advantaged, {
+                stacks,
+                base: returnsPriced === 0 ? baseHp : 0,
+            });
         if (answered && cardStacks)
         {
             perHit.push({ incoming: seen, stacksBefore: held, hp: row.hp, poise: row.poise });
@@ -126,7 +185,7 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
             ctx,
             enemy,
             defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier.tags || [],
             carrier,
             1,
@@ -137,10 +196,22 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         {
             return { uncovered: true, attackerDies: true };
         }
-        incoming += seen;
+        // As live, the base is paid on the first answered hit that returns or carries damage.
+        const paidBase = answered && (row.hp > 0 || seen > 0);
+        returnsPriced += paidBase
+            ? 1
+            : 0;
+        incoming += answersHit
+            ? seen
+            : 0;
         total.hp += row.hp;
         total.poise += row.poise;
         total.block += granted;
+    }
+    // No hit landed: the action is avoided live, so the Counter is neither spent nor returns.
+    if (missedHits === hits)
+    {
+        return { uncovered: true, prevented };
     }
     return {
         incoming,

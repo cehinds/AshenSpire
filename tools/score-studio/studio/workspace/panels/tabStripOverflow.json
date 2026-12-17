@@ -1,0 +1,18 @@
+{
+  "$note": "Adaptive '...' overflow dropdown for horizontal tab strips (Code tabs and Well tabs) so narrow or resized center panes never clip tabs or trailing buttons.",
+  "buttonTag": "button",
+  "buttonType": "button",
+  "buttonClass": "ctl ghost tab-overflow-btn",
+  "glyph": "…",
+  "ariaLabelAttr": "aria-label",
+  "activeClass": "active",
+  "tightClass": "is-tab-strip-tight",
+  "labelSelector": ".tab-label",
+  "emptyText": "",
+  "zero": 0,
+  "one": 1,
+  "textKeys": {
+    "label": "workspacePanels.tabOverflow.label",
+    "tip": "workspacePanels.tabOverflow.tip"
+  }
+}

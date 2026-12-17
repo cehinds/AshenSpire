@@ -13,6 +13,7 @@ import { cardActionFor } from '../src/model/alternativeCardAnimation.js';
 import { configuredStance } from '../src/engine/gameProfileCombat.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 const world = id => {
   const profile = resolveGameProfile(id);
   const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -68,7 +69,8 @@ test('untyped spell-camp moves retain their role and resolved tag objects suppor
   assert.equal(stanceOf({ camp: 'physical', maneuver: 'casting' }).maneuver, 'casting');
 });
 test('playing the configured Draw Skill enters Prepare and draws its authored number of cards', () => {
-  const { registries, profile } = world('core');
+  // Prepare is the old maneuvers' stance; Core's triangle plays this card as skill.
+  const { registries, profile } = world(CORE_MANEUVERS_ON_AUTHOR);
   const deck = Array.from({ length: 10 }, (_, i) => ({ cardId: 'core.strike', instanceId: `draw-skill-${i}` }));
   const combat = createCombat({ registries, gameProfile: profile, rng: createRng(31), enemyIds: ['wanderingSoldier'],
     player: { classId: 'reaver', hp: 100, maxHp: 100, stamina: 10, maxStamina: 10, mana: 5, maxMana: 5,

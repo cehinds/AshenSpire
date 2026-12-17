@@ -1,0 +1,36 @@
+{
+  "id": "classUnlocks",
+  "label": "Class unlocks",
+  "file": "{gameRoot}/packs/core/classUnlocks.json",
+  "entries": [
+    {
+      "path": "",
+      "label": "Class unlocks & roster"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "initial",
+      "label": "Initially unlocked classes",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Class ids available on a brand-new profile."
+    },
+    {
+      "path": "sequence",
+      "label": "Unlock sequence",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Order in which remaining classes unlock after qualifying runs."
+    },
+    {
+      "path": "disabled",
+      "label": "Disabled classes",
+      "type": "list",
+      "itemType": "text",
+      "omitEmpty": true,
+      "hint": "Class ids turned off completely from character selection and unlocks."
+    }
+  ]
+}

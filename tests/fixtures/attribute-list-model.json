@@ -1,0 +1,189 @@
+{
+  "$note": "Cases for the Attributes list's pure rules: unique copy ids, copying an attribute, moving one, and copying stat weights.",
+  "copyIdCases": [
+    {
+      "name": "the first copy is id plus Copy",
+      "id": "might",
+      "existing": [
+        "might",
+        "agility"
+      ],
+      "expected": "mightCopy"
+    },
+    {
+      "name": "a taken copy id gets the number 2",
+      "id": "might",
+      "existing": [
+        "might",
+        "mightCopy"
+      ],
+      "expected": "mightCopy2"
+    },
+    {
+      "name": "the number climbs past every taken copy",
+      "id": "might",
+      "existing": [
+        "might",
+        "mightCopy",
+        "mightCopy2",
+        "mightCopy3"
+      ],
+      "expected": "mightCopy4"
+    },
+    {
+      "name": "forbidden characters leave the id",
+      "id": "ma gic-x",
+      "existing": [],
+      "expected": "magicxCopy"
+    }
+  ],
+  "list": [
+    {
+      "id": "might",
+      "label": "Might",
+      "shortLabel": "MGT",
+      "order": 1,
+      "triggeredRules": [
+        {
+          "id": "might_rule_1",
+          "name": "Hit"
+        },
+        {
+          "id": "shared",
+          "name": "Other"
+        }
+      ]
+    },
+    {
+      "id": "agility",
+      "label": "Agility",
+      "shortLabel": "AGI",
+      "order": 2
+    },
+    {
+      "id": "focus",
+      "label": "Focus",
+      "shortLabel": "FOC",
+      "order": 3
+    }
+  ],
+  "duplicateCases": [
+    {
+      "name": "the copy sits right after the original, orders renumbered",
+      "id": "might",
+      "expectedIds": [
+        "might",
+        "mightCopy",
+        "agility",
+        "focus"
+      ],
+      "expectedOrders": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedNewId": "mightCopy",
+      "expectedCopyLabel": "Might copy",
+      "expectedRuleIds": [
+        "mightCopy_rule_1",
+        "shared"
+      ]
+    },
+    {
+      "name": "an unknown id changes nothing",
+      "id": "missing",
+      "expectedIds": [
+        "might",
+        "agility",
+        "focus"
+      ],
+      "expectedOrders": [
+        1,
+        2,
+        3
+      ],
+      "expectedNewId": null
+    }
+  ],
+  "moveCases": [
+    {
+      "name": "the first moves to the end",
+      "from": 0,
+      "to": 2,
+      "expectedIds": [
+        "agility",
+        "focus",
+        "might"
+      ],
+      "expectedOrders": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "the last moves to the front",
+      "from": 2,
+      "to": 0,
+      "expectedIds": [
+        "focus",
+        "might",
+        "agility"
+      ],
+      "expectedOrders": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "moving to the same place changes nothing",
+      "from": 1,
+      "to": 1,
+      "unchanged": true
+    },
+    {
+      "name": "a move past the end changes nothing",
+      "from": 2,
+      "to": 3,
+      "unchanged": true
+    },
+    {
+      "name": "a move from before the start changes nothing",
+      "from": -1,
+      "to": 0,
+      "unchanged": true
+    }
+  ],
+  "weights": {
+    "rules": {
+      "hp": {
+        "might": 10,
+        "base": 5
+      },
+      "mana": {
+        "focus": 3
+      },
+      "ar": {
+        "base": 2
+      }
+    },
+    "fromId": "might",
+    "toId": "mightCopy",
+    "expected": {
+      "hp": {
+        "might": 10,
+        "base": 5,
+        "mightCopy": 10
+      },
+      "mana": {
+        "focus": 3
+      },
+      "ar": {
+        "base": 2
+      }
+    }
+  },
+  "copyWeightsName": "a copy gets the same weight on every stat the original governs"
+}

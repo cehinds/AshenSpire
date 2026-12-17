@@ -1,0 +1,9 @@
+{
+    "title": "The selection overlay keeps its nodes and writes a style only when a rectangle moved",
+    "keys": ["move", "nw"],
+    "rect": { "left": 10, "top": 20, "width": 100, "height": 50 },
+    "nudgedWithinEpsilon": { "left": 10.3, "top": 20, "width": 100, "height": 50 },
+    "moved": { "left": 14, "top": 20, "width": 100, "height": 50 },
+    "expectedWritesAfterMove": 4,
+    "keepKeys": ["move"]
+}

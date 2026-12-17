@@ -1,0 +1,520 @@
+{
+  "$note": "The panes that host a Studio element or tool (studio/workspace/hosted/*.js): which element each shows, how it is started, and the classes, ids and numbers of the mockup's markup around it. Words are in studioText/workspaceHosted.json.",
+  "selectors": {
+    "$note": "Where the hosted panes look: a node's custom head slot, the hidden Studio tab button of a tab (the token is replaced), the frame's toast stack and the text of a toast.",
+    "custom": ".custom",
+    "studioTab": ".studio-tab[data-tab=\"{tab}\"]",
+    "tabToken": "{tab}",
+    "tabButton": ".studio-tab[data-tab]",
+    "dialog": "dialog",
+    "toastStack": ".toast-stack",
+    "toastText": ":scope > span:first-child"
+  },
+  "parking": {
+    "$note": "The hidden spot that holds a hosted element while its pane is drawn again, so a game frame is moved, never detached (a detached frame reloads).",
+    "id": "hosted-parking",
+    "moveMethod": "moveBefore"
+  },
+  "persistent": {
+    "$note": "A hosted element that must never be re-parented (a game frame reloads when it moves). It lives in one layer on the page and is positioned over the slot the pane shows, hidden when no pane shows it.",
+    "layerId": "hosted-persistent-layer",
+    "hostClass": "persistent-host",
+    "attribute": "data-persistent-host",
+    "hiddenClass": "is-hidden",
+    "baseZ": 1,
+    "$note_baseZ": "The stacking order when the slot sits in no stacked ancestor.",
+    "burstMs": 400,
+    "$note_burstMs": "After a layout change the position is re-read every frame for this long, so a sliding dock is followed.",
+    "clipOverflows": ["auto", "scroll", "hidden", "clip"],
+    "observe": {
+      "attributes": ["style", "class", "hidden", "open"],
+      "windowEvents": ["resize", "scroll"],
+      "documentEvents": ["transitionrun", "transitionend", "animationend", "pointerup"]
+    },
+    "overflowProperties": ["overflowX", "overflowY"],
+    "unstackedPosition": "static",
+    "autoZ": "auto",
+    "radix": 10,
+    "box": {
+      "$note": "The style properties that place the host over its slot.",
+      "left": "left",
+      "top": "top",
+      "width": "width",
+      "height": "height",
+      "zIndex": "z-index",
+      "clip": "clip-path"
+    },
+    "clipFormat": "inset({top} {right} {bottom} {left})",
+    "px": "px"
+  },
+  "hostedStyle": {
+    "$note": "What a hosted Studio tab panel is given so it shows in a pane body: the old dock's own rule for a shown tab panel.",
+    "display": "flex",
+    "flex-direction": "column",
+    "flex": "1 1 auto",
+    "min-height": "0",
+    "width": "100%",
+    "height": "100%",
+    "overflow": "auto"
+  },
+  "important": "important",
+  "classes": {
+    "$note": "The mockup's class names for the hosted panes' own markup; the ported CSS styles them.",
+    "ctl": "ctl",
+    "ctlGhost": "ctl ghost",
+    "toolGroup": "tool-group",
+    "grow": "grow",
+    "termTabs": "term-tabs",
+    "termBody": "term-body",
+    "termOut": "term-out",
+    "resultView": "result-view",
+    "resultRow": "line-row result-row",
+    "resultFile": "result-file",
+    "resultText": "result-text",
+    "levelPrefix": "level-",
+    "muted": "mt",
+    "empty": "empty"
+  },
+  "ids": {
+    "$note": "Element ids the hosted panes set, as the mockup has them.",
+    "termOut": "term-out"
+  },
+  "toolPanes": {
+    "$note": "Studio tools that open as panes, closed by default. selector finds the element, tab is the hidden Studio tab button that starts it (null: the start action alone), start names the call that draws it.",
+    "list": [
+      {
+        "id": "X:effects",
+        "feature": "effects",
+        "selector": "#tab-effects",
+        "tab": "effects",
+        "start": null
+      },
+      {
+        "id": "X:weights",
+        "feature": "weights",
+        "selector": "#tab-weights",
+        "tab": null,
+        "start": "renderWeights"
+      },
+      {
+        "id": "X:design",
+        "feature": "design",
+        "selector": "#tab-art",
+        "tab": null,
+        "start": "renderArt"
+      },
+      {
+        "id": "X:rules",
+        "feature": "rules",
+        "selector": "#tab-content",
+        "tab": null,
+        "start": "openRules"
+      },
+      {
+        "id": "X:cardPreview",
+        "feature": null,
+        "selector": "#tab-card-preview",
+        "tab": null,
+        "start": "drawCardPreview"
+      },
+      {
+        "id": "X:attributes",
+        "feature": "attributes",
+        "selector": "#tab-attributes",
+        "tab": null,
+        "start": "openAttributes"
+      },
+      {
+        "id": "X:rewards",
+        "feature": "rewards",
+        "selector": "#tab-rewards",
+        "tab": null,
+        "start": "openRewards"
+      },
+      {
+        "id": "X:progression",
+        "feature": "progression",
+        "selector": "#tab-progression",
+        "tab": null,
+        "start": "openProgression"
+      },
+      {
+        "id": "X:ui-layout",
+        "feature": "uiLayout",
+        "selector": "#tab-ui-layout",
+        "tab": null,
+        "start": "openUiLayout"
+      }
+    ]
+  },
+  "play": {
+    "$note": "The Playtest pane (J): the Studio element it hosts, the picker for where it sits, and the glyphs on its tool row.",
+    "pane": "J",
+    "feature": "play",
+    "sandboxTab": "sandbox",
+    "ariaLabelAttribute": "aria-label",
+    "parts": {
+      "$note": "The parts of a Run in choice's words (studioText workspaceTopbar.run.places): its full name, its short name on the button and its tip.",
+      "label": "label",
+      "short": "short",
+      "tip": "tip"
+    },
+    "wordKeys": {
+      "$note": "Names in studioText workspaceHosted.play that the code picks by role.",
+      "controlTip": "controlTip",
+      "reloadMenuTip": "reloadMenuTip",
+      "placeTip": "placeTip",
+      "placeOther": "placeOther"
+    },
+    "runControls": [
+      {
+        "$note": "Resume, Pause and Step as glyph-only buttons. wired false leaves one off until the debugger enables it; bind names the debug action that drives it.",
+        "glyph": "run",
+        "label": "resume",
+        "tip": "resumeTip",
+        "wired": true
+      },
+      {
+        "glyph": "pause",
+        "label": "pause",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "pause"
+      },
+      {
+        "glyph": "stepBack",
+        "label": "stepBack",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "stepBack"
+      },
+      {
+        "glyph": "step",
+        "label": "step",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "step"
+      },
+      {
+        "glyph": "inspect",
+        "label": "inspect",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "inspect"
+      },
+      {
+        "glyph": "link",
+        "label": "link",
+        "tip": "linkTip",
+        "wired": false,
+        "bind": "link"
+      }
+    ],
+    "reloadControl": {
+      "glyph": "reload",
+      "label": "reload",
+      "tip": "reloadTip"
+    },
+    "selector": "#play-game-host",
+    "places": [
+      "center",
+      "side",
+      "float"
+    ],
+    "glyphs": {
+      "run": "▶",
+      "reload": "⟳",
+      "caret": "▾",
+      "pause": "⏸",
+      "step": "⤼",
+      "stepBack": "⤺",
+      "inspect": "⌖",
+      "link": "⇄"
+    },
+    "reloadChoices": [
+      {
+        "$note": "The Reload menu: reload the game as it is, or write the drafted Game rules files into it first. The words are in studioText workspaceHosted.play.",
+        "label": "reloadGame",
+        "tip": "reloadGameTip",
+        "rebuild": false
+      },
+      {
+        "label": "rebuildReload",
+        "tip": "rebuildReloadTip",
+        "rebuild": true
+      }
+    ]
+  },
+  "terminal": {
+    "$note": "The Terminal pane (L): its tabs, how many console lines it keeps, the stamp on a line and the glyphs in the Errors list.",
+    "pane": "L",
+    "headerId": "terminal",
+    "tabs": [
+      "console",
+      "errors"
+    ],
+    "defaultTab": "console",
+    "maxConsoleLines": 200,
+    "stampLength": 8,
+    "stampStart": 0,
+    "lineBreak": "\n",
+    "copySeparator": " ",
+    "copiedResetMs": 1500,
+    "copyRowClass": "ctl ghost error-copy-btn",
+    "textKeys": {
+      "copy": "copy",
+      "copyTip": "copyTip",
+      "copyAll": "copyAll",
+      "copyAllTip": "copyAllTip",
+      "copied": "copied"
+    },
+    "glyphs": {
+      "error": "✖",
+      "warning": "⚠"
+    },
+    "levels": {
+      "error": "error",
+      "warning": "warning"
+    },
+    "openProblem": {
+      "$note": "An Errors row that names a deck rule is a button: it opens the deck and focuses the field that fixes it, trying for this many frames while the Inspector draws.",
+      "role": "button",
+      "tries": 30
+    }
+  },
+  "output": {
+    "$note": "The Output pane: what the collector keeps from page load (console, uncaught errors, failed requests, toasts), how many lines it holds, which repeats fold into one line with a count, and the levels of the filter chips and the edge-tab badge. Words are in studioText workspaceHosted.output.",
+    "pane": "OUT",
+    "headerId": "output",
+    "networkWords": {
+      "chip": "networkChip",
+      "tip": "networkTip",
+      "topRow": "networkTopRow"
+    },
+    "maxLines": 1000,
+    "levels": ["error", "warn", "info", "log", "network", "toast", "command", "event", "trigger", "damage", "status", "rng", "breakpoint"],
+    "levelIds": {
+      "error": "error",
+      "network": "network",
+      "toast": "toast"
+    },
+    "logSummaryLevel": "info",
+    "$note_logSummaryLevel": "Alt+click on the Network chip writes the request summary to Output at this level.",
+    "stackLevels": ["error", "warn"],
+    "$note_stackLevels": "Console levels that keep the stack of the call.",
+    "messageJoin": " ",
+    "describe": {
+      "$note": "How a console argument becomes text: how deep and how many items it walks and how many characters it keeps, so logging a huge object stays cheap.",
+      "maxDepth": 3,
+      "maxItems": 20,
+      "maxChars": 500,
+      "ellipsis": "…",
+      "circularMark": "[Circular]",
+      "depthMark": "[…]",
+      "functionMark": "[Function]",
+      "pairJoin": ":",
+      "itemJoin": ",",
+      "listBrackets": ["[", "]"],
+      "objectBrackets": ["{", "}"]
+    },
+    "defaultMethod": "GET",
+    "group": {
+      "$note": "Failed loads of one kind in one folder fold into one row that lists the files when opened; the url is cut at the query mark and its last path part names the file.",
+      "queryMark": "?",
+      "pathPart": 0,
+      "pathSeparator": "/",
+      "wildcard": "*",
+      "words": {
+        "failedRequest": "failedRequestGroup",
+        "resource": "resourceFailedGroup"
+      },
+      "messageKey": "workspaceHosted.output.group.message",
+      "memberRepeatKey": "workspaceHosted.output.copyFormat.memberRepeat"
+    },
+    "badgeLevels": ["error"],
+    "badgeMax": 99,
+    "collapseLevels": ["network"],
+    "$note_collapseLevels": "A repeat of the same level, source and message anywhere in the log adds to one line's count (the card-art 404 flood). Other levels fold only when the line before is identical.",
+    "consoleLevels": {
+      "error": "error",
+      "warn": "warn",
+      "info": "info",
+      "log": "log"
+    },
+    "$note_consoleLevels": "Console method to the level of its line.",
+    "failedStatus": 400,
+    "$note_failedStatus": "A fetch response with this status or above is a failed request.",
+    "resourceTags": ["IMG", "SCRIPT", "LINK"],
+    "stack": {
+      "foldLines": 3,
+      "skipFrames": 3,
+      "indent": "  ",
+      "lineBreak": "\n"
+    },
+    "stamp": {
+      "start": 0,
+      "length": 8
+    },
+    "sources": {
+      "console": "console",
+      "window": "window",
+      "promise": "promise",
+      "fetch": "fetch",
+      "resource": "resource",
+      "toast": "toast",
+      "game": "game"
+    },
+    "classes": {
+      "chip": "chip",
+      "chips": "output-chips",
+      "chipOff": "inherited",
+      "line": "line-row result-row",
+      "cause": "output-cause",
+      "stack": "term-out",
+      "filter": "ctl",
+      "badge": "badge",
+      "active": "active"
+    },
+    "ids": {
+      "list": "output-list"
+    },
+    "badgeStyle": {
+      "margin-left": "6px",
+      "background": "var(--red)",
+      "color": "#fff"
+    },
+    "flash": {
+      "$note": "Pressing a row's cause scrolls to the row that caused it and lights it for ms.",
+      "block": "center",
+      "className": "output-flash",
+      "ms": 1500
+    },
+    "dataLineId": "outputLine",
+    "dataLineAttribute": "output-line",
+    "clipboardType": "text/plain",
+    "filterStyle": {
+      "flex": "0 1 180px",
+      "min-width": "80px"
+    },
+    "levelClass": {
+      "warn": "warning",
+      "network": "warning"
+    },
+    "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
+    "filterInputType": "search",
+    "toggleOnClass": "primary",
+    "copyFlashMs": 1200,
+    "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
+      "autoScroll": "⇣",
+      "wrap": "⏎",
+      "checked": "✓"
+    },
+    "wrap": {
+      "$note": "Word wrap in the Output pane: off keeps a row to one line, on lets it grow. The choice is kept in this browser under storageKey.",
+      "default": false,
+      "storageKey": "scoreStudio.workspace.outputWrap",
+      "storedOn": "on",
+      "storedOff": "off",
+      "onClass": "wrap-on",
+      "pressedAttribute": "aria-pressed"
+    },
+    "clipboard": {
+      "fieldTag": "textarea",
+      "readOnlyAttribute": "readonly",
+      "command": "copy",
+      "fieldStyle": {
+        "position": "fixed",
+        "top": "0",
+        "left": "0",
+        "opacity": "0"
+      }
+    },
+    "stackStyle": {
+      "margin": "0 0 0 24px",
+      "padding": "2px 8px"
+    }
+  },
+  "git": {
+    "$note": "The Git pane (N): Changes, Branches and History tabs.",
+    "pane": "N",
+    "feature": "git",
+    "tabs": [
+      "changes",
+      "branches",
+      "history"
+    ],
+    "defaultTab": "changes",
+    "zero": 0,
+    "tabComponent": "tab.view",
+    "textRoot": "workspaceHosted.git",
+    "tipSuffix": "Tip",
+    "changesCountKey": "changesTabCount"
+  },
+  "history": {
+    "$note": "The History pane (Y).",
+    "pane": "Y",
+    "feature": "history"
+  },
+  "causes": {
+    "$note": "The Causes pane (CAU): the cause tree of one Output row. Words are in studioText workspaceHosted.causes.",
+    "pane": "CAU",
+    "classes": {
+      "root": "causes",
+      "head": "causes-head",
+      "tree": "causes-tree",
+      "row": "causes-row",
+      "selected": "is-selected",
+      "focus": "is-focus",
+      "kind": "causes-kind",
+      "kindPrefix": "causes-kind-",
+      "summary": "causes-summary",
+      "toggle": "causes-toggle",
+      "open": "causes-open",
+      "more": "causes-more",
+      "empty": "causes-empty"
+    },
+    "roles": {
+      "tree": "tree",
+      "item": "treeitem"
+    },
+    "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
+      "open": "↗"
+    },
+    "indentPx": 14,
+    "rowDataKey": "causeId",
+    "rowAttribute": "data-cause-id",
+    "rowSelector": ".causes-row"
+  },
+  "labels": {
+    "$note": "The Labels pane (LB): a normal floating or docked pane opened from Debug.",
+    "pane": "LB"
+  },
+  "sprites": {
+    "$note": "The visual Sprite & Animation Studio pane (X:sprites).",
+    "pane": "X:sprites"
+  },
+  "backdrops": {
+    "$note": "The visual Unity-style Combat Backdrop & Layer Studio pane (X:backdrops).",
+    "pane": "X:backdrops"
+  },
+  "start": {
+    "$note": "Names of the calls a pane's start action can be.",
+    "renderSandbox": "renderSandbox",
+    "renderWeights": "renderWeights",
+    "renderArt": "renderArt",
+    "openRules": "openRules",
+    "drawCardPreview": "drawCardPreview",
+    "openAttributes": "openAttributes",
+    "openRewards": "openRewards",
+    "openProgression": "openProgression",
+    "openUiLayout": "openUiLayout"
+  },
+  "dialogs": {
+    "$note": "Studio's dialogs are moved out of the hidden legacy container to the body, still closed, so they can show.",
+    "hostAttribute": "data-studio-hosted"
+  }
+}

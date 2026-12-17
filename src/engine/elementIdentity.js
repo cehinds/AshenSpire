@@ -1,6 +1,6 @@
 import * as ElementStages from '../model/elementReceiptStages.js';
 // Element identity (W25, owner 2026-11-14): every element has a mechanical identity. The numbers live in
-// content/source/fixCoreMechanics.json `elements`. These runtime hooks delegate their pure damage-stage reads to
+// games/ashenspire/content/fixCoreMechanics.json `elements`. These runtime hooks delegate their pure damage-stage reads to
 // model/elementReceiptStages.js; the engine reaches them through the named hooks listed at each call site:
 //   gameProfileCombat.profileDamageReceipt  ElementReceiptStages / ElementProtectionView / ElementReceiptFinish
 //   actions.applyProfileDamage              ApplyElementReceipt (a landed hit)
@@ -17,20 +17,25 @@ import { StatusCapsLifted, ReceiptPoiseLoss } from '../model/fixCoreMechanics.js
 import { BandsActive, SetEnemyRow } from './bandRows.js';
 import * as Statuses from './statuses.js';
 import * as Actions from './actions.js';
+import { AttributeIdsOf } from '../model/attributeIds.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from '../model/attributeCatalog.js';
+
 
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
-const ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
 /** An attacker's attribute: a combatant's own `attributes`, else the fight's player attributes. */
-export function ElementAttribute(ctx, entity, id) {
-  if (!ATTRIBUTE_IDS.includes(id)) return 0;
+export function ElementAttribute(ctx, entity, authoredId)
+{
+  // Authored rules may still name a retired id; it reads its migration heir.
+  const id = AttributeHeir(authoredId, ctx?.registries);
+  if (!AttributeIdsOf(ctx).includes(id)) return 0;
   const own = entity?.attributes?.[id];
   const value = Number.isFinite(own) ? own : (entity === ctx?.player ? ctx?.attributes?.[id] : 0);
   return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 const sumAttributes = (ctx, entity, ids) => ids.reduce((sum, id) => sum + ElementAttribute(ctx, entity, id), 0);
 const castingValue = (ctx, entity, school, legacy) => SpellTraditionsActive(ctx)
-  ? SpellScalingValue(Object.fromEntries(ATTRIBUTE_IDS.map(id => [id, ElementAttribute(ctx, entity, id)])), { school })
+  ? SpellScalingValue(Object.fromEntries(AttributeIdsOf(ctx).map(id => [id, ElementAttribute(ctx, entity, id)])), { school })
   : legacy();
 const stacksOf = (entity, id) => Statuses.getStacks(entity, id);
 const defOf = (ctx, entity) => (entity?.kind === 'enemy' && entity.enemyId && ctx?.registries?.enemies?.has?.(entity.enemyId) ? ctx.registries.enemies.get(entity.enemyId) : null);
@@ -149,7 +154,7 @@ export function ApplyElementReceipt(ctx, source, target, receipt, carrier) {
     for (const id of ['necroticBuildup', 'shock']) if (cleanse > 0 && stacksOf(source, id) > 0) Statuses.removeStatus(ctx, source, id, { amount: cleanse, reason: 'consumed' });
   }
   if (element === 'frost' && target.alive) {
-    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, 'intelligence')) / rules.frost.chillIntPerExtra);
+    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, AttributeHeir(RETIRED_INTELLIGENCE, ctx?.registries))) / rules.frost.chillIntPerExtra);
     Statuses.applyStatus(ctx, target, 'chill', stacks, source);
   }
   // Force has no built-in push or pull (owner, 2026-11-18): Retreat is its own tag, a moveEngagement effect. A fight saved with the old Force keeps the push and the pull.
@@ -261,7 +266,16 @@ export function ElementSecondaryPlan(ctx, source, target, carrier, { single = tr
   // price the first target's Counter return from the chained hit (review #2822).
   const own = receipt && Object.fromEntries(Object.entries(receipt).map(([key, value]) => [key, Array.isArray(value) ? [...value] : value]));
   const contact = carrier?.expansionContact && { ...carrier.expansionContact, receipt: own || receipt };
-  return other ? [{ kind: 'chain', target: other, carrier: { ...carrier, elementChain: true, ...(contact ? { expansionContact: contact } : {}) } }] : [];
+  if (!other) return [];
+  const chainCarrier = {
+    ...carrier,
+    breakBlock: undefined,
+    blockBreak: undefined,
+    breakPoise: undefined,
+    elementChain: true,
+  };
+  if (contact) chainCarrier.expansionContact = contact;
+  return [{ kind: 'chain', target: other, carrier: chainCarrier }];
 }
 
 /** After a landed lightning hit on a single target: the chained hit, dealt through `deal` (the same door as the first). */

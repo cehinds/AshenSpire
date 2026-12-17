@@ -1,0 +1,99 @@
+{
+  "$note": "Scenarios for relic triggers gated on card-play ordinals (src/engine/conditionHandlers.js). Each scenario mounts one relic rule in a live fight, plays the first deck card of each named type in order, and lists how many times the relic fired after each play.",
+  "relic": {
+    "sourceKey": "relic:ordinalProbe",
+    "kind": "relic",
+    "id": "ordinalProbe",
+    "tag": "ordinalProbe"
+  },
+  "defaultDo": [
+    {
+      "op": "block",
+      "target": "self",
+      "amount": 1
+    }
+  ],
+  "firedEvent": "relicTriggered",
+  "playerKey": "player",
+  "playAction": "playCard",
+  "deckPiles": [
+    "hand",
+    "draw"
+  ],
+  "playResources": 99,
+  "cards": {
+    "attack": {
+      "type": "attack",
+      "targetsEnemy": true
+    },
+    "skill": {
+      "type": "skill",
+      "targetsEnemy": false
+    }
+  },
+  "scenarios": [
+    {
+      "name": "first card this turn fires on the first play only",
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "firstCardThisTurn"
+        }
+      },
+      "plays": [
+        "skill",
+        "skill",
+        "attack"
+      ],
+      "fired": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "first attack this combat fires on the first attack, after a skill",
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "firstAttackThisCombat"
+        }
+      },
+      "plays": [
+        "skill",
+        "attack",
+        "attack"
+      ],
+      "fired": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "every second card this combat fires on even plays",
+      "trigger": {
+        "on": "cardPlayed",
+        "if": {
+          "p": "everyNthCardThisCombat",
+          "n": 2
+        }
+      },
+      "plays": [
+        "skill",
+        "attack",
+        "skill",
+        "attack"
+      ],
+      "fired": [
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "labels": {
+    "titleJoin": ": "
+  }
+}

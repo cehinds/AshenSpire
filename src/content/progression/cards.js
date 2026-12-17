@@ -1,6 +1,6 @@
 // Forty class families. Rank is a recipe selection, never an imperative card hook.
 // Stays JS: the rider functions and familyGrade are logic. The grade budget and the
-// area-family list it reads are data, authored in content/source/progressionGradeRules.json.
+// area-family list it reads are data, authored in games/ashenspire/content/progressionGradeRules.json.
 import { cardFamilies } from './cardFamilies.js';
 import { recipeText, recipeFace } from './cardRecipeText.js';
 import { progressionCardLore } from './cardLore.js';
@@ -113,8 +113,13 @@ export const progressionCards = cardFamilies.map(family => {
     flavor: progressionCardLore[family.id.replace(/^progression-/, '')].join('\n\n'),
     abilityKind: ['starseer', 'herald'].includes(family.classId) ? 'spell' : 'maneuver',
     abilityRank: family.abilityRank, abilityFamily: family.id,
-    effects: base.effects, textTemplate: base.textTemplate, ...(base.faceTemplate ? { faceTemplate: base.faceTemplate } : {}), gradeProfiles,
+    effects: base.effects,
+    textTemplate: base.textTemplate,
+    ...(base.faceTemplate ? { faceTemplate: base.faceTemplate } : {}),
+    gradeProfiles,
     ...base.traits,
+    ...(family.wither ? { wither: family.wither } : {}),
+    ...(family.costGrowth ? { costGrowth: family.costGrowth } : {}),
   };
 });
 

@@ -1,0 +1,79 @@
+{
+  "$note": "Names, ids and numbers for tests/retired-attribute-combat.test.mjs (new test files carry no literals).",
+  "names": {
+    "retiredStay": "retired attribute ids stay retired in the active list",
+    "mixStale": "precision stat mix ignores stale retired keys",
+    "mixRises": "precision stat mix rises with the role attributes",
+    "evasionStale": "effective evasion ignores a stale retired finesse key",
+    "evadeBonus": "evade roll bonus follows the finesse and mind heirs, not retired or magic-channel keys",
+    "frostChill": "frost chill grows with the mind heir of Intelligence",
+    "handSize": "hand size without a configured attribute follows the heir of Intelligence",
+    "dodge": "the dodge roll adds the finesse role attribute",
+    "elementAttribute": "an authored retired attribute id reads its heir through ElementAttribute",
+    "capacityHeir": "weight capacity grows with the heir of Strength and ignores the retired key",
+    "capacityDefault": "a fight with no loadout carries the default capacity score on the heir",
+    "enemyRatings": "an enemy rates its physical and block channels from the role attributes",
+    "gripScale": "a one-hand grip scales the requirement on the heir of Strength",
+    "inspector": "the enemy inspector lists the active attributes with their own points"
+  },
+  "profile": { "formatVersion": 1, "core": "ashen.core@2.0.0", "modules": {} },
+  "fight": {
+    "classId": "reaver",
+    "enemyId": "wanderingSoldier",
+    "seed": 511,
+    "completedRunIds": ["a", "b", "c"],
+    "playerId": "player",
+    "playerKind": "player"
+  },
+  "values": {
+    "stale": 50,
+    "raised": 60,
+    "frostFactor": 5,
+    "dodgeFactor": 5,
+    "roll": 1,
+    "charges": 1,
+    "amount": 1,
+    "capacityScore": 0,
+    "gripBase": 4,
+    "gripEnough": 5,
+    "gripMultiplier": 2
+  },
+  "events": { "dodgeRolled": "dodgeRolled" },
+  "patterns": { "dodgeAction": "dodge", "requires": "requires" },
+  "messages": { "roleAttributes": "the enemy sheet carries role attributes" },
+  "frost": {
+    "combatProfile": { "camp": "spell", "maneuver": "casting", "range": "reach", "school": "frost" },
+    "tags": ["camp:spell", "school:frost"]
+  },
+  "grip": {
+    "rules": {
+      "damageTypes": { "slash": {} },
+      "impact": { "family": { "sword": {} }, "grip": { "oneHand": {} } },
+      "dodge": { "stamina": { "light": 1 } }
+    },
+    "config": {
+      "runeTags": [],
+      "buildupStatuses": [],
+      "qualities": { "plain": { "sockets": 0 } },
+      "oneHandStrengthMultiplier": 2,
+      "loadBands": [{ "id": "light", "minimum": 0 }]
+    },
+    "item": {
+      "instanceId": "sword-1",
+      "kind": "armament",
+      "itemId": "greatsword",
+      "name": "Greatsword",
+      "weight": 1,
+      "value": 1,
+      "quality": "plain",
+      "runes": [],
+      "family": "sword",
+      "nativeHands": 2,
+      "allowedGrips": ["oneHand", "twoHand"],
+      "damageType": "slash"
+    },
+    "grip": "oneHand",
+    "hand": "mainHand"
+  },
+  "inspector": { "labelGlue": " " }
+}

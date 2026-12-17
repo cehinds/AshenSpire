@@ -1,0 +1,238 @@
+{
+    "$note": "Appends a value to a list. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "push",
+    "cases": [
+        {
+            "name": "appends to a list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "entities.hero.components.bag.items",
+                "value": "d"
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "bag": {
+                                    "items": [
+                                        "a",
+                                        "b",
+                                        "c",
+                                        "d"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "starts a missing list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "globals.log.lines",
+                "value": "x"
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "log": {
+                            "lines": [
+                                "x"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "appends a record",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "globals.board.cells",
+                "value": {
+                    "x": 1
+                }
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "cells": [
+                                1,
+                                2,
+                                3,
+                                {
+                                    "x": 1
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses a path that holds a number",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "entities.hero.components.stats.hp",
+                "value": 1
+            },
+            "expect": {
+                "error": "not a list"
+            }
+        },
+        {
+            "name": "refuses a null field",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": null,
+                        "cells": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            },
+            "step": {
+                "op": "push",
+                "path": "globals.board.score",
+                "value": 1
+            },
+            "expect": {
+                "error": "holds null, not a list"
+            }
+        }
+    ]
+}

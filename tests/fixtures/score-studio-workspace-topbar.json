@@ -1,0 +1,140 @@
+{
+    "$note": "Top bar layout thresholds, menu registry expectations and command model examples.",
+    "titles": {
+        "widths": "the top bar fit picks the full, scaled, icon and folded stages by width",
+        "bounds": "the fixed stage uses each part's fixed width and a scaled one stays between the bounds",
+        "icons": "the icon and folded stages use the icon widths",
+        "fold": "the menus fold into the burger once they leave the name no room beside the fold button",
+        "mockup": "the fit table matches the mockup TOPBAR_FIT",
+        "coverage": "every Studio menu command id is mapped in the menu map or listed as dropped",
+        "mapped": "every id the menu map names is a Studio command id",
+        "backing": "no menu map row lacks both a Studio command and the not-wired state",
+        "labels": "every head and word key in the menu map resolves to text",
+        "heads": "the menu bar names File, Edit, View, Content, Debug, Git, Tools, Window, Help",
+        "rules": "File lists Project before New, wires New loadout, and Content covers all content kinds",
+        "commands": "a command row runs Studio's command, and a disabled command shows its reason",
+        "hidden": "a hidden command leaves no row, and its head and dividers go with it",
+        "types": "a not-wired row has words and no action; a link, an action and a section build rows",
+        "states": "every row built from the real menu map has an action or an explained disabled state",
+        "merged": "the merged list holds every menu under its name, without dividers"
+    },
+    "menusWidth": 230,
+    "padding": 16,
+    "full": 1264,
+    "scaled": 900,
+    "icons": 620,
+    "folded": 500,
+    "foldWidth": 72,
+    "groupWidth": 361,
+    "separator": "-",
+    "notePrefix": "$",
+    "backing": [
+        "command",
+        "link",
+        "info",
+        "action",
+        "section"
+    ],
+    "ids": [
+        "command",
+        "link",
+        "info"
+    ],
+    "stages": [
+        [
+            1264,
+            "full"
+        ],
+        [
+            1000,
+            "scaled"
+        ],
+        [
+            760,
+            "scaled"
+        ],
+        [
+            620,
+            "icons"
+        ],
+        [
+            500,
+            "menu"
+        ]
+    ],
+    "unit": "px",
+    "mockup": "../docs/design/mockup/studio-workspace-mockup.html",
+    "encoding": "utf8",
+    "registry": "../tools/score-studio/contentEditor/contentEditor.json",
+    "labels": [
+        "File",
+        "Edit",
+        "View",
+        "Content",
+        "Debug",
+        "Git",
+        "Tools",
+        "Window",
+        "Help"
+    ],
+    "locked": "Window",
+    "fileHeads": [
+        "workspaceTopbar.menus.heads.project",
+        "workspaceTopbar.menus.heads.new"
+    ],
+    "contentHeads": [
+        "workspaceTopbar.menus.heads.cards",
+        "workspaceTopbar.menus.heads.deck",
+        "workspaceTopbar.menus.heads.loadouts",
+        "workspaceTopbar.menus.heads.items",
+        "workspaceTopbar.menus.heads.classes",
+        "workspaceTopbar.menus.heads.characters"
+    ],
+    "merged": [
+        "File",
+        "label:a",
+        "label:b",
+        "Edit",
+        "label:c"
+    ],
+    "idLabel": "label:",
+    "linkLabel": "link:",
+    "paneLabel": "pane:",
+    "linkPrefix": "https://example.test/",
+    "missing": "commands in neither the map nor dropped",
+    "duplicate": " is both mapped and dropped",
+    "noReason": " has no reason",
+    "unknown": " is not in menuCommands.json",
+    "colon": ": ",
+    "both": "a not-wired row names nothing to run",
+    "words": "a not-wired row needs words",
+    "newLoadout": "newLoadout",
+    "rules": "rulesSection",
+    "layoutLabel": "layout one",
+    "layout": "layout",
+    "on": "on",
+    "off": "off",
+    "plus": "+",
+    "unavailable": "workspaceTopbar.menus.unavailable",
+    "shown": "shown",
+    "gone": "gone",
+    "one": "one",
+    "two": "two",
+    "plain": "plain",
+    "repository": "menu-git-repository",
+    "pane": "pane",
+    "paneId": "P",
+    "layouts": "layouts",
+    "section": "section row",
+    "a": "a",
+    "b": "b",
+    "c": "c",
+    "run": "run",
+    "stateTip": "stateTip",
+    "reason": "Pick a card first",
+    "mergeHeads": [
+        "File",
+        "Edit"
+    ],
+    "returnValue": "return "
+}

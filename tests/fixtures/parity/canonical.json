@@ -1,0 +1,30 @@
+{
+    "keysAscending": {
+        "a": 2,
+        "b": 1
+    },
+    "keysDescending": {
+        "b": 1,
+        "a": 2
+    },
+    "nested": {
+        "z": {
+            "y": [
+                3,
+                1,
+                2
+            ],
+            "x": null
+        },
+        "a": true
+    },
+    "nestedExpected": "{\"a\":true,\"z\":{\"x\":null,\"y\":[3,1,2]}}",
+    "arrayForward": [
+        1,
+        2
+    ],
+    "arrayReverse": [
+        2,
+        1
+    ]
+}

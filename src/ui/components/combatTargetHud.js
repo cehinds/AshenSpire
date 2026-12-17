@@ -1,3 +1,4 @@
+import { UiPaint } from '../uiPaint.js';
 import { t } from '../strings.js';
 import { setCombatantTargetHud } from './combatantFrame.js';
 import { targetHudConfig, targetHudEnabled, miniHudScale, enemyHudPlacement, createTargetHudDwell, targetHudDesiredIds, targetHudTintIds } from '../models/TargetHudModel.js';
@@ -200,7 +201,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   // re-created, replaced or re-placed. Only a combatant leaving the board (a defeat) removes its panel.
   function createPanel(id, entry) {
     const shell = panelFor(entry); markBuilt(shell);
-    shell.style.setProperty('--combat-matchup-color', entry.auraColor || '#e4cd59');
+    shell.style.setProperty('--combat-matchup-color', entry.auraColor || UiPaint.combatTargetHud.shellAura);
     const info = buildInfo(id, entry); markBuilt(info);
     combat.append(info); infoButtons.set(id, info);
     info.addEventListener('pointerenter', () => { hover = id; refreshDesired(); });
@@ -253,7 +254,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       const shell = record.node, visible = next.has(id);
       setData(shell, 'matchup', entry.matchup || 'neutral');
       setData(shell, 'matchupActive', !!entry.matchupActive && eligible.includes(id));
-      setVar(shell, '--combat-matchup-color', entry.auraColor || '#e4cd59');
+      setVar(shell, '--combat-matchup-color', entry.auraColor || UiPaint.combatTargetHud.compactAura);
       syncActivation(shell, id);
       if (shell.classList.contains('visible') !== visible) shell.classList.toggle('visible', visible);
       // A hidden panel and its Inspect control take no pointer or focus (CSS: visibility), and say so to assistive tech.
@@ -263,7 +264,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       const id = frame.dataset.eid;
       const entry = entries.get(id);
       const matchup = entry?.matchup || 'neutral', active = String(!!entry?.matchupActive && eligible.includes(id));
-      const color = entry?.auraColor || '#e4cd59';
+      const color = entry?.auraColor || UiPaint.combatTargetHud.fallbackAura;
       setData(frame, 'matchup', matchup); setData(frame, 'matchupActive', active); setVar(frame, '--combat-matchup-color', color);
       const toggle = (name, on) => { if (frame.classList.contains(name) !== on) frame.classList.toggle(name, on); };
       toggle('target-hud-candidate', eligible.includes(id));
@@ -273,6 +274,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   }
   const tintIds = () => targetHudTintIds({ entries: entries.values(), shown, eligible, focused, hover, focusWithin });
   function scheduleGeometry() { if (!disposed && raf === null) raf = requestAnimationFrame(geometry); }
+  function battlefieldGeometryChanged() { if (raf !== null) cancelAnimationFrame(raf); geometry(); }
   // Owner (2026-11-06): "keep enemy mini HUDs above them in a fixed position; keep the player HUD anchored to the right and
   // fixed". Each panel is placed once per layout pass (field.dataset.layoutEpoch, or a real viewport change) from its own
   // figure alone: an enemy's centred on its mini rack, bottom at the rack's top, as wide as its cell; the player's right of
@@ -443,7 +445,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
   field.addEventListener('focusin', focus);
   field.addEventListener('focusout', focusOut);
   field.addEventListener('formationlayoutchange', scheduleGeometry);
-  field.addEventListener('battlefieldgeometrychange', scheduleGeometry);
+  field.addEventListener('battlefieldgeometrychange', battlefieldGeometryChanged);
   const resized = () => { gate(); paint(); scheduleGeometry(); };
   window.addEventListener('resize', resized);
   const observer = new MutationObserver(mutations => {
@@ -465,7 +467,7 @@ export function mountCombatTargetHud(combat, { field = combat.querySelector('.fi
       for (const node of layer.querySelectorAll('.target-hud-detail')) clearTimeout(node.ashenRemove);
       combat.removeEventListener('pointermove', pointer); combat.removeEventListener('pointerleave', pointer);
       field.removeEventListener('focusin', focus); field.removeEventListener('focusout', focusOut);
-      field.removeEventListener('battlefieldgeometrychange', scheduleGeometry);
+      field.removeEventListener('battlefieldgeometrychange', battlefieldGeometryChanged);
       field.removeEventListener('formationlayoutchange', scheduleGeometry); window.removeEventListener('resize', resized);
       observer.disconnect(); resize.disconnect(); clearPanels(); layer.remove(); cells.remove(); delete combat.dataset.targetHud;
     },

@@ -1,13 +1,17 @@
 // A Core action reserves its finite causal hook envelope before payment. Only
 // the same typed actor inherits it; turn hooks and other actors stay separate.
 import * as Triggers from './triggers.js';
+import { IsCardTriggerKey } from './cardTriggers.js';
 import * as Engagement from './combatEngagement.js';
 import * as Actions from './actions.js';
 import { actorRangeKey, rangeBand } from '../model/combatEngagement.js';
 import { TRIGGER_EVENTS } from '../model/schemas.js';
-import { combatRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
 import { evaluate } from '../model/formulas.js';
 import * as Rules from './combatRules.js';
+
+const combatRules = balance.combatRules;
+
 const hostile = new Set(['damage','applyStatus','buildup','poiseDamage','wardDamage','loseHp','stagger','arcaneBuildup']);
 const keyOf = (ctx,entity)=>actorRangeKey(ctx,entity);
 const find = (ctx,key)=>[...(ctx.enemies || []),...(ctx.players ? [...ctx.players.values()].map(row=>row.entity) : [ctx.player])].find(entity=>keyOf(ctx,entity)===key);
@@ -40,9 +44,14 @@ function rawEventsFor(ctx,effect,target) {
   return [];
 }
 const eventsFor=(ctx,effect,target)=>rawEventsFor(ctx,effect,target).filter(event=>TRIGGER_EVENTS.includes(event.type));
+function triggerCombatLimit(trigger) {
+  if (trigger.once && trigger.limitPerCombat != null) return Math.min(1, trigger.limitPerCombat);
+  return trigger.limitPerCombat ?? (trigger.once ? 1 : null);
+}
 function gateSpent(ctx,row) {
   const state=ctx.triggerState.get(row.key),trigger=row.trigger;
-  return trigger.once && state?.fires>0 || trigger.limitPerTurn!=null && state?.turn===ctx.turn && state.turnFires>=trigger.limitPerTurn;
+  const combatLimit=triggerCombatLimit(trigger);
+  return combatLimit!=null && (state?.fires ?? 0)>=combatLimit || trigger.limitPerTurn!=null && state?.turn===ctx.turn && state.turnFires>=trigger.limitPerTurn;
 }
 function sourceStatuses(ctx,source,actions) {
   const ids=new Set(Object.keys(source.statuses || []));
@@ -97,7 +106,9 @@ export function extendRangeEnvelope(ctx,source,actions,contacts,{preview=false,c
       if(hook.trigger.on!==event.type || gateSpent(ctx,hook) || !possible(hook.trigger.if,event,sourceKey,site.targetKey,card))continue;
       const childDied=event.type==='enemyDied'?[...died,site.targetKey]:died;
       const prior=path.filter(key=>key===hook.key).length;
-      const limit=hook.trigger.once ? 1 : hook.trigger.limitPerTurn;
+      const combatLimit=triggerCombatLimit(hook.trigger);
+      const turnLimit=hook.trigger.limitPerTurn ?? null;
+      const limit=combatLimit!=null && turnLimit!=null ? Math.min(combatLimit, turnLimit) : (combatLimit ?? turnLimit);
       if(limit!=null && prior>=limit)continue;
       for(const [effectIndex,effect]of(hook.trigger.do || []).entries()) {
         const id=`e${edges.length}`;
@@ -171,6 +182,7 @@ export function inheritedRangeAction(ctx,key,owner,event,effect,effectIndex,base
   const graph=parent?.rangeLineagePlan,plan=parent?.rangePlan;
   if(!graph || !plan || graph.rootId!==origin.rootId)throw Rules.playRefusal('The committed trigger envelope is missing','range-lineage');
   const edge=graph.edges.find(edge=>edge.parentId===origin.siteId && edge.event===event.type && edge.status===(event.type==='statusApplied'?event.status || undefined:undefined) && edge.triggerKey===key && edge.effectIndex===effectIndex);
+  if(!edge && IsCardTriggerKey(key))return null; // a card that was not live when the plan was made runs as an independent trigger
   if(!edge)throw Rules.playRefusal('This trigger is outside the committed range envelope','range-lineage');
   const batches=[];
   for(const row of edge.targets) {

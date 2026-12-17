@@ -1,0 +1,12 @@
+{
+  "$note": "Stored field problems: one per path, cleared by a fix, and dropped when the form is left.",
+  "titles": {
+    "replace": "a field reported again replaces its stored problem instead of adding another",
+    "fix": "a valid pick clears the stored problem at once",
+    "leave": "leaving an entry drops its stored problems so they stop holding Save"
+  },
+  "scopeKeys": ["first", "second"],
+  "paths": ["class.startingSignatureCard", "class.abilityCard"],
+  "message": "not in the list",
+  "repeats": 4
+}

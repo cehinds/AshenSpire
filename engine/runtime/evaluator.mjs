@@ -1,16 +1,14 @@
 // Host-neutral mechanics runtime. Hosts inject compiled mechanics and the op catalog.
 import { compileBindings, evaluateModifiers, evaluateCondition } from './bindings.mjs';
 import { evaluate, evaluateRaw } from '../../src/model/formulas.js';
+import { StateRuntime } from './stateRuntime.js';
+import stateConfig from './stateConfig.json' with { type: 'json' };
+import { CoreOpRunner } from './coreOpRunner.js';
+import { Clock } from './clock.js';
+import opConfig from './opCatalog.json' with { type: 'json' };
 export const MAX_DEPTH = 32;
 const PILES = ['draw', 'hand', 'discard', 'exhaust'];
 const COMPARATORS = ['<', '<=', '==', '!=', '>=', '>'];
-// Values in this language are JSON trees. Object key ordering is not semantic.
-const isDeepStrictEqual = (a, b) => {
-  if (Object.is(a, b)) return true;
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && isDeepStrictEqual(a[k], b[k]));
-};
 
 // ---------------------------------------------------------------------------
 // State
@@ -57,6 +55,7 @@ function schemaDefaults(schema) {
 }
 
 const isPlain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isFormulaNode = v => isPlain(v) && typeof v.f === 'string';
 
 // Deep merge: members of `over` win; plain objects merge key by key, anything else replaces.
 function mergeDeep(base, over) {
@@ -70,18 +69,39 @@ function mergeDeep(base, over) {
 // Runtime
 // ---------------------------------------------------------------------------
 
-export function createRuntime({ mechanics, ops, bindings, attachments, moduleParameters, enabledMechanics } = {}) {
+export function createRuntime(options = {}) {
+  const { mechanics, ops, bindings, attachments, moduleParameters, enabledMechanics } = options;
+  // runtime.state switch: null keeps the v1 path below; v2 starts, reads, sets and checks through it.
+  const stateShape = StateRuntime(options);
+  // Op steps ops.json does not list run as core ops (SPEC section 8.1).
+  const coreOps = CoreOpRunner({
+    resolveValue: value,
+    dispatch: dispatchEvent,
+    generic: stateShape !== null,
+    componentDefaults: options.componentDefaults ?? {},
+  });
+  // runtime.time switch: tick runs fixed steps on v2; turns games never call it (ADR-003).
+  const clock = Clock(
+    options,
+    {
+      start,
+      finish: finishState,
+      dispatch: dispatchHook,
+      generic: stateShape !== null,
+    },
+  );
   const activeBindings = bindings ?? (attachments ? compileBindings({ mechanics, attachments, moduleParameters, enabledMechanics }) : null);
   if (!(mechanics instanceof Map)) throw new Error('createRuntime needs mechanics as a Map of slug to mechanic');
   if (!ops?.ops) throw new Error('createRuntime needs the compiled op catalog');
   for (const [name, def] of Object.entries(ops.ops)) {
-    if (def.reference === 'portable' && !OPS[name]) throw new Error(`ops.json marks '${name}' portable but the interpreter has no implementation`);
+    if (def.reference === opConfig.reference.portable && !OPS[name]) throw new Error(`ops.json marks '${name}' portable but the interpreter has no implementation`);
   }
 
   // ----- name resolution -----
   function splitName(full, what) {
     // Slugs may contain dots, so take the longest known slug prefix.
-    for (let i = full.lastIndexOf('.'); i > 0; i = full.lastIndexOf('.', i - 1)) {
+    const separator = stateConfig.pathSeparator;
+    for (let i = full.lastIndexOf(separator); i > 0; i = full.lastIndexOf(separator, i - 1)) {
       const slug = full.slice(0, i);
       if (mechanics.has(slug)) return { slug, name: full.slice(i + 1) };
     }
@@ -90,7 +110,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
 
   // ----- scope lookup -----
   function lookup(rt, scope, ref) {
-    const path = ref.slice(1).split('.');
+    const path = ref.slice(1).split(stateConfig.pathSeparator);
     if (path[0] === 'state') {
       let cur = scope.binding ? rt.state.bindingState?.[scope.binding.stateKey || scope.binding.id] : rt.state.mechanics[scope.slug];
       for (const key of path.slice(1)) cur = cur == null ? undefined : cur[key];
@@ -111,6 +131,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
       if (cur === undefined) throw new Error(`Unresolved ${ref}`);
       return cur;
     }
+    if (stateShape?.ReadsPath(path, scope.vars)) return stateShape.ReadPath(rt.state, scope.vars, path, ref);
     if (!Object.hasOwn(scope.vars, path[0])) throw new Error(`Unresolved ${ref}`);
     let cur = scope.vars[path[0]];
     for (const key of path.slice(1)) {
@@ -141,7 +162,9 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
 
   function formulaContext(rt, scope) {
     const entities = {};
-    for (const [key, entity] of Object.entries(rt.state.entities)) entities[key] = formulaEntity(entity);
+    for (const [key, entity] of Object.entries(fieldEntities(rt))) {
+      entities[key] = formulaEntity(entity);
+    }
     // Names bound in scope that hold an entity ref act as aliases ('target' -> the param value).
     for (const [name, value] of Object.entries(scope.vars)) {
       if (typeof value === 'string' && rt.state.entities[value]) entities[name] = entities[value];
@@ -166,7 +189,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
     if (typeof node === 'string') return node.startsWith('$') ? lookup(rt, scope, node) : node;
     if (Array.isArray(node)) return node.map(n => value(rt, scope, n));
     if (typeof node === 'object') {
-      if (typeof node.f === 'string') return (node.numeric === 'scalar' ? evaluateRaw : evaluate)(substitute(rt, scope, node), formulaContext(rt, scope));
+      if (isFormulaNode(node)) return (node.numeric === 'scalar' ? evaluateRaw : evaluate)(substitute(rt, scope, node), formulaContext(rt, scope));
       if (isCondition(node)) return condition(rt, scope, node);
       const out = {};
       for (const [k, v] of Object.entries(node)) out[k] = value(rt, scope, v);
@@ -197,11 +220,31 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
   }
 
   function condition(rt, scope, c) {
-    return evaluateCondition(c, { entities: rt.state.entities }, node => value(rt, scope, node));
+    return evaluateCondition(c, { entities: fieldEntities(rt) }, node => value(rt, scope, node));
+  }
+
+  // v2 presents entities under the v1 field names the ops, formulas and conditions read.
+  function fieldEntities(rt) {
+    return stateShape ? stateShape.EntityViews(rt.state) : rt.state.entities;
   }
 
   // ----- events -----
   function dispatchEvent(rt, name, payload) {
+    dispatchTo(rt, name, `event.${name}`, payload);
+  }
+
+  // The clock's tick and timer.<id> handlers listen by their own key, with no event. prefix.
+  function dispatchHook(rt, key, payload)
+  {
+    dispatchTo(
+      rt,
+      key,
+      key,
+      payload,
+    );
+  }
+
+  function dispatchTo(rt, name, on, payload) {
     rt.events.push({ name, payload });
     const targets = activeBindings === null
       ? [...mechanics].map(([slug, mechanic]) => ({ slug, mechanic }))
@@ -210,7 +253,7 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
         .map(binding => ({ slug: binding.mechanicId, mechanic: mechanics.get(binding.mechanicId), binding }));
     for (const { slug, mechanic, binding } of targets) {
       for (const handler of mechanic.service.handlers || []) {
-        if (handler.on === `event.${name}`) runHandler(rt, slug, handler, { ...payload }, binding);
+        if (handler.on === on) runHandler(rt, slug, handler, { ...payload }, binding);
       }
     }
   }
@@ -267,7 +310,11 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
       return invokeCommand(rt, step.call, structuredClone(value(rt, scope, step.with || {})));
     }
     if ('set' in step) {
-      const path = String(step.set).split('.');
+      const path = String(step.set).split(stateConfig.pathSeparator);
+      if (stateShape) {
+        rt.state = stateShape.SetModel(rt.state, scope, path, structuredClone(value(rt, scope, step.value)));
+        return undefined;
+      }
       let cur = scope.binding ? ((rt.state.bindingState ||= {})[scope.binding.stateKey || scope.binding.id] ||= {}) : (rt.state.mechanics[scope.slug] ||= {});
       // Replace any non-record prefix (SPEC §6), as the C# runtime does.
       for (const key of path.slice(0, -1)) { if (!cur[key] || typeof cur[key] !== 'object' || Array.isArray(cur[key])) cur[key] = {}; cur = cur[key]; }
@@ -280,8 +327,16 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
 
   function runOp(rt, scope, step) {
     const def = ops.ops[step.op];
-    if (!def) throw new Error(`Unknown op '${step.op}'`);
-    if (def.reference !== 'portable') throw new Error(`legacy op ${step.op} is not portable`);
+    if (!def)
+    {
+      return coreOps.Run(
+        rt,
+        scope,
+        step,
+      );
+    }
+    const bySteps = stateShape !== null && Object.hasOwn(def, opConfig.steps.key);
+    if (def.reference !== opConfig.reference.portable && !bySteps) throw new Error(`legacy op ${step.op} is not portable`);
     for (const key of Object.keys(step)) if (key !== 'op' && !Object.hasOwn(def.params || {}, key)) throw new Error(`op ${step.op} unknown parameter '${key}'`);
     for (const [name, param] of Object.entries(def.params || {})) {
       if (param.required && step[name] === undefined) throw new Error(`op ${step.op} needs '${name}'`);
@@ -296,15 +351,60 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
         if (!good) throw new Error(`op ${step.op} parameter '${name}' must be ${param.type}`);
       }
     }
+    if (bySteps)
+    {
+      return runOpSteps(
+        rt,
+        scope,
+        step,
+        def,
+      );
+    }
     const api = {
       value: (node, vars) => (vars ? value(rt, { ...scope, vars: { ...scope.vars, ...vars } }, node) : value(rt, scope, node)),
       number: (node, fallback, vars, what = step.op) => (node === undefined ? fallback
         : numberValue(rt, vars ? { ...scope, vars: { ...scope.vars, ...vars } } : scope, node, `${step.op} ${what}`)),
-      targets: () => entityKeys(rt, scope, step.target !== undefined ? step.target
-        : (Object.hasOwn(scope.vars, 'target') ? '$target' : 'self')),
+      targets: () => opTargets(rt, scope, step),
       emit: (name, payload) => dispatchEvent(rt, name, payload),
+      random: () => (stateShape ? stateShape.Random(rt) : nextRandom(rt.state)),
     };
-    OPS[step.op](rt.state, step, api);
+    OPS[step.op](stateShape ? stateShape.OpState(rt) : rt.state, step, api);
+  }
+
+  // An op's targets: its target param, else the variable target when defined, else self.
+  function opTargets(rt, scope, step) {
+    return entityKeys(rt, scope, step.target !== undefined ? step.target
+      : (Object.hasOwn(scope.vars, 'target') ? '$target' : 'self'));
+  }
+
+  // A module op written in core-op steps (SPEC 8.2). Formulas bind unevaluated, so each
+  // target re-evaluates them as the engine code does; other params bind resolved.
+  function runOpSteps(rt, scope, step, def)
+  {
+    const given = {
+      ...def[opConfig.steps.defaultsKey],
+      ...Object.fromEntries(Object.entries(step).filter(([key]) =>
+      {
+        return Object.hasOwn(def.params, key);
+      })),
+    };
+    const vars = { ...scope.vars };
+    for (const [name, node] of Object.entries(given))
+    {
+      vars[name] = isFormulaNode(node)
+        ? node
+        : value(rt, scope, node);
+    }
+    vars[opConfig.steps.targetsVar] = opTargets(rt, scope, step);
+
+    return runSteps(
+      rt,
+      {
+        ...scope,
+        vars,
+      },
+      def[opConfig.steps.key],
+    );
   }
 
   function invokeCommand(rt, full, params) {
@@ -320,24 +420,29 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
     }
   }
 
+  function finishState(state) {
+    return stateShape ? stateShape.FinishState(state) : state;
+  }
+
   function start(state) {
     if (state?.bindingStateVersion !== undefined && state.bindingStateVersion !== 1) throw new Error('Unsupported binding state version');
-    const copy = createState(state);
+    const copy = stateShape ? stateShape.StartState(state) : createState(state);
     if (activeBindings !== null) copy.bindingStateVersion = 1;
     return { state: copy, events: [], depth: 0 };
   }
 
   return {
     calculate(options) { return evaluateModifiers({ ...options, bindings: activeBindings ?? [] }); },
+    tick: clock.Tick,
     command(state, full, params = {}) {
       const rt = start(state);
       invokeCommand(rt, full, structuredClone(params)); // host values are snapshotted at the boundary
-      return { state: rt.state, events: rt.events };
+      return { state: finishState(rt.state), events: rt.events };
     },
     emit(state, full, payload = {}) {
       const rt = start(state);
       dispatchEvent(rt, full, structuredClone(payload));
-      return { state: rt.state, events: rt.events };
+      return { state: finishState(rt.state), events: rt.events };
     },
     query(state, full, params = {}) {
       const rt = start(state);
@@ -346,7 +451,9 @@ export function createRuntime({ mechanics, ops, bindings, attachments, modulePar
       if (!def) throw new Error(`Unknown query '${full}'`);
       const selected = activeBindings?.filter(b => b.mechanicId === slug && (params.bindingId ? b.id === params.bindingId : (params.ownerId === undefined || b.ownerId === params.ownerId) && (params.sourceInstanceId === undefined || b.sourceInstanceId === params.sourceInstanceId)));
       if (selected && selected.length !== 1) throw new Error(`query ${full} requires one active owner/source binding; found ${selected.length}`);
-      return value(rt, { slug, binding: selected?.[0], vars: structuredClone(params) }, def.value);
+      const result = value(rt, { slug, binding: selected?.[0], vars: structuredClone(params) }, def.value);
+      // v2 starts from shallow copies, so a query result must not share objects with the caller's state.
+      return stateShape ? stateShape.DetachValue(result) : result;
     },
   };
 }
@@ -370,7 +477,7 @@ function moveFromHand(state, step, api, destination) {
   const hand = state.piles.hand;
   const amount = floorNonNegative(api.number(step.amount, 1));
   for (let i = 0; i < amount && hand.length; i++) {
-    const index = step.random ? Math.floor(nextRandom(state) * hand.length) : 0;
+    const index = step.random ? Math.floor(api.random() * hand.length) : 0;
     state.piles[destination].push(hand.splice(index, 1)[0]);
   }
 }
@@ -433,7 +540,9 @@ const OPS = {
     // random: the legacy engine's seeded insertion, an index in [0, length] (src/engine/actions.js).
     for (let i = 0; i < count; i++) {
       if (position === 'top') pile.unshift(card);
-      else if (position === 'random') pile.splice(Math.floor(nextRandom(state) * (pile.length + 1)), 0, card);
+      else if (position === 'random') {
+        pile.splice(Math.floor(api.random() * (pile.length + 1)), 0, card);
+      }
       else pile.push(card);
     }
   },

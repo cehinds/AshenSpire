@@ -6,6 +6,7 @@
 // stub's context is captured so a test can move the audio clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import silent from './fixtures/sfx-silent-gain.json' with { type: 'json' };
 
 const { installWebAudioStub, stubGraph } = await import('../tools/webaudio-stub.mjs');
 installWebAudioStub();
@@ -218,4 +219,15 @@ test('an explicit sample warms once while its synth fallback remains immediate',
     if (previous) Object.defineProperty(SFX_MANIFEST, id, previous);
     else delete SFX_MANIFEST[id];
   }
+});
+
+test(silent.title, () => {
+  const engine = fresh();
+  ctx.currentTime = silent.clock;
+  for (const gain of [...silent.silentGains, Number.NaN]) {
+    engine.sfx(silent.cue, { gain });
+    assert.equal(voiceCount(), 0, silent.silentMessage);
+  }
+  engine.sfx(silent.cue, { gain: silent.audibleGain });
+  assert.ok(voiceCount() > 0, silent.audibleMessage);
 });

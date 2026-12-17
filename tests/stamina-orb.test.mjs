@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { staminaOrbModel, manaRingEnabled, combatVitals } from '../src/ui/models/StaminaOrbModel.js';
-import { staminaOrb } from '../src/content/staminaOrb.js';
+import { balance } from '../src/content/balance.js';
 import { paintStaminaOrb, staminaOrbHtml } from '../src/ui/components/staminaOrb.js';
+
+const staminaOrb = balance.staminaOrb;
 
 test('approved assembly retains separately positioned text and hidden sigil', () => {
   assert.equal(staminaOrb.layers.sigil.visible, false);

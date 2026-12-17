@@ -1,0 +1,58 @@
+.project-health :is(.health-finding, .health-repair) {
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow-wrap: anywhere;
+}
+.project-health .health-finding { margin-block-start: 6px; }
+.project-health .health-finding summary {
+    cursor: pointer;
+    color: var(--fg);
+    line-height: 1.5;
+}
+.project-health .health-finding[open] summary { margin-block-end: 8px; }
+.project-health .health-tag {
+    display: inline-block;
+    padding-inline-end: 8px;
+    font-weight: 650;
+    color: var(--accent);
+}
+.project-health .health-tag[data-level="error"] { color: var(--red, var(--fg)); }
+.project-health .health-tag[data-level="warning"] { color: var(--amber); }
+.project-health .health-row {
+    display: grid;
+    grid-template-columns: minmax(7em, 26%) minmax(0, 1fr);
+    margin-block: 4px;
+    gap: 8px;
+    align-items: baseline;
+    line-height: 1.45;
+}
+.project-health .health-row > strong { color: var(--muted); font-weight: 500; }
+.project-health .health-repair {
+    display: grid;
+    gap: 7px;
+    grid-template-columns: minmax(0, 1fr);
+}
+.project-health .health-repair select { min-width: 0; max-width: 100%; }
+.project-health .health-repair .health-repair { background: var(--bg); }
+.project-health .health-repair .health-repair + .health-repair { margin-block-start: 6px; }
+.project-health .health-filters, .project-health .health-repair .author-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.project-health .health-filters [aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--fg);
+}
+.project-health .health-filters .ctl {
+    flex: 1 1 auto;
+    font-variant-numeric: tabular-nums;
+}
+.project-health :is(summary, .ctl):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

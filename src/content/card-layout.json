@@ -128,7 +128,7 @@
       "fontSize": 31,
       "fontWeight": "normal",
       "align": "center",
-      "color": "#291f16",
+      "color": "var(--card-ink)",
       "rotation": 0,
       "opacity": 1,
       "visible": true,

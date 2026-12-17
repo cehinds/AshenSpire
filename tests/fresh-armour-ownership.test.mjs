@@ -1,5 +1,4 @@
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -16,6 +15,7 @@ import { rederivePools } from '../src/model/levelup.js';
 import { swapRunClass } from '../src/model/classSwap.js';
 import { equipClassCard } from '../src/model/classLibrary.js';
 import { learnClassCard } from '../src/model/classLibraryState.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const registries = createRegistries(contentBundle);
 const richMeta = {
@@ -128,7 +128,6 @@ test('setting aside a class preserves its previously worn legacy outfit', () => 
 });
 
 test('a save from before acquired-only armour keeps every unworn set the old rule owned; a fresh run does not', () => {
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
   const loadBytes = (bytes) => {
     const storage = createMemoryStorage();
     storage.setItem(RUN_KEY, bytes);
@@ -137,7 +136,7 @@ test('a save from before acquired-only armour keeps every unworn set the old rul
     assert.ok(run, JSON.stringify(saves.runStatus()));
     return run;
   };
-  const oldBytes = corpus.versions[String(RUN_SCHEMA_ACQUIRED_ARMOUR - 1)].bytes;
+  const oldBytes = SaveFixtureBytes(RUN_SCHEMA_ACQUIRED_ARMOUR - 1);
   const old = loadBytes(oldBytes);
   const oldClassShared = registries.equipment.armour.filter(row => row.classId === old.class && row.sharedSet);
   assert.ok(oldClassShared.length > 0);
@@ -160,7 +159,6 @@ test('a save from before acquired-only armour keeps every unworn set the old rul
 });
 
 test('armour kept from a pre-v27 save is owned but not for sale; armour bought on the new rule is', () => {
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
   const loadBytes = (bytes) => {
     const storage = createMemoryStorage();
     storage.setItem(RUN_KEY, bytes);
@@ -169,7 +167,7 @@ test('armour kept from a pre-v27 save is owned but not for sale; armour bought o
     assert.ok(run, JSON.stringify(saves.runStatus()));
     return { run, saves };
   };
-  const { run } = loadBytes(corpus.versions[String(RUN_SCHEMA_ACQUIRED_ARMOUR - 1)].bytes);
+  const { run } = loadBytes(SaveFixtureBytes(RUN_SCHEMA_ACQUIRED_ARMOUR - 1));
   const kept = registries.equipment.armour.filter(row => row.classId === run.class && !row.unlock
     && !run.loadout.sets.armor.includes(row.id));
   assert.ok(kept.some(row => row.sharedSet));

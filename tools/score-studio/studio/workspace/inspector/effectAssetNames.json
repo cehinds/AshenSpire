@@ -1,0 +1,25 @@
+{
+  "effectKind": "effect",
+  "separator": " · ",
+  "suffixPrefix": " ",
+  "firstSuffix": 2,
+  "prefix": "Z.effect.",
+  "actions": {
+    "edit": "Name",
+    "editTip": "Edit searchable name for ",
+    "label": "Effect name",
+    "generate": "Generate name",
+    "save": "Save name",
+    "cancel": "Cancel",
+    "duplicate": "That name is already used by another effect.",
+    "empty": "Enter a name or generate one.",
+    "source": "Original name and ID remain searchable. Names are saved with this project."
+  },
+  "classes": {
+    "tile": "effect-name-tile",
+    "edit": "effect-name-edit",
+    "editor": "effect-name-editor",
+    "message": "effect-name-message"
+  },
+  "tagWordSeparator": " "
+}

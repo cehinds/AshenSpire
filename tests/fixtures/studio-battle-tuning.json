@@ -1,0 +1,119 @@
+{
+    "directory": "games/ashenspire/tuning/",
+    "local": "../",
+    "extension": ".json",
+    "encoding": "utf8",
+    "noIssues": "The battle tuning tables all load in Studio and pass their field checks",
+    "validation": "Broken tuning values and references explain the affected control before save",
+    "save": "Editing encounter memory through Studio changes the engine without changing sibling settings",
+    "queue": "The SP pool planner stops at the configured move count even for free actions",
+    "boss": "A filtered seat on a new activity map excludes that boss and preserves the saved destination",
+    "edit": {
+        "file": "encounterRules.json",
+        "path": [
+            "historyWindow"
+        ],
+        "lengths": [
+            0,
+            1
+        ],
+        "history": [
+            "first",
+            "second",
+            "third"
+        ],
+        "added": "new"
+    },
+    "malformed": [
+        [
+            "enemyBehavior.json",
+            [
+                "queueLimit"
+            ],
+            0
+        ],
+        [
+            "battlefield.json",
+            [
+                "tracking",
+                "windowMs"
+            ],
+            -1
+        ],
+        [
+            "encounterRules.json",
+            [
+                "historyWindow"
+            ],
+            -1
+        ],
+        [
+            "actShapes.json",
+            [
+                "defaultBranching",
+                "forkPercent"
+            ],
+            101
+        ],
+        [
+            "enemyKnowledge.json",
+            [
+                "reads",
+                "minimumExact"
+            ],
+            1.2
+        ],
+        [
+            "enemyExpansion.json",
+            [
+                "regular",
+                "actions",
+                "attack",
+                0,
+                "pose"
+            ],
+            "nonexistent-pose"
+        ],
+        [
+            "formationLayout.json",
+            [
+                "preset"
+            ],
+            "unknown-preset"
+        ],
+        [
+            "combatStatusRules.json",
+            [
+                "rules",
+                "statuses",
+                "bleed",
+                "profile"
+            ],
+            "unknown-profile"
+        ]
+    ],
+    "move": {
+        "id": "wait",
+        "sp": 0,
+        "effects": []
+    },
+    "bosses": [
+        {
+            "id": "a",
+            "seat": "region",
+            "pool": "boss",
+            "enemies": [
+                "challenger"
+            ]
+        },
+        {
+            "id": "b",
+            "seat": "region",
+            "pool": "boss",
+            "enemies": [
+                "challenger"
+            ]
+        }
+    ],
+    "name": "The Watcher"
+}

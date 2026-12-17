@@ -1,0 +1,55 @@
+body.studio-body .studio-weight-popover
+{
+    position: fixed;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 190px;
+    padding: 8px;
+    background: var(--st-panel, #1c1c22);
+    border: 1px solid var(--st-border);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    font-size: 12px;
+}
+body.studio-body .studio-weight-popover-heading
+{
+    font-weight: 700;
+}
+body.studio-body .studio-weight-popover-row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+body.studio-body .studio-weight-popover-input
+{
+    width: 84px;
+    text-align: right;
+}
+body.studio-body .studio-weight-popover-actions
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+body.studio-body .studio-list-options
+{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+}
+body.studio-body .studio-list-option
+{
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 8px;
+    background: var(--st-surface-2);
+    border-radius: 4px;
+}

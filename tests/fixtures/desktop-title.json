@@ -1,0 +1,32 @@
+{
+  "$note": "Fixture for tests/score-studio-desktop-title.test.mjs: a title config, settings and the expected window titles.",
+  "config": {
+    "desktop": {
+      "window": {
+        "titleFormat": "Tool [{version}]",
+        "titleFormatUnversioned": "Tool"
+      }
+    }
+  },
+  "buildOrdinal": {
+    "release": "0.7.5",
+    "ordinal": 393
+  },
+  "titles": [
+    {
+      "name": "an installed version fills the format",
+      "settings": { "installed": { "version": "1.2.3.4" } },
+      "title": "Tool [1.2.3.4]"
+    },
+    {
+      "name": "no installed version uses the plain title",
+      "settings": { "installed": { "version": "" } },
+      "title": "Tool"
+    },
+    {
+      "name": "no installed record uses the plain title",
+      "settings": {},
+      "title": "Tool"
+    }
+  ]
+}

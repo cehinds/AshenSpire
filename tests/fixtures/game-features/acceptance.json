@@ -1,0 +1,29 @@
+{
+  "$note": "The acceptance case: the Ash n Sword project with every feature off but the main menu and combat, opening one fight. The snapshot is read only from snapshotEnv or the first listed path that exists; the test is skipped when none does.",
+  "titles": {
+    "roundTrip": "toggling every feature off and on again returns the game file byte for byte",
+    "overlay": "the Ash n Sword project, with only the main menu and combat on, builds and validates with no errors",
+    "skip": "no project snapshot was found, so the acceptance case did not run"
+  },
+  "snapshotEnv": "ASHEN_SNAPSHOT",
+  "snapshotPaths": [
+    ".studio-projects/projectashnsword.json"
+  ],
+  "keepOn": [
+    "title",
+    "combat"
+  ],
+  "startMode": "singleFight",
+  "fight": {
+    "character": "ashenKnight",
+    "enemy": "mirrorKnight"
+  },
+  "projectId": "acceptance-features",
+  "gameFile": "games/ashenspire/game.json",
+  "validateTool": "tools/project-overlay-validate.mjs",
+  "rootStep": "../",
+  "jsonIndent": 2,
+  "trailer": "\n",
+  "encoding": "utf8",
+  "timeoutMs": 240000
+}

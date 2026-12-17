@@ -1,8 +1,8 @@
 // src/content/consumables.js — skill books and revive tokens (SPEC §14.3).
 //
-// IN JSON: the hand-authored rows, content/source/consumableBooks.json (the
+// IN JSON: the hand-authored rows, games/ashenspire/content/consumableBooks.json (the
 // books) and consumableTokens.json (the revive tokens), notes included as
-// "$note" keys. Design notes: content/source/CONTENT-NOTES.md, "Consumables".
+// "$note" keys. Design notes: games/ashenspire/content/CONTENT-NOTES.md, "Consumables".
 //
 // STILL JS, ON PURPOSE: the per-class books. There is one for every class,
 // derived from `classes` (id, name, blurbs), so a new class gets its book

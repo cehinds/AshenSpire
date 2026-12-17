@@ -1,0 +1,31 @@
+{
+  "$note": "A weapon card prints its named trigger lines and no weapon art when the project switched it off (tests/equipment-card-named-triggers.test.mjs).",
+  "titles": {
+    "lines": "a weapon card prints exactly its named trigger lines",
+    "art": "a card names no weapon art once the Weapon arts feature is off",
+    "artOn": "a card names its weapon art while the Weapon arts feature is on"
+  },
+  "pieceId": "greatsword",
+  "possessionKind": "equipment",
+  "triggers": [
+    {
+      "on": "passive",
+      "name": "First",
+      "textTemplate": "Does one thing.",
+      "do": []
+    },
+    {
+      "on": "passive",
+      "name": "Second",
+      "textTemplate": "Does another.",
+      "do": []
+    }
+  ],
+  "lines": [
+    "First: Does one thing.",
+    "Second: Does another."
+  ],
+  "module": "equipment",
+  "setting": "weaponArts",
+  "artLabelPattern": "Weapon art"
+}

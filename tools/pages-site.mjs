@@ -45,6 +45,17 @@ import { folderZipBytes, zipFolderName } from '../src/model/offlineDownload.js';
 import { ASSET_BASE_FILE, packPinOf, packPages, publishPack, serviceWorkerFindings, storeFindings, writeServiceWorker } from './pages-store.mjs';
 import { SW_FILE, SW_KILL, SW_VERSION, serviceWorkerSource } from './pages-sw.mjs';
 import { objectPath } from './asset-pack.mjs';
+import {
+  StudioChannelsIn,
+  StudioFolder,
+  StudioHref,
+  StudioInstallerHref,
+  StudioInstallerText,
+  StudioLinkText,
+  StudioMissingText,
+  StudioPages,
+  StudioRedirectPage,
+} from './pages-studio.mjs';
 import { fetchPlanFor } from './art-source.mjs';
 import { alternativePairs, channelRole, downloadChannel, siteRoot } from './alternative-branches.mjs';
 import { execFileSync } from 'node:child_process';
@@ -53,6 +64,7 @@ import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import pagesSiteConfig from './pages-site.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_URL = 'https://github.com/cehinds/AshenSpire';
@@ -1263,19 +1275,20 @@ export function branchPreviewSection(previews) {
   return `${head}\n<p>Current feature, fix and chore branch builds appear here, played in a sandbox that does not keep progress. Only builds matching current code are published.</p>\n<div class="grid">${cards}</div>`;
 }
 
-export function rootIndex(branchData, generatedAt, otherPages, previews = null) {
+export function rootIndex(branchData, generatedAt, otherPages, previews = null, studios = []) {
   const cards = (data) => data.map((d) => {
     const { branch, builds } = d;
     const b = builds[0];
-    if (!b) return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p><p class="meta">no build found on this branch</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}</section>`;
+    if (!b) return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p><p class="meta">no build found on this branch</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}${studioLine('', branch, studios)}</section>`;
     return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}
 <p class="stamp">${esc(stampOf(b))}</p><p class="meta">built ${esc(b.built)} · commit <a href="${commitUrl(b)}">${b.sha.slice(0, 10)}</a> · <a href="${changelogUrl(b)}">changelog</a></p>${changesListHtml(b.changes)}
-<a class="play" href="${branch}/${b.ordinal}/">Play ${esc(branch)} ${b.ordinal}</a>${b.mobileBytes ? ` <a class="play" href="${branch}/${b.ordinal}/mobile/">Play mobile</a>` : ''} ${downloadButtons('', b, '')} <a href="${branch}/">all ${esc(branch)} builds (${builds.length})</a></section>`;
+<a class="play" href="${branch}/${b.ordinal}/">Play ${esc(branch)} ${b.ordinal}</a>${b.mobileBytes ? ` <a class="play" href="${branch}/${b.ordinal}/mobile/">Play mobile</a>` : ''} ${downloadButtons('', b, '')} <a href="${branch}/">all ${esc(branch)} builds (${builds.length})</a>${studioLine('', branch, studios)}</section>`;
   }).join('\n');
   const all = branchData.flatMap((d) => d.builds).sort((a, b) => b.ordinal - a.ordinal);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshenSpire — builds</title><style>${CSS}</style></head><body><main>
 <h1>AshenSpire — every build, by branch</h1>
 <p class="lead">Each build is the game that commit shipped — the committed file byte for byte, or, for a commit that no longer commits its build, rebuilt here from that commit's source and checked against the source digest its <code>buildordinal.json</code> names — served at <code>/&lt;branch&gt;/&lt;build&gt;/</code>. A newer build is the <strong>web edition</strong>: the page loads its art from this site's shared store, and its <em>Download</em> is the light-art single file at <code>/&lt;branch&gt;/&lt;build&gt;/download/</code>. An older full-art build also has its mobile edition <code>AshenSpire-mobile.html</code> at <code>/&lt;branch&gt;/&lt;build&gt;/mobile/</code>. The stamp here is the one the game shows on its title screen.</p>
+${studioTopNote(studios)}
 <div class="grid">${cards(branchData.filter((d) => !d.branch.startsWith('alternative/')))}</div>
 <h2 id="alternative-previews">Alternative branch previews</h2>
 <p>Shared updates with each alternative's own changes preserved. Versions and commits identify the published builds.</p>
@@ -1292,7 +1305,63 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 </main></body></html>`;
 }
 
-export function branchIndex(branch, builds, head, generatedAt, current = true, headTracksBuild = false) {
+/** The button that opens `channel`'s online Studio from a page `prefix` deep. */
+function studioOnlineLink(prefix, channel)
+{
+  const href = StudioHref(prefix, channel);
+  return `<a class="play" href="${href}">${esc(StudioLinkText(channel))}</a>`;
+}
+
+/** Score Studio's online and installer links near the top of the builds page. */
+function studioTopNote(studios)
+{
+  const channel = StudioPages.topChannel;
+  if (!studios.includes(channel))
+  {
+    return '';
+  }
+  const { topHeading, topLead } = StudioPages.text;
+  const online = studioOnlineLink('', channel);
+  const installerHref = StudioInstallerHref(channel);
+  const installer = installerHref
+    ? ` <a class="play" href="${esc(installerHref)}">${esc(StudioInstallerText(channel))}</a>`
+    : '';
+  const lead = `<strong>${esc(topHeading)}</strong>: ${esc(topLead)}`;
+  return `<div class="note" id="score-studio">${lead}<p>${online}${installer}</p></div>`;
+}
+
+/** The channel's Windows installer link, or nothing when it has no installer. */
+function studioInstallerLink(branch)
+{
+  const href = StudioInstallerHref(branch);
+  if (!href)
+  {
+    return '';
+  }
+  return ` <a href="${esc(href)}">${esc(StudioInstallerText(branch))}</a>`;
+}
+
+/** The Studio line on a channel's card or page: its link, or why there is none. */
+function studioLine(prefix, branch, studios)
+{
+  if (!StudioPages.channels.includes(branch)) return '';
+  if (!studios.includes(branch))
+  {
+    return `<p class="meta">${esc(StudioMissingText(branch))}</p>`;
+  }
+  const online = studioOnlineLink(prefix, branch);
+  return `<p>${online}${studioInstallerLink(branch)}</p>`;
+}
+
+export function branchIndex(
+  branch,
+  builds,
+  head,
+  generatedAt,
+  current = true,
+  headTracksBuild = false,
+  studios = [],
+) {
   // NO HEAD MEANS THE BRANCH IS GONE, and the page says exactly that rather
   // than linking a commit that does not exist. `head` is null only on that
   // path — buildsOf returns it for a branch with no ref.
@@ -1302,6 +1371,7 @@ export function branchIndex(branch, builds, head, generatedAt, current = true, h
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshenSpire — ${esc(branch)} builds</title><style>${CSS}</style></head><body><main>
 <p><a href="${siteRoot(branch)}">← all branches</a></p><h1>${esc(branch)} builds</h1><p class="lead">${esc(branchRole(branch))} · ${headLine}</p>
 ${uncommittedNote(branch, current, headTracksBuild)}
+${studioLine(siteRoot(branch), branch, studios)}
 ${skippedNote(branch)}
 ${builds.length && !current ? `<p><a class="play" href="${builds[0].ordinal}/">Play newest listed (${builds[0].ordinal})</a>${builds[0].mobileBytes ? ` <a class="play" href="${builds[0].ordinal}/mobile/">Play newest listed mobile</a>` : ''}</p>` : ''}
 ${builds.length && current ? `<p><a class="play" href="${builds[0].ordinal}/">Play latest (${builds[0].ordinal})</a>${builds[0].mobileBytes ? ` <a class="play" href="${builds[0].ordinal}/mobile/">Play latest mobile</a>` : ''} ${downloadButtons(siteRoot(branch), builds[0], ` latest (${builds[0].ordinal})`)} <span class="meta">On a phone, use Play — this file is large.</span> <a class="play" href="latest/">/latest/ alias</a>${builds[0].mobileBytes ? ` <a class="play" href="latest/mobile/">/latest/mobile/ alias</a>` : ''}</p>
@@ -1370,14 +1440,38 @@ function sourceAssetPlan(outDir, mainRef) {
   }
   return plan;
 }
-/** Publish Score Studio from dev's tip at /score-studio/ so it can be used directly on GitHub Pages (Download JSON mode). */
-const SCORE_STUDIO_TREES = ['engine', 'src', 'styles', 'tools/score-studio'];
-const SCORE_STUDIO_TIMING_FILES = [
-  'tools/recipient-effects-runtime-preview.html',
-  'tools/recipient-effects-runtime-preview.css',
-  'tools/recipient-effects-runtime-preview.mjs',
+/** Score Studio's module trees, published per channel by publishScoreStudio (Download JSON mode). */
+export const SCORE_STUDIO_TREES = [
+  'engine',
+  'src',
+  'styles',
+  'tools/score-studio',
+  'tools/code-index',
+  'docs/score-studio/code-index.json',
+  pagesSiteConfig.settingsCatalog,
+  pagesSiteConfig.wordingSuggestions,
+  ...pagesSiteConfig.scoreStudioLibFiles,
+  'buildordinal.json',
+  'tests/helpers/test-registry.mjs',
+  'tests/checkers',
+  'tests/helpers/test-shards.mjs',
+  'tests/checkers/templateRules.mjs',
+  'tests/checkers/probes/probeIds.mjs',
+  'tests/checkers/templates/templates.json',
+  'tests/registry.json',
+  'content/config/ui/presentation/actionAnimations.json',
+  'content/config/ui/presentation/equipmentAnimations.json',
+  'games/ashenspire/content/classes.json',
+  'games/ashenspire/content/combatBackdropOverrides.json',
+  'games/ashenspire/content/defeatedArt.json',
+  'games/ashenspire/content/paintedOutfits.json',
+  'games/ashenspire/content/spriteRigOverrides.json',
+  'games/ashenspire/content/statuses.json',
+  'games',
+  'tools/deploy-lists.json',
 ];
-const SCORE_STUDIO_TIMING_ASSETS = new Set([
+const SCORE_STUDIO_TIMING_FILES = pagesSiteConfig.scoreStudioTimingFiles;
+export const SCORE_STUDIO_TIMING_ASSETS = new Set([
   'assets-display/alternative/scene-ashen-crown-far.webp',
   'assets-display/alternative/scene-ashen-crown-1-landmark.webp',
   'assets-display/alternative/scene-ashen-crown-ground.webp',
@@ -1389,39 +1483,97 @@ const SCORE_STUDIO_TIMING_ASSETS = new Set([
 ]);
 const SCORE_STUDIO_ASSET_PREFIXES = [
   'assets-display/card-cutouts/',
+  'assets/bg/',
   'assets/cards/',
   'assets/card-components/',
   'assets/player-polish/',
   'assets/ui/',
   'assets/fonts/',
 ];
-function publishScoreStudio(outDir) {
-  const devRef = refFor('dev');
-  if (!devRef || !inTree(devRef, 'tools/score-studio/index.html')) return false;
-  const studioDir = join(outDir, 'score-studio');
-  mkdirSync(studioDir, { recursive: true });
-  const hasTiming = SCORE_STUDIO_TIMING_FILES.every(file => inTree(devRef, file));
-  const studioFiles = hasTiming ? [...SCORE_STUDIO_TREES, ...SCORE_STUDIO_TIMING_FILES] : SCORE_STUDIO_TREES;
-  extractTree(devRef, studioFiles, studioDir);
+/**
+ * Identifies the scene, actors and effects hydrated for the timing preview.
+ * @param {string} id A path from the channel art manifest.
+ * @returns {boolean} Whether the preview needs the asset.
+ */
+export function StudioTimingAsset(id)
+{
+    return SCORE_STUDIO_TIMING_ASSETS.has(id) || id.startsWith('assets/recipient-effects/');
+}
+
+function hydrateStudioArt(outDir, ref, studioDir, hasTiming)
+{
+  let manifest;
+  try
+  {
+    const raw = git(['show', `${ref}:art-manifest.json`], { stdio: ['ignore', 'pipe', 'ignore'] });
+    manifest = JSON.parse(raw).assets || {};
+  }
+  catch
+  {
+    return 0;
+  }
   let hydrated = 0;
-  try {
-    const manifest = JSON.parse(git(['show', `${devRef}:art-manifest.json`], { stdio: ['ignore', 'pipe', 'ignore'] })).assets || {};
-    for (const [id, row] of Object.entries(manifest)) {
-      const timingAsset = hasTiming && (SCORE_STUDIO_TIMING_ASSETS.has(id) || id.startsWith('assets/recipient-effects/'));
-      if (!timingAsset && !SCORE_STUDIO_ASSET_PREFIXES.some((p) => id.startsWith(p))) continue;
-      const rec = row.light || row.common;
-      if (!rec || !/^[0-9a-f]{64}$/.test(rec.sha256 || '')) continue;
-      const from = join(outDir, objectPath(rec.sha256, id));
-      if (!existsSync(from)) continue;
-      mkdirSync(dirname(join(studioDir, id)), { recursive: true });
-      cpSync(from, join(studioDir, id));
-      hydrated++;
-    }
-  } catch { /* best-effort art hydration when object store is present */ }
-  console.log(`  /score-studio/: ${hydrated} assets hydrated`);
-  writeFileSync(join(studioDir, 'index.html'),
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=tools/score-studio/"><title>AshenSpire — Score Studio</title></head><body><p>Opening <a href="tools/score-studio/">Score Studio</a>…</p><script>location.replace("tools/score-studio/");</script></body></html>\n');
+  for (const [id, row] of Object.entries(manifest))
+  {
+    const wanted = (hasTiming && StudioTimingAsset(id))
+      || SCORE_STUDIO_ASSET_PREFIXES.some((prefix) => id.startsWith(prefix));
+    if (!wanted) continue;
+    const from = StudioPages.artTiers
+      .map((tier) => row[tier])
+      .filter((rec) => rec && /^[0-9a-f]{64}$/.test(rec.sha256 || ''))
+      .map((rec) => join(outDir, objectPath(rec.sha256, id)))
+      .find((path) => existsSync(path));
+    if (!from) continue;
+    mkdirSync(dirname(join(studioDir, id)), { recursive: true });
+    cpSync(from, join(studioDir, id));
+    hydrated++;
+  }
+  return hydrated;
+}
+/** Whether `channel`'s tip carries a Studio to publish. */
+function hasStudio(channel)
+{
+  const ref = refFor(channel);
+  return Boolean(ref) && inTree(ref, StudioPages.sourceFile);
+}
+/** Publish `channel`'s Studio from its tip at /<channel>/score-studio/. */
+function publishScoreStudio(outDir, channel)
+{
+  if (!hasStudio(channel)) return false;
+  const ref = refFor(channel);
+  const studioDir = join(outDir, StudioFolder(channel));
+  mkdirSync(studioDir, { recursive: true });
+  const hasTiming = SCORE_STUDIO_TIMING_FILES.every((file) => inTree(ref, file));
+  const wantedFiles = hasTiming
+    ? [...SCORE_STUDIO_TREES, ...SCORE_STUDIO_TIMING_FILES]
+    : SCORE_STUDIO_TREES;
+  // An older channel's tree can lack a path dev's Studio needs; git archive fails on any missing one.
+  const studioFiles = wantedFiles.filter((path) => inTree(ref, path));
+  extractTree(ref, studioFiles, studioDir);
+  if (inTree(ref, 'index.html'))
+  {
+    writeFileSync(join(studioDir, 'index-game.html'), gitBuf(['show', `${ref}:index.html`]));
+  }
+  const hydrated = hydrateStudioArt(outDir, ref, studioDir, hasTiming);
+  console.log(`  /${StudioFolder(channel)}/: ${hydrated} assets hydrated`);
+  const entryPage = StudioRedirectPage(channel, StudioPages.entry, esc);
+  writeFileSync(join(studioDir, 'index.html'), entryPage);
   return true;
+}
+/** The older /score-studio/ address and its deep link open the alias channel's Studio. */
+function writeStudioAlias(outDir, studios)
+{
+  const { channel, folder } = StudioPages.rootAlias;
+  if (!studios.includes(channel)) return;
+  const aliasDir = join(outDir, folder);
+  const deepDir = join(aliasDir, StudioPages.entry);
+  mkdirSync(deepDir, { recursive: true });
+  const aliasPage = StudioRedirectPage(channel, StudioHref('../', channel), esc);
+  writeFileSync(join(aliasDir, 'index.html'), aliasPage);
+  const entryDepth = StudioPages.entry.split('/').filter(Boolean).length;
+  const deepPrefix = '../'.repeat(entryDepth + 1);
+  const deepPage = StudioRedirectPage(channel, StudioHref(deepPrefix, channel), esc);
+  writeFileSync(join(deepDir, 'index.html'), deepPage);
 }
 
 function writeSourceAssets(outDir, mainRef) {
@@ -1696,6 +1848,8 @@ function assemble(outDir, keepOverride) {
   });
   singleNeeded = singleNeededKeys([...listings].map(([branch, l]) => ({ branch, builds: l.builds })), (branch, sha) => (fullArtFor(branch, sha) ? 'full' : 'light'));
   console.log(`rebuild plan: ${rebuildPlan.length} builds (cap ${MAX_REBUILDS} on non-newest)${rebuildPlan.length ? ' — ' + rebuildPlan.map((x) => `${x.branch}/${x.ordinal} ${x.sha.slice(0, 7)} ${x.tier}`).join(', ') : ''}`);
+  // Known before the loop so each channel page can link its Studio; published after it.
+  const studios = StudioChannelsIn(BRANCHES).filter(hasStudio);
   for (const branch of BRANCHES) {
     const { head, builds: allListed, headTracksBuild, headOrdinal } = listings.get(branch);
     const listed = [];
@@ -1763,7 +1917,15 @@ function assemble(outDir, keepOverride) {
       if (existsSync(mobile)) cpSync(mobile, join(latest, 'mobile'), { recursive: true });
     }
     mkdirSync(join(outDir, branch), { recursive: true });
-    const idx = branchIndex(branch, builds, head, generatedAt, current, headTracksBuild);
+    const idx = branchIndex(
+      branch,
+      builds,
+      head,
+      generatedAt,
+      current,
+      headTracksBuild,
+      studios,
+    );
     writeFileSync(join(outDir, branch, 'index.html'), idx);
     for (const b of builds) if (!idx.includes(`href="${siteRoot(branch)}${branch}/${b.ordinal}/"`)) throw new Error(`${branch} index does not link build ${b.ordinal}`);
     checks++;
@@ -1775,11 +1937,24 @@ function assemble(outDir, keepOverride) {
   // discovery below, so they are named by this tool and not listed as other pages.
   const previews = previewsDir ? publishBranchPreviews(outDir, readBranchPreviews(previewsDir, previewSkips)) : [];
   for (const s of previewSkips) console.log(`  SKIPPED preview ${s.branch}: ${s.reason}`);
-  publishScoreStudio(outDir);
+  for (const channel of studios) publishScoreStudio(outDir, channel);
+  writeStudioAlias(outDir, studios);
   const generatedNames = new Set([...BRANCHES.map((branch) => branch.split('/')[0]), 'index.html', 'builds.json', 'objects', 'packs', 'branches', SW_FILE]);
   const otherPages = discoverPages(outDir, generatedNames);
-  const root = rootIndex(branchData, generatedAt, otherPages, previews);
+  const root = rootIndex(branchData, generatedAt, otherPages, previews, studios);
   writeFileSync(join(outDir, 'index.html'), root);
+  for (const channel of studios)
+  {
+    const studioHref = StudioHref('', channel);
+    if (!root.includes(`href="${studioHref}"`))
+    {
+      throw new Error(`root index does not link ${studioHref}`);
+    }
+    if (!existsSync(join(outDir, studioHref, 'index.html')))
+    {
+      throw new Error(`${studioHref} is not published`);
+    }
+  }
   for (const d of branchData) for (const b of d.builds) if (!root.includes(`href="${d.branch}/${b.ordinal}/"`)) throw new Error(`root index does not link ${d.branch}/${b.ordinal}`);
   checks++;
   // THE DOWNLOAD LINK IS PROVEN LIKE THE PLAY LINK IS. A download offered by

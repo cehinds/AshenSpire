@@ -1,0 +1,1674 @@
+{
+  "title": "EPIC MG: Multi-game engine and agent-driven Score Studio",
+  "date": "2026-12-08",
+  "status": "proposed",
+  "source": "EPIC-MG-multi-game-engine.md",
+  "features": [
+    {
+      "id": "MG-F0",
+      "title": "Guardrails and authority",
+      "priority": "P0",
+      "milestone": "M0"
+    },
+    {
+      "id": "MG-F1",
+      "title": "Runtime state v2",
+      "priority": "P0",
+      "milestone": "M1"
+    },
+    {
+      "id": "MG-F2",
+      "title": "Primitive ops and module ops",
+      "priority": "P0",
+      "milestone": "M1"
+    },
+    {
+      "id": "MG-F3",
+      "title": "Time and scheduling",
+      "priority": "P0",
+      "milestone": "M1"
+    },
+    {
+      "id": "MG-F4",
+      "title": "Spatial modules",
+      "priority": "P0",
+      "milestone": "M1"
+    },
+    {
+      "id": "MG-F5",
+      "title": "Input actions",
+      "priority": "P0",
+      "milestone": "M2"
+    },
+    {
+      "id": "MG-F6",
+      "title": "Scene graph and host boot",
+      "priority": "P0",
+      "milestone": "M2"
+    },
+    {
+      "id": "MG-F7",
+      "title": "Hosts, adapters and replay",
+      "priority": "P0",
+      "milestone": "M2"
+    },
+    {
+      "id": "MG-F8",
+      "title": "Command contract v2",
+      "priority": "P0",
+      "milestone": "M2"
+    },
+    {
+      "id": "MG-F9",
+      "title": "Proof game 1: Brick Break",
+      "priority": "P0",
+      "milestone": "M3"
+    },
+    {
+      "id": "MG-F10",
+      "title": "Proof game 2: agent-built Block Drop",
+      "priority": "P0",
+      "milestone": "M3"
+    },
+    {
+      "id": "MG-F11",
+      "title": "Studio for any game",
+      "priority": "P0/P1",
+      "milestone": "M4"
+    },
+    {
+      "id": "MG-F12",
+      "title": "AshenSpire mechanics port",
+      "priority": "P1",
+      "milestone": "M5"
+    },
+    {
+      "id": "MG-F13",
+      "title": "AshenSpire structure and data",
+      "priority": "P1",
+      "milestone": "M5"
+    },
+    {
+      "id": "MG-F14",
+      "title": "UI authority and cleanup",
+      "priority": "P1/P2",
+      "milestone": "M5"
+    },
+    {
+      "id": "MG-F15",
+      "title": "Versioning and documentation",
+      "priority": "P1",
+      "milestone": "M2\u2013M3"
+    }
+  ],
+  "stories": [
+    {
+      "id": "MG-F0.4",
+      "feature": "MG-F0",
+      "title": "Baseline inspection",
+      "user_story": [
+        "As an engine developer, I want measured starting numbers and a green parity suite before any change, so that every ratchet and estimate rests on facts."
+      ],
+      "acceptance": [
+        "AC1 `docs/architecture/BASELINE.md` records: the `npm run test:all` result (pass/fail per file), the Studio workflow browser tests, the framework gate, the literal ratchet totals, Studio coverage vs floor, separation totals, CI job list and runtime, and the open SS-00N PRs.",
+        "AC2 Any failing test is fixed or quarantined with an owner and a reason; `npm test` is green.",
+        "AC3 An AshenSpire parity suite exists: at least 5 recorded runs (one per class), each with seed + inputs \u2192 final state hash, replayed in CI.",
+        "AC4 A save corpus of at least 10 real saves (desktop, mobile, desktop app), anonymized, lives in `tests/fixtures/saves/`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.4.1",
+          "text": "Run inspection items I1, I2, I3, I10, I12, I13 and I14; write BASELINE.md."
+        },
+        {
+          "id": "MG-F0.4.2",
+          "text": "Fix or quarantine the failures."
+        },
+        {
+          "id": "MG-F0.4.3",
+          "text": "Record parity runs with the current runtime (`tools/runsim.mjs`, or a browser recording for UI flows)."
+        },
+        {
+          "id": "MG-F0.4.4",
+          "text": "Collect and anonymize the saves."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (docs, tests, lint, tools)",
+        "usable_during": "Everything",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F0.5",
+      "feature": "MG-F0",
+      "title": "Switch infrastructure",
+      "user_story": [
+        "As the owner, I want every refactor behind a per-module config switch, so that I keep using the game and Studio while parts are rebuilt."
+      ],
+      "acceptance": [
+        "AC1 `engine/contracts/switches.schema.json` defines switch keys and allowed values; unknown keys or values fail at load.",
+        "AC2 `games/<id>/switches.json` + `switches.<env>.json` merge with the same rule as `tools/score-studio/appsettings*.json` (objects key by key, arrays replaced).",
+        "AC3 Studio gets an `implementations` block in `appsettings*.json`; its Debug menu lists every active switch and its value.",
+        "AC4 `tools/score-studio/engineAdapter.js` is the one place Studio calls the engine; it routes by switch.",
+        "AC5 The parity runner (MG-F0.4) takes `--switch key=value` and compares both paths' state hashes.",
+        "AC6 A test proves flipping any switch to its legacy value restores today's behavior."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.5.1",
+          "text": "Write the schema and the loader, reusing the appsettings merge code."
+        },
+        {
+          "id": "MG-F0.5.2",
+          "text": "Add the Studio `implementations` block and the Debug menu listing."
+        },
+        {
+          "id": "MG-F0.5.3",
+          "text": "Create `engineAdapter.js`; route Studio's current engine calls through it, with no behavior change."
+        },
+        {
+          "id": "MG-F0.5.4",
+          "text": "Add `--switch` to the parity runner; run both values in CI for every switch whose default differs between envs."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "creates the switch system",
+        "usable_during": "Everything; first switches default to legacy",
+        "rollback": "Delete a switch file \u2192 legacy defaults"
+      }
+    },
+    {
+      "id": "MG-F0.6",
+      "feature": "MG-F0",
+      "title": "Code style update",
+      "user_story": [
+        "As the owner, I want my code preferences written down and enforced, so that every agent writes code I can read."
+      ],
+      "acceptance": [
+        "AC1 `CODE-STYLE.md` includes the \"Code structure and style\" rules from this epic; its example uses 4-space indent.",
+        "AC2 `tools/code-quality` checks JSDoc presence on exported functions and helpers in enrolled files.",
+        "AC3 `tools/code-quality` checks the module `@interface` for files under `engine/modules/` and `tools/score-studio/plugins/`.",
+        "AC4 Every new file from this epic is enrolled in `policy.json` (formatter + style)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.6.1",
+          "text": "Merge the proposed `CODE-STYLE.md`."
+        },
+        {
+          "id": "MG-F0.6.2",
+          "text": "Add the JSDoc and interface checks to `tools/code-quality/style-rules.json` with cases in `style-cases.json`."
+        },
+        {
+          "id": "MG-F0.6.3",
+          "text": "Add an enrollment rule: new files under `engine/`, `games/*/modules/` and Studio plugins are enrolled automatically."
+        }
+      ],
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (docs, tests, lint, tools)",
+        "usable_during": "Everything",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F0.7",
+      "feature": "MG-F0",
+      "title": "Session tooling",
+      "user_story": [
+        "As the owner with a daily token limit, I want each session to start in seconds, do one slice, clean up after itself and hand off, so that the codebase improves a little every day without me re-explaining context."
+      ],
+      "acceptance": [
+        "AC1 `node tools/mg-next.mjs` prints one ready slice with its AC, switch, files (with line ranges) and test commands in \u2264 60 lines.",
+        "AC2 `node tools/mg-done.mjs <slice> --evidence <text>` updates `mg-queue.json`, refuses to run if `NOW.md` wasn't rewritten, and only ever lowers ratchet baselines.",
+        "AC3 `node tools/mg-clean.mjs` lists the cleanup classes; `--apply` deletes only session scratch and merged clean worktrees and branches; unknown untracked files are never deleted.",
+        "AC4 Every 5th session `mg-next` returns a maintenance session instead of a feature slice.",
+        "AC5 `NOW.md` stays \u2264 40 lines (checked by `mg-done`).",
+        "AC6 Tests cover each tool, including the never-delete rule for untracked files."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.7.1",
+          "text": "Generate `mg-queue.json` from `epic-mg.json` (one slice per task to start)."
+        },
+        {
+          "id": "MG-F0.7.2",
+          "text": "Write `mg-next.mjs` (picking order: unblocked \u2192 critical path \u2192 old cleanup debt \u2192 smallest)."
+        },
+        {
+          "id": "MG-F0.7.3",
+          "text": "Write `mg-done.mjs` with the evidence and handoff checks."
+        },
+        {
+          "id": "MG-F0.7.4",
+          "text": "Write `mg-clean.mjs` with dry-run default and class-based `--apply`."
+        },
+        {
+          "id": "MG-F0.7.5",
+          "text": "Add `docs/ai/MG-SESSION-PROMPT.md` and a `NOW.md` template."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (docs, tests, lint, tools)",
+        "usable_during": "Everything",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F0.1",
+      "feature": "MG-F0",
+      "title": "Separation guard covers the real engine",
+      "user_story": [
+        "As an engine developer, I want the separation guard to scan the code that actually runs rules, so that game coupling can only shrink."
+      ],
+      "acceptance": [
+        "AC1 `node tools/separation-guard.mjs --check` passes on `dev`.",
+        "AC2 Scopes include `src/engine` and `src/model`, each with a recorded shrink-only baseline.",
+        "AC3 `forbiddenIds` includes the class ids `reaver`, `starseer`, `rogue`, `warden`, `herald`; the baseline records current hits.",
+        "AC4 Studio and `engine/` scopes report the lowered totals after the sprite fix."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.1.1",
+          "text": "Fix the new hits in `tools/score-studio/studio/workspace/sprites/` (`spriteCatalogModel.js` 5, `spriteStudioStage.js` 2, `spriteStudioStore.js` 2, `spriteStudioConfig.json` 1) by reading the game id and kinds from the loaded game descriptor."
+        },
+        {
+          "id": "MG-F0.1.2",
+          "text": "Add `src-engine` and `src-model` scopes to `tools/separation-guard.json`; run `npm run separation:register`."
+        },
+        {
+          "id": "MG-F0.1.3",
+          "text": "Add the class ids to `forbiddenIds`; re-register the baseline."
+        },
+        {
+          "id": "MG-F0.1.4",
+          "text": "Add a CI step that fails on any raise; forbid `--allow-raise` in CI."
+        },
+        {
+          "id": "MG-F0.1.5",
+          "text": "Document the scopes in `tools/README.md`."
+        }
+      ],
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (guards only)",
+        "usable_during": "Everything; guards add CI checks only",
+        "rollback": "Revert the CI step"
+      }
+    },
+    {
+      "id": "MG-F0.2",
+      "feature": "MG-F0",
+      "title": "Engine authority decision",
+      "user_story": [
+        "As the owner, I want one recorded rules authority, so that work stops landing in three engines."
+      ],
+      "acceptance": [
+        "AC1 An ADR, `docs/architecture/ADR-001-engine-authority.md`, picks `engine/runtime` or `src/framework` and gives the reasons.",
+        "AC2 The ADR says what happens to the loser: fold it in, attic it, or delete it, with a date.",
+        "AC3 `docs/framework-cutover-report.md` links to the ADR."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.2.1",
+          "text": "Compare: test coverage, portability, determinism, and fit with the command/emit/query contract."
+        },
+        {
+          "id": "MG-F0.2.2",
+          "text": "Write ADR-001 (recommended: `engine/runtime`; fold the `src/framework` registries and compiler into `engine/core`)."
+        },
+        {
+          "id": "MG-F0.2.3",
+          "text": "Write ADR-002 UI authority (JSON screens rendered, or JSON screens removed)."
+        },
+        {
+          "id": "MG-F0.2.4",
+          "text": "Write ADR-003 time model (fixed-step `tick` in the core runtime)."
+        }
+      ],
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (docs, tests, lint, tools)",
+        "usable_during": "Everything",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F0.3",
+      "feature": "MG-F0",
+      "title": "Rules-purity lint",
+      "user_story": [
+        "As an engine developer, I want lint to block nondeterminism and storage access in rules code, so that replays and headless runs are exact."
+      ],
+      "acceptance": [
+        "AC1 A lint rule fails on `Math.random`, `Date.now`, `performance.now`, `localStorage` and `sessionStorage` in `engine/` and in any file under a separation scope, except files listed as adapters.",
+        "AC2 It starts as a ratchet baseline for `src/`; `engine/` starts at 0.",
+        "AC3 The three rule-path `Math.random` sites are fixed: `src/engine/attributeTriggers.js:259`, `src/model/rewardRules.js:51`, `src/model/state.js:199`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F0.3.1",
+          "text": "Add `tools/rules-purity.mjs` with `--check` and `--write` (same pattern as `separation-guard.mjs`)."
+        },
+        {
+          "id": "MG-F0.3.2",
+          "text": "Route the three sites through the seeded rng or an id generator passed in."
+        },
+        {
+          "id": "MG-F0.3.3",
+          "text": "Add a test `tests/rules-purity.test.mjs`; wire it into `npm test`."
+        }
+      ],
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none (guards only)",
+        "usable_during": "Everything; guards add CI checks only",
+        "rollback": "Revert the CI step"
+      }
+    },
+    {
+      "id": "MG-F1.1",
+      "feature": "MG-F1",
+      "title": "Generic state shape",
+      "user_story": [
+        "As an engine developer, I want state built from entities, components, globals, scenes, time and rng, so that any game fits without engine changes."
+      ],
+      "acceptance": [
+        "AC1 `engine/contracts/runtime-state.schema.json` defines `{ version: 2, entities: {id: {components: {}}}, globals: {}, scene: {id, stack}, time: {tick, dtMs}, rng: {seed, cursor}, mechanics: {} }`.",
+        "AC2 Component shapes are declared by modules (`module.json` \u2192 `components`), not by the engine.",
+        "AC3 Every runtime call validates state in dev/test mode and skips validation in production builds."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F1.1.1",
+          "text": "Write the schema and a component-declaration section in `engine/contracts/mechanic.schema.json` / the module schema."
+        },
+        {
+          "id": "MG-F1.1.2",
+          "text": "Update `engine/runtime/interpreter.mjs` and `evaluator.mjs` to resolve paths through components (`$entity.self.combat.hp`)."
+        },
+        {
+          "id": "MG-F1.1.3",
+          "text": "Rewrite `engine/runtime/SPEC.md` \u00a71\u2013\u00a73 for v2."
+        },
+        {
+          "id": "MG-F1.1.4",
+          "text": "Add a state hash (canonical JSON + sha256, per `game-profile.json`) used by replays."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F0.2",
+        "MG-F0.5",
+        "MG-F0.6"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "`runtime.state`: `v1` | `v2`",
+        "usable_during": "Game runs v1; the v2 adapter is exercised by tests",
+        "rollback": "Set `v1`"
+      }
+    },
+    {
+      "id": "MG-F1.2",
+      "feature": "MG-F1",
+      "title": "v1 compatibility through modules",
+      "user_story": [
+        "As a player, I want AshenSpire to behave the same, so that the generalization costs me nothing."
+      ],
+      "acceptance": [
+        "AC1 The `combat-stats` module declares `hp/maxHp/block/poise/poiseMax/sp/mp/statuses`; the `zones` module declares `draw/hand/discard/exhaust`.",
+        "AC2 A v1\u2192v2 state adapter passes every existing case in `engine/mechanics/**/cases.json`.",
+        "AC3 `tests/mechanics-runtime.test.mjs` is green with no case edits."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F1.2.1",
+          "text": "Create `engine/modules/combat-stats/` and `engine/modules/zones/` (module.json, settings.schema.json, defaults.json, guide.md)."
+        },
+        {
+          "id": "MG-F1.2.2",
+          "text": "Write `engine/runtime/adapters/v1State.mjs` (v1 \u21c4 v2), with round-trip tests."
+        },
+        {
+          "id": "MG-F1.2.3",
+          "text": "Run all cases through the adapter; fix the interpreter until green."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F1.1"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "`runtime.state`: `v1` | `v2`",
+        "usable_during": "Game runs v1; the v2 adapter is exercised by tests",
+        "rollback": "Set `v1`"
+      }
+    },
+    {
+      "id": "MG-F1.3",
+      "feature": "MG-F1",
+      "title": "Generated counts and docs",
+      "user_story": [
+        "As an engine developer, I want mechanic counts generated, so that docs can't go stale (README says 248; index has 281)."
+      ],
+      "acceptance": [
+        "AC1 The counts block is generated from `index.json`; `--check` fails CI on drift."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F1.3.1",
+          "text": "Generate the counts block in `engine/mechanics/README.md` from `index.json`; add a `--check`."
+        }
+      ],
+      "priority": "P2",
+      "size": "S",
+      "depends_on": [],
+      "lane": "X",
+      "rollout": {
+        "switch": "none",
+        "usable_during": "Additive or deletions after parity",
+        "rollback": "Revert PR"
+      }
+    },
+    {
+      "id": "MG-F2.1",
+      "feature": "MG-F2",
+      "title": "Primitive op set",
+      "user_story": [
+        "As a designer, I want a small set of generic ops, so that new mechanics need data, not engine code."
+      ],
+      "acceptance": [
+        "AC1 Core ops in `engine/runtime/ops.json`: `set, add, sub, mul, clamp, push, insert, remove, move, spawn, destroy, emit, schedule, cancel, random, setScene, pushScene, popScene`.",
+        "AC2 Each op has a schema, is `portable: true`, and has \u2265 3 interpreter cases.",
+        "AC3 No core op names a game concept."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F2.1.1",
+          "text": "Define the op schemas; implement them in `interpreter.mjs`."
+        },
+        {
+          "id": "MG-F2.1.2",
+          "text": "Write cases under `engine/runtime/cases/`."
+        },
+        {
+          "id": "MG-F2.1.3",
+          "text": "Add a guard test: core op names must not appear in `separation-guard` forbidden lists or module vocabularies."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F1.1"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "`runtime.ops.<module>`: `legacy` | `module`",
+        "usable_during": "Each module flips on its own",
+        "rollback": "Set `legacy` for that module"
+      }
+    },
+    {
+      "id": "MG-F2.2",
+      "feature": "MG-F2",
+      "title": "Module-declared ops",
+      "user_story": [
+        "As an engine developer, I want game-specific ops to live in their module, so that the engine vocabulary stays generic."
+      ],
+      "acceptance": [
+        "AC1 `module.json` can declare `ops` (name, params schema, steps written in core ops, or `legacy` binding).",
+        "AC2 The 49 current ops move to their owning modules (`cards`, `statuses`, `resources`, `stances`, `posture`, `rewards`, \u2026), with names unchanged for compatibility.",
+        "AC3 Loading a game loads only the ops of its declared modules."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F2.2.1",
+          "text": "Extend the module schema with `ops`."
+        },
+        {
+          "id": "MG-F2.2.2",
+          "text": "Map each of the 49 ops to a module; move each definition."
+        },
+        {
+          "id": "MG-F2.2.3",
+          "text": "Re-express ops as core-op steps where possible; mark the rest `legacy` with file and symbol."
+        },
+        {
+          "id": "MG-F2.2.4",
+          "text": "Ratchet test: count of `legacy` ops only goes down."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F2.1",
+        "MG-F1.2"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "`runtime.ops.<module>`: `legacy` | `module`",
+        "usable_during": "Each module flips on its own",
+        "rollback": "Set `legacy` for that module"
+      }
+    },
+    {
+      "id": "MG-F3.1",
+      "feature": "MG-F3",
+      "title": "Fixed-step tick",
+      "user_story": [
+        "As a designer of a real-time game, I want the engine to advance time in fixed steps, so that gravity, timers and animation are deterministic."
+      ],
+      "acceptance": [
+        "AC1 `tick(state, steps)` advances `time.tick`; `dtMs` comes from game settings.",
+        "AC2 Handlers can subscribe with `on: \"tick\"` and `on: \"timer.<id>\"`.",
+        "AC3 The same seed and inputs give the same state hash after N ticks.",
+        "AC4 Turn-based games never call `tick`; the `turns` module provides turn flow."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F3.1.1",
+          "text": "Add a `tick` entry point to `interpreter.mjs` and the SPEC."
+        },
+        {
+          "id": "MG-F3.1.2",
+          "text": "Implement the `schedule`/`cancel` ops with a timer queue in state."
+        },
+        {
+          "id": "MG-F3.1.3",
+          "text": "Extract a `turns` module from the current turn policy (`engine/foundation` \u2192 `turns` settings)."
+        },
+        {
+          "id": "MG-F3.1.4",
+          "text": "Add a determinism test: 10,000 ticks with fixed inputs, hash compared against a fixture."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F2.1"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "`runtime.time`: `turns` | `tick`",
+        "usable_during": "Turn games unaffected; only `tick` games use it",
+        "rollback": "n/a (additive)"
+      }
+    },
+    {
+      "id": "MG-F4.1",
+      "feature": "MG-F4",
+      "title": "Grid module",
+      "user_story": [
+        "As a designer, I want a grid with cells, occupancy and line queries, so that puzzle and tactics games are data."
+      ],
+      "acceptance": [
+        "AC1 The `grid` module declares the `grid` global (w, h, cells) and the `cell` component.",
+        "AC2 Ops: `grid.place`, `grid.clearCell`, `grid.clearRows`, `grid.shiftDown`. Queries: `grid.collides(shape, x, y)`, `grid.fullRows()`, `grid.at(x, y)`, `grid.count(value)`.",
+        "AC3 Shapes are data (cell offsets plus rotations).",
+        "AC4 \u2265 20 cases, including wall and floor collision, rotation at the edges, and multi-line clears."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F4.1.1",
+          "text": "Create `engine/modules/grid/` with schema, defaults and ops."
+        },
+        {
+          "id": "MG-F4.1.2",
+          "text": "Implement the queries as pure functions in `engine/modules/grid/gridQueries.js`."
+        },
+        {
+          "id": "MG-F4.1.3",
+          "text": "Write the cases."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F2.1"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "none (new modules)",
+        "usable_during": "Additive; AshenSpire doesn't load them",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F4.2",
+      "feature": "MG-F4",
+      "title": "Transform module",
+      "user_story": [
+        "As a designer, I want position and velocity components, so that Brick Break-style games work."
+      ],
+      "acceptance": [
+        "AC1 `transform` (x, y, rot) and `body` (vx, vy, w, h) components; an AABB overlap query; a `physics-lite` step on tick.",
+        "AC2 Map formation and combat rows can be described as grid or transform configuration (designed; port happens in F12)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F4.2.1",
+          "text": "Create `engine/modules/transform/` and `engine/modules/physics-lite/`."
+        },
+        {
+          "id": "MG-F4.2.2",
+          "text": "Write cases for overlap, bounce and wall clamp."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F3.1"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "none (new modules)",
+        "usable_during": "Additive; AshenSpire doesn't load them",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F5.1",
+      "feature": "MG-F5",
+      "title": "Input map as data",
+      "user_story": [
+        "As a player, I want keys, touch and gamepad to map to named actions, so that controls are configurable and the same everywhere.",
+        "As an AI agent, I want to send the same named actions, so that I can play and test without a device."
+      ],
+      "acceptance": [
+        "AC1 `game.json` \u2192 `input: { actions: { moveLeft: { keys: [...], touch: ..., command: \"...\" } } }` validated by `engine/contracts/input.schema.json`.",
+        "AC2 The web host adapter converts device events to actions; the headless host takes them from scripts.",
+        "AC3 Rebinding is a settings command and persists through the storage adapter.",
+        "AC4 The input ratchet counts direct `keydown`/`pointerdown` listeners in `src/`; it only goes down (49 files today)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F5.1.1",
+          "text": "Write `input.schema.json`."
+        },
+        {
+          "id": "MG-F5.1.2",
+          "text": "Write `engine/host/web/input.mjs` (keyboard, pointer, touch, gamepad \u2192 action queue)."
+        },
+        {
+          "id": "MG-F5.1.3",
+          "text": "Move AshenSpire key bindings (`src/ui/screens/controls.js`) into `games/ashenspire/game.json`."
+        },
+        {
+          "id": "MG-F5.1.4",
+          "text": "Add the input ratchet to `tools/rules-purity.mjs` or a sibling tool."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F7.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`host.input`: `listeners` | `actionMap`",
+        "usable_during": "Old listeners stay until a screen moves",
+        "rollback": "Set `listeners`"
+      }
+    },
+    {
+      "id": "MG-F6.1",
+      "feature": "MG-F6",
+      "title": "Scenes as data",
+      "user_story": [
+        "As a designer, I want scenes and transitions declared in `game.json`, so that flow changes need no code."
+      ],
+      "acceptance": [
+        "AC1 `game.json` \u2192 `scenes: { id: { modules, view, onEnter, onExit, transitions } }`, plus `entry`.",
+        "AC2 The runtime ops `setScene`, `pushScene` and `popScene` drive it; a transition is a command.",
+        "AC3 AshenSpire's title \u2192 map \u2192 combat \u2192 reward \u2192 rest loop is expressed as data and matches today's flow (parity test)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F6.1.1",
+          "text": "Write `engine/contracts/game.schema.json` (modules, scenes, input, settings, assets, saves)."
+        },
+        {
+          "id": "MG-F6.1.2",
+          "text": "Write the AshenSpire scene graph by reading the flow in `src/main.js`."
+        },
+        {
+          "id": "MG-F6.1.3",
+          "text": "Add a parity test: scripted run through each transition, compared with the legacy flow."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F2.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`runtime.flow`: `main` | `scenes`",
+        "usable_during": "`main.js` flow stays the default until parity",
+        "rollback": "Set `main`"
+      }
+    },
+    {
+      "id": "MG-F6.2",
+      "feature": "MG-F6",
+      "title": "Thin web boot",
+      "user_story": [
+        "As an engine developer, I want `src/main.js` reduced to host boot, so that the composition root is not the game."
+      ],
+      "acceptance": [
+        "AC1 `src/main.js` \u2264 150 lines: load the game build, create the host, enter the entry scene.",
+        "AC2 The 184 imports move behind scene views and module hooks."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F6.2.1",
+          "text": "Group `main.js` responsibilities (boot art, rewards, rest, level-up, settings, receipts) by scene."
+        },
+        {
+          "id": "MG-F6.2.2",
+          "text": "Move each group into a scene view module under `games/ashenspire/views/` or a legacy bridge."
+        },
+        {
+          "id": "MG-F6.2.3",
+          "text": "Remove the moved code from `main.js`, one group per commit, with the parity test green each time."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F6.1",
+        "MG-F7.2"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "per group: `boot.<group>`: `main` | `scene`",
+        "usable_during": "One group moves at a time",
+        "rollback": "Set that group to `main`"
+      }
+    },
+    {
+      "id": "MG-F7.1",
+      "feature": "MG-F7",
+      "title": "Headless host",
+      "user_story": [
+        "As an AI agent, I want to run any game headless from a script, so that I can build, test and play without a browser."
+      ],
+      "acceptance": [
+        "AC1 `node engine/host/headless.mjs run <game> <script.json> [--seed N] [--out state.json]`.",
+        "AC2 The script is a list of `{ command | action | tick }` steps; output is the final state, the event log and the state hash.",
+        "AC3 Exit code is non-zero when any step fails validation."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F7.1.1",
+          "text": "Write `engine/host/headless.mjs` and `engine/contracts/script.schema.json`."
+        },
+        {
+          "id": "MG-F7.1.2",
+          "text": "Add an `npm run game -- <args>` script."
+        },
+        {
+          "id": "MG-F7.1.3",
+          "text": "Write tests running AshenSpire combat fixtures headless."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F8.1",
+        "MG-F3.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "none (new tools)",
+        "usable_during": "Additive",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F7.2",
+      "feature": "MG-F7",
+      "title": "Web host adapters",
+      "user_story": [
+        "As an engine developer, I want rendering, storage and audio behind adapters, so that rules never touch the DOM or the browser."
+      ],
+      "acceptance": [
+        "AC1 Adapter contracts: `render(viewModel)`, `storage.get/set/list/remove`, `audio.play(cueId)`.",
+        "AC2 The storage ratchet counts direct `localStorage` use in `src/`; it only goes down (27 files today).",
+        "AC3 Two renderers exist: DOM (JSON screens per ADR-002) and canvas (grid/sprite)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F7.2.1",
+          "text": "Write `engine/host/web/{render-dom,render-canvas,storage,audio}.mjs`."
+        },
+        {
+          "id": "MG-F7.2.2",
+          "text": "Wrap the existing AshenSpire storage keys behind the storage adapter, with namespaces per game."
+        },
+        {
+          "id": "MG-F7.2.3",
+          "text": "Add the storage ratchet."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F6.1",
+        "MG-F5.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`host.render.<screen>`, `host.storage`",
+        "usable_during": "One screen or store at a time",
+        "rollback": "Per-key revert"
+      }
+    },
+    {
+      "id": "MG-F7.3",
+      "feature": "MG-F7",
+      "title": "Replay",
+      "user_story": [
+        "As a developer, I want seed + command log \u2192 identical state hash, so that bugs and agent runs can be reproduced."
+      ],
+      "acceptance": [
+        "AC1 Every host records `{ game, buildHash, seed, steps[] }`.",
+        "AC2 `headless.mjs replay <file>` reproduces the final hash.",
+        "AC3 CI replays one fixture per game."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F7.3.1",
+          "text": "Add a recorder to both hosts."
+        },
+        {
+          "id": "MG-F7.3.2",
+          "text": "Add the replay command and fixtures under `tests/replays/<game>/`."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F7.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "none (new tools)",
+        "usable_during": "Additive",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F7.4",
+      "feature": "MG-F7",
+      "title": "Secure write paths",
+      "user_story": [
+        "As the owner, I want agent and Studio writes limited to known paths on localhost, so that full agent control can't damage the repo or the machine."
+      ],
+      "acceptance": [
+        "AC1 Every write route in `tools/serve.mjs` and `tools/studio-deploy-routes.mjs` binds to 127.0.0.1 only and checks a path allowlist that comes from `game.json` plus the Studio config.",
+        "AC2 Commands not marked `agentSafe` (deploy, git, delete, publish) need explicit confirmation in the headless runner (`--confirm <id>`).",
+        "AC3 Tests cover path traversal, symlinks, absolute paths and non-local requests.",
+        "AC4 Git calls keep `execFile` argument arrays (as in `studio-git.mjs`); no shell strings."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F7.4.1",
+          "text": "Audit the write routes; list every path they can reach."
+        },
+        {
+          "id": "MG-F7.4.2",
+          "text": "Add a shared `assertWritable(path)` helper with allowlist tests."
+        },
+        {
+          "id": "MG-F7.4.3",
+          "text": "Add confirmation gating to the command bus for commands not marked `agentSafe`."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F8.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`security.writeAllowlist`: `warn` | `enforce`",
+        "usable_during": "`warn` logs first, then `enforce`",
+        "rollback": "Set `warn`"
+      }
+    },
+    {
+      "id": "MG-F8.1",
+      "feature": "MG-F8",
+      "title": "Schema'd commands",
+      "user_story": [
+        "As an AI agent, I want every command to declare its params, result, undo and scope, so that I can call it safely without reading code."
+      ],
+      "acceptance": [
+        "AC1 `ashen.commands@2`: `{ id, scope: game|studio|host, params (JSON schema), result (JSON schema), undo: inverse|snapshot|none, agentSafe, description, examples[] }`.",
+        "AC2 `ashen.commands@1` registries load through an upgrader.",
+        "AC3 Calls are validated against `params`; results are validated in dev/test."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F8.1.1",
+          "text": "Write `engine/contracts/commands.v2.schema.json` and the upgrader."
+        },
+        {
+          "id": "MG-F8.1.2",
+          "text": "Write `engine/commands/bus.mjs`: register, dispatch, validate, undo stack, event log."
+        },
+        {
+          "id": "MG-F8.1.3",
+          "text": "Port `engine/ui/commands.json` and the Studio `*Commands.json` / `*Actions.json` registries to v2."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F2.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`commands.contract`: `v1` | `v2`",
+        "usable_during": "The upgrader keeps v1 registries loading",
+        "rollback": "Set `v1`"
+      }
+    },
+    {
+      "id": "MG-F8.2",
+      "feature": "MG-F8",
+      "title": "One registry, discoverable",
+      "user_story": [
+        "As an AI agent, I want to list commands and queries with their schemas, so that I can plan without guessing."
+      ],
+      "acceptance": [
+        "AC1 Built-in commands `system.listCommands`, `system.describe(id)`, `system.listQueries`, `system.getState(path)`.",
+        "AC2 A generated `docs/reference/COMMANDS.md`, with a CI `--check`.",
+        "AC3 100% test coverage on `bus.mjs`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F8.2.1",
+          "text": "Implement the introspection commands."
+        },
+        {
+          "id": "MG-F8.2.2",
+          "text": "Write `tools/commands-doc.mjs` (`--write`/`--check`)."
+        },
+        {
+          "id": "MG-F8.2.3",
+          "text": "Add coverage gating for `engine/commands/`."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F8.1"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "`commands.contract`: `v1` | `v2`",
+        "usable_during": "The upgrader keeps v1 registries loading",
+        "rollback": "Set `v1`"
+      }
+    },
+    {
+      "id": "MG-F8.3",
+      "feature": "MG-F8",
+      "title": "Agent skill",
+      "user_story": [
+        "As an AI agent, I want a skill describing the headless command workflow, so that I don't fall back to browser clicks."
+      ],
+      "acceptance": [
+        "AC1 A fresh agent session, given only the skill, lists the commands, runs a script headless and replays it, with no browser.",
+        "AC2 `studio-edit` sends agents to commands first and to the UI only for visual checks."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F8.3.1",
+          "text": "Add `.claude/skills/engine-command/SKILL.md` (headless runner, introspection, scripts, replay)."
+        },
+        {
+          "id": "MG-F8.3.2",
+          "text": "Update `studio-edit` and `studio-extend` to prefer commands over UI paths."
+        }
+      ],
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [
+        "MG-F7.1",
+        "MG-F8.2"
+      ],
+      "lane": "B",
+      "rollout": {
+        "switch": "none (skill)",
+        "usable_during": "Additive",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F9.1",
+      "feature": "MG-F9",
+      "title": "Brick Break as pure data",
+      "user_story": [
+        "As the owner, I want a small real-time game made only of data and generic modules, so that the core is proven before Block Drop."
+      ],
+      "acceptance": [
+        "AC1 `games/brickbreak/` contains only JSON (game.json, content, ui, assets), no JS.",
+        "AC2 Modules: `transform`, `physics-lite`, `grid` (bricks), `score`, `lives`.",
+        "AC3 Playable in the web host; a headless replay test is green in CI.",
+        "AC4 Separation guard: zero `brickbreak` hits in `engine/`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F9.1.1",
+          "text": "Create `games/_template/` and `npm run new-game <id>` (`tools/new-game.mjs`)."
+        },
+        {
+          "id": "MG-F9.1.2",
+          "text": "Author Brick Break through headless commands, saving the script as a fixture."
+        },
+        {
+          "id": "MG-F9.1.3",
+          "text": "Add a build in `tools/build-game.mjs` for `brickbreak`; add it to CI."
+        },
+        {
+          "id": "MG-F9.1.4",
+          "text": "Add generic `score` and `lives` modules (globals plus ops)."
+        }
+      ],
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "MG-F4.1",
+        "MG-F4.2",
+        "MG-F5.1",
+        "MG-F7.2",
+        "MG-F7.3"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "none (new games)",
+        "usable_during": "Additive; AshenSpire untouched",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F10.1",
+      "feature": "MG-F10",
+      "title": "Block Drop built by an agent",
+      "user_story": [
+        "As the owner, I want to ask an agent \"build me Block Drop\" and get a playable game with no help from me, so that agent control is proven."
+      ],
+      "acceptance": [
+        "AC1 Starting from `npm run new-game blockdrop`, the agent uses only `engine-command` / Studio commands. The transcript is saved as `tests/replays/blockdrop/build-script.json`.",
+        "AC2 Features: the 7 tetrominoes with rotation data with wall kicks, gravity per level, soft and hard drop, lock delay, line clear (1\u20134), score, level, next preview, hold, game over, restart.",
+        "AC3 All numbers (gravity curve, lock delay, scores, sizes, colors) live in JSON settings.",
+        "AC4 Replaying the build script on a clean template reproduces the build hash; the play replay is green.",
+        "AC5 Playable on keyboard and touch through the input map."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F10.1.1",
+          "text": "Write the acceptance spec `docs/games/blockdrop-spec.md` (the target for the agent, not a solution)."
+        },
+        {
+          "id": "MG-F10.1.2",
+          "text": "Fill any missing generic capability found during the run (each gets its own story; no Block Drop-only engine code)."
+        },
+        {
+          "id": "MG-F10.1.3",
+          "text": "Add a CI job: rebuild from the script, then replay play fixtures."
+        },
+        {
+          "id": "MG-F10.1.4",
+          "text": "Write a retrospective: every command the agent lacked, and how it was added."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F9.1",
+        "MG-F8.3"
+      ],
+      "lane": "A",
+      "rollout": {
+        "switch": "none (new games)",
+        "usable_during": "Additive; AshenSpire untouched",
+        "rollback": "n/a"
+      }
+    },
+    {
+      "id": "MG-F11.1",
+      "feature": "MG-F11",
+      "title": "Panels from schemas",
+      "user_story": [
+        "As a designer, I want Studio panels generated from module settings and component schemas, so that a new game is editable without new Studio code."
+      ],
+      "acceptance": [
+        "AC1 Studio loads `games/<id>/game.json`, lists modules, and renders settings and content forms from `settings.schema.json` / component schemas.",
+        "AC2 Field labels, groups, order and widgets come from schema annotations (`x-studio`), not code.",
+        "AC3 Block Drop and Brick Break open and save in Studio; AshenSpire keeps all current panels."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F11.1.1",
+          "text": "Define `x-studio` annotations in `engine/contracts/`."
+        },
+        {
+          "id": "MG-F11.1.2",
+          "text": "Build a generic schema form renderer in `tools/score-studio/studio/workspace/schemaForm/`."
+        },
+        {
+          "id": "MG-F11.1.3",
+          "text": "Add a game picker plus per-game project files (`score-studio-projects.mjs`)."
+        },
+        {
+          "id": "MG-F11.1.4",
+          "text": "Add a coverage rule: every module setting has a Studio surface (`studio-coverage.mjs`)."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F8.2",
+        "MG-F9.1"
+      ],
+      "lane": "C",
+      "rollout": {
+        "switch": "`panels.<module>`: `legacy` | `schema`",
+        "usable_during": "Each panel flips on its own; legacy panels stay",
+        "rollback": "Per-panel revert"
+      }
+    },
+    {
+      "id": "MG-F11.2",
+      "feature": "MG-F11",
+      "title": "Card editor becomes a module plugin",
+      "user_story": [
+        "As an engine developer, I want card-specific Studio code behind the `cards` module, so that Studio core names no game."
+      ],
+      "acceptance": [
+        "AC1 Studio plugin contract: `{ module, panels, commands, previews }`.",
+        "AC2 Card, deck, art-layer, rewards and attributes panels load only when the game declares their module.",
+        "AC3 Studio separation scope at 0 hits (from 431)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F11.2.1",
+          "text": "Define the plugin contract and loader."
+        },
+        {
+          "id": "MG-F11.2.2",
+          "text": "Move the panels one at a time (decks \u2192 cards \u2192 art \u2192 rewards \u2192 attributes), with the Studio workflow tests green after each move."
+        },
+        {
+          "id": "MG-F11.2.3",
+          "text": "Ratchet the separation baseline down after each move."
+        }
+      ],
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "MG-F11.1"
+      ],
+      "lane": "C",
+      "rollout": {
+        "switch": "`panels.cards`: `builtin` | `plugin`",
+        "usable_during": "Plugin loads beside the builtin until parity",
+        "rollback": "Set `builtin`"
+      }
+    },
+    {
+      "id": "MG-F11.3",
+      "feature": "MG-F11",
+      "title": "Studio redundancy pass",
+      "user_story": [
+        "As an engine developer, I want shared dialog, menu, list/tile and model/UI/json patterns, so that Studio has less code doing the same job."
+      ],
+      "acceptance": [
+        "AC1 Shared modules: `dialogKit` (exists), `contextMenu`, `tileList`, `selectionModel`, `undoableForm`.",
+        "AC2 Every per-tab copy is replaced; net line reduction is recorded in the PR.",
+        "AC3 The literal ratchet does not rise."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F11.3.1",
+          "text": "Write a duplicate-detection report (jscpd or a similar tool) for `tools/score-studio`."
+        },
+        {
+          "id": "MG-F11.3.2",
+          "text": "Extract the shared modules; replace copies cluster by cluster."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F11.2"
+      ],
+      "lane": "C",
+      "rollout": {
+        "switch": "none (refactor behind same UI)",
+        "usable_during": "Behavior unchanged, proven by the Studio workflow tests",
+        "rollback": "Revert PR"
+      }
+    },
+    {
+      "id": "MG-F12.1",
+      "feature": "MG-F12",
+      "title": "Port by usage",
+      "user_story": [
+        "As a player, I want ported mechanics to behave exactly like the legacy ones, so that the port is invisible."
+      ],
+      "acceptance": [
+        "AC1 A portable-mechanics ratchet (15/281 today) only goes up; target \u2265 80%.",
+        "AC2 Every ported mechanic has \u2265 3 cases plus a legacy-equivalence test using recorded combat replays.",
+        "AC3 Port order follows measured usage in runsim (`tools/runsim.mjs`)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F12.1.1",
+          "text": "Instrument runsim to count which mechanics fire; rank them."
+        },
+        {
+          "id": "MG-F12.1.2",
+          "text": "Port in batches of 10, one batch per PR."
+        },
+        {
+          "id": "MG-F12.1.3",
+          "text": "After each batch, route legacy calls through the runtime and delete the legacy path."
+        }
+      ],
+      "priority": "P1",
+      "size": "XL\u2192batches of M",
+      "depends_on": [
+        "MG-F2.2",
+        "MG-F7.3"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "`runtime.mechanic.<id>`: `legacy` | `portable`",
+        "usable_during": "Each mechanic flips on its own",
+        "rollback": "Per-mechanic revert"
+      }
+    },
+    {
+      "id": "MG-F12.2",
+      "feature": "MG-F12",
+      "title": "Remove hardcoded classes",
+      "user_story": [
+        "As a designer, I want class behavior to come from the class record, so that adding a class needs no code."
+      ],
+      "acceptance": [
+        "AC1 No `classId === '<id>'` branches; separation hits for class ids in `src-engine`/`src-model` at 0.",
+        "AC2 Class records declare the behavior those branches encoded."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F12.2.1",
+          "text": "List every branch (about 270 file hits across reaver, starseer, rogue and warden)."
+        },
+        {
+          "id": "MG-F12.2.2",
+          "text": "Move each into class data plus a module hook; one class per PR."
+        }
+      ],
+      "priority": "P1",
+      "size": "L",
+      "depends_on": [
+        "MG-F12.1"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "`rules.class.<id>`: `code` | `data`",
+        "usable_during": "One class at a time",
+        "rollback": "Per-class revert"
+      }
+    },
+    {
+      "id": "MG-F12.3",
+      "feature": "MG-F12",
+      "title": "Fold the framework",
+      "user_story": [
+        "As an engine developer, I want the property framework's useful parts inside `engine/core`, so that one authority remains (per ADR-001)."
+      ],
+      "acceptance": [
+        "AC1 Nothing imports `src/framework`; the folder is deleted.",
+        "AC2 The 43 framework tests run against `engine/core` and pass.",
+        "AC3 `tools/framework-gate.mjs` is retired, or points at `engine/core`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F12.3.1",
+          "text": "Move registries, compiler and validation into `engine/core`; keep their tests."
+        },
+        {
+          "id": "MG-F12.3.2",
+          "text": "Delete `src/framework/bridge.js` once its consumers read `engine/core`."
+        },
+        {
+          "id": "MG-F12.3.3",
+          "text": "Close `docs/framework-cutover-report.md` with a final status."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F0.2",
+        "MG-F1.1"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "`framework.source`: `src` | `engineCore`",
+        "usable_during": "Bridge reads either",
+        "rollback": "Set `src`"
+      }
+    },
+    {
+      "id": "MG-F13.1",
+      "feature": "MG-F13",
+      "title": "One content home",
+      "user_story": [
+        "As a designer, I want all AshenSpire data under `games/ashenspire/`, so that a game is one folder."
+      ],
+      "acceptance": [
+        "AC1 `content/source/` moves to `games/ashenspire/content/`; `content-build.mjs` takes `--game`.",
+        "AC2 The 50 `balance*.json` files merge into module settings files validated by schema; values are identical (diff test).",
+        "AC3 `src/content/generated/` is build output, git-ignored or `--check` guarded."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F13.1.1",
+          "text": "Move the folder with `git mv`; update paths in tools and tests."
+        },
+        {
+          "id": "MG-F13.1.2",
+          "text": "Map each balance file to its module; merge them; write a value-equivalence test."
+        },
+        {
+          "id": "MG-F13.1.3",
+          "text": "Classify `engine/modules/*` as engine (generic) or game (`stances`, `posture`, `enemy-relics`, \u2026); move the game ones to `games/ashenspire/modules/`."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "none (`git mv` + path aliases)",
+        "usable_during": "Old paths resolve through aliases for one release",
+        "rollback": "Remove the alias"
+      }
+    },
+    {
+      "id": "MG-F13.2",
+      "feature": "MG-F13",
+      "title": "Break layer cycles and monoliths",
+      "user_story": [
+        "As an engine developer, I want dependencies to point one way and files to stay a reviewable size, so that changes stay local."
+      ],
+      "acceptance": [
+        "AC1 `tests/layering.test.mjs` enforces the layer rank in `docs/ARCHITECTURE-MAP.md` (an import points down only: `src/ui` \u2192 `src/engine` \u2192 `src/model` \u2192 `engine/` \u2192 `src/content`); its `KNOWN_INVERSIONS` list (24 today, including model\u2192engine) only shrinks, and reaches 0.",
+        "AC2 No file in `src/` over 1,500 lines (today: `combat.js` 5,793, `screens/combat.js` 4,654, `main.js` 3,386, `screens/settings.js` 3,291, `actions.js` 3,016)."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F13.2.1",
+          "text": "Extend `tests/layering.test.mjs` (rank check and shrink-only `KNOWN_INVERSIONS`) with the 1,500-line file cap."
+        },
+        {
+          "id": "MG-F13.2.2",
+          "text": "Split `src/engine/combat.js` by phase (setup, turn, resolution, end) behind the existing `dispatch` contract."
+        },
+        {
+          "id": "MG-F13.2.3",
+          "text": "Split `src/engine/actions.js` by op module, aligned with MG-F2.2."
+        },
+        {
+          "id": "MG-F13.2.4",
+          "text": "Split the screen monoliths when they move to scene views (MG-F14)."
+        }
+      ],
+      "priority": "P1",
+      "size": "L",
+      "depends_on": [
+        "MG-F0.4"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "none (structure-only splits)",
+        "usable_during": "Same exports, same behavior",
+        "rollback": "Revert PR"
+      }
+    },
+    {
+      "id": "MG-F13.3",
+      "feature": "MG-F13",
+      "title": "Save v2",
+      "user_story": [
+        "As a player, I want my existing saves to load after every change, so that I never lose progress."
+      ],
+      "acceptance": [
+        "AC1 Save = `{ game, saveVersion, buildHash, state (runtime v2), meta }` through the storage adapter.",
+        "AC2 Games declare their migrations; AshenSpire v1 saves migrate, tested with a corpus of real saves.",
+        "AC3 A failed migration keeps the original save and reports it; nothing is overwritten."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F13.3.1",
+          "text": "Write `engine/contracts/save.schema.json` and the migration runner."
+        },
+        {
+          "id": "MG-F13.3.2",
+          "text": "Write the AshenSpire v1\u2192v2 migration from `src/engine/save.js`."
+        },
+        {
+          "id": "MG-F13.3.3",
+          "text": "Build the save corpus `tests/fixtures/saves/`; add round-trip and migration tests."
+        }
+      ],
+      "priority": "P1",
+      "size": "L",
+      "depends_on": [
+        "MG-F1.2",
+        "MG-F7.2"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "`save.format`: `v1` | `v2`",
+        "usable_during": "v2 writes keep a v1 backup until a release passes",
+        "rollback": "Set `v1`; backups restore"
+      }
+    },
+    {
+      "id": "MG-F14.1",
+      "feature": "MG-F14",
+      "title": "One UI authority (per ADR-002)",
+      "user_story": [
+        "As a designer, I want screens described once, so that Studio and the game show the same layout."
+      ],
+      "acceptance": [
+        "AC1 The DOM renderer draws `games/<id>/ui/screens/*.json` with components from `engine/ui/components`.",
+        "AC2 Each hand-coded `src/ui/screens/*.js` retires once its JSON screen reaches visual parity (shot tooling).",
+        "AC1 `engine/ui/components`, the screen JSON and the UI schemas are removed; the export docs are updated."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F14.1.1",
+          "text": "Port the screens in order: title, gameOver, rest, shop, reward, map, combat."
+        },
+        {
+          "id": "MG-F14.1.2",
+          "text": "Run a visual parity check per screen with the existing shot tools."
+        }
+      ],
+      "priority": "P1",
+      "size": "XL\u2192per screen M",
+      "depends_on": [
+        "MG-F0.2",
+        "MG-F7.2"
+      ],
+      "lane": "D",
+      "rollout": {
+        "switch": "`host.render.<screen>`: `dom` | `json`",
+        "usable_during": "One screen at a time",
+        "rollback": "Per-screen revert"
+      }
+    },
+    {
+      "id": "MG-F14.2",
+      "feature": "MG-F14",
+      "title": "Remove dead weight",
+      "user_story": [
+        "As an engine developer, I want stubs and stale files gone, so that agents don't build on dead code."
+      ],
+      "acceptance": [
+        "AC1 `engine/foundation/` is deleted; turn policy lives in the `turns` module settings; the tests are green.",
+        "AC2 `multiplayer` is in the attic and indexed in `tools/README.md`.",
+        "AC3 Every count in the README files is generated, with a `--check`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F14.2.1",
+          "text": "Delete `engine/foundation/foundation.json`; move turn policy into the `turns` module settings."
+        },
+        {
+          "id": "MG-F14.2.2",
+          "text": "Move `engine/modules/multiplayer` to the attic until it has a design."
+        },
+        {
+          "id": "MG-F14.2.3",
+          "text": "Remove or regenerate stale counts and status text in `engine/mechanics/README.md` and `docs/score-studio/README.md`."
+        },
+        {
+          "id": "MG-F14.2.4",
+          "text": "Review `tools/attic/`: delete what the epic replaced; keep the rest indexed."
+        }
+      ],
+      "priority": "P2",
+      "size": "S",
+      "depends_on": [
+        "MG-F3.1"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none",
+        "usable_during": "Additive or deletions after parity",
+        "rollback": "Revert PR"
+      }
+    },
+    {
+      "id": "MG-F15.1",
+      "feature": "MG-F15",
+      "title": "Contract and build versioning",
+      "user_story": [
+        "As an engine developer, I want engine contracts and game builds versioned independently, so that a change to the engine shows which games it breaks."
+      ],
+      "acceptance": [
+        "AC1 Every `engine/contracts/*.schema.json` carries semver in `$id` (e.g. `ashen.commands@2`); a breaking change needs a major bump plus an upgrader.",
+        "AC2 `game.json` pins the engine contract range it supports; the build fails on a mismatch.",
+        "AC3 Game build versions use the repo's 4-part scheme (`MAJOR.MINOR.PATCH.BUILD`); BUILD bumps automatically in CI (`buildordinal.json`).",
+        "AC4 `CHANGELOG.md` gets a per-game section generated from commits that touch `games/<id>/`."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F15.1.1",
+          "text": "Add a version-range check to `tools/build-game.mjs`."
+        },
+        {
+          "id": "MG-F15.1.2",
+          "text": "Add a contract-diff tool: it flags breaking schema changes that lack a major bump."
+        },
+        {
+          "id": "MG-F15.1.3",
+          "text": "Extend the existing build-ordinal step to per-game builds."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F8.1"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none",
+        "usable_during": "Additive or deletions after parity",
+        "rollback": "Revert PR"
+      }
+    },
+    {
+      "id": "MG-F15.2",
+      "feature": "MG-F15",
+      "title": "Engine and game-authoring guides",
+      "user_story": [
+        "As a designer or an AI agent, I want one guide for the engine and one for making a game, so that starting a new game needs no archaeology."
+      ],
+      "acceptance": [
+        "AC1 `docs/engine/README.md`: layers, runtime contract, modules, commands, hosts, guards. Generated reference tables are linked, not copied.",
+        "AC2 `docs/games/AUTHORING.md`: template \u2192 modules \u2192 content \u2192 scenes \u2192 input \u2192 build \u2192 Studio, worked through using Brick Break.",
+        "AC3 `CLAUDE.md` points agents at both guides and the `engine-command` skill."
+      ],
+      "tasks": [
+        {
+          "id": "MG-F15.2.1",
+          "text": "Write both guides after MG-F9.1 lands, so they describe working code."
+        },
+        {
+          "id": "MG-F15.2.2",
+          "text": "Add a link-check (`tools/linkcheck.mjs`) to cover them."
+        }
+      ],
+      "priority": "P1",
+      "size": "M",
+      "depends_on": [
+        "MG-F9.1"
+      ],
+      "lane": "X",
+      "rollout": {
+        "switch": "none",
+        "usable_during": "Additive or deletions after parity",
+        "rollback": "Revert PR"
+      }
+    }
+  ]
+}

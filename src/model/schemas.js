@@ -11,6 +11,7 @@
 //   { k: 'union', anyOf: [nodes] }
 //   { k: 'ref', reg: 'cards' | ... }          // id cross-reference (dangling check)
 //   { k: 'effects' } | { k: 'triggers' } | { k: 'predicate' } | { k: 'formulaOrNum' }
+//   { k: 'triggerRule' }                      // an attribute's triggered rule, v1 or v2
 //
 // The engine contains no entity-specific code (design law §3.1(2)); these
 // closed sets are the entire vocabulary content may use.
@@ -22,8 +23,14 @@
 // ---------------------------------------------------------------------------
 
 // Effect DSL opcodes (SPEC §3.4).
+import { balanceRarities } from '../content/generated/balanceRarities.js';
+import treeColumns from './treeColumns.json' with { type: 'json' };
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
+import { ClassCardField, ClassCardRefType } from './classCardField.js';
+import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
+import { RECIPE_KINDS } from './recipes.js';
+import { balanceCombatRules } from './effectConfig.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -40,81 +47,20 @@ import { RESOURCE_WEIGHTS, HUD_SURFACES } from './resources.js';
 // so the schema and the screen cannot drift into two homes — same reasoning as
 // the bar vocabulary above. disclosure.js imports nothing — no cycle.
 import { DISCLOSURE_TIERS } from './disclosure.js';
+import { triggerRuleShapeConfig } from '../content/generated/triggerRuleShapeConfig.js';
 
-export const COMBAT_OPCODES = Object.freeze([
-  'damage',
-  'block',
-  // A Poise / Ward guard (the Dodge Roll): absorbs physical / magical impact
-  // before the matching meter fills, until the owner's next turn.
-  'gainPoise',
-  'gainWard',
-  // Refills Poise (the Poise twin of gainWard's restore); never a guard.
-  'restorePoise',
-  'gainBarrier',
-  // Counter / Reflect stack counts on the combat entity (owner 2026-10-31): gainCounterStacks is the Counter card's own
-  // rider (amount defaults to the owner's Block); applyReflect is authored.
-  'gainCounterStacks',
-  'applyReflect',
-  'buildup',
-  'wardDamage',
-  'completeCombatAction',
-  'grantRollMode',
-  'retain',
-  'dodgeRoll',
-  'moveEngagement',
-  'swapRows',
-  'pullEnemy',
-  'applyStatus',
-  'changeAttribute',
-  'removeStatus',
-  'grantCardCharge',
-  'modifyCards',
-  'castLinkedSpell',
-  'addBurden',
-  'revealIntent',
-  'moveCards',
-  'draw',
-  'discard',
-  'exhaust',
-  'addCard',
-  'gainEnergy',
-  'restoreMana',
-  'restoreStamina',
-  'loseHp',
-  'heal',
-  'shuffleDiscardIntoDraw',
-  'enterStance',
-  'poiseDamage',
-  'stagger',
-  // Arcane Exposure buildup dealt directly, not by a hit (plan phase 8): a
-  // focus property spreads a break to the other foes (`resonance`).
-  'arcaneBuildup',
-]);
+// The actions a rule can run, from the actions vocabulary: combat ones, then run-level ones.
+export const COMBAT_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'combat'));
 
-export const RUN_OPCODES = Object.freeze([
-  'addCinders',
-  'addCardToDeck',
-  'removeCardFromDeck',
-  'upgradeCard',
-  // W25-R: raise one owned card's rank (Core 2); `cost` cinders are paid only when a card rises.
-  'rankUpCard',
-  'addRelic',
-  'addFlask',
-  'addFlaskCapacity',
-  'loseMaxHpPct',
-  'startCombat',
-  // Plan phase 5c: the class swap — an event or a boss's gift, never a menu.
-  'swapClass',
-  // Plan phase 7: the grace refill as a rule's effect — the `restFlasks`
-  // location tag fires it on `arrived`. Idempotent (a top-up), so a re-entry
-  // cannot double-pour.
-  'refillFlasks',
-]);
+export const RUN_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'run'));
 
 export const OPCODES = Object.freeze([...COMBAT_OPCODES, ...RUN_OPCODES]);
 
 // Effect target refs (SPEC §3.4; 'owner'/'player' appear in status hooks and
 // enemy phase effects).
+// Targets read from the event that fired the trigger (combatRules.eventTargets).
+const EVENT_TARGET_IDS = Object.keys(balanceCombatRules.eventTargets);
+
 export const TARGETS = Object.freeze([
   'self',
   'enemy',
@@ -122,6 +68,7 @@ export const TARGETS = Object.freeze([
   'randomEnemy',
   'player',
   'owner',
+  ...EVENT_TARGET_IDS,
   'allAllies',
   'ally', // co-op: a chosen living teammate; resolves to self in solo play
   // Every living enemy EXCEPT the one the firing event names (and the action's
@@ -131,169 +78,32 @@ export const TARGETS = Object.freeze([
 ]);
 
 // Event bus events emitted by executed actions (SPEC §3.10).
-export const EVENTS = Object.freeze([
-  'ashenBlightPaid', 'barrierGained', 'barrierBroken', 'wardBroken', 'wardHpChanged', 'poiseBroken', 'blockBroken', 'enemyInterrupted', 'controlRecovered', 'controlResolveScheduled', 'persistentWardChanged', 'persistentPoiseChanged', 'statusGaugeFilled', 'statusPoiseBreak', 'statusPressure', 'statusRecoveryRolled',
-  'combatAvoidanceResolved', 'combatEngagementMoved', 'combatRowChanged', 'combatAdvancedChanged', 'combatRetreatGranted', 'combatRangeReturnUnavailable', 'combatRangeActionUnavailable',
-  'combatCounterArmed', 'combatCounterConsumed', 'combatCounterTriggered',
-  'combatWardStripped', 'combatMatchupApplied', 'combatDamageRider',
-  'evadeGained', 'attackEvaded', 'counterStacksChanged', 'reflectStacksChanged', 'reflectTriggered', 'impactDealt', 'manaRecovered',
-  // A skill feat's critical hit landed (SPEC §13.4o).
-  'critHit',
-  'combatStart',
-  'combatEnd',
-  'playerTurnStart',
-  'playerTurnEnd',
-  'enemyTurnStart',
-  'enemyTurnEnd',
-  'enemyMoveStarted', 'enemyMoveEnded',
-  'combatHitStarted',
-  'combatContactPrepared',
-  'enemyActorTurnStarted', 'combatReactionOffered', 'combatReactionChosen',
-  // SPEC §4.10: why no reaction was offered; a Smash broke physical Guard.
-  'combatReactionUnavailable', 'combatGuardBroken',
-  'proposalHitAvoided',
-  'enemyBurdenAdded','enemyBurdenDrawn','enemyBurdenBlocked','intentRevealed',
-  // SPEC §17 Contests: an insight contest (d20 + attributes + rank vs Poise + attributes + level) passed or failed.
-  'contestPassed','contestFailed',
-  // SPEC combat log (owner, 2026-10-31): the rolls that were silent now say total vs DC.
-  'critRolled', 'perceptionRolled', 'statusChanceRolled',
-  'cardModified',
-  'cardMoved',
-  'cardDrawn',
-  'cardPlayed',
-  'cardPreparing',
-  'cardResolved',
-  'cardChargeConsumed',
-  'hpOfferingPaid',
-  'cardExhausted',
-  'cardDiscarded',
-  'deckShuffled',
-  'armamentSwapped',
-  'damageDealt',
-  'blockGained',
-  'hpLost',
-  'healed',
-  'statusApplied',
-  'statusExpired',
-  'statusRemoved',
-  'meterFilled',
-  'stanceEntered',
-  'stanceExited',
-  'enemySpawned',
-  'enemyDied',
-  'enemyStaggered',
-  // Wave 3: the end of Broken (poise.breakRule "broken"): { targetId, targetKind }; the owner's Poise has refilled to full.
-  'brokenEnded',
-  // W25-F: the caster's elemental flux changed { targetId, element } (element null: cleared).
-  'elementFluxChanged',
-  // Enemy weaknesses (SPEC 5.3): a hit met a weakness { targetId, to, effect, amount }; a weakness took enemy Mana.
-  'weaknessTriggered',
-  'manaLost',
-  // The player's poise meter filled (plan phase 8): { targetId, actionLoss,
-  // statuses } — what balance.stagger.player took from them.
-  'playerStaggered',
-  // Threshold-proc vocabulary (#61 direction): the burst is ITS OWN event in
-  // the damage record — never folded into the triggering hit (checkable
-  // invariant). procResisted is the refusal receipt: applying points into an
-  // active resistance answers visibly, never silently.
-  'procBurst',
-  'procResisted',
-  'energyGained',
-  'energySpent',
-  'manaRestored',
-  'manaSpent',
-  'staminaSpent',
-  'staminaRecovered', // framework Mana & Stamina rule: an idle turn's recovery
-  'dodgeRolled', // framework Weight Class & Dodge Roll: the roll's receipt
-  'arcaneExposureChanged',
-  'arcaneExposureRefused',
-  'arcaneBreak',
-  'arcaneStagger',
-  'arcaneImpact',
-  // Plan phase 10a: a quest completed, once per quest per run. Emitted only by
-  // the quest door (engine/quests.js completeQuest), for an event chain's
-  // completing choice and an atlas quest's claimed reward alike.
-  'questCompleted',
-  // Plan phase 7: a location is a property carrier, mounted from arrival to
-  // departure (engine/locations.js). `arrived` fires when the run reaches it,
-  // `rested` when the player takes its Rest; what the place restores is the
-  // sum of its tags' rules on these two events. Run-level only: no fight
-  // emits either.
-  'arrived',
-  'rested',
-  'flaskUsed',
-  'relicTriggered',
-  // SPEC §14.3: a revive token burned at the player's death point —
-  // { targetId, consumableId, hp, left } — recorded in the combat log.
-  'reviveSpent',
-]);
+export const EVENTS = Object.freeze(VocabIdsWhere(VOCAB_KINDS.events, 'source', 'bus'));
 
 // The events only the run-level door emits (engine/locations.js): a status,
 // stance or enemy-phase hook naming one could never fire, so validate.js
 // refuses it by name. A property rule may name them — that is how a location
 // confers what it does.
-export const RUN_LEVEL_EVENTS = Object.freeze(['arrived', 'rested']);
+export const RUN_LEVEL_EVENTS = Object.freeze(VocabIdsWhere(VOCAB_KINDS.events, 'flags.runLevel', true));
 
 // Names a trigger's `on` may use (SPEC §3.6): every bus event, the owner-
 // relative turn hooks, and the enemy-phase threshold trigger.
-export const TRIGGER_EVENTS = Object.freeze([
-  ...EVENTS,
-  'ownerTurnStart',
-  'ownerTurnEnd',
-  'hpBelowPct',
-]);
+export const TRIGGER_EVENTS = Object.freeze(VocabIds(VOCAB_KINDS.events));
 
-// Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
-// triggers on their firing event's payload (e.g. a stance hook on damageDealt
-// that only reacts to the owner's own attack hits).
-export const PREDICATES = Object.freeze([
-  'turnMetric',
-  'chargeAvailable',
-  'eventChargeConsumed',
-  'eventDiscardExplicit',
-  'enemyKilledWithStatus',
-  'enemyNegativeStatusNew',
-  'cardAbilityKindIs',
-  'cardTargetsAllEnemies',
-  'resourcePaid',
-  'inStance',
-  // The engagement band between the owner and `of` (default the target): melee, reach or ranged.
-  'atRange',
-  'hasStatus',
-  'hasBlock',
-  'hpBelowPct',
-  'firstCardThisTurn',
-  'firstAttackThisCombat',
-  'cardTypeIs',
-  // Plan phase 3c: the card's tags UNION the action snapshot's derived tags
-  // (the grip's) — never the card row alone, never a tag written to a card.
-  'cardTagIs',
-  'everyNthCardThisCombat',
-  'random',
-  'eventIsAttack',
-  'hpDamagePositive',
-  // A `healed` event that healed something: applyHeal emits the event at
-  // full HP with amount 0, and a once-per-combat rule must not spend itself
-  // on it (plan phase 5a's Waxen Seal was the first to).
-  'healPositive',
-  // A `manaRestored` event that restored something: restoreMana emits the
-  // event at full Mana with amount 0 (plan phase 5b's Attuned Mind).
-  'manaPositive',
-  'eventSourceIsOwner',
-  'eventTargetIsOwner',
-  'eventStatusIs',
-  // Progression gates (plan phase 1a). They read the skill and class ledger
-  // phase 4 adds to run state, and answer false until it exists.
-  'skillLevelAtLeast',
-  'classLevelAtLeast',
-  'all',
-  'any',
-  'not',
-]);
+// Events a card or custom-tag trigger cannot use: `hpBelowPct` is an enemy-phase threshold with no card
+// to ask; `combatStart` fires before the opening hand is drawn and `combatEnd` when the fight is
+// over, so no card is live for either.
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(
+  VocabIdsWhere(VOCAB_KINDS.events, 'flags.cardTrigger', false),
+);
+
+// Predicates (SPEC §3.6): the ids of the conditions vocabulary. The event* predicates gate
+// triggers on their firing event's payload; their words and handlers are in the game package.
+export const PREDICATES = Object.freeze(VocabIds(VOCAB_KINDS.conditions));
 
 export const ABILITY_TURN_METRICS = Object.freeze(['tagPlays', 'distinctTagPlays', 'manaSpent', 'discarded', 'hpLostSinceTurnStart', 'offeringsPaid', 'cardsPlayed', 'previousSpell', 'turnStartHpPct', 'sameCardPlays', 'attacksPlayed', 'cardPlaysCombat']);
 
-// THE TREE (content/source/nodes.csv and its companions). Every tag is a node;
+// THE TREE (games/ashenspire/content/nodes.csv and its companions). Every tag is a node;
 // a node's parent is its parentId and nothing else; the five tag tables, the
 // property rules and the framework's property rows are views derived from it
 // by tools/content-build.mjs. These are the closed sets its rows draw from.
@@ -321,7 +131,7 @@ export const NODE_DOMAINS = Object.freeze([
 // would otherwise make its node a silent root. validate.js's "Unknown field"
 // discipline, for the seven tables.
 export const TREE_COLUMNS = Object.freeze({
-  nodes: ['id', 'parentId', 'label', 'color', 'glyph', 'visibility', 'priority', 'domain', 'aside', 'blurb'],
+  nodes: treeColumns.nodes,
   nodeRelations: ['sourceId', 'relation', 'targetId', 'precedence'],
   familyNodes: ['family', 'nodeId'],
   nodeTerms: ['nodeId', 'playerTermId', 'tooltipTermId', 'template'],
@@ -468,15 +278,16 @@ export const STATUS_DURATION_TOKENS = Object.freeze(['turns']);
 export const VULN_STACKING = Object.freeze(['additive', 'multiplicative']);
 
 // Creature tags used to be a frozen array here, and then a field on the enemy
-// def. They are now nodes in the one tag tree (content/source/nodes.csv)
-// carrying domain 'creature', authored in content/source/tagging.csv like every
+// def. They are now nodes in the one tag tree (games/ashenspire/content/nodes.csv)
+// carrying domain 'creature', authored in games/ashenspire/content/tagging.csv like every
 // other tag and stamped onto the enemy at boot. Nothing about them is a schema
 // field any more, which is why neither the enemy nor the profile declares one.
 // model/tags.js gates them: an enemy and a proc row's `resistance.tags` may
 // draw from that domain and no other.
 
 export const CARD_TYPES = Object.freeze(['attack', 'skill', 'power', 'curse', 'status']);
-export const CARD_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'special']);
+// One authority: the rarity list in games/ashenspire/content/settings/cards.json#balanceRarities.
+export const CARD_RARITIES = Object.freeze(balanceRarities.rarities.map(row => row.id));
 export const RELIC_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
 // Sigils have their own closed rarity vocabulary (SPEC §14.3, §15.4); relic
 // rarities are unchanged. `legendary` is §15.4's attuned sigil, which the
@@ -494,7 +305,7 @@ export const SIGIL_RARITIES = Object.freeze(['common', 'uncommon', 'rare', 'lege
 // names it, so legacy and Core 1 never see it.
 export const RELIC_POOLS = Object.freeze(['reward', 'quest', 'core2']);
 export function relicInRewardPool(relic) {
-  return (relic.pool || 'reward') === 'reward';
+  return !relic?.disabled && (relic.pool || 'reward') === 'reward';
 }
 export const FLASK_RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
 // What a flask IS, as opposed to how rare it is. The grace refill table
@@ -544,7 +355,7 @@ export const REGISTRY_TYPES = Object.freeze([
   'attributes',
   'creationModes',
   'cards',
-  // HUD resource bars as data (content/resources.js). A registry, not a balance
+  // HUD resource bars as data (games/ashenspire/content/settings/advanced-ui.json#balanceHudBars). A registry, not a balance
   // sub-object, because a bar is an entry with an id — and because that is what
   // makes "add a row, a bar appears" the same act as adding any other content.
   'resources',
@@ -565,79 +376,9 @@ export const REGISTRY_TYPES = Object.freeze([
 // Per-opcode field contracts used by validate.js. `refs` maps a field to the
 // registry its value must resolve in. Common fields allowed on any opcode:
 // op, target, amount, if, repeat (SPEC §3.4).
-export const EFFECT_SPECS = Object.freeze({
-  // `tags` scopes the hit for tag-scoped vulnerability (frost/insanity
-  // exposure): values must exist in the card-tag registry (one vocabulary,
-  // two carriers — card chips for display, effect tags for combat).
-  damage: { allowed: ['hits', 'tags', 'attack'], required: ['amount'], refs: {} },
-  block: { allowed: [], required: ['amount'], refs: {} },
-  // `amount` plus the card's Block rating bonus (engine/actions.js
-  // computeMeterGuardGain), held as entity.poiseGuard / entity.wardGuard.
-  gainPoise: { allowed: [], required: ['amount'], refs: {} },
-  gainWard: { allowed: ['oncePerCombat'], required: ['amount'], refs: {} },
-  restorePoise: { allowed: ['oncePerCombat'], required: ['amount'], refs: {} },
-  grantRollMode: { allowed: ['roll', 'advantage', 'disadvantage'], required: ['roll'], refs: {} },
-  retain: { allowed: [], required: ['amount'], refs: {} },
-  gainBarrier: { allowed: [], required: ['amount'], refs: {} },
-  gainCounterStacks: { allowed: ['amount'], required: [], refs: {} },
-  applyReflect: { allowed: [], required: ['amount'], refs: {} },
-  wardDamage: { allowed: [], required: ['amount'], refs: {} },
-  completeCombatAction: { allowed: [], required: [], refs: {} },
-  buildup: { allowed: ['status', 'camp', 'recoveryProfile', 'traits', 'chance', 'advantage', 'disadvantage'], required: ['status', 'amount'], refs: { status: 'statuses' } },
-  // The dodge roll (framework contract: Weight Class and Dodge Roll): a
-  // target and nothing else — the check, the die and the guard are the
-  // framework's, and the price is the Weight Class's.
-  dodgeRoll: { allowed: [], required: [], refs: {} },
-  moveEngagement: { allowed: ['bands'], required: ['target', 'bands'], refs: {} },
-  swapRows: { allowed: [], required: ['target'], refs: {} },
-  pullEnemy: { allowed: [], required: ['target'], refs: {} },
-  changeAttribute: { allowed: ['attribute', 'amount', 'thisTurn'], required: ['attribute', 'amount'], refs: {} },
-  applyStatus: { allowed: ['status', 'stacks', 'tags', 'thisTurn'], required: ['status'], refs: { status: 'statuses' } },
-  removeStatus: { allowed: ['status', 'amount'], required: ['status'], refs: { status: 'statuses' } },
-  grantCardCharge: { allowed: ['key', 'cardType', 'cardTag', 'abilityKind', 'damage', 'damageScope', 'manaDiscount', 'block', 'heal', 'break', 'buildup', 'buildupStatus'], required: ['key'], refs: { buildupStatus: 'statuses' } },
-  modifyCards: { allowed: ['from','selection','look','changes'], required: ['from','amount','changes'], refs: {} },
-  castLinkedSpell:{allowed:['card'],required:['card'],refs:{card:'cards'}},
-  addBurden:{allowed:['card','count','pile'],required:['card'],refs:{card:'cards'}},
-  revealIntent:{allowed:[],required:['amount'],refs:{}},
-  moveCards: { allowed: ['from','to','selection','position','look','transformTo'], required: ['from','to','amount'], refs: { transformTo: 'cards' } },
-  draw: { allowed: [], required: ['amount'], refs: {} },
-  discard: { allowed: ['random', 'choose'], required: [], refs: {} },
-  exhaust: { allowed: ['random'], required: [], refs: {} },
-  addCard: { allowed: ['card', 'pile', 'position', 'count'], required: ['card'], refs: { card: 'cards' } },
-  gainEnergy: { allowed: [], required: ['amount'], refs: {} },
-  restoreStamina: { allowed: [], required: ['amount'], refs: {} },
-  // `amount` restores that much; `toFloorPct` (plan phase 7, the rest's
-  // floorOrFull mode) restores TO that percent of max, or to full when the
-  // pool already stands at or above the floor. Exactly one of the two —
-  // validate.js refuses neither and both.
-  restoreMana: { allowed: ['toFloorPct'], required: [], refs: {} },
-  loseHp: { allowed: ['cause', 'nonlethal', 'offering'], required: ['amount'], refs: {} },
-  heal: { allowed: [], required: ['amount'], refs: {} },
-  shuffleDiscardIntoDraw: { allowed: [], required: [], refs: {} },
-  // Exactly one of `stance` (a fixed stance) or `choose` (a pending choice the
-  // play intent answers, model/cardChoices.js); validate.js refuses neither and both.
-  enterStance: { allowed: ['stance', 'choose','maneuver'], required: [], refs: { stance: 'stances' } },
-  poiseDamage: { allowed: [], required: ['amount'], refs: {} },
-  // Exactly one of `amount` (points) or `pct` (of the target's own threshold);
-  // validate.js refuses neither or both. The school is the firing event's.
-  arcaneBuildup: { allowed: ['amount', 'pct'], required: [], refs: {} },
-  // Direct stagger (insanity's proc): breaks the target's next move outright,
-  // bypassing the poise bar. Enemy targets only — validated in validate.js.
-  stagger: { allowed: [], required: [], refs: {} },
-  addCinders: { allowed: [], required: ['amount'], refs: {} },
-  addCardToDeck: { allowed: ['card'], required: ['card'], refs: { card: 'cards' } },
-  removeCardFromDeck: { allowed: ['card', 'random'], required: [], refs: { card: 'cards' } },
-  upgradeCard: { allowed: ['card', 'random'], required: [], refs: { card: 'cards' } },
-  rankUpCard: { allowed: ['random', 'cost'], required: [], refs: {} },
-  addRelic: { allowed: ['id', 'random'], required: [], refs: { id: 'relics' } },
-  addFlask: { allowed: ['id', 'random'], required: [], refs: { id: 'flasks' } },
-  addFlaskCapacity: { allowed: ['kind', 'amount'], required: ['kind', 'amount'], refs: {} },
-  loseMaxHpPct: { allowed: ['pct'], required: ['pct'], refs: {} },
-  startCombat: { allowed: ['encounterId'], required: ['encounterId'], refs: { encounterId: 'encounters' } },
-  // `classId` names the class; `random: true` picks any class but the run's own.
-  swapClass: { allowed: ['classId', 'random'], required: [], refs: { classId: 'classes' } },
-  refillFlasks: { allowed: [], required: [], refs: {} },
-});
+export const EFFECT_SPECS = Object.freeze(Object.fromEntries(
+  VocabEntries(VOCAB_KINDS.actions).map((entry) => [entry.id, entry.spec]),
+));
 
 // ---------------------------------------------------------------------------
 // Descriptor helpers
@@ -649,7 +390,9 @@ const int = { k: 'num', int: true };
 const bool = { k: 'bool' };
 const any = { k: 'any' };
 const effects = { k: 'effects' };
+const RECIPE_KIND_IDS = Object.values(RECIPE_KINDS);
 const triggersNode = { k: 'triggers' };
+const triggerRule = { k: triggerRuleShapeConfig.kindName };
 const en = (...values) => ({ k: 'enum', values });
 const arr = (of, len) => (len != null ? { k: 'arr', of, len } : { k: 'arr', of });
 const mapOf = (of) => ({ k: 'map', of });
@@ -806,7 +549,21 @@ const mechanicAttachmentFields = {
   mechanicBindings: opt(arr(obj({tag: str, enabled: opt(bool), parameters: opt(mapOf(any)), upgradeParameters: opt(mapOf(any))}))),
 };
 
+const cardTriggersField = opt({
+    k: 'triggers',
+    excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS,
+    refuseChoices: true,
+});
+
 export const SCHEMAS = Object.freeze({
+  recipe: obj({
+    id: str,
+    name: str,
+    kind: en(...RECIPE_KIND_IDS),
+    triggers: opt(triggersNode),
+    do: opt(effects),
+    $note: opt(str),
+  }),
   basicCardProfile: obj({
     ...mechanicAttachmentFields,
     id: str,
@@ -836,6 +593,10 @@ export const SCHEMAS = Object.freeze({
     // refuse (model/disclosure.js). `sense` is the one player sentence.
     disclosure: en(...DISCLOSURE_TIERS),
     sense: str,
+    icon: opt(str),
+    color: opt(str),
+    startingValue: opt(num),
+    triggeredRules: opt(arr(triggerRule)),
   }),
   creationMode: obj({
     id: str,
@@ -868,6 +629,7 @@ export const SCHEMAS = Object.freeze({
     // retired name → live heir (content/retiredNames.js). Semantic rules —
     // dead may not be live, heir must be — live in attributeContentProblems.
     retired: opt(mapOf(str)),
+    migrations: opt(arr(any)),
   }),
   card: obj({
     ...mechanicAttachmentFields,
@@ -877,6 +639,7 @@ export const SCHEMAS = Object.freeze({
     // Ramp (SPEC §4.3): the card's damage or block grows with its uses; `scope` 'combat' counts plays this fight, 'run' adds plays across the whole run.
     ramp: opt(rampNode),
     corrupted: opt(bool),
+    disabled: opt(bool),
     ashenBlightCost: opt(int),
     counterCoverage: opt(any),
     defensiveReaction: opt(bool),
@@ -907,6 +670,10 @@ export const SCHEMAS = Object.freeze({
     rarity: en(...CARD_RARITIES),
     cost: costNode,
     manaCost: opt(int),
+    // true: the engine charges manaCost as written (no base Mana minimum, no spell cost rules).
+    manaAsWritten: opt(bool),
+    // true: the card prints its own typed textTemplate, not text written from its effects (Studio Card text).
+    customFaceText: opt(bool),
     staminaCost: opt(int),
     // The Weight Class's dodge cost prices this card, not its authored cost
     // (mechanics.json dodgeStaminaCost; framework importer.js isPureDodge).
@@ -917,7 +684,7 @@ export const SCHEMAS = Object.freeze({
     legacyFace: opt(any),
     requirements: opt(any),
     playLimit:opt(int),
-    // Wither N (content/source/mechanics/useLimit.json): each copy exhausts on its Nth play this fight.
+    // Wither N (games/ashenspire/content/mechanics/useLimit.json): each copy exhausts on its Nth play this fight.
     wither: opt(int),
     burden: opt(obj({skipActions:opt(int),staminaTax:opt(int),manaTax:opt(int),status:opt(ref('statuses')),ranges:opt(arr(str)),cardTypes:opt(arr(str))})),
     costGrowth: opt(costGrowthSchema),
@@ -933,6 +700,8 @@ export const SCHEMAS = Object.freeze({
     // Named modes the player picks when playing (model/cardChoices.js); an effect with `mode` plays only when its mode was picked.
     choiceModes: opt(arr(choiceModeSchema)),
     type: en(...CARD_TYPES),
+    // The Card Type picked in Studio (a row of balanceCardTypes); the footer word reads it.
+    cardType: opt(str),
     attack: opt(any),
     damageSchool: opt(en(...DAMAGE_SCHOOLS)),
     exposureBuildupPerHit: opt(int),
@@ -942,6 +711,8 @@ export const SCHEMAS = Object.freeze({
     // Effects fired at the player's turn end for each copy still in hand
     // (before the hand is discarded) — e.g. Guilt's HP loss (SPEC §5.2).
     onTurnEndInHand: opt(effects),
+    // Triggers live while the card sits in a zone of balance.combatRules.cardTriggers.zones (SPEC §3.6).
+    triggers: cardTriggersField,
     textTemplate: str,
     // The glance face's authored summary: at most two short lines (five words each), same {tokens} as textTemplate. The face shows it in place of the Inspect cue when the computed face cannot be said in five-word clauses (SPEC card face rules).
     faceTemplate: opt(arr(str)),
@@ -955,6 +726,7 @@ export const SCHEMAS = Object.freeze({
         staminaCost: opt(int),
         cardRatingValues: opt(cardRatingValuesSchema),
         effects: opt(effects),
+        triggers: cardTriggersField,
         keywords: opt(arr(ref('keywords'))),
         textTemplate: opt(str),
         faceTemplate: opt(arr(str)),
@@ -965,6 +737,8 @@ export const SCHEMAS = Object.freeze({
         costGrowth: opt(costGrowthSchema),
       })
     ),
+    // Per-card art: layers.assets swaps a layer's asset, layers.hidden hides layers, layers.order stacks them bottom to top (ui/cardArtOverrides.js).
+    art: opt(obj({ variant: opt(int), layers: opt(obj({ assets: opt(mapOf(str)), hidden: opt(arr(str)), order: opt(arr(str)) })) })),
     icon: opt(str),
     flavor: opt(str),
     script: opt(ref('scripts')),
@@ -978,7 +752,7 @@ export const SCHEMAS = Object.freeze({
     pool: opt(en(...RELIC_POOLS)),
     textTemplate: str,
     // OPTIONAL SINCE PLAN PHASE 2, AND EMPTY ON EVERY SHIPPED RELIC: a relic's
-    // triggers are a property rule now (content/source/nodeEffects.json), and
+    // triggers are a property rule now (games/ashenspire/content/nodeEffects.json), and
     // it carries them through the same mount path equipment does. The field
     // stays declared for one release so a relic authored against the old shape
     // is refused BY NAME here instead of loading with its triggers silently
@@ -986,7 +760,13 @@ export const SCHEMAS = Object.freeze({
     // move and are not expected to — they are upgraded per copy at the smith
     // (model/itemUpgrades.js), which a global rule row cannot express.
     triggers: opt(triggersNode),
-    // Item property ids (content/source/itemProperties.json) the relic always
+    modifiers: opt(arr(any)),
+    reactionGrants: opt(arr(any)),
+    eventTriggers: opt(triggersNode),
+    disabled: opt(bool),
+    // A curse relic is held like any relic; the flag only marks it for the Studio and rewards.
+    curse: opt(bool),
+    // Item property ids (games/ashenspire/content/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
     properties: opt(arr(str)),
@@ -1007,7 +787,7 @@ export const SCHEMAS = Object.freeze({
     script: opt(ref('scripts')),
   }),
 
-  // One conferring node of content/source/nodes.csv joined with its nodeEffects.json entry
+  // One conferring node of games/ashenspire/content/nodes.csv joined with its nodeEffects.json entry
   // (src/content/propertyRules.js). Built from the relic's nodes: the same
   // passives fields (PASSIVE_TYPES, via passiveFields) and the same triggers
   // node, so a property can confer nothing a relic could not. Relic `modifiers`
@@ -1021,6 +801,7 @@ export const SCHEMAS = Object.freeze({
     textTemplate: str,
     passives: opt(obj(passiveFields)),
     triggers: opt(triggersNode),
+    modifiers: opt(arr(any)),
     singleBreak: opt(obj({ passives: opt(obj(passiveFields)), triggers: opt(triggersNode), textTemplate: opt(str) })),
   }),
 
@@ -1259,14 +1040,16 @@ export const SCHEMAS = Object.freeze({
     glyph: opt(str), // class sigil glyph (display)
     cardTint: opt(str), // card motif hue (display; see styles/ui.css .card)
     startingRelic: ref('relics'),
-    startingSignatureCard: ref('cards'),
+    startingSignatureCard: opt(ref('cards')),
+    // A passive class card: held while the class is, never dealt (engine/kernel/classCardBonus.js).
+    [ClassCardField]: opt(ref(ClassCardRefType)),
     // The class ability card (plan phase 5a, proposal §4): one card that
     // teaches the class's resource loop, granted at creation beside the
     // signature and, from phase 5b, what the class tree upgrades.
-    abilityCard: ref('cards'),
+    abilityCard: opt(ref('cards')),
     // The kit relic (plan phase 5a, proposal §4): held from creation beside
     // the starting relic, and the one that reinforces the ability card's loop.
-    kitRelic: ref('relics'),
+    kitRelic: opt(ref('relics')),
     eligibleStartingKitIds: arr(str),
     cardPool: arr(ref('cards')),
     description: opt(str),

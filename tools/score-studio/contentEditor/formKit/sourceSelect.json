@@ -1,0 +1,8 @@
+{
+  "$note": "Words sourceSelect.js reads: the type name of a label word and the text keys of its two messages.",
+  "textType": "string",
+  "textKeys": {
+    "emptyChoice": "emptyChoice",
+    "notInList": "notInList"
+  }
+}

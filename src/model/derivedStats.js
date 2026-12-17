@@ -9,6 +9,23 @@
 // it belongs to, rather than in a second validator that could drift.
 
 import { disclosureProblem } from './disclosure.js';
+import { AttributeIdsOf, DefaultAttributeIds } from './attributeIds.js';
+import {
+  COMBAT_SCALING_ROOT,
+  EvaluateCombatScaling,
+  ValidateCombatScaling,
+} from './combatScaling.js';
+import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
+import { derivedStatCatalog } from '../content/generated/derivedStatCatalog.js';
+import {
+  CustomRowProblems,
+  CustomRuleIdsOf,
+  CustomRulesEnabled,
+  PresentationExtraFields,
+  PresentationTextFields,
+  ROW_SWITCH_FIELDS,
+  RowSwitchFields,
+} from './derivedStatCustomRows.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -45,8 +62,7 @@ import { disclosureProblem } from './disclosure.js';
 // their own validator) and normalized ONCE, here, so no consumer downstream
 // carries a second vocabulary — which is the whole of "they are way too
 // separated" said in code.
-export const DERIVED_STAT_IDS = Object.freeze(['energy', 'draw', 'hp', 'stamina', 'mana', 'poise',
-  'openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
+export const DERIVED_STAT_IDS = Object.freeze(Object.keys(derivedStatCatalog.wired));
 // ---- RULESET 7: EVERY STAT IS A ROW OF THIS TABLE (owner, 2026-09-24) -------
 //
 // "I'd like all features, handsize, draw amount, actions, ar, dr, pr, ward,
@@ -71,33 +87,53 @@ export const STAT_ROW_RULESET_VERSION = 7;
 // `resolvedRuleRow` below, which answers with the built-in attribute row whatever a saved table still says. A ruleset-7 snapshot
 // carries the old rows and still validates; it is priced by the attributes all the same.
 export const ATTRIBUTE_CHANNEL_RULESET_VERSION = 8;
+export const DYNAMIC_ATTRIBUTE_RULESET_VERSION = 9;
 export const ATTRIBUTE_CHANNEL_IDS = Object.freeze(['ar', 'dr', 'pr']);
-const ATTRIBUTE_CHANNEL_ROWS = Object.freeze({
-  ar: Object.freeze({ base: 0, strength: 1 }),
-  dr: Object.freeze({ base: 0, dexterity: 1 }),
-  // Intelligence here; fixCoreMechanics.PrAttributeView swaps in max(INT, WIS) where a run reads it.
-  pr: Object.freeze({ base: 0, intelligence: 1 }),
-});
-const RULESET_7_ONLY = new Set(['openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
+const CHANNEL_FALLBACK_WEIGHT = 1;
 // POISE BECAME A DERIVED ROW IN RULESET 5 (plan phase 9). Every ruleset before
 // it snapshotted five rows, and those snapshots are restored through this same
 // door, so the required set is a function of the version rather than a
 // constant: asking a version-4 save for a Poise row would archive it.
 export function derivedStatIdsFor(rulesetVersion) {
   const version = Number(rulesetVersion) || 0;
-  return DERIVED_STAT_IDS.filter((id) => (id !== 'poise' || version >= 5) && (!RULESET_7_ONLY.has(id) || version >= 7)
-    && !(ATTRIBUTE_CHANNEL_IDS.includes(id) && version >= ATTRIBUTE_CHANNEL_RULESET_VERSION));
+  return DERIVED_STAT_IDS.filter((id) => wiredInVersion(derivedStatCatalog.wired[id], version));
+}
+
+/**
+ * Every row id a table carries or requires: the wired ids of its version plus its custom rows.
+ * @param {object} table A derived-stat rules table or snapshot.
+ * @returns {string[]} Row ids.
+ */
+export function DerivedStatIdsOf(table)
+{
+  return [...derivedStatIdsFor(table?.rulesetVersion), ...CustomRuleIdsOf(table)];
+}
+
+/**
+ * Every row id a table may carry: all wired ids (a version may carry one it does not require) and its custom rows.
+ * @param {object} table A derived-stat rules table or snapshot.
+ * @returns {string[]} Row ids.
+ */
+export function CarriedRuleIdsOf(table)
+{
+  return [...DERIVED_STAT_IDS, ...CustomRuleIdsOf(table)];
+}
+
+function wiredInVersion(entry, version)
+{
+  const omitted = entry.notIn || [];
+  return version >= entry.since && !omitted.includes(version);
 }
 export const DERIVED_STAT_ROUNDING = Object.freeze(['floor', 'ceil', 'round']);
 // v1 is readable only so an unreleased class-base Mana snapshot can migrate to
 // v2. New snapshots always use the authored v2 table.
-export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
+export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 /** The first ruleset written in the one format above. */
 export const UNIFIED_RULESET_VERSION = 6;
 export const DERIVED_STAT_SNAPSHOT_VERSION = 3;
 export const DERIVED_STAT_SNAPSHOT_VERSIONS = Object.freeze([1, 2, 3]);
 
-const ROOT_FIELDS = ['rulesetVersion', 'defaults', 'rules', 'presentation'];
+const ROOT_FIELDS = ['rulesetVersion', 'defaults', 'rules', 'presentation', COMBAT_SCALING_ROOT];
 const PRESENTATION_FIELDS = ['label', 'faceLabel', 'order', 'disclosure', 'sense'];
 const DEFAULT_FIELDS = ['pointsPerTier', 'rounding', 'cap'];
 const RULE_FIELDS = ['base', 'sourceStat', 'pointsPerTier', 'gainPerTier', 'rounding', 'cap', 'perLevel'];
@@ -110,6 +146,7 @@ const UNIFIED_RULE_FIELDS = ['base', 'perLevel', 'cap'];
 // rows carried them as `minimum` / `maximum`), and `cap` retires into `max`.
 const STAT_ROW_DEFAULT_FIELDS = ['perLevel'];
 const STAT_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 'byClass'];
+const DYNAMIC_STAT_ROW_FIELDS = [...STAT_ROW_FIELDS, 'rounding', 'channels', 'schools'];
 // A ROW MAY STATE A PER-CLASS FORM (owner, 2026-09-24, on #1294 and #1296:
 // "give the openingHand stat row a per-class form"). `byClass.<classId>` holds
 // that class's base and attribute weights (and, optionally, its own perLevel,
@@ -118,7 +155,7 @@ const STAT_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 
 // shared row. `attributeBaseline` is the attribute points a row counts from:
 // each term is floor(max(0, attribute − attributeBaseline) × weight), so the
 // opening hand's `floor((primary − 1) / 2)` is a weight of 0.5 from 1.
-const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline'];
+const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 'rounding'];
 // Legal only on a snapshot row or an override layer — see the header. The last
 // two carry the retired hand and rating arithmetic (model/statRows.js):
 // `pointsBaseline` is the hand rules' "points before bonuses", subtracted from
@@ -128,8 +165,7 @@ const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline']
 const CARRIER_FIELDS = ['pointsPerIncrease', 'gain', 'rounding', 'perLevelEvery', 'cap', 'pointsBaseline', 'multiplier', 'maxOf'];
 // Every key a row may carry that is NOT an attribute weight — the legacy
 // spellings included, because a normalized row is built by stripping these.
-const STORED_ROW_ATTRIBUTES_LIST = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...STAT_ROW_FIELDS, ...CARRIER_FIELDS])]);
+const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...DYNAMIC_STAT_ROW_FIELDS, ...CARRIER_FIELDS, ...ROW_SWITCH_FIELDS])]);
 const PER_LEVEL_FIELDS = ['every', 'gain'];
 const OVERRIDE_FIELDS = ['defaults', 'rules'];
 const BASE_FIELDS = ['strategy', 'field'];
@@ -260,10 +296,13 @@ function validateUnifiedRule(out, value, path, options, partial) {
     problem(out, path, 'must be a plain object');
     return;
   }
-  unknownFields(out, value, [...(options.statRows ? STAT_ROW_FIELDS : UNIFIED_RULE_FIELDS), ...options.attributeIds,
+  const allowedRowFields = options.dynamicRows
+    ? DYNAMIC_STAT_ROW_FIELDS
+    : (options.statRows ? STAT_ROW_FIELDS : UNIFIED_RULE_FIELDS);
+  unknownFields(out, value, [...allowedRowFields, ...options.attributeIds,
     // Only a snapshot row or a layer may carry these; an authored ruleset-6
     // table that spells one is refused by name (see the header).
-    ...(options.carriers ? CARRIER_FIELDS : [])], path);
+    ...(options.carriers ? CARRIER_FIELDS : []), ...(options.rowSwitchFields || [])], path);
   if (value.perLevelEvery !== undefined
     && (!Number.isInteger(value.perLevelEvery) || value.perLevelEvery <= 0)) {
     problem(out, `${path}.perLevelEvery`, 'must be a positive integer number of levels');
@@ -279,7 +318,8 @@ function validateUnifiedRule(out, value, path, options, partial) {
   }
   validatePoints(out, value.pointsPerIncrease, `${path}.pointsPerIncrease`, false);
   validateGain(out, value.gain, `${path}.gain`, false, options.classFields);
-  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => STORED_ROW_ATTRIBUTES_LIST.includes(id)))) {
+  const legalMaxOf = options.attributeIds.length > 0 ? options.attributeIds : KnownAttributeIds();
+  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => legalMaxOf.includes(id)))) {
     problem(out, `${path}.maxOf`, 'must list two or more attribute ids');
   }
   validateRounding(out, value.rounding, `${path}.rounding`, false);
@@ -380,6 +420,7 @@ function normalizedOptions(options = {}) {
     // Whether the table is ruleset 7 or later: `min` / `max` on the row, no
     // `cap`. Read off the version like `unified`, never set by a caller.
     statRows: !!options.statRows,
+    dynamicRows: !!options.dynamicRows,
     // Whether the carrier fields (header) are legal: on a snapshot row and an
     // override layer, never on an authored table.
     carriers: !!options.carriers,
@@ -448,11 +489,28 @@ function normalizeRulePatch(patch, attributeIds) {
  * indexing `rules` itself.
  */
 export function resolvedRuleRow(table, statId, classId = null) {
-  // A damage channel is the attribute itself, whatever the table says (see ATTRIBUTE_CHANNEL_RULESET_VERSION).
-  if (Object.hasOwn(ATTRIBUTE_CHANNEL_ROWS, statId)) return normalizeRule({ perLevel: 0, ...ATTRIBUTE_CHANNEL_ROWS[statId] });
   const row = table && table.rules && table.rules[statId];
-  if (!plainObject(row)) return null;
-  return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
+  if (plainObject(row)) {
+    // A switched-off row reads at its base here too, as resolveDerivedStatRules holds it.
+    const read = row.enabled === false ? rowHeldAtBase(row) : row;
+    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...read }), classId);
+  }
+  // Legacy ruleset-8 snapshots omit authored ar/dr/pr rows and fall back to the built-in channel mapping.
+  if (ATTRIBUTE_CHANNEL_IDS.includes(statId))
+  {
+    return normalizeRule(channelFallbackRow(statId));
+  }
+  return null;
+}
+
+// The one live attribute that drives a channel, weighted once; the authored set decides which.
+function channelFallbackRow(statId)
+{
+  return {
+    base: 0,
+    perLevel: 0,
+    [PrimaryChannelAttribute(statId)]: CHANNEL_FALLBACK_WEIGHT,
+  };
 }
 
 /**
@@ -490,6 +548,7 @@ export function derivedStatRuleProblems(source, options = {}) {
     ...options,
     unified: options.unified === undefined ? isUnifiedRuleset(source.rulesetVersion) : options.unified,
     statRows: isStatRowRuleset(source.rulesetVersion),
+    dynamicRows: (Number(source.rulesetVersion) || 0) >= DYNAMIC_ATTRIBUTE_RULESET_VERSION,
   });
   unknownFields(out, source, ROOT_FIELDS, 'derivedStatRules');
   if (!Number.isInteger(source.rulesetVersion) || !DERIVED_STAT_RULESET_VERSIONS.includes(source.rulesetVersion)) {
@@ -500,19 +559,22 @@ export function derivedStatRuleProblems(source, options = {}) {
     problem(out, 'rules', 'must be a plain object');
     return out;
   }
-  for (const id of derivedStatIdsFor(source.rulesetVersion)) {
+  const ruleOptions = { ...opts, rowSwitchFields: RowSwitchFields(source.rulesetVersion) };
+  for (const id of DerivedStatIdsOf(source)) {
     if (!own(source.rules, id)) problem(out, `rules.${id}`, 'missing required derived-stat row');
-    else validateRule(out, source.rules[id], `rules.${id}`, opts, false);
+    else validateRule(out, source.rules[id], `rules.${id}`, ruleOptions, false);
   }
   // A row the version does not require is still validated when it is there.
   for (const id of DERIVED_STAT_IDS) {
     if (!derivedStatIdsFor(source.rulesetVersion).includes(id) && own(source.rules, id)) {
-      validateRule(out, source.rules[id], `rules.${id}`, opts, false);
+      validateRule(out, source.rules[id], `rules.${id}`, ruleOptions, false);
     }
   }
   for (const id of Object.keys(source.rules)) {
-    if (!DERIVED_STAT_IDS.includes(id)) problem(out, `rules.${id}`, `unknown derived-stat row '${id}'`);
+    if (!DERIVED_STAT_IDS.includes(id) && !CustomRulesEnabled(source.rulesetVersion)) problem(out, `rules.${id}`, `unknown derived-stat row '${id}'`);
   }
+  out.push(...CustomRowProblems(source, opts.attributeIds));
+  ValidateCombatScaling(source, out, opts, validateRule, problem);
   // A HAND HOLDS AT LEAST ONE CARD. The retired capacity group refused a floor
   // or ceiling under 1; the row that replaced it keeps that refusal, or a
   // fight could open with nothing to play.
@@ -543,15 +605,17 @@ export function derivedStatPresentationProblems(source) {
   const table = source.presentation;
   if (!plainObject(table)) return [{ path: 'derivedStatRules.presentation', msg: 'must be a plain object with one row per derived stat' }];
   const orders = new Map();
-  for (const id of derivedStatIdsFor(source.rulesetVersion)) {
+  for (const id of DerivedStatIdsOf(source)) {
     const path = `presentation.${id}`;
     if (!own(table, id)) { problem(out, path, 'missing presentation row for a shipped derived stat'); continue; }
     const row = table[id];
     if (!plainObject(row)) { problem(out, path, 'must be a plain object'); continue; }
-    unknownFields(out, row, PRESENTATION_FIELDS, path);
+    unknownFields(out, row, [...PRESENTATION_FIELDS, ...PresentationExtraFields(source.rulesetVersion)], path);
     if (typeof row.label !== 'string' || !row.label.trim()) problem(out, `${path}.label`, 'must be a non-empty string');
-    if (row.faceLabel !== undefined && (typeof row.faceLabel !== 'string' || !row.faceLabel.trim())) {
-      problem(out, `${path}.faceLabel`, 'must be a non-empty string when present');
+    for (const field of ['faceLabel', ...PresentationTextFields(source.rulesetVersion)]) {
+      if (row[field] !== undefined && (typeof row[field] !== 'string' || !row[field].trim())) {
+        problem(out, `${path}.${field}`, 'must be a non-empty string when present');
+      }
     }
     if (typeof row.sense !== 'string' || !row.sense.trim()) problem(out, `${path}.sense`, 'must be a non-empty player sentence');
     if (!Number.isInteger(row.order) || row.order <= 0) problem(out, `${path}.order`, 'must be an integer > 0');
@@ -561,7 +625,9 @@ export function derivedStatPresentationProblems(source) {
     if (tier) out.push(tier);
   }
   for (const id of Object.keys(table)) {
-    if (!DERIVED_STAT_IDS.includes(id)) problem(out, `presentation.${id}`, `unknown derived-stat row '${id}'`);
+    if (!DerivedStatIdsOf(source).includes(id) && !DERIVED_STAT_IDS.includes(id)) {
+      problem(out, `presentation.${id}`, `unknown derived-stat row '${id}'`);
+    }
   }
   return out;
 }
@@ -584,7 +650,7 @@ function overrideProblems(value, path, options) {
   if (value.rules !== undefined) {
     if (!plainObject(value.rules)) problem(out, `${path}.rules`, 'must be a plain object');
     else for (const [id, row] of Object.entries(value.rules)) {
-      if (!DERIVED_STAT_IDS.includes(id)) problem(out, `${path}.rules.${id}`, `unknown derived-stat row '${id}'`);
+      if (!DERIVED_STAT_IDS.includes(id) && !(options.customRuleIds || []).includes(id)) problem(out, `${path}.rules.${id}`, `unknown derived-stat row '${id}'`);
       else validateRule(out, normalizeRulePatch(row, options.attributeIds), `${path}.rules.${id}`, unifiedOptions, true);
     }
   }
@@ -610,7 +676,7 @@ export function resolveDerivedStatRules(source, options = {}) {
   ];
   for (const [path, layer] of layers) {
     if (layer === undefined || layer === null) continue;
-    throwProblems(path, overrideProblems(layer, path, opts));
+    throwProblems(path, overrideProblems(layer, path, { ...opts, customRuleIds: CustomRuleIdsOf(source) }));
   }
   // A defaults override affects every row that was not explicitly patched by
   // the same or a later layer. Resolve layer-by-layer to keep that fact true.
@@ -627,9 +693,15 @@ export function resolveDerivedStatRules(source, options = {}) {
     defaults: { perLevel: 0, ...normalizeDefaultsPatch({ ...source.defaults }) },
     // ONLY THE ROWS THE TABLE ACTUALLY CARRIES. Mapping the whole id list
     // would invent a baseless row for a version that never had one.
-    rules: Object.fromEntries(DERIVED_STAT_IDS
+    rules: Object.fromEntries(CarriedRuleIdsOf(source)
       .filter((id) => own(source.rules, id))
       .map((id) => [id, normalizeRule({ ...source.defaults, ...structuredClone(source.rules[id]) })])),
+    ...(plainObject(source[COMBAT_SCALING_ROOT])
+      ? {
+        [COMBAT_SCALING_ROOT]: Object.fromEntries(Object.entries(source[COMBAT_SCALING_ROOT])
+          .map(([channel, row]) => [channel, normalizeRule({ ...source.defaults, ...structuredClone(row) })])),
+      }
+      : {}),
   };
   for (const [, layer] of layers) {
     if (!layer) continue;
@@ -640,7 +712,7 @@ export function resolveDerivedStatRules(source, options = {}) {
     if (layer.defaults) {
       const patch = normalizeDefaultsPatch(layer.defaults);
       Object.assign(replayed.defaults, patch);
-      for (const id of DERIVED_STAT_IDS) if (replayed.rules[id]) Object.assign(replayed.rules[id], patch);
+      for (const id of CarriedRuleIdsOf(replayed)) if (replayed.rules[id]) Object.assign(replayed.rules[id], patch);
     }
     if (layer.rules) {
       for (const [id, patch] of Object.entries(layer.rules)) {
@@ -659,7 +731,35 @@ export function resolveDerivedStatRules(source, options = {}) {
       }
     }
   }
+  holdDisabledRowsAtBase(replayed);
   return replayed;
+}
+
+// A disabled row keeps its base, bounds and marker; nothing that grows it survives every layer.
+function holdDisabledRowsAtBase(table)
+{
+    for (const id of CarriedRuleIdsOf(table))
+    {
+        const row = table.rules[id];
+
+        if (row?.enabled !== false)
+        {
+            continue;
+        }
+
+        table.rules[id] = rowHeldAtBase(row);
+    }
+}
+
+// Stated as 0, not deleted: table defaults are layered under a row and would restore growth.
+function rowHeldAtBase(row)
+{
+    const { byClass, perLevelEvery, maxOf, ...rest } = row;
+    const heldEntries = Object.entries(rest).filter(([key]) => NON_WEIGHT_FIELDS.includes(key));
+    return {
+        ...Object.fromEntries(heldEntries),
+        perLevel: 0,
+    };
 }
 
 function baseValue(base, classDef, statId) {
@@ -761,12 +861,20 @@ export function deriveStatIncrease(row, { attributes, classDef, statId = 'derive
   const weights = ruleWeights(row);
   const terms = {};
   let points = 0;
+  const rounding = row.rounding === undefined ? 'floor' : row.rounding;
+  const round = Math[rounding];
+  if (typeof round !== 'function') throw new Error(`rounding '${rounding}' is not executable`);
   for (const [id, weight] of weights) {
     const value = attributes && attributes[id];
     if (!Number.isFinite(value)) throw new Error(`attribute '${id}' is not a finite number`);
     // Counted from `attributeBaseline` when the row states one (0 otherwise).
     const counted = Number.isFinite(row.attributeBaseline) && row.attributeBaseline > 0 ? Math.max(0, value - row.attributeBaseline) : value;
-    terms[id] = Math.floor(counted * weight + EPSILON);
+    const weightedValue = counted * weight;
+    terms[id] = rounding === 'floor'
+      ? Math.floor(weightedValue + EPSILON)
+      : rounding === 'ceil'
+        ? Math.ceil(weightedValue - EPSILON)
+        : Math.round(weightedValue);
     points += terms[id];
   }
   // A `maxOf` row prices only the highest of its listed attributes' terms; the others count 0.
@@ -776,9 +884,6 @@ export function deriveStatIncrease(row, { attributes, classDef, statId = 'derive
     for (const id of listed) if (id !== best) { points -= terms[id]; terms[id] = 0; }
   }
   const gain = row.gain === undefined ? 1 : gainValue(row.gain, classDef, statId);
-  const rounding = row.rounding === undefined ? 'floor' : row.rounding;
-  const round = Math[rounding];
-  if (typeof round !== 'function') throw new Error(`rounding '${rounding}' is not executable`);
   // THE TWO RETIRED HOMES' ARITHMETIC, as carriers (model/statRows.js). A
   // ruleset-7 row states neither, and both are the identity when absent: the
   // hand rules counted only the points above a baseline, and the rating
@@ -947,7 +1052,7 @@ export function resolveSnapshotNumbers(rules, classDef, relicModifierReceipt, ex
     if (!row) throw new Error(`Relic modifier targets unknown derived resource '${statId}'`);
     const explicitRow = explicitOverride && explicitOverride.rules && explicitOverride.rules[statId] || {};
     if (explicitRow.base === undefined) row.base += bonus.flat || 0;
-    if (explicitRow.gain === undefined && explicitRow.gainPerTier === undefined
+    if (row.enabled !== false && explicitRow.gain === undefined && explicitRow.gainPerTier === undefined
       && ruleWeights(row).every(([id]) => explicitRow[id] === undefined)) {
       for (const term of bonus.attributeTiers || []) {
         if (relicAttributeTierFoldProblems(term, row).length) {
@@ -1048,6 +1153,12 @@ export function restoreDerivedStatRuleSnapshot(snapshot, options = {}) {
     defaults: { perLevel: 0, ...normalizeDefaultsPatch({ ...source.defaults }) },
     rules: Object.fromEntries(Object.entries(source.rules)
       .map(([id, row]) => [id, normalizeRule({ ...source.defaults, ...row })])),
+    ...(plainObject(source[COMBAT_SCALING_ROOT])
+      ? {
+        [COMBAT_SCALING_ROOT]: Object.fromEntries(Object.entries(source[COMBAT_SCALING_ROOT])
+          .map(([channel, row]) => [channel, normalizeRule({ ...source.defaults, ...row })])),
+      }
+      : {}),
   };
   return {
     // RE-STAMPED AT THE ENVELOPE THE ROWS ARE NOW IN. The restored table is
@@ -1068,18 +1179,29 @@ export function restoreDerivedStatRuleSnapshot(snapshot, options = {}) {
  * cannot price. A saved fight is refused at the save door rather than
  * resumed into a throw on its next draw or rating (Codex, #1296).
  */
-const STORED_ROW_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-export function storedStatRowProblems(row, path) {
+const LEGACY_STORED_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+export function storedStatRowProblems(row, path, options = {}) {
   if (!plainObject(row)) return [`${path} is missing`];
-  const known = new Set([...STORED_ROW_ATTRIBUTES, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', ...CARRIER_FIELDS]);
+  const explicitIds = Array.isArray(options) ? options : AttributeIdsOf(options);
+  const attributeIds = [...new Set([...DefaultAttributeIds(), ...KnownAttributeIds(), ...explicitIds, ...LEGACY_STORED_ATTRIBUTES])];
+  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', 'channels', 'schools', ...CARRIER_FIELDS, ...ROW_SWITCH_FIELDS]);
   const unknown = Object.keys(row).filter((key) => !known.has(key));
   if (unknown.length) return [`${path} has unknown field(s): ${unknown.join(', ')}`];
   try {
-    const probe = Object.fromEntries(STORED_ROW_ATTRIBUTES.map((id) => [id, 7]));
+    const probe = Object.fromEntries(attributeIds.map((id) => [id, 7]));
     const { value } = statRowValue(row, { attributes: probe, level: 3, statId: path, lenientAttributes: true });
     if (!Number.isFinite(value)) return [`${path} does not price to a number`];
   } catch (error) {
     return [`${path}: ${error.message}`];
   }
   return [];
+}
+
+/**
+ * Evaluates an optional JSON-authored combatScaling row (`damage` or `block`) through statRowValue.
+ * Returns 0 when no combatScaling row is authored for the channel.
+ */
+export function CombatScalingValue(source, channel, attributes = {}, level = undefined)
+{
+  return EvaluateCombatScaling(statRowValue, source, channel, attributes, level);
 }

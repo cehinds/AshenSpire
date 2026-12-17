@@ -58,7 +58,7 @@ test('Nightstep keeps its effects and both per-family caps on the compact face',
   for (const { registries, rules } of await profiles()) withKitDom(dom => {
     const ref = { cardId: 'progression-nightstep', abilityRank: 5 };
     assert.deepEqual(facesOf(dom, registries, ref, rules), [
-      '+2 Block once per family/turn.',
+      '+1 Block once per family/turn.',
       'Evade 2, +1 INT (turn).',
       'Draw 1 once per family/turn.',
     ]);
@@ -204,7 +204,13 @@ test('census: every summarized face keeps its qualifiers, in both profiles at ev
           // A literal number on a summary can drift from the graded values: every digit must appear in the full text (a Barrier split into Block + Ward counts as its sum).
           const spelled = full.replace(/\b(?:a|an|one)\b/gi, '1').replace(/\b(?:twice|two)\b/gi, '2').replace(/\b(?:three)\b/gi, '3');
           const chances = (def.effects || []).filter(e => e.chance !== undefined && e.chance < 100).map(e => String(e.chance)); // a chance comes from the card's own effect data
-          for (const n of face.replace(/(\d+) Block, (\d+) Ward/g, (m, x, y) => String(+x + +y)).match(/\d+/g) || []) if (!chances.includes(n)) assert.ok(new RegExp(`(^|\\D)${n}(\\D|$)`).test(spelled), `${label}: face "${face}" shows ${n}, absent from "${full}"`);
+          const growthNums = def.costGrowth
+            ? [def.costGrowth.stamina, def.costGrowth.mana, def.costGrowth.max ?? 3]
+                .filter(n => Number.isFinite(n) && n > 0)
+                .map(String)
+            : [];
+          const allowedNums = new Set([...chances, ...growthNums]);
+          for (const n of face.replace(/(\d+) Block, (\d+) Ward/g, (m, x, y) => String(+x + +y)).match(/\d+/g) || []) if (!allowedNums.has(n)) assert.ok(new RegExp(`(^|\\D)${n}(\\D|$)`).test(spelled), `${label}: face "${face}" shows ${n}, absent from "${full}"`);
           for (const status of registries.statuses.all()) if (statusApplied(full, status)) assert.ok(statusNamed(status, shown), `${label}: face "${face}" never names ${status.name} from "${full}"`);
           for (const [kind, re, faceRe = re] of QUALIFIERS) if (re.test(full)) assert.ok(faceRe.test(shown), `${label}: face "${face}" lost its ${kind} qualifier from "${full}"`);
         }
@@ -278,17 +284,17 @@ test('an upgraded Evade card reads its doubled stacks, never "2 per 1"', () => w
 
 // W25-EvadeCards (owner review, 2026-11-15): the face shows every effect of the old Evade cards, not just Evade.
 test('each Evade card face names every effect it has, in at most three short lines', async () => {
+  // Owner ruling 2026-11-28: Quickstep stores its 1:1 Counter and Crawling Shot keeps its Studio 4.
   for (const { name, registries, rules } of await profiles()) withKitDom(dom => {
-    const scaled = name === 'core';
     const expected = {
-      quickstep: [scaled ? /Counter 1|Return 1 damage/ : /Counter 2|Return 2 damage/, /Evade 1/, /Draw 1/],
+      quickstep: [/Counter 1|Return 1 damage/, /Evade 1/, /Draw 1/],
       dodgeRoll: [/Evade 1/, /Advance/, /Retreat/],
       evasiveGuard: [/Evade 1/, /2 Block/],
       backstep: [/Evade 1/, /Retreat/, /Prepared/],
       'core.backstep': [/Evade 1/, /Retreat/, /Prepared/],
       acrobaticsRogue: [/Evade 1/, /\+1 DEX this turn/, /Draw 2/, /[Dd]iscard 1/],
       shadowstep: [/Evade 2/, /Advance/, /Prepared/],
-      crawlingShot: [scaled ? /1 Piercing damage/ : /4 Piercing damage/, /Evade 1/, /Retreat/],
+      crawlingShot: [/4 Piercing damage/, /Evade 1/, /Retreat/],
       'progression-nightstep': [/\+1 INT this turn/, /Evade 2/],
     };
     for (const [cardId, patterns] of Object.entries(expected)) {

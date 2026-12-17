@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, realpathSync } fr
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
+import { LoadCommandRegistry } from '../engine/commands/upgrade.js';
 import { buildAssetCatalog, readAliases, readMissing } from './asset-catalog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,9 +101,8 @@ export function validateUi({ games = ['ashenspire'], root = ROOT } = {}) {
   const screenSchema = readJson('engine/contracts/ui-screen.schema.json', root);
   let commands = null;
   try {
-    const registry = readJson(COMMANDS_FILE, root);
-    validateGameSchema(registry, readJson('engine/contracts/commands.schema.json', root));
-    commands = registry.commands;
+    // Either format loads: a v1 registry goes through the upgrader (engine/commands/upgrade.js).
+    commands = LoadCommandRegistry(readJson(COMMANDS_FILE, root)).commands;
     for (const [id, command] of Object.entries(commands)) if (command.handler === 'unresolved') warnings.push(`command "${id}" has handler "unresolved" in ${COMMANDS_FILE}`);
   } catch (e) { errors.push(`${COMMANDS_FILE}: ${e.message}`); }
   const resolvers = games.map(game => assetResolver(root, game, errors));

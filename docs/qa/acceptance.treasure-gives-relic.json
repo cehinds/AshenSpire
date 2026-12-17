@@ -1,0 +1,29 @@
+{
+  "request": "Treasure gives the wrong reward. The node says 'A relic, free' but opens a card reward, and no relic is granted. The treasure door also says Victory rewards on a chest.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "treasure-door",
+      "url": "?shot=reward&shotClass=starseer&shotSeed=OBSERVE1&shotSource=treasure",
+      "ready": ".reward-door .reward-choice-option",
+      "settleMs": 1500,
+      "actions": [
+        { "wait": { "ms": 300 } }
+      ],
+      "success": [
+        { "kind": "text", "label": "Treasure door is titled Treasure", "selector": ".reward-door .modal-head h2", "includes": "Treasure" },
+        { "kind": "count", "label": "Treasure door offers at least one choice", "selector": ".reward-door .reward-choice-option", "min": 1 },
+        { "kind": "count", "label": "Every choice is a relic (equipment card face)", "selector": ".reward-door .reward-choice-option as-equipment-card", "min": 1 },
+        { "kind": "within", "label": "Treasure door stays on screen", "selector": ".reward-door", "container": "body" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "text", "label": "Treasure door still says Victory", "selector": ".reward-door .modal-head h2", "matches": "Victory" },
+        { "kind": "count", "label": "Treasure door offers a card reward", "selector": ".reward-door .reward-choice-option .card", "min": 1 }
+      ]
+    }
+  ]
+}

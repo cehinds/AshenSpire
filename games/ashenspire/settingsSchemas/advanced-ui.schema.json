@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.advanced-ui",
+  "title": "AshenSpire advanced-ui settings",
+  "type": "object",
+  "required": [
+    "balanceUi",
+    "balanceHudBars",
+    "balanceDesignChoices"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceUi": {
+      "type": "object"
+    },
+    "balanceHudBars": {
+      "type": "object"
+    },
+    "balanceDesignChoices": {
+      "type": "object"
+    }
+  }
+}

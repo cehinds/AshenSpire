@@ -1,0 +1,26 @@
+{
+  "id": "test.chargedHits",
+  "name": "Charged Hits",
+  "type": "attack",
+  "rarity": "common",
+  "class": "colorless",
+  "costRule": "fixed",
+  "cost": 1,
+  "staminaCost": 3,
+  "manaCost": 0,
+  "tags": [
+    "camp:physical",
+    "maneuver:attack",
+    "range:melee",
+    "targeting:single",
+    "classification.attack"
+  ],
+  "effects": [
+    {
+      "op": "damage",
+      "target": "enemy",
+      "amount": 6
+    }
+  ],
+  "textTemplate": "Deal {damage} damage."
+}

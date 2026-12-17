@@ -1,0 +1,43 @@
+{
+    "$note": "Maps runtime state v1 (engine/runtime/SPEC.md section 1.2) onto v2 (section 1.1). v1State.mjs converts by walking these tables; the v2 runtime reads the same tables to run v1-shaped mechanics on v2 state.",
+    "entity": {
+        "$note": "v1 entity field to its path inside the v2 entity (combat-stats module components).",
+        "hp": "components.combat.hp",
+        "maxHp": "components.combat.maxHp",
+        "block": "components.combat.block",
+        "poise": "components.combat.poise",
+        "poiseMax": "components.combat.poiseMax",
+        "sp": "components.combat.sp",
+        "spMax": "components.combat.spMax",
+        "mp": "components.combat.mp",
+        "mpMax": "components.combat.mpMax",
+        "statuses": "components.statuses"
+    },
+    "state": {
+        "$note": "v1 state field to its path in the v2 state (zones module global).",
+        "piles": "globals.zones"
+    },
+    "same": {
+        "$note": "Fields both shapes hold at the same place, copied as they are.",
+        "entity": [
+            "tags"
+        ],
+        "state": [
+            "mechanics",
+            "bindingStateVersion",
+            "bindingState",
+            "bindingGates"
+        ]
+    },
+    "modules": [
+        "combat-stats",
+        "zones"
+    ],
+    "$note_modules": "Modules whose components and globals the v1 fields map onto; their defaults fill v2 state.",
+    "moduleRoot": "../../modules/",
+    "$note_moduleRoot": "Folder of the modules above, relative to this file.",
+    "moduleManifest": "module.json",
+    "fileEncoding": "utf8",
+    "urlSeparator": "/",
+    "$note_urlSeparator": "Joins the module root, a module id and a file name into a file URL."
+}

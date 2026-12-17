@@ -1,0 +1,50 @@
+{
+  "$note": "Words of the desktop app's update modal: the check, the offer, the progress stages, Update ready and failures. {tokens} are filled by desktopUpdateModel.js.",
+  "heading": "Update Score Studio",
+  "installed": "Installed: v{version} ({channel})",
+  "checking": "Checking for updates…",
+  "current": "You are up to date.",
+  "available": "Version {version} is available on {channel}.",
+  "installerNeeded": "Version {version} needs a newer app. Download the installer?",
+  "stages": {
+    "$note": "The stage labels of the progress list.",
+    "downloading": "Downloading",
+    "verifying": "Verifying",
+    "installing": "Installing"
+  },
+  "detail": {
+    "$note": "The line under the bar while downloading.",
+    "withTotal": "{received} of {total} MB ({percent}%)",
+    "withoutTotal": "{received} MB"
+  },
+  "ready": {
+    "$note": "Update ready: the snapshot is installed and the Studio can restart.",
+    "heading": "Update ready",
+    "text": "Version {version} is installed. Restart to use it.",
+    "kept": "Kept your {count} edited files.",
+    "keptOne": "Kept your 1 edited file."
+  },
+  "installerReady": {
+    "$note": "Shown when the installer finished downloading.",
+    "heading": "Installer ready",
+    "text": "The installer is downloaded. Run it now? Score Studio closes first."
+  },
+  "failed": {
+    "$note": "The heading of a failed check or install; the message is the line under it.",
+    "heading": "Update failed"
+  },
+  "actions": {
+    "$note": "Button labels.",
+    "update": "Update",
+    "download": "Download installer",
+    "run": "Run installer",
+    "restart": "Restart now",
+    "later": "Later",
+    "cancel": "Cancel",
+    "close": "Close",
+    "reload": "Reload"
+  },
+  "installedNoChannel": "Loaded: v{version}",
+  "reloadAvailable": "Version {version} is available. Reload to get it.",
+  "webFailed": "The published version could not be read."
+}

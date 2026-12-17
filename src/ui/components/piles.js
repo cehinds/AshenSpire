@@ -14,104 +14,302 @@
 // What is left here is the BODY, which is all this file ever should have been:
 // a grid of card faces, display-shuffled where the pile is hidden.
 
+import { CardMounts, TagCardView } from './cardViews.js';
 import { renderCard, cardDetailHtml } from './card.js';
 import { OpenModal } from './modalShell.js';
 import { decorateKeywords } from './tooltipGlossary.js';
-import { button, cardGrid, categoryNav, el, flavour, railed, railItem, statusText } from '../kit/index.js';
+import {
+    button,
+    cardGrid,
+    categoryNav,
+    el as createElement,
+    flavour,
+    railed,
+    railItem,
+    statusText,
+} from '../kit/index.js';
 import { SPENT_PILES, spentPileView } from '../models/PileViewerModel.js';
-// This door's words live in content/source/uiStrings.csv, like every other
+// This door's words live in games/ashenspire/content/uiStrings.csv, like every other
 // migrated surface: the ratchet (tools/uistrings.mjs) caught this file GROWING
 // past its baseline when the spent-pile pair landed, which is exactly the
 // regression it exists to stop.
-import { t } from '../strings.js';
+import { t as translate } from '../strings.js';
 import { MarkSelected } from '../selection.js';
+import { ResolveModalConfig } from '../models/ModalModel.js';
+import { WithOwnStanceBonus } from '../../model/faceOwnStance.js';
+import { balance } from '../../content/balance.js';
+import { uiConfig } from '../../config/generated/ui.js';
 
-export function openPileModal(registries, title, cards, { shuffleForDisplay = false, rules = null, deckView = false } = {}) {
-  let list = [...cards];
-  if (shuffleForDisplay) {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
+export const PILE_MODAL_KIND = 'pileViewer';
+export const DECK_VIEW_MODAL_KIND = 'deckView';
+export const DRAW_PILE_MODAL_KIND = 'drawPile';
+export const SPENT_PILE_MODAL_KIND = 'spentPile';
+
+const PILE_VIEWER = uiConfig.components.pileViewer.components;
+const PILE_CLASSES = PILE_VIEWER.classes;
+const PILE_IDS = PILE_VIEWER.ids;
+
+function shuffleCards(cards)
+{
+    const list = [...cards];
+    for (let currentIndex = list.length - 1; currentIndex > 0; currentIndex--)
+    {
+        const swapIndex = Math.floor(Math.random() * (currentIndex + 1));
+        [list[currentIndex], list[swapIndex]] = [list[swapIndex], list[currentIndex]];
     }
-  }
-
-  const done = button({ label: t('common.close'), role: 'exit', className: 'pile-done', attrs: { 'data-focusable': 'true' } });
-
-  // The COUNT is the head's status, never part of the name. The pile's name
-  // stays put while `(5)` changes underneath it. The old markup
-  // baked the number into the <h2>, so the thing a player reads as the name
-  // of the surface changed every time a card moved.
-  const status = statusText(`${list.length} ${list.length === 1 ? 'card' : 'cards'}`, { class: 'modal-head-status' });
-
-  const shell = OpenModal({
-    size: 'xl',
-    className: deckView ? 'pile-modal deck-view-modal' : 'pile-modal',
-    eyebrow: deckView ? '' : t('piles.eyebrow'),
-    title,
-    headExtras: status,
-    bodyClassName: 'pile-body',
-    body: (host) => {
-      // The body is the kit's CardGrid: the same faces the fan draws, wrapped,
-      // at one gap. An empty pile says so in Flavour rather than drawing air.
-      const grid = cardGrid(list.map((inst) => renderCard(registries, inst, { small: true, inspectReadOnly: true, rules })), { class: 'grid' });
-      if (!list.length) grid.appendChild(flavour(t('piles.empty'), { class: 'pile-empty' }));
-      host.appendChild(grid);
-    },
-    primary: done,
-    footSize: 'short',
-  });
-  done.addEventListener('click', shell.close);
-  return shell.veil;
+    return list;
 }
 
-/**
- * W1h: one entry, two distinct piles. The piles are categories, so they sit on
- * the kit's W1 category navigation (a rail on wide hosts, one `[Pile ▾]`
- * selector above the pane on compact ones), never as tabs across the head.
- * The pane shows the pile beside the reading of the selected card; a single
- * Close ends it. Viewing never moves or merges any cards. The rail items keep
- * `role=tab`, `aria-selected`, `data-member` and `data-modal-tab`, the hooks
- * the HUD tools read. The arrows and the pad are the input router's; the kit
- * adds Home / End.
- */
-export function openSpentPileModal(registries, piles, opener = document.activeElement, { rules = null } = {}) {
-  let active = 'discard';
-  let selectedId = null;
-  const items = SPENT_PILES.map((id) => railItem({ label: id, id: 'spent-tab-' + id, member: id,
-    attrs: { dataset: { modalTab: id }, 'aria-controls': 'spent-pile-panel' } }));
-  const collection = el('div', { class: 'pile-collection' });
-  const detail = el('div', { class: 'pile-detail', 'aria-live': 'polite' });
-  const pane = el('div', { class: 'pile-pane', id: 'spent-pile-panel', role: 'tabpanel' }, [collection, detail]);
-  const read = (inst) => {
-    detail.innerHTML = inst ? cardDetailHtml(registries, inst, { rules }) : '';
-    if (inst) decorateKeywords(detail);
-  };
-  const paint = () => {
-    const view = spentPileView(piles, active, selectedId);
-    items.forEach((item, i) => {
-      const tab = view.tabs[i];
-      item.textContent = tab.label;
-      MarkSelected(item, tab.selected, { className: 'on', ariaAttribute: 'aria-selected', ariaCurrent: 'true' });
+// The View Deck design choice: deck view faces add the card's own stance bonus, as the hand does.
+export function DeckViewFaceRules(kind, rules)
+{
+    const addsOwnStance = kind === DECK_VIEW_MODAL_KIND
+        && balance.designChoices.deckViewOwnStanceBonus === true;
+    if (!addsOwnStance)
+    {
+        return rules;
+    }
+    return WithOwnStanceBonus(rules);
+}
+
+function buildCloseButton(config)
+{
+    return button({
+        label: translate(config.closeLabelKey),
+        role: PILE_VIEWER.closeRole,
+        className: PILE_CLASSES.done,
+        attrs: {
+            'data-focusable': 'true',
+        },
     });
-    pane.setAttribute('aria-labelledby', 'spent-tab-' + active);
-    const faces = view.cards.map((inst) => {
-      const face = renderCard(registries, inst, { small: true, inspectReadOnly: true, rules });
-      face.addEventListener('cardinspectionselect', () => { selectedId = inst.instanceId; read(inst); });
-      return face;
+}
+
+function buildPileCardGrid(
+    registries,
+    list,
+    config,
+    rules,
+    onSelect = null,
+)
+{
+    const faces = list.map((cardInstance) =>
+    {
+        const face = renderCard(
+            registries,
+            cardInstance,
+            {
+                small: config.smallCards !== false,
+                inspectReadOnly: config.inspectReadOnly !== false,
+                rules,
+            },
+        );
+        if (onSelect)
+        {
+            face.addEventListener(PILE_VIEWER.selectEvent, () => onSelect(cardInstance));
+        }
+        return face;
     });
-    const grid = cardGrid(faces, { class: 'grid' });
-    if (view.empty) grid.appendChild(flavour(t('piles.empty'), { class: 'pile-empty' }));
-    collection.replaceChildren(grid);
-    read(view.detail);
-  };
-  const choose = (id) => { if (!SPENT_PILES.includes(id)) return; active = id; selectedId = null; paint(); };
-  const nav = categoryNav({ items, ariaLabel: t('piles.spent.nav'), choose });
-  const done = button({ label: t('common.close'), role: 'exit', className: 'pile-done', attrs: { 'data-focusable': 'true' } });
-  const shell = OpenModal({ title: t('piles.spent.title'), size: 'xl', className: 'pile-modal spent-pile-modal',
-    showMenuButton: false, opener, bodyClassName: 'pile-body',
-    body: (host) => host.append(railed(nav, pane)),
-    primary: done, footSize: 'short',
-  });
-  done.addEventListener('click', shell.close);
-  paint(); return shell;
+    const grid = TagCardView(cardGrid(faces, { class: PILE_CLASSES.grid }), CardMounts.pile);
+    if (!list.length)
+    {
+        grid.appendChild(flavour(translate(config.emptyTextKey), { class: PILE_CLASSES.empty }));
+    }
+    return grid;
+}
+
+export function openPileModal(
+    registries,
+    title,
+    cards,
+    {
+        kind = PILE_MODAL_KIND,
+        rules = null,
+    } = {},
+)
+{
+    const config = ResolveModalConfig(kind);
+    const faceRules = DeckViewFaceRules(kind, rules);
+    const list = config.shuffleForDisplay
+        ? shuffleCards(cards)
+        : [...cards];
+    const showFooterClose = config.showFooterClose !== false;
+    const done = showFooterClose
+        ? buildCloseButton(config)
+        : null;
+    const countKey = list.length === 1
+        ? PILE_VIEWER.textKeys.countOne
+        : PILE_VIEWER.textKeys.countMany;
+    const countText = translate(countKey, {
+        count: list.length,
+    });
+    const status = statusText(countText, {
+        class: PILE_CLASSES.status,
+    });
+    const eyebrow = config.eyebrowKey
+        ? translate(config.eyebrowKey)
+        : '';
+
+    const shell = OpenModal({
+        size: config.size,
+        className: config.className,
+        eyebrow,
+        title,
+        headExtras: status,
+        bodyClassName: config.bodyClassName,
+        body: (host) =>
+        {
+            host.appendChild(buildPileCardGrid(
+                registries,
+                list,
+                config,
+                faceRules,
+            ));
+        },
+        primary: done,
+        footSize: config.footSize,
+    });
+    if (done)
+    {
+        done.addEventListener('click', shell.close);
+    }
+    return shell.veil;
+}
+
+function buildSpentRailItems()
+{
+    return SPENT_PILES.map((pileId) =>
+    {
+        return railItem({
+            label: pileId,
+            id: `${PILE_IDS.spentTabPrefix}${pileId}`,
+            member: pileId,
+            attrs: {
+                dataset: {
+                    modalTab: pileId,
+                },
+                'aria-controls': PILE_IDS.spentPanel,
+            },
+        });
+    });
+}
+
+export function openSpentPileModal(
+    registries,
+    piles,
+    opener = document.activeElement,
+    {
+        kind = SPENT_PILE_MODAL_KIND,
+        rules = null,
+    } = {},
+)
+{
+    const config = ResolveModalConfig(kind);
+    let activePile = config.defaultTab || SPENT_PILES[0];
+    let selectedInstanceId = null;
+
+    const railItems = buildSpentRailItems();
+    const collection = createElement('div', { class: PILE_CLASSES.collection });
+    const detail = createElement('div', {
+        class: PILE_CLASSES.detail,
+        'aria-live': 'polite',
+    });
+    const pane = createElement(
+        'div',
+        {
+            class: PILE_CLASSES.pane,
+            id: PILE_IDS.spentPanel,
+            role: 'tabpanel',
+        },
+        [
+            collection,
+            detail,
+        ],
+    );
+
+    function renderDetail(cardInstance)
+    {
+        detail.innerHTML = cardInstance
+            ? cardDetailHtml(
+                registries,
+                cardInstance,
+                { rules },
+            )
+            : '';
+        if (cardInstance)
+        {
+            decorateKeywords(detail);
+        }
+    }
+
+    function paint()
+    {
+        const view = spentPileView(
+            piles,
+            activePile,
+            selectedInstanceId,
+        );
+        railItems.forEach((item, tabIndex) =>
+        {
+            const tab = view.tabs[tabIndex];
+            item.textContent = tab.label;
+            MarkSelected(
+                item,
+                tab.selected,
+                {
+                    className: PILE_CLASSES.selected,
+                    ariaAttribute: 'aria-selected',
+                    ariaCurrent: 'true',
+                },
+            );
+        });
+        pane.setAttribute('aria-labelledby', `${PILE_IDS.spentTabPrefix}${activePile}`);
+        const grid = buildPileCardGrid(
+            registries,
+            view.cards,
+            config,
+            rules,
+            (cardInstance) =>
+            {
+                selectedInstanceId = cardInstance.instanceId;
+                renderDetail(cardInstance);
+            },
+        );
+        collection.replaceChildren(grid);
+        renderDetail(view.detail);
+    }
+
+    function choosePile(pileId)
+    {
+        if (!SPENT_PILES.includes(pileId))
+        {
+            return;
+        }
+        activePile = pileId;
+        selectedInstanceId = null;
+        paint();
+    }
+
+    const navigation = categoryNav({
+        items: railItems,
+        ariaLabel: translate(config.navAriaKey),
+        choose: choosePile,
+    });
+    const done = buildCloseButton(config);
+    const shell = OpenModal({
+        title: translate(config.titleKey),
+        size: config.size,
+        className: config.className,
+        showMenuButton: config.showMenuButton,
+        opener,
+        bodyClassName: config.bodyClassName,
+        body: (host) =>
+        {
+            host.append(railed(navigation, pane));
+        },
+        primary: done,
+        footSize: config.footSize,
+    });
+    done.addEventListener('click', shell.close);
+    paint();
+    return shell;
 }

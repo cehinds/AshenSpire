@@ -1,0 +1,23 @@
+{
+  "$note": "GET /__studio/version: which build of the served checkout this is, so Studio's service worker drops its cached code when it changes. Answers are kept for ttlMs so a burst of page loads costs one git call.",
+  "path": "/__studio/version",
+  "ttlMs": 1000,
+  "git": "git",
+  "headArgs": ["rev-parse", "HEAD"],
+  "changedArgs": ["ls-files", "-z", "--modified", "--others", "--exclude-standard"],
+  "listSeparator": "\u0000",
+  "encoding": "utf8",
+  "hashAlgorithm": "sha1",
+  "hashEncoding": "hex",
+  "hashLength": 16,
+  "maxBuffer": 16777216,
+  "headers": {
+    "contentType": "Content-Type",
+    "cacheControl": "Cache-Control",
+    "json": "application/json; charset=utf-8",
+    "noStore": "no-store"
+  },
+  "okStatus": 200,
+  "errorStatus": 500,
+  "unknownHead": "unknown"
+}

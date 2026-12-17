@@ -1,0 +1,10 @@
+{
+  "$note": "Small words of the Auto field machinery (autoField.js, autoFieldHistory.js, autoCandidates.js): attribute and key names, the history size that shows the arrows, and the word keys of the naming pool.",
+  "ariaLabel": "aria-label",
+  "keyBack": "ArrowLeft",
+  "keyForward": "ArrowRight",
+  "minimumForStepping": 2,
+  "wordGap": " ",
+  "poolKey": "word",
+  "secondPoolKey": "word2"
+}

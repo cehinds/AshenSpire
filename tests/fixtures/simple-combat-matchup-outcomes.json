@@ -1,0 +1,239 @@
+{
+  "$note": "stances.triangle.outcomes: per-pair winner bonus and loser penalty (multiplier, flat or stacks). Pure rules use made-up stances (blade beats maul, maul beats ward, ward beats blade, idle neutral); fight cases name Core stances by role.",
+  "rules": {
+    "include": [
+      "blade",
+      "ward",
+      "maul",
+      "idle"
+    ],
+    "beats": {
+      "blade": [
+        "maul"
+      ],
+      "maul": [
+        "ward"
+      ],
+      "ward": [
+        "blade"
+      ]
+    },
+    "winnerMultiplier": 1.25,
+    "neutral": [
+      "idle"
+    ],
+    "outcomes": {
+      "bonusType": {
+        "maul>ward": "flat"
+      },
+      "bonusAmount": {
+        "maul>ward": 4
+      },
+      "penaltyType": {
+        "ward>blade": "stacks"
+      },
+      "penaltyAmount": {
+        "ward>blade": 2
+      },
+      "penaltyStatus": {
+        "ward>blade": "weak"
+      }
+    }
+  },
+  "effectCases": [
+    {
+      "$note": "No outcome row: the winner takes winnerMultiplier.",
+      "acting": "blade",
+      "opposing": "maul",
+      "expected": {
+        "multiplier": 1.25,
+        "flat": 0,
+        "stacks": null
+      }
+    },
+    {
+      "$note": "A flat bonus adds to the winner's action instead.",
+      "acting": "maul",
+      "opposing": "ward",
+      "expected": {
+        "multiplier": 1,
+        "flat": 4,
+        "stacks": null
+      }
+    },
+    {
+      "$note": "The loser of ward>blade takes its penalty: 2 Weak.",
+      "acting": "blade",
+      "opposing": "ward",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": {
+          "status": "weak",
+          "amount": 2
+        }
+      }
+    },
+    {
+      "$note": "A loser with no penalty row is unchanged.",
+      "acting": "maul",
+      "opposing": "blade",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    },
+    {
+      "$note": "Idle is neutral.",
+      "acting": "idle",
+      "opposing": "blade",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    }
+  ],
+  "hit": {
+    "$note": "A basic hit into each held stance (named by role): the receipt follows the pair's outcome.",
+    "pick": {
+      "maneuver": "attack",
+      "withOps": [
+        "damage"
+      ]
+    },
+    "base": 20,
+    "flatCase": {
+      "outcomes": {
+        "bonusType": {
+          "hitter>breaker": "flat"
+        },
+        "bonusAmount": {
+          "hitter>breaker": 3
+        }
+      },
+      "defending": "breaker",
+      "addsOverPlain": 3
+    },
+    "penaltyCase": {
+      "outcomes": {
+        "penaltyType": {
+          "guard>hitter": "multiplier"
+        },
+        "penaltyAmount": {
+          "guard>hitter": 0.5
+        }
+      },
+      "defending": "guard",
+      "share": 0.5
+    },
+    "stacksCase": {
+      "outcomes": {
+        "bonusType": {
+          "hitter>breaker": "stacks"
+        },
+        "bonusAmount": {
+          "hitter>breaker": 1
+        },
+        "bonusStatus": {
+          "hitter>breaker": "strength"
+        }
+      },
+      "defending": "breaker",
+      "status": "strength",
+      "stacks": 1
+    }
+  },
+  "partialRules": {
+    "$note": "Half-filled rows: an amount left out changes nothing (x1, +0, no stacks).",
+    "outcomes": {
+      "bonusType": {
+        "blade>maul": "flat"
+      },
+      "penaltyType": {
+        "ward>blade": "multiplier"
+      }
+    }
+  },
+  "partialCases": [
+    {
+      "$note": "A flat bonus with no amount adds 0.",
+      "acting": "blade",
+      "opposing": "maul",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    },
+    {
+      "$note": "A multiplier penalty with no amount is x1.",
+      "acting": "blade",
+      "opposing": "ward",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    }
+  ],
+  "anyCase": {
+    "$note": "Meeting several stances: the win's bonus counts first, whatever the order.",
+    "rules": {
+      "outcomes": {
+        "bonusType": {
+          "ward>blade": "stacks"
+        },
+        "bonusAmount": {
+          "ward>blade": 1
+        },
+        "bonusStatus": {
+          "ward>blade": "strength"
+        },
+        "penaltyAmount": {
+          "maul>ward": 0.5
+        }
+      }
+    },
+    "acting": "ward",
+    "orders": [
+      [
+        "maul",
+        "blade"
+      ],
+      [
+        "blade",
+        "maul"
+      ]
+    ],
+    "expected": {
+      "multiplier": 1,
+      "flat": 0,
+      "stacks": {
+        "status": "strength",
+        "amount": 1
+      }
+    }
+  },
+  "blockPlayCase": {
+    "$note": "Two Block effects of one play share its group: the stacks bonus lands once.",
+    "pick": {
+      "maneuverRole": "guard"
+    },
+    "outcomes": {
+      "bonusType": {
+        "guard>hitter": "stacks"
+      },
+      "bonusAmount": {
+        "guard>hitter": 2
+      },
+      "bonusStatus": {
+        "guard>hitter": "strength"
+      }
+    },
+    "status": "strength",
+    "stacks": 2,
+    "gained": 5
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "testSuites",
+  "label": "Test checkers",
+  "file": "tests/registry.json",
+  "entries": [
+    {
+      "each": "suites",
+      "skipKeys": [
+        "$note"
+      ],
+      "fieldSetBy": {
+        "key": "check",
+        "prefix": "suite.",
+        "fallback": "suite.default"
+      }
+    }
+  ],
+  "fixedEntries": true,
+  "lockedKeys": [
+    "check",
+    "$note"
+  ],
+  "listWords": {
+    "on": {
+      "false": "off",
+      "default": "on"
+    }
+  },
+  "listValue": "{category} · {lane} · {on}",
+  "fieldChecks": [
+    "suiteRules"
+  ],
+  "fields": [
+    {
+      "path": "on",
+      "label": "Suite on",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off skips the whole suite; say why below."
+    },
+    {
+      "path": "reason",
+      "label": "Why off",
+      "type": "text",
+      "omitEmpty": true
+    },
+    {
+      "path": "lane",
+      "label": "Lane",
+      "type": "select",
+      "from": {
+        "options": [
+          "core",
+          "discovered",
+          "slow"
+        ]
+      },
+      "hint": "core runs in every check, discovered with the discovered tests, slow at the functional stage."
+    },
+    {
+      "path": "category",
+      "label": "Category",
+      "type": "text",
+      "suggest": {
+        "file": "tests/registry.json",
+        "path": "categories",
+        "key": "id"
+      },
+      "hint": "A label for the suite; test file categories are suggested."
+    },
+    {
+      "path": "configs",
+      "label": "Reads",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Name to the repo file or glob the checker reads."
+    },
+    {
+      "path": "criteria.off",
+      "label": "Items off",
+      "type": "map",
+      "valueType": "text",
+      "hint": "Checked item name to the reason it is off."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$note": "A joined create whose only home is a sheet in a one-file-per-entry folder.",
+  "indent": 2,
+  "idPattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+  "section": {
+    "id": "sheets",
+    "join": {
+      "primary": "sheet",
+      "homes": {
+        "sheet": {
+          "folder": "games/ashenspire/packs/core/characters",
+          "shape": "folderFile",
+          "match": "id"
+        }
+      }
+    }
+  },
+  "kind": {
+    "keyField": "id",
+    "templates": {
+      "base": {
+        "sheet": {
+          "id": "{id}",
+          "name": "{name}"
+        }
+      }
+    }
+  },
+  "templateId": "base",
+  "id": "qa.joinedSheet",
+  "key": "qa.joinedSheet",
+  "expected": {
+    "path": "games/ashenspire/packs/core/characters/qa.joinedSheet.json",
+    "value": {
+      "id": "qa.joinedSheet",
+      "name": "Qa Joined Sheet"
+    }
+  },
+  "titles": {
+    "joinedFile": "the file a joined create makes in a folder is one the server will create"
+  }
+}

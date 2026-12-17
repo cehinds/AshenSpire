@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { createRegistries,resolveCard } from '../src/model/registries.js';
 import { resolveGameProfile,applyGameProfileToContent,bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
@@ -10,6 +10,8 @@ import { cardNeedsEnemyTarget } from '../src/model/friendlyTargets.js';
 import { createCombat,dispatch,previewCard,cardPlayCosts } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { resolveCombatCard } from '../src/engine/combatExpansion.js';
+
+const combatRules = balance.combatRules;
 
 // The host preview wins; with none, the card resolves locally.
 const combatCardView=(context,instance)=>({...(instance.combatPreview?.resolvedDefinition||resolveCombatCard(context,instance,{})),combatPreview:instance.combatPreview});

@@ -1,0 +1,11 @@
+{
+  "$note": "The keys one drag listens to (kit/pointerDrag.js).",
+  "keys": {
+    "escape": "Escape",
+    "arrowUp": "ArrowUp",
+    "arrowDown": "ArrowDown",
+    "arrowLeft": "ArrowLeft",
+    "arrowRight": "ArrowRight",
+    "home": "Home"
+  }
+}

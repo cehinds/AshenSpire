@@ -1,0 +1,54 @@
+{
+  "request": "Armoury: 254px empty below the equipment rows. Put Replace and Unequip inline on one line. Character: the portrait box shows a broken image. Move Progression onto the title row. There is 58px empty at the bottom.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "small-phone", "width": 375, "height": 812 }
+  ],
+  "scenes": [
+    {
+      "name": "armoury",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "[data-action=\"relics\"]",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "[data-action=\"relics\"]" },
+        { "wait": { "ms": 600 } }
+      ],
+      "success": [
+        { "kind": "count", "label": "Equipped rows are shown", "selector": ".armoury .armament-compact-row", "min": 2 },
+        { "kind": "style", "label": "Row body is one flex line", "selector": ".armoury .armament-compact-body", "prop": "display", "equals": "flex" },
+        { "kind": "style", "label": "Replace and Unequip carry no gap above them", "selector": ".armoury .armament-compact-row .armament-position-actions", "prop": "padding-top", "equals": "0px" },
+        { "kind": "within", "label": "Unequip stays inside its row", "selector": ".armoury .armament-compact-row .armament-unequip", "container": ".armoury .armament-compact-row" },
+        { "kind": "noOverlap", "label": "Name does not overlap Replace", "a": ".armoury .armament-compact-row .armament-position-name", "b": ".armoury .armament-compact-row .armament-replace" },
+        { "kind": "consoleErrors", "label": "No console errors (missing art 404s ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "style", "label": "Actions still pushed under the name", "selector": ".armoury .armament-compact-row .armament-position-actions", "prop": "padding-top", "equals": "12px" }
+      ]
+    },
+    {
+      "name": "character",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "[data-action=\"relics\"]",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "[data-action=\"relics\"]" },
+        { "wait": { "ms": 600 } },
+        { "click": ".armoury-head [data-modal-tab=\"character\"]" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "Character tab is open", "selector": ".armoury[data-pane=\"character\"] .armoury-character" },
+        { "kind": "within", "label": "Progression sits on the title row", "selector": ".character-title-row .character-level-action", "container": ".character-title-row" },
+        { "kind": "style", "label": "Broken portrait pane is marked hidden and takes no space (fails if no pane is hidden)", "selector": ".armoury-sprite-pane[hidden]", "prop": "display", "equals": "none" },
+        { "kind": "hidden", "label": "Broken portrait is collapsed", "selector": ".armoury-sprite-pane" },
+        { "kind": "visible", "label": "Stats are shown", "selector": ".armoury-character-stats" },
+        { "kind": "consoleErrors", "label": "No console errors (missing art 404s ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Broken portrait image is on screen", "selector": ".armoury-sprite-pane img" }
+      ]
+    }
+  ]
+}

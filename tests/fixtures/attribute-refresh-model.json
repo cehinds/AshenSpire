@@ -1,0 +1,10 @@
+{
+  "$note": "Cases for ScopesToRun: nothing named runs everything once, a request runs in drawing order, and the editor pane covers its two sections.",
+  "cases": [
+    { "name": "nothing named runs every part once", "requested": null, "expected": ["list", "editor", "calculator", "code", "heads"] },
+    { "name": "a request runs in drawing order", "requested": ["heads", "triggers"], "expected": ["triggers", "heads"] },
+    { "name": "the editor covers formulas and triggers", "requested": ["triggers", "editor", "formulas", "heads"], "expected": ["editor", "heads"] },
+    { "name": "an empty request runs nothing", "requested": [], "expected": [] },
+    { "name": "an unknown scope is ignored", "requested": ["nope", "list"], "expected": ["list"] }
+  ]
+}

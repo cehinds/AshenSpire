@@ -36,7 +36,7 @@ Resume state: reviewed source is pushed at `6a7378b6a039cbe6bc2f7348fbfc8b049abf
 - Build the weapons **now on dev**, using existing mods only. Record any gaps in the gaps doc.
 - Sage's Robe is the **Ward robe**: a Starseer robe, uncommon, +1 max MP, and 1 Ward stack at the start of each turn. The Ward part waits on `chore/ForceWardRules`.
 - **Smash price, literal reading:** a Smash deals the damage of the attack one SP cheaper, plus Poise. So 2 SP deals 5–8, 3 SP deals 15–20, and 4 SP deals 25–30. Re-price the **new** Codex Smash cards only. List the pre-Codex Smashes in the survey doc as an owner follow-up.
-- **Smash vs stance:** +50% damage against Defend (currently `smashVsDefensive.damageMultiplier` 1.25 in `content/source/fixCoreMechanics.json`) and −25% against Counter (new). This goes in a **separate fix PR** (`fix/SmashStanceRule`) from `dev`, not in this branch.
+- **Smash vs stance:** +50% damage against Defend (currently `smashVsDefensive.damageMultiplier` 1.25 in `games/ashenspire/content/fixCoreMechanics.json`) and −25% against Counter (new). This goes in a **separate fix PR** (`fix/SmashStanceRule`) from `dev`, not in this branch.
 - The owner wants enemy tables to show: cards (with SP and MP), unique trait, weaknesses, attributes, equipment, HP, MP, SP, and act(s).
 
 ## Done on the branch

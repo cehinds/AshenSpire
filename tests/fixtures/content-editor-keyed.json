@@ -1,0 +1,67 @@
+{
+  "$note": "A one-module settings tree for the keyed-path tests of the Game content API.",
+  "encoding": "utf8",
+  "tempPrefix": "content-editor-keyed-",
+  "mapPath": "games/ashenspire/settingsMap.json",
+  "map": {
+    "folder": "games/ashenspire/content/settings",
+    "schemaFolder": "games/ashenspire/settingsSchemas",
+    "modules": {
+      "alpha": [
+        "balanceOne",
+        "balanceTwo"
+      ]
+    }
+  },
+  "schemaPath": "games/ashenspire/settingsSchemas/alpha.schema.json",
+  "schema": {
+    "type": "object",
+    "required": [
+      "balanceOne",
+      "balanceTwo"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "$note": {
+        "type": "string"
+      },
+      "balanceOne": {
+        "type": "object"
+      },
+      "balanceTwo": {
+        "type": "array"
+      }
+    }
+  },
+  "modulePath": "games/ashenspire/content/settings/alpha.json",
+  "module": {
+    "$note": "first",
+    "balanceOne": {
+      "limit": 3
+    },
+    "balanceTwo": [
+      1,
+      2
+    ]
+  },
+  "keyedOne": "games/ashenspire/content/settings/alpha.json#balanceOne",
+  "keyedTwo": "games/ashenspire/content/settings/alpha.json#balanceTwo",
+  "missingKey": "games/ashenspire/content/settings/alpha.json#balanceNone",
+  "oldPathOne": "games/ashenspire/content/balanceOne.json",
+  "newOneText": "{\"limit\": 9}",
+  "wrongTypeText": "[1]",
+  "badJsonText": "{",
+  "staleHash": "0000",
+  "expectedNewOne": {
+    "limit": 9
+  },
+  "testNames": {
+    "read": "reads one key of a settings file as its own JSON text",
+    "oldPath": "reads and saves through an old balance file path",
+    "save": "saves one key and leaves the other keys as they were",
+    "stale": "refuses a save made from a changed value",
+    "schema": "refuses a value that breaks the module schema",
+    "badJson": "refuses text that is not JSON",
+    "missing": "reports a key the file does not hold as not found"
+  }
+}

@@ -1,10 +1,44 @@
 import { rangePolicyProblems } from './combatEngagement.js';
+import { DefaultAttributeIds } from './attributeIds.js';
 // Browser-safe rules adapter. Authored JSON is compiled by content-build; no
 // combat state, RNG or rounding is owned by this module.
+import { ActiveAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
 import { fixCoreMechanics as defaults } from '../content/generated/fixCoreMechanics.js';
 import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
 import { tFull } from './strings.js';
+import { FeatureCoreStatusParts, FeatureValue } from './features/featureValues.js';
+import { FillTemplate } from './textTemplate.js';
+import { ValidateSpellCostRules } from './spellCostRules.js';
+import { featureCatalog } from '../content/generated/featureCatalog.js';
+import {
+  StackPoolPart,
+  StackPoolPoints,
+  StackPoolRulesPerStack,
+  StackPoolSwitchedOn,
+} from './features/stackPool.js';
+
+const STAGGERED_FEATURE_ID = 'staggered';
+const STAGGERED_COMBAT_PART = 'parts.combat';
+export const WARD_STATUS_ID = 'ward';
+const CORE_STATUS_PARTS = FeatureCoreStatusParts();
+// Saved fights may still carry the retired Poise keys, so they are allowed but read by nothing.
+const WARD_RULE_KEYS = new Set([
+  'enabled',
+  'poisePerStack',
+  'hpPerStack',
+  'routing',
+  'decayPerTurn',
+  'breaksAtZeroPoise',
+]);
+const WARD_WHOLE_NUMBER_KEYS = [
+  'poisePerStack',
+  'hpPerStack',
+  'decayPerTurn',
+];
+const WARD_RULES_ERROR_HEAD = 'FixCore ward requires {enabled:boolean, hpPerStack?:whole number, ';
+const WARD_RULES_ERROR_TAIL = ', decayPerTurn?:whole number, breaksAtZeroPoise?:boolean}';
+
 const mechanics = new Map(fixCoreProtection);
 const behaviorTags = new Set(fixCoreProtection.map(([, row]) => row.manifest.tag));
 
@@ -53,7 +87,8 @@ export function ReceiptPoiseLoss(receipt) {
   const base = receipt.poiseMitigationCost !== undefined ? (receipt.poiseMitigationCost || 0) : (receipt.poiseMitigated || 0);
   return Math.max(0, base + (receipt.poiseDrain || 0) - (receipt.poiseSpared || 0));
 }
-export const FIXCORE_STAGGERED_DEFAULTS = Object.freeze({ stance: true, staminaLoss: 1, vulnerableStacks: 1, extendOnly: true });
+// A fight saved without a staggered block reads the Staggered feature's own combat values.
+export const FIXCORE_STAGGERED_DEFAULTS = Object.freeze({ ...FeatureValue(STAGGERED_FEATURE_ID, STAGGERED_COMBAT_PART) });
 // Owner, 2026-10-19: Counter return = floor(returnFraction x incoming damage), Poise = floor(poiseFraction x return); with advantage
 // the return gains floor(advantageIncomingFraction x incoming), Poise uses advantagePoiseFraction and the owner gains
 // floor(advantageBlockFraction x incoming) Block. Enemy-turn reactions in an already matching stance cost handCostDiscount less SP (floor 0).
@@ -67,7 +102,27 @@ export const FIXCORE_REACTION_DEFAULTS = Object.freeze({ handCostDiscount: 1 });
 // Owner, 2026-11-17 (theme B): `armedWhileStacks: true` keeps an armed Counter through its owner's turn start while Counter stacks remain (the stacks
 // follow the normal decay rule, so the Counter lasts as long as they do); `enemyBadgeStacks` is the Counter badge an enemy Counter move shows, which
 // fades by decayPerTurn at the enemy's turn start and loses 1 each time the Counter is used. A fight saved without a key keeps the earlier rule.
-const COUNTER_STACK_KEYS = Object.freeze(['stackSource', 'returnPerStack', 'consumePerHit', 'decayPerTurn', 'decayClock', 'advantageShare', 'stacksPerCard', 'stacksUpgradeBonus', 'stacksMax', 'stacksByCard', 'armedWhileStacks', 'enemyBadgeStacks']);
+const COUNTER_STACK_KEYS = Object.freeze([
+  'stackSource',
+  'returnPerStack',
+  'consumePerHit',
+  'decayPerTurn',
+  'decayClock',
+  'advantageShare',
+  'stacksPerCard',
+  'stacksUpgradeBonus',
+  'stacksMax',
+  'stacksByCard',
+  'stacksByTag',
+  'armedWhileStacks',
+  'enemyBadgeStacks',
+  'answerInAnyStance',
+  'armFromTag',
+  'answerAttackTags',
+  'tagCounterCamps',
+]);
+const NOTE_KEY_PREFIX = '$';
+const isNoteKey = key => key.startsWith(NOTE_KEY_PREFIX);
 /** The Counter-stack rules a fight plays under (the `counter` block with `stackSource: "card"`), or null for the Block-as-stacks rule of an earlier fight. */
 export const FixCoreCounterStacks = ctx => fixCoreEnabled(ctx) && rawRules(ctx).counter?.stackSource === 'card' ? rawRules(ctx).counter : null;
 /** When Counter stacks fade (owner 2026-11-18): "ownerTurnStart", the start of the holder's own turn, never the end of it. A fight saved without the key fades them at the same clock. */
@@ -76,24 +131,132 @@ export const CounterDecayClock = ctx => FixCoreCounterStacks(ctx)?.decayClock ??
 export const CounterArmedWhileStacks = ctx => FixCoreCounterStacks(ctx)?.armedWhileStacks === true;
 /** The Counter badge stacks an enemy Counter move grants (theme B, 2026-11-17); 0 for a fight saved without the key. */
 export const EnemyCounterBadgeStacks = ctx => Math.max(0, FixCoreCounterStacks(ctx)?.enemyBadgeStacks | 0);
-/** The Counter stacks one play of `cardId` grants under `rules` (a `counter` block with stackSource "card"): its table entry or stacksPerCard, +upgrade bonus, clamped to 1..stacksMax; 0 for another rule. */
-export function CounterStacksForCard(rules, cardId, upgraded = false) {
-  if (rules?.stackSource !== 'card') return 0;
-  const base = Number.isInteger(rules.stacksByCard?.[cardId]) ? rules.stacksByCard[cardId] : rules.stacksPerCard;
-  return Math.max(1, Math.min(rules.stacksMax, base + (upgraded ? Math.max(0, rules.stacksUpgradeBonus | 0) : 0)));
+// Counter stacks act like a tag the holder carries: any stance answers, any tagged card arms.
+// A fight saved without these keys keeps the Counter-stance rule and answers every covered attack.
+export const CounterAnswersInAnyStance = ctx =>
+  FixCoreCounterStacks(ctx)?.answerInAnyStance === true;
+export const CounterArmsFromTag = ctx => FixCoreCounterStacks(ctx)?.armFromTag === true;
+export const CounterAnswerAttackTags = ctx => FixCoreCounterStacks(ctx)?.answerAttackTags ?? null;
+/** The camp of the Counter a counter:<mode> tag arms, or null when unset. */
+export const CounterTagCamp = (ctx, mode) =>
+  FixCoreCounterStacks(ctx)?.tagCounterCamps?.[mode] ?? null;
+function wholeStackEntry(table, key)
+{
+  const value = table?.[key];
+  return Number.isInteger(value)
+    ? value
+    : null;
 }
+
+// The first stacksByTag entry, in config order, whose tag the card carries.
+function tagStackEntry(table, cardTags)
+{
+  const tags = Array.isArray(cardTags)
+    ? cardTags
+    : [];
+  const tag = Object.keys(table || {}).find(key => tags.includes(key));
+  return wholeStackEntry(table, tag);
+}
+
+// A card's Counter stacks before upgrades: its stacksByCard entry, else its first stacksByTag
+// entry, else stacksPerCard.
+export function CounterStacksBase(rules, cardId, cardTags = [])
+{
+  return wholeStackEntry(rules.stacksByCard, cardId)
+    ?? tagStackEntry(rules.stacksByTag, cardTags)
+    ?? rules.stacksPerCard;
+}
+
+// One play's Counter stacks under `rules` (stackSource "card"), clamped to 1..stacksMax.
+// 0 under another rule.
+export function CounterStacksForCard(rules, cardId, upgraded = false, cardTags = [])
+{
+  if (rules?.stackSource !== 'card')
+  {
+    return 0;
+  }
+  const upgradeBonus = upgraded
+    ? Math.max(0, rules.stacksUpgradeBonus | 0)
+    : 0;
+  const stacks = CounterStacksBase(rules, cardId, cardTags) + upgradeBonus;
+  return Math.max(1, Math.min(rules.stacksMax, stacks));
+}
+
+function invalidStackTable(table, stacksMax)
+{
+  if (table === undefined)
+  {
+    return false;
+  }
+  if (typeof table !== 'object' || table === null)
+  {
+    return true;
+  }
+  return Object.values(table)
+    .some(value => !Number.isInteger(value) || value < 1 || value > stacksMax);
+}
+const isStringList = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+
+function optionalBoolean(value)
+{
+  return value === undefined || typeof value === 'boolean';
+}
+
+function validAttackTagRule(rule)
+{
+  if (rule === undefined)
+  {
+    return true;
+  }
+  if (typeof rule !== 'object' || rule === null)
+  {
+    return false;
+  }
+  return typeof rule.all === 'boolean'
+    && isStringList(rule.except)
+    && isStringList(rule.only);
+}
+
+function validCampTable(table)
+{
+  if (table === undefined)
+  {
+    return true;
+  }
+  return typeof table === 'object'
+    && table !== null
+    && Object.values(table).every(camp => typeof camp === 'string');
+}
+
+function invalidCounterTagRules(row)
+{
+  return !optionalBoolean(row.answerInAnyStance)
+    || !optionalBoolean(row.armFromTag)
+    || !validAttackTagRule(row.answerAttackTags)
+    || !validCampTable(row.tagCounterCamps);
+}
+
 function validateCounterStacks(row) {
   if (!row || row.stackSource === undefined) return;
   const whole = value => Number.isInteger(value) && value >= 0;
   if (row.stackSource !== 'card' || !(Number.isFinite(row.returnPerStack) && row.returnPerStack >= 0) || !whole(row.consumePerHit) || !whole(row.decayPerTurn)
     || !(Number.isFinite(row.advantageShare) && row.advantageShare >= 0) || !Number.isInteger(row.stacksMax) || row.stacksMax < 1 || !whole(row.stacksUpgradeBonus)
     || !Number.isInteger(row.stacksPerCard) || row.stacksPerCard < 1 || row.stacksPerCard > row.stacksMax
-    || (row.stacksByCard !== undefined && (typeof row.stacksByCard !== 'object' || row.stacksByCard === null
-      || Object.values(row.stacksByCard).some(value => !Number.isInteger(value) || value < 1 || value > row.stacksMax)))
+    || invalidStackTable(row.stacksByCard, row.stacksMax)
+    || invalidStackTable(row.stacksByTag, row.stacksMax)
     || (row.decayClock !== undefined && row.decayClock !== 'ownerTurnStart')
     || (row.armedWhileStacks !== undefined && typeof row.armedWhileStacks !== 'boolean')
-    || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))) {
-    throw new Error('FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, stacksPerCard and stacksByCard values within 1..stacksMax, decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks');
+    || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))
+    || invalidCounterTagRules(row)) {
+    throw new Error(
+      'FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, '
+      + 'whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, '
+      + 'stacksPerCard, stacksByCard and stacksByTag values within 1..stacksMax, '
+      + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks, '
+      + 'boolean answerInAnyStance and armFromTag, '
+      + 'answerAttackTags { all: boolean, except: string[], only: string[] }, '
+      + 'tagCounterCamps { mode: camp }',
+    );
   }
 }
 export const fixCoreCounterRules = rules => ({ ...FIXCORE_COUNTER_DEFAULTS, ...(rules?.counter || {}) });
@@ -112,9 +275,11 @@ export function FixCoreBrokenRules(ctx) {
   // Owner, 2026-11-18: a break also applies `breakStatusStacks` stacks each of Staggered, Vulnerable, Weak and Frail until the owner's next turn starts (0 or absent: none).
   return poise?.breakRule === 'broken' ? { damageMultiplier: poise.brokenDamageMultiplier ?? FIXCORE_BROKEN_DAMAGE_MULTIPLIER, statusStacks: poise.breakStatusStacks ?? 0 } : null;
 }
-// Owner, 2026-10-19: a Smash against a defensive stance deals damageMultiplier x its normal damage plus blockFraction of the target's Block,
-// and costs the target's Poise poiseFraction of that total (instead of the 25% Poise absorption). Missing blocks keep these defaults.
-export const FIXCORE_SMASH_VS_DEFENSIVE_DEFAULTS = Object.freeze({ damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 });
+// Owner, 2026-10-19: a Smash against a defensive stance deals damageMultiplier x its normal damage and costs the target's Poise poiseFraction of
+// that total (instead of the 25% Poise absorption). Missing blocks keep these defaults. Owner, 2026-11-20: the share of the target's Block
+// (`blockFraction`) is gone; a Smash card's damage effect breaks a flat amount of Block instead (`breakBlock`). A saved fight's rules may still
+// carry `blockFraction`; it is accepted and ignored.
+export const FIXCORE_SMASH_VS_DEFENSIVE_DEFAULTS = Object.freeze({ damageMultiplier: 1.25, poiseFraction: 0.5 });
 export const fixCoreSmashVsDefensiveRules = rules => ({ ...FIXCORE_SMASH_VS_DEFENSIVE_DEFAULTS, ...(rules?.smashVsDefensive || {}) });
 // Owner, 2026-10-26: a pierce hit lets floor(blockBypassFraction x its damage) past Block. Missing blocks keep this default.
 // Owner, 2026-11-18: `builtInElements` carry Pierce without a tag (Lightning); `skinStatus` is the status whose stacks each cut a Pierce hit's bypass by 1 (Stone Skin);
@@ -128,50 +293,70 @@ export const fixCorePierceRules = rules => ({ ...FIXCORE_PIERCE_DEFAULTS, ...(ru
 export const FixCoreHitRollOff = rules => rules?.accuracy?.hitRoll === false;
 export const FixCorePerceptionRollOff = rules => rules?.perception?.roll === false;
 export const fixCoreWardEnabled = rules => rules?.ward?.enabled !== false;
-// Owner, 2026-11-15 (W25-W): every hit meets Block first; a target holding Ward stacks then has its Poise absorb the whole remainder 1:1 before HP.
-// `ward.routing: "blockFirst"` turns it on; a fight saved without the key keeps the Poise-first Ward routing (the whole hit to Poise, the rest to Block).
-// Owner, 2026-11-18 (section 20): Ward loses `ward.decayPerTurn` stacks (1) at the start of its holder's turn, and its +poisePerStack maximum Poise leaves
-// with each stack; when the holder's Poise reaches 0 (`ward.breaksAtZeroPoise`) every Ward stack is removed. A fight saved without the keys keeps the old decay and no break.
-/** FixCoreWardDecay(ctx, entity) -> the Ward stacks lost at the start of the holder's turn (`ward.decayPerTurn`), else the generic status decay. */
-export function FixCoreWardDecay(ctx, entity, fallback) {
-  const rules = fixCoreEnabled(ctx) ? fixCoreRules(ctx, entity).ward : null;
-  return Number.isInteger(rules?.decayPerTurn) ? rules.decayPerTurn : fallback;
+// True when status `statusId` keeps a stack pool (parts.pool) and this fight's rules switch it on.
+export function FixCoreStackPoolOn(ctx, statusId, catalog = featureCatalog)
+{
+  const pool = StackPoolPart(statusId, catalog);
+  if (!pool)
+  {
+    return false;
+  }
+  return fixCoreEnabled(ctx) && StackPoolSwitchedOn(pool, rawRules(ctx));
 }
-/** FixCoreWardBreaksAtZeroPoise(ctx) -> true when a Poise break strips every Ward stack. */
-export const FixCoreWardBreaksAtZeroPoise = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.breaksAtZeroPoise === true;
-export const FixCoreWardBlockFirst = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'blockFirst';
-/** FixCoreWardHpBuffer(ctx) -> true when Ward adds a health buffer (Block > Ward > Poise + Health). */
-export const FixCoreWardHpBuffer = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'hpBuffer';
-/** FixCoreWardHpPerStack(ctx) -> Ward HP per stack when hpBuffer routing is active, else 0. */
-export function FixCoreWardHpPerStack(ctx) {
-  if (!FixCoreWardHpBuffer(ctx)) return 0;
-  const per = rawRules(ctx).ward?.hpPerStack;
-  return Number.isInteger(per) && per > 0 ? per : 0;
+// Points one stack of `statusId` adds to its pool in this fight, else 0.
+export function FixCoreStackPoolPerStack(ctx, statusId, catalog = featureCatalog)
+{
+  if (!FixCoreStackPoolOn(ctx, statusId, catalog))
+  {
+    return 0;
+  }
+  return StackPoolRulesPerStack(StackPoolPart(statusId, catalog), rawRules(ctx));
 }
-/** EffectiveWardHp(ctx, entity) -> current Ward health buffer points on entity under hpBuffer routing, else 0. */
-export function EffectiveWardHp(ctx, entity) {
-  if (!FixCoreWardHpBuffer(ctx) || !entity) return 0;
-  if (!(entity.statuses?.ward?.stacks > 0)) return 0;
-  if (Number.isFinite(entity.wardHp)) return Math.max(0, Math.floor(entity.wardHp));
-  return Math.max(0, Math.floor(entity.statuses.ward.stacks * FixCoreWardHpPerStack(ctx)));
+// The pool points `entity` holds for `statusId` in this fight, else 0.
+export function FixCoreStackPoolPoints(ctx, entity, statusId, catalog = featureCatalog)
+{
+  if (!FixCoreStackPoolOn(ctx, statusId, catalog) || !entity)
+  {
+    return 0;
+  }
+  const pool = StackPoolPart(statusId, catalog);
+  const perStack = FixCoreStackPoolPerStack(ctx, statusId, catalog);
+  return StackPoolPoints(entity, statusId, pool, perStack);
+}
+// Whole stacks of `statusId` that hold `points` of its pool in this fight, else 0.
+export function FixCoreStackPoolStacks(
+  ctx,
+  statusId,
+  points,
+)
+{
+  const perStack = FixCoreStackPoolPerStack(ctx, statusId);
+  if (!(perStack > 0))
+  {
+  return 0;
+  }
+  return Math.ceil(points / perStack);
 }
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
-export const FIXCORE_PR_ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
-/** FixCorePrAttributes(ctx) -> the attribute ids PR reads the highest of, or null for Intelligence-only PR (rules without the key). */
+export const FIXCORE_PR_ATTRIBUTE_IDS = DefaultAttributeIds();
+/** FixCorePrAttributes(ctx) -> the attribute ids PR reads the highest of, or null for single-attribute PR. */
 export function FixCorePrAttributes(ctx) {
   if (!fixCoreEnabled(ctx)) return null;
   const ids = rawRules(ctx).ratings?.prAttributes;
-  return Array.isArray(ids) && ids.length > 1 && ids.every(id => FIXCORE_PR_ATTRIBUTE_IDS.includes(id)) ? ids : null;
+  const active = ActiveAttributeIds(ctx?.registries);
+  return Array.isArray(ids) && ids.length > 1 && ids.every(id => active.includes(id)) ? ids : null;
 }
 /**
- * PrAttributeView(ctx, attributes) -> the attributes PR is priced from: Intelligence replaced by the highest of the listed
- * attributes when the rules carry `ratings.prAttributes`, else the attributes untouched.
+ * PrAttributeView(ctx, attributes) -> the attributes PR is priced from: the primary PR attribute
+ * replaced by the highest of the listed attributes when `ratings.prAttributes` lists 2+, else untouched.
  */
 export function PrAttributeView(ctx, attributes) {
   const ids = FixCorePrAttributes(ctx);
   if (!ids || !attributes) return attributes;
-  return { ...attributes, intelligence: Math.max(...ids.map(id => Number(attributes[id]) || 0)) };
+  const primary = PrimaryChannelAttribute('pr', ctx?.registries);
+  if (!primary) return attributes;
+  return { ...attributes, [primary]: Math.max(...ids.map(id => Number(attributes[id]) || 0)) };
 }
 const OLD_PERCEPTION_FIELDS = ['levelBaseline','intelligenceBaseline','levelWeight','intelligenceWeight'];
 // Pure v1 -> current migration for persisted rules: a perception block saved
@@ -222,16 +407,7 @@ function validateStanceBenefits(rows) {
     if (!fields || typeof row !== 'object' || row === null || Object.entries(row).some(([key, value]) => !fields.includes(key) || !Number.isFinite(value) || value < 0)) throw new Error(`FixCore stanceBenefits.${stance} requires non-negative numbers for ${(fields || []).join(', ')}`);
   }
 }
-// Owner, 2026-11-15 (W25-F): spell costs and the elemental flux stance, in data. A missing block (a fight saved before this ruling) keeps today's costs and has no flux.
-// spellCosts: manaSurcharge (every spell), staminaSurcharge (every spell except a `cantripTag` one), preparedStaminaDiscount (in Prepared), focusManaDiscount (a Focus item held), optional manaOnlyTag (a spell with it pays 0 Stamina; a fight without the key ignores the tag). Logic: src/engine/spellCosts.js.
 // elementFlux: multiplier of the next card of the flux element (floored per number). Logic: src/engine/elementFlux.js.
-const SPELL_COST_INTEGERS = Object.freeze(['manaSurcharge', 'staminaSurcharge', 'preparedStaminaDiscount', 'focusManaDiscount']);
-function validateSpellCosts(row) {
-  if (row === undefined) return;
-  if (typeof row !== 'object' || row === null || row.version !== 1 || Object.keys(row).some(key => !['version', 'cantripTag', 'manaOnlyTag', ...SPELL_COST_INTEGERS].includes(key))
-    || SPELL_COST_INTEGERS.some(key => !Number.isInteger(row[key]) || row[key] < 0) || typeof row.cantripTag !== 'string' || !row.cantripTag
-    || (row.manaOnlyTag !== undefined && (typeof row.manaOnlyTag !== 'string' || !row.manaOnlyTag))) throw new Error(`FixCore spellCosts requires version 1, a cantripTag and whole numbers >= 0 for ${SPELL_COST_INTEGERS.join(', ')}`);
-}
 // Owner, 2026-11-15 (W25-BANDS): front and back rows. `bands.rows: true` turns the system on; a fight saved without the block (or with rows:false)
 // plays as before. advancedTurnEnds: how many of the player's turn ends an Advance lasts (2 = through the enemy phase and the next turn).
 // retreatTag / retreatCardId: a weapon with the tag grants the free Retreat card each turn. formationBlock: Block two enemies of one row gain at their turn start.
@@ -254,6 +430,51 @@ export function RetreatRulesActive(ctx) {
   return ctx?.fixCoreRules ? ctx.fixCoreRules.retreatRulesVersion === 1
     : ctx?.gameProfile?.modules?.effects?.retreatRulesVersion === 1;
 }
+// The one Ward routing a fight may carry: the one that switches on Ward's HP pool (ward.json).
+function wardPoolRouting()
+{
+  const pool = StackPoolPart(WARD_STATUS_ID);
+  return pool?.rulesSwitch?.equals;
+}
+
+function wardRulesError()
+{
+  const routingText = `poisePerStack?:whole number, routing?:"${wardPoolRouting()}"`;
+  return WARD_RULES_ERROR_HEAD + routingText + WARD_RULES_ERROR_TAIL;
+}
+
+function isOptionalWholeNumber(value)
+{
+  return value === undefined
+  || (Number.isInteger(value) && value >= 0);
+}
+
+function wardRulesValid(ward)
+{
+  if (typeof ward !== 'object' || ward === null || typeof ward.enabled !== 'boolean')
+  {
+  return false;
+  }
+  const unknownKey = Object.keys(ward).some(key => !WARD_RULE_KEYS.has(key));
+  const wholeNumbers = WARD_WHOLE_NUMBER_KEYS.every(key => isOptionalWholeNumber(ward[key]));
+  const breakFlagValid = ward.breaksAtZeroPoise === undefined
+  || typeof ward.breaksAtZeroPoise === 'boolean';
+  const routingValid = ward.routing === undefined
+  || ward.routing === wardPoolRouting();
+  return !unknownKey && wholeNumbers && breakFlagValid && routingValid;
+}
+
+function validateWardRules(ward)
+{
+  if (ward === undefined)
+  {
+  return;
+  }
+  if (!wardRulesValid(ward))
+  {
+  throw new Error(wardRulesError());
+  }
+}
 function validateElementFlux(row) {
   if (row === undefined) return;
   if (typeof row !== 'object' || row === null || row.version !== 1 || Object.keys(row).some(key => !['version', 'multiplier'].includes(key)) || !(Number.isFinite(row.multiplier) && row.multiplier >= 1)) throw new Error('FixCore elementFlux requires {version:1, multiplier:number >= 1}');
@@ -263,12 +484,7 @@ export function validateFixCoreRules(rules) {
   if (rules.spellTraditionsVersion !== undefined && ![0, 1].includes(rules.spellTraditionsVersion)) throw new Error('FixCore spellTraditionsVersion must be 0 or 1');
   if (rules.retreatRulesVersion !== undefined && ![0, 1].includes(rules.retreatRulesVersion)) throw new Error('FixCore retreatRulesVersion must be 0 or 1');
   const known = new Set(['retreatRulesVersion','spellTraditionsVersion','version','enabled','statusCaps','range','ward','poise','staggered','smashVsDefensive','pierce','counter','reaction','defaultTags','protectionParameters','ratings','stanceBenefits','elements','bands','spellCosts','elementFlux',...families.filter(id=>id!=='actionCosts'),'enemyHealBlockCost']);
-  if (rules.ward !== undefined && (typeof rules.ward !== 'object' || rules.ward === null || typeof rules.ward.enabled !== 'boolean' || Object.keys(rules.ward).some(key => !['enabled', 'poisePerStack', 'hpPerStack', 'routing', 'decayPerTurn', 'breaksAtZeroPoise'].includes(key))
-    || (rules.ward.poisePerStack !== undefined && !(Number.isInteger(rules.ward.poisePerStack) && rules.ward.poisePerStack >= 0))
-    || (rules.ward.hpPerStack !== undefined && !(Number.isInteger(rules.ward.hpPerStack) && rules.ward.hpPerStack >= 0))
-    || (rules.ward.decayPerTurn !== undefined && !(Number.isInteger(rules.ward.decayPerTurn) && rules.ward.decayPerTurn >= 0))
-    || (rules.ward.breaksAtZeroPoise !== undefined && typeof rules.ward.breaksAtZeroPoise !== 'boolean')
-    || (rules.ward.routing !== undefined && !['blockFirst', 'hpBuffer'].includes(rules.ward.routing)))) throw new Error('FixCore ward requires {enabled:boolean, hpPerStack?:whole number, poisePerStack?:whole number, routing?:"blockFirst"|"hpBuffer", decayPerTurn?:whole number, breaksAtZeroPoise?:boolean}');
+  validateWardRules(rules.ward);
   if (rules.statusCaps !== undefined && rules.statusCaps !== 'none') throw new Error('FixCore statusCaps requires "none" (or no key: the old caps)');
   if (rules.range !== undefined && rangePolicyProblems(rules.range).length) throw new Error('FixCore range requires a valid versioned range policy');
   const poise = rules.poise, stag = rules.staggered;
@@ -289,7 +505,11 @@ export function validateFixCoreRules(rules) {
   }
   if (stag !== undefined && (typeof stag !== 'object' || stag === null || typeof stag.stance !== 'boolean' || typeof stag.extendOnly !== 'boolean' || !Number.isInteger(stag.staminaLoss) || stag.staminaLoss < 0 || !Number.isInteger(stag.vulnerableStacks) || stag.vulnerableStacks < 0 || Object.keys(stag).some(key => !['stance','staminaLoss','vulnerableStacks','extendOnly'].includes(key)))) throw new Error('FixCore staggered requires {stance:boolean, staminaLoss:int, vulnerableStacks:int, extendOnly:boolean}');
   const fractions = (name, row, keys) => { if (row !== undefined && (typeof row !== 'object' || row === null || Object.keys(row).some(key => !keys.includes(key) || !Number.isFinite(row[key]) || row[key] < 0))) throw new Error(`FixCore ${name} requires non-negative numbers for ${keys.join(', ')}`); };
-  fractions('counter', rules.counter && Object.fromEntries(Object.entries(rules.counter).filter(([key]) => !COUNTER_STACK_KEYS.includes(key))), Object.keys(FIXCORE_COUNTER_DEFAULTS));
+  const counterFractions = rules.counter && Object.fromEntries(
+    Object.entries(rules.counter)
+      .filter(([key]) => !COUNTER_STACK_KEYS.includes(key) && !isNoteKey(key)),
+  );
+  fractions('counter', counterFractions, Object.keys(FIXCORE_COUNTER_DEFAULTS));
   validateCounterStacks(rules.counter);
   if (rules.reaction !== undefined && (typeof rules.reaction !== 'object' || rules.reaction === null || Object.keys(rules.reaction).some(key => key !== 'handCostDiscount') || !Number.isInteger(rules.reaction.handCostDiscount) || rules.reaction.handCostDiscount < 0)) throw new Error('FixCore reaction requires {handCostDiscount:int >= 0}');
   const pr = rules.ratings;
@@ -303,13 +523,14 @@ export function validateFixCoreRules(rules) {
     || (pierce.builtInElements !== undefined && !(Array.isArray(pierce.builtInElements) && pierce.builtInElements.every(id => typeof id === 'string' && id.length > 0)))
     || ['skinStatus', 'earthSource'].some(key => pierce[key] !== undefined && pierce[key] !== null && !(typeof pierce[key] === 'string' && pierce[key].length > 0)))) throw new Error('FixCore pierce requires optional fraction, non-negative integer Block per stack, element strings and nullable status/source strings');
   validateStanceBenefits(rules.stanceBenefits);
-  validateSpellCosts(rules.spellCosts);
+  ValidateSpellCostRules(rules.spellCosts);
   validateElementFlux(rules.elementFlux);
   validateBands(rules.bands);
   const smash = rules.smashVsDefensive;
   if (smash !== undefined && (typeof smash !== 'object' || smash === null || Object.keys(smash).some(key => !['damageMultiplier','defendDamageMultiplier','blockFraction','poiseFraction'].includes(key))
-    || ![smash.damageMultiplier,smash.blockFraction,smash.poiseFraction].every(v => typeof v === 'number' && Number.isFinite(v)) || smash.damageMultiplier < 1 || smash.blockFraction < 0 || smash.poiseFraction < 0
-    || (smash.defendDamageMultiplier !== undefined && (typeof smash.defendDamageMultiplier !== 'number' || !Number.isFinite(smash.defendDamageMultiplier) || smash.defendDamageMultiplier < 1)))) throw new Error('FixCore smashVsDefensive requires {damageMultiplier>=1, optional defendDamageMultiplier>=1, blockFraction>=0, poiseFraction>=0}');
+    || ![smash.damageMultiplier,smash.poiseFraction].every(v => typeof v === 'number' && Number.isFinite(v)) || smash.damageMultiplier < 1 || smash.poiseFraction < 0
+    || (smash.blockFraction !== undefined && (typeof smash.blockFraction !== 'number' || !Number.isFinite(smash.blockFraction) || smash.blockFraction < 0))
+    || (smash.defendDamageMultiplier !== undefined && (typeof smash.defendDamageMultiplier !== 'number' || !Number.isFinite(smash.defendDamageMultiplier) || smash.defendDamageMultiplier < 1)))) throw new Error('FixCore smashVsDefensive requires {damageMultiplier>=1, optional defendDamageMultiplier>=1, poiseFraction>=0}');
   if (rules.elements !== undefined && (typeof rules.elements !== 'object' || rules.elements === null || rules.elements.version !== 1)) throw new Error('FixCore elements requires {version:1}');
   for(const key of Object.keys(rules)) if(!known.has(key)) throw new Error(`FixCore unknown configuration field ${key}`);
   for (const tag of rules.defaultTags || []) if (!behaviorTags.has(tag)) throw new Error(`FixCore unknown behavior tag ${tag}`);
@@ -411,24 +632,17 @@ export function fixCoreStatusDefinition(ctx, id, baseDefinition, holder = null) 
   const rules = fixCoreRules(ctx, holder), overrides = rules.statuses.overrides?.[id];
   const row = overrides ? {...base,...overrides} : {...base};
   const facts = {
-    weak: `Attack rating ×${rules.statuses.weakARMultiplier} while active.`,
-    vulnerable: `Damage taken ×${rules.statuses.vulnerabilityMultiplier} while active.`,
-    staggered: `Poise broke: lose ${fixCoreStaggeredRules(rules).staminaLoss} Stamina next turn and gain ${fixCoreStaggeredRules(rules).vulnerableStacks} Vulnerable. Repeat breaks only extend Vulnerable.`,
     evade: FixCoreHitRollOff(rules) ? 'The next attack against you misses.' : `Each stack adds ${rules.accuracy.baseAC} + DEX to fixed Evasion. Only attacks roll.`,
-    precision: `Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll.`,
   };
-  if (id === 'precision') row.tooltip = row.description = `${facts[id]} Applications add stacks. Expires at the end of the owner's turn unless the granting effect is Persistent. Does not increase damage.`;
-  else if (id === 'staggered') row.tooltip = row.description = facts[id];
-  else if (id === 'ward' && rules.ward?.routing === 'hpBuffer' && rules.ward?.hpPerStack > 0) {
-    const decay = rules.ward.decayPerTurn ?? rules.statuses.decayAmount;
-    row.tooltip = row.description = tFull('status.ward.tooltipHpBuffer', { hp: rules.ward.hpPerStack, decay, decayHp: decay * rules.ward.hpPerStack });
+  // A feature with a coreStatus part words its status under Core (games/ashenspire/content/features/);
+  // its {rules.…} tokens read this run's Core rules, not the feature file.
+  if (CORE_STATUS_PARTS.has(id))
+  {
+    const template = CORE_STATUS_PARTS.get(id).tooltip;
+    row.tooltip = row.description = template === undefined
+      ? row.tooltip
+      : FillTemplate(template, { rules });
   }
-  else if (id === 'ward' && rules.ward?.poisePerStack > 0) {
-    const tokens = { poise: rules.ward.poisePerStack, decay: rules.ward.decayPerTurn ?? rules.statuses.decayAmount };
-    row.tooltip = row.description = [tFull(rules.ward.routing === 'blockFirst' ? 'status.ward.tooltipBlockFirst' : 'status.ward.tooltipPoiseFirst', tokens),
-      ...(rules.ward.breaksAtZeroPoise ? [tFull('status.ward.breaks')] : [])].join(' ');
-  }
-  else if (id === 'barrier') { const per = ctx?.ratingsRules?.barrier?.poisePerStack ?? ctx?.registries?.balance?.combatRatings?.barrier?.poisePerStack ?? 5; row.tooltip = row.description = `Poise gained above your maximum. Each stack is +${per} maximum and current Poise. Lose ${rules.statuses.decayAmount} stack at the start of your turn, and its +${per} maximum Poise with it.`; }
   else if (facts[id]) row.tooltip = row.description = `${facts[id]} Applications add stacks. Lose ${rules.statuses.decayAmount} stack at the start of the owner's turn each round.`;
   return row;
 }

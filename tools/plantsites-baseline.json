@@ -40,7 +40,7 @@
   "sites": {
     "tools/about-changelog.mjs": {
       "count": 52,
-      "digest": "f94acefec937c4a5"
+      "digest": "316055f1478b2542"
     },
     "tools/card-drag-targeting.mjs": {
       "count": 10,
@@ -48,7 +48,7 @@
     },
     "tools/class-loadouts.mjs": {
       "count": 6,
-      "digest": "2343e83f4eb692dd"
+      "digest": "63c473892336a31a"
     },
     "tools/confirmation-modal.mjs": {
       "count": 10,
@@ -104,11 +104,11 @@
     },
     "tools/motion-probe.mjs": {
       "count": 23,
-      "digest": "1753bf0f6c35f368"
+      "digest": "a99d8cef14ee9844"
     },
     "tools/music-toggle-parity.mjs": {
       "count": 16,
-      "digest": "990e7219ffdc5e43"
+      "digest": "6ab92f4f76b70200"
     },
     "tools/onevocab.mjs": {
       "count": 10,
@@ -117,6 +117,10 @@
     "tools/placement.mjs": {
       "count": 10,
       "digest": "24200c44130a678b"
+    },
+    "tools/plants/startup-gate.json": {
+      "count": 29,
+      "digest": "2e2c6d5853f5de43"
     },
     "tools/profile-durability-probe.mjs": {
       "count": 2,
@@ -128,7 +132,7 @@
     },
     "tools/saveroundtrip.mjs": {
       "count": 6,
-      "digest": "258e4d2c96542f9e"
+      "digest": "993e524ab2f600f5"
     },
     "tools/screenreach.mjs": {
       "count": 10,
@@ -141,10 +145,6 @@
     "tools/slot-load-door.mjs": {
       "count": 9,
       "digest": "212e6540781ff72f"
-    },
-    "tools/startup-gate.mjs": {
-      "count": 28,
-      "digest": "d712b9e16fb18c2a"
     },
     "tools/tapsize.mjs": {
       "count": 2,
@@ -160,7 +160,7 @@
     },
     "tools/uprightgate.mjs": {
       "count": 14,
-      "digest": "fec3e3dc5fe05252"
+      "digest": "08910e97bbeefdcd"
     },
     "tools/zoomplace.mjs": {
       "count": 1,

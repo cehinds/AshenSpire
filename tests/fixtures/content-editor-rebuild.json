@@ -1,0 +1,119 @@
+{
+  "$note": "Cases for tests/content-editor-rebuild.test.mjs: which saved paths rebuild, and a fake build that writes one generated file.",
+  "rebuildPaths": [
+    "games/ashenspire/content/settings/example.json#balanceExample",
+    "games/ashenspire/content/settings/other.json#balanceOther",
+    "games/ashenspire/content/combatFeel.json",
+    "games/ashenspire/content/sfxHitTiers.json",
+    "games/ashenspire/content/sfxVariance.json",
+    "games/ashenspire/content/scoring.json",
+    "games/ashenspire/content/statuses.json",
+    "games/ashenspire/content/uiStrings.csv",
+    "games/ashenspire/content/features/defense/example.json",
+    "games/ashenspire/packs/core/routes.json",
+    "games/ashenspire/bundles/core/bundle.json",
+    "games/ashenspire/studio/fightSetups.json",
+    "content/config/ui/tokens.json"
+  ],
+  "directPaths": [
+    "games/ashenspire/ui/settings/titleMenu.json",
+    "games/ashenspire/tuning/actShapes.json",
+    "src/content/uiColors.json",
+    "src/content/audioRouting.json",
+    "src/content/cardEffectComponents.json",
+    "music/score/title.json"
+  ],
+  "unknownPath": "src/content/unregistered.json",
+  "buildRoutes": [
+    {
+      "path": "content/framework/terms.json",
+      "labels": [
+        "Build framework data"
+      ],
+      "output": "src/framework/data/terms.js"
+    },
+    {
+      "path": "content/hud-layout/desktop.json",
+      "labels": [
+        "Build HUD layout"
+      ],
+      "output": "styles/hud-layout.generated.css"
+    },
+    {
+      "path": "src/content/card-layout.json",
+      "labels": [
+        "Build card components"
+      ],
+      "output": "src/content/cardComponents.generated.js"
+    },
+    {
+      "path": "engine/mechanics/combat.accuracy/mechanic.json",
+      "labels": [
+        "Build game packs",
+        "Build game summary"
+      ],
+      "output": "games/ashenspire/game.lock.json"
+    },
+    {
+      "path": "engine/modules/audio/module.json",
+      "labels": [
+        "Build game packs",
+        "Build game summary"
+      ],
+      "output": "games/ashenspire/build.summary.json"
+    }
+  ],
+  "otherPaths": [
+    "tools/score-studio/studio/config/studioSettings.json",
+    "tools/score-studio/studioText/example.json",
+    "tests/registry.json"
+  ],
+  "studioOwnFiles": {
+    "$note": "Files Studio saves that no game build reads: Studio's own settings, words and test list. Every other Studio-saveable file must match a contentApi.json rebuild rule.",
+    "patterns": [
+      "^tools/score-studio/",
+      "^tests/registry\\.json$"
+    ]
+  },
+  "editor": {
+    "$note": "Where the Game content tab's config lives, the section keys that name a saved file or folder, and the extensions a folder section saves.",
+    "folder": "tools/score-studio/contentEditor/",
+    "configFile": "contentEditor.json",
+    "targetKeys": [
+      "file",
+      "folder",
+      "filesIn"
+    ],
+    "extensions": [
+      ".json",
+      ".csv"
+    ]
+  },
+  "contentBuildInputs": {
+    "$note": "content-build compiles each debug-config source into a generated module, so a Studio save of one must run this step.",
+    "debugConfig": "tools/debug-config.json",
+    "stepLabel": "Build content tables"
+  },
+  "packSteps": {
+    "paths": [
+      "games/ashenspire/packs/core/starterDeck.json",
+      "games/ashenspire/packs/core/rewards.json"
+    ],
+    "labels": [
+      "Build game packs",
+      "Build combat power table",
+      "Build level lists",
+      "Build game summary"
+    ]
+  },
+  "missingStep": {
+    "label": "Build content tables",
+    "args": []
+  },
+  "generatedFile": "src/content/generated/balanceExample.js",
+  "generatedBefore": "export const before = 1;\n",
+  "generatedAfter": "export const after = 2;\n",
+  "untouchedFile": "src/content/generated/untouched.js",
+  "failureText": "boom",
+  "throwText": "spawn failed"
+}

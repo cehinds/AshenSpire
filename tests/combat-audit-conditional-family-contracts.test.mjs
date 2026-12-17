@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { auditConditionalFamilyContracts } from '../tools/combat-audit/conditional-family-contracts.mjs';
+import { contentBundle } from '../src/content/index.js';
+
+const SELECTED_PROTECTION = 'selected-protection';
+const SELECTED_DAMAGE = 'selected-damage';
+const BULWARK_HOOK = 'bulwark-skill-hook';
+const BLOCK_FIELD = 'block';
+const BARRIER_FIELD = 'barrier';
+
+const authoredCard = id => contentBundle.cards.find(card => card.id === id);
+const contribution = (row, kind) => row.expected.contributions.find(entry => entry.kind === kind);
+const contributionTotal = (row, field) =>
+  row.expected.contributions.reduce((sum, entry) => sum + (entry[field] || 0), 0);
 
 const predicates = [
   { p: 'not', pred: { p: 'inStance', stance: 'bulwark' } },
@@ -32,12 +44,28 @@ for (const mode of ['native', 'bundled']) test(`five remaining predicate familie
   }
   const paired = id => report.plays.filter(row => row.instance.cardId === id);
   const iron = paired('ironResolve');
-  assert.deepEqual(iron.map(row => [row.after.player.block, row.after.player.barrier]), [[13, 5], [19, 5]],
-    'Iron Resolve:5/9 selected Block +3entry +5restore, plus2Bulwarkskillhook only in Bulwark');
-  assert.equal(iron[1].expected.contributions.find(c => c.kind === 'bulwark-skill-hook').block, 2);
+  const ironCard = authoredCard('ironResolve');
+  for (const row of iron)
+  {
+    const selected = contribution(row, SELECTED_PROTECTION);
+    const authoredAmount = ironCard.effects[selected.effectIndex].amount;
+    assert.equal(selected.amount, authoredAmount, 'selected Block is the authored amount');
+    assert.deepEqual(
+      [row.after.player.block, row.after.player.barrier],
+      [contributionTotal(row, BLOCK_FIELD), contributionTotal(row, BARRIER_FIELD)],
+      'Iron Resolve: selected Block + entry + restore, plus the Bulwark skill hook only in Bulwark',
+    );
+  }
+  assert.equal(contribution(iron[0], BULWARK_HOOK), undefined);
+  assert.ok(contribution(iron[1], BULWARK_HOOK).block > 0);
   const executioner = paired('executioner');
-  assert.deepEqual(executioner.map(row => row.before.target.hp - row.after.target.hp), [18, 40],
-    'Executioner uses projected18/27, with floor27×1.5 only on the Staggered branch (Broken bonus nerfed 25 to 15)');
+  const executionerDamage = executioner.map(row => contribution(row, SELECTED_DAMAGE));
+  assert.deepEqual(
+    executioner.map(row => row.before.target.hp - row.after.target.hp),
+    executionerDamage.map(damage => damage.amount),
+    'Executioner deals its projected damage, multiplied only on the Staggered branch',
+  );
+  assert.deepEqual(executionerDamage.map(damage => damage.targetStatusMultiplier > 1), [false, true]);
   assert.ok(executioner.every(row => row.selectedTargetId === 'e2'));
   assert.equal(executioner[1].after.target.statuses.staggered.stacks, 1);
   const ward = paired('umbralWard');

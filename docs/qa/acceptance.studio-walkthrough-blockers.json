@@ -1,0 +1,742 @@
+{
+  "$note": "Score Studio walkthrough blockers, driven through the Studio UI only. The runner cannot read an input value or double-click, so the New branch prefill (feature/) and the splitter double-click are covered by tests/ and the PR notes.",
+  "request": "Studio walkthrough: Git > New branch opens a modal prefilled with feature/; Manage branches has a search box that filters; the Run target menu lists Feature branch; a blank card starts in Auto text and adding a trigger writes the card text; the Triggers section appears under Window > Card sections; the Playtesting layout shows Solution Explorer and Deploy & Lists on the left and the Playtest pane scales the game; Start in a fight shows a combat screen; the Terminal/Output splitter drags; a deck's rules block lets Smallest deck change and the \"needs 10\" Errors row disappears; Tools > Default deck rules opens; Game rules > Custom tags editor shows a Triggers section.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "git new branch modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-git.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"New branch\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The New branch modal opens",
+          "selector": "dialog[open] h3",
+          "includes": "New branch"
+        },
+        {
+          "kind": "visible",
+          "label": "It asks for a branch name",
+          "selector": "dialog[open] .pane-name-label input"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No modal opened for New branch",
+          "selector": "dialog[open]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "new branch cancel creates nothing",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-git.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"New branch\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "dialog[open] button[value=\"cancel\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Cancel closes the modal",
+          "selector": "dialog[open]",
+          "eq": 0
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The modal stays open after Cancel",
+          "selector": "dialog[open] .pane-name-label"
+        }
+      ]
+    },
+    {
+      "name": "manage branches has a search box",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-git.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Manage branches\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A search box is on the dialog",
+          "selector": ".project-dialog input[type=\"search\"]"
+        },
+        {
+          "kind": "count",
+          "label": "Branches are listed",
+          "selector": ".project-dialog .project-choice",
+          "min": 2
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The Manage branches dialog did not open",
+          "selector": "dialog[open]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "branch search filters the list",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-git.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Manage branches\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".project-dialog input[type=\"search\"]",
+            "text": "StudioWalkthroughBlockers"
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Only the matching branches stay",
+          "selector": ".project-dialog .project-choice",
+          "min": 1,
+          "max": 30
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The list was not filtered",
+          "selector": ".project-dialog .project-choice",
+          "min": 31
+        }
+      ]
+    },
+    {
+      "name": "branch search with no match",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-git.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Manage branches\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".project-dialog input[type=\"search\"]",
+            "text": "zzz-no-such-branch-zzz"
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No branch matches nonsense",
+          "selector": ".project-dialog .project-choice",
+          "eq": 0
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Branches still listed for a nonsense search",
+          "selector": ".project-dialog .project-choice",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "run target menu lists feature branch",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-run-caret:visible, #btn-topbar-fold"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Run target menu offers Feature branch",
+          "selector": ".menu .mi",
+          "includes": "Feature branch"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The Run target menu is empty",
+          "selector": ".menu .mi",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "blank card starts in auto text",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".new-btn:text-is(\"+ New card\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Card text section is in Auto",
+          "selector": "#props section[data-node=\"E5\"]",
+          "includes": "Auto"
+        },
+        {
+          "kind": "text",
+          "label": "No placeholder text, just No effect.",
+          "selector": "#props section[data-node=\"E5\"]",
+          "includes": "No effect."
+        },
+        {
+          "kind": "visible",
+          "label": "The Triggers section is in the Inspector",
+          "selector": "#props section[data-node=\"E6\"]"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Card text is stuck in manual (shows a Manual mark)",
+          "selector": "#props section[data-node=\"E5\"]",
+          "matches": "Manual"
+        }
+      ]
+    },
+    {
+      "name": "adding a trigger writes the card text",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".new-btn:text-is(\"+ New card\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        },
+        {
+          "click": "#props section[data-node=\"E6\"] .section-label span:first-child"
+        },
+        {
+          "click": "#props section[data-node=\"E6\"] .section-label span:first-child"
+        },
+        {
+          "click": "#props section[data-node=\"E6\"] .add-link"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[placeholder=\"Search events…\"]",
+            "text": "take damage"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".value-picker .mi:has-text(\"You take damage\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".value-picker .mi:has(span:text-is(\"Block\"))"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The trigger row says You take damage",
+          "selector": "#props section[data-node=\"E6\"]",
+          "includes": "You take damage"
+        },
+        {
+          "kind": "text",
+          "label": "Card text now reads the trigger",
+          "selector": "#props section[data-node=\"E5\"]",
+          "matches": "damage: Gain 5 Block\\."
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Card text still says No effect.",
+          "selector": "#props section[data-node=\"E5\"]",
+          "includes": "No effect."
+        }
+      ]
+    },
+    {
+      "name": "triggers section is in Card sections",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Window > Card sections lists Triggers",
+          "selector": ".menu .mi",
+          "includes": "Triggers"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The Window menu is empty",
+          "selector": ".menu .mi",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "playtesting layout",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Playtesting\")"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Solution Explorer is open",
+          "selector": ".x-body"
+        },
+        {
+          "kind": "visible",
+          "label": "Deploy & Lists is open",
+          "selector": ".f-body"
+        },
+        {
+          "kind": "visible",
+          "label": "The Playtest pane is open",
+          "selector": ".game-body"
+        },
+        {
+          "kind": "within",
+          "label": "Solution Explorer is in the left dock",
+          "selector": ".x-body",
+          "container": "#zone-left"
+        },
+        {
+          "kind": "within",
+          "label": "Deploy & Lists is in the left dock",
+          "selector": ".f-body",
+          "container": "#zone-left"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The left dock and the Playtest pane do not overlap",
+          "a": "#zone-left",
+          "b": ".game-body"
+        },
+        {
+          "kind": "within",
+          "label": "The scaled game fits its stage",
+          "selector": ".play-frame-scaler",
+          "container": ".play-frame-stage"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Playtest pane",
+          "selector": ".game-body",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "start in a fight shows combat",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Playtesting\")"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": "#btn-play-fight"
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Playtest frame loads the combat screen",
+          "selector": "#play-game-frame[src*=\"shot=combat\"]"
+        },
+        {
+          "kind": "within",
+          "label": "The scaled game fits its stage",
+          "selector": ".play-frame-scaler",
+          "container": ".play-frame-stage"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The frame is not on a fight",
+          "selector": "#play-game-frame:not([src*=\"shot=combat\"])"
+        }
+      ]
+    },
+    {
+      "name": "deck rules smallest deck clears the error",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".term-tab:has-text(\"Errors\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".term-body [role=\"button\"]:has-text(\"needs 10\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": "#deck-rule-min-size",
+            "text": "0"
+          }
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Deck rules show no warnings",
+          "selector": ".deck-rules-summary",
+          "includes": "no warnings"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The needs 10 Errors row is still listed",
+          "selector": ".term-body .result-row",
+          "includes": "needs 10"
+        }
+      ]
+    },
+    {
+      "name": "tools default deck rules opens",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-tools.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Default deck rules\")"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Default deck rules dialog opens",
+          "selector": "dialog[open]",
+          "includes": "Default deck rules"
+        },
+        {
+          "kind": "text",
+          "label": "It has Smallest deck",
+          "selector": "dialog[open]",
+          "includes": "Smallest deck"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Nothing opened for Default deck rules",
+          "selector": "dialog[open]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "custom tags editor has triggers",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-view.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Game rules\")"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "customTags"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-form button:has-text(\"Add custom tag\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The custom tag editor has a Triggers section",
+          "selector": "dialog[open] .ct-section-title",
+          "includes": "Triggers"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The custom tag editor did not open",
+          "selector": "dialog[open]",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$note": "Words of the modifier breakdown line, such as Smash 8 +1 Great sword +1 Grit = 10.",
+  "equals": "=",
+  "space": " ",
+  "sourceFallback": "?",
+  "lineBreak": "\n"
+}

@@ -1,0 +1,485 @@
+{
+    "$note": "Studio templates seed independent game profiles. The original profile inherits the shipped art and settings. Scene options are paths in the common layered art pack.",
+    "generated": "../../../../src/config/generated/ui.js?world=",
+    "stale": "The profile was written, but the game still has an older build. Relaunch the Studio server, reopen World styles and save again.",
+    "path": "content/config/ui/presentation/uiContent.json",
+    "note": "Presentation profiles authored in Score Studio. An empty active key restores the original game. The profiles change only art, colors and world text.",
+    "original": "",
+    "preset": "daybreak",
+    "copyPrefix": "style-",
+    "previewScene": "--world-title",
+    "previewArt": "assets/player-polish/scenes/spire-vista-desktop.webp",
+    "sceneLabels": {
+        "--world-title": "Title & opening",
+        "--world-creation": "Character & deck",
+        "--world-map": "World map",
+        "--world-combat": "Combat",
+        "--world-reward": "Rewards",
+        "--world-shop": "Merchant",
+        "--world-rest": "Rest & shrine",
+        "--world-event": "Story event",
+        "--world-forge": "Blacksmith",
+        "--world-history": "Run history",
+        "--world-ending": "Journey’s end"
+    },
+    "choices": [
+        {
+            "value": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
+            "label": "Castle grounds"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "label": "Great tree"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp",
+            "label": "Mountain road"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--forest-path--backdrop.webp",
+            "label": "Forest path"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--open-road--backdrop.webp",
+            "label": "Open road"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--astrologer-chamber--backdrop.webp",
+            "label": "Star chamber"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
+            "label": "Throne room"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--city-street--backdrop.webp",
+            "label": "City street"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--village-lane--backdrop.webp",
+            "label": "Village lane"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--snowy-street--backdrop.webp",
+            "label": "Snowy street"
+        },
+        {
+            "value": "assets-display/layered/batch-10-location-streets--volcanic-castle-exterior--backdrop.webp",
+            "label": "Volcanic citadel"
+        }
+    ],
+    "colors": {
+        "--bg": "Background",
+        "--bg-raise": "Raised surface",
+        "--panel": "Panel",
+        "--line": "Border",
+        "--line-soft": "Soft border",
+        "--map-structure": "Map roads",
+        "--parchment": "Text",
+        "--muted": "Secondary text",
+        "--environment-backdrop": "Battlefield",
+        "--world-accent": "Menu trim",
+        "--world-aura": "Light"
+    },
+    "contrast": [
+        [
+            "--parchment",
+            "--panel",
+            4.5
+        ],
+        [
+            "--muted",
+            "--bg",
+            4.5
+        ],
+        [
+            "--world-accent",
+            "--bg",
+            4.5
+        ],
+        [
+            "--map-structure",
+            "--bg",
+            3
+        ]
+    ],
+    "precision": 1,
+    "words": {
+        "intro": "Choose a profile, then select a scene to see its art. Save to check the actual game screen.",
+        "profile": "World profile",
+        "original": "Dark Fantasy · Original",
+        "copy": "Duplicate",
+        "copyName": "Copy",
+        "save": "Save to game",
+        "saved": "Saved to game",
+        "active": "In game",
+        "saving": "Saving and rebuilding…",
+        "preview": "Scene preview",
+        "title": "ASHEN SPIRE",
+        "originalHint": "Original uses the game’s own art. Duplicate it to customize a separate profile.",
+        "scenes": "Scenes",
+        "palette": "Palette",
+        "story": "Title & acts",
+        "routes": "Map encounters",
+        "act": "Act",
+        "contrast": "Text contrast",
+        "required": "Complete all fields and use a unique profile name.",
+        "unreadable": "Increase contrast",
+        "artError": "This scene could not load. Check the common art pack.",
+        "missing": "Save failed. The file changed. Reopen World styles to reload.",
+        "invalid": "Choose a scene from the library.",
+        "restore": "Revert changes",
+        "mismatch": "The saved profile could not be verified.",
+        "live": "Preview saved screen",
+        "game": "Saved game preview",
+        "screen": "Preview screen",
+        "fill": "Fill missing scenes",
+        "fillHint": "Assign Daybreak artwork to every screen without a scene. Keep all existing art.",
+        "inherit": "Inherit",
+        "inherited": "Inherited from",
+        "base": "Game default",
+        "reset": "Reset",
+        "resetHint": "Restore the inherited value for",
+        "linked": "Create variant",
+        "linkedHint": "Inherit the active profile. Changes to its values flow into this variant until you override them.",
+        "plainHint": "Create an independent copy of this profile.",
+        "broken": "This profile has a missing base or a circular inheritance chain.",
+        "unknown": "The selected world profile no longer exists.",
+        "invalidProfile": "Check the required profile fields and their data types.",
+        "invalidColor": "Use a six-digit hex color for",
+        "invalidStyle": "Choose a supported option for",
+        "invalidRole": "There is no screen for this scene role.",
+        "invalidPalette": "Unknown palette entry.",
+        "noArt": "Uses the original in-game scene. Save to preview the screen.",
+        "variant": "Variant",
+        "independent": "Independent",
+        "appearance": "Type, lighting & sound",
+        "contrastJoin": " on ",
+        "ratio": " to 1",
+        "savedHint": "Save changes to preview the actual game screen.",
+        "screenHint": "The saved screen opens in a temporary game session.",
+        "baseProfile": "Parent profile",
+        "libraryError": "Unable to load this artwork",
+        "badScene": "Unavailable artwork",
+        "originalOnly": "Duplicate Original to edit its appearance and story.",
+        "sceneMissing": "This profile requires title artwork. Choose a title scene.",
+        "viewport": "Preview width"
+    },
+    "gameTag": "iframe",
+    "gamePath": "./?shot=",
+    "previewClass": "world-game",
+    "defaults": {
+        "name": "High Fantasy · Daybreak",
+        "subtitle": "The Starbound Realms",
+        "tagline": "Light the beacons. Call the realms to the Spire.",
+        "palette": {
+            "--bg": "#0c1b30",
+            "--bg-raise": "#142a44",
+            "--panel": "#193650",
+            "--line": "#476e89",
+            "--line-soft": "#63899f",
+            "--map-structure": "#a6dce3",
+            "--parchment": "#fff4d6",
+            "--muted": "#b7d1dc",
+            "--environment-backdrop": "#426b84",
+            "--world-accent": "#f6cd79",
+            "--world-aura": "#8aefea"
+        },
+        "scenes": {
+            "--world-title": "assets-display/layered/batch-10-location-streets--castle-grounds--backdrop.webp",
+            "--world-creation": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "--world-map": "assets-display/layered/batch-10-location-streets--open-road--backdrop.webp",
+            "--world-combat": "assets-display/layered/batch-10-location-streets--forest-path--backdrop.webp",
+            "--world-reward": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp",
+            "--world-shop": "assets-display/layered/batch-10-location-streets--city-street--backdrop.webp",
+            "--world-rest": "assets-display/layered/batch-10-location-streets--great-tree--backdrop.webp",
+            "--world-event": "assets-display/layered/batch-10-location-streets--astrologer-chamber--backdrop.webp",
+            "--world-forge": "assets-display/layered/batch-10-location-streets--village-lane--backdrop.webp",
+            "--world-history": "assets-display/layered/batch-10-location-streets--mountain-road--backdrop.webp",
+            "--world-ending": "assets-display/layered/batch-10-location-streets--castle-throne-room--backdrop.webp"
+        },
+        "acts": {
+            "1": "ACT I: THE STARLIT MARCHES",
+            "2": "ACT II: THE COURT OF DAWN",
+            "3": "ACT III: THE CELESTIAL CROWN"
+        },
+        "nodes": {
+            "monster": {
+                "name": "Wild encounter",
+                "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "fight": {
+                "name": "Wild encounter",
+                "blurb": "Defeat a foe to earn cinders and choose a card."
+            },
+            "elite": {
+                "name": "Crown champion",
+                "blurb": "Face a champion to claim a relic."
+            },
+            "boss": {
+                "name": "Realm guardian",
+                "blurb": "Defeat the guardian at the end of this act."
+            },
+            "shrine": {
+                "name": "Wellspring of dawn",
+                "blurb": "Rest, improve an armament or mend an ally."
+            },
+            "merchant": {
+                "name": "Skyroad market",
+                "blurb": "Trade for cards, relics and flasks or remove a card."
+            },
+            "treasure": {
+                "name": "Starfall cache",
+                "blurb": "Claim a relic left by the starfarers."
+            },
+            "event": {
+                "name": "Veiled path",
+                "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            },
+            "unknown": {
+                "name": "Veiled path",
+                "blurb": "Beyond the veil lies a meeting, a battle or a shrine."
+            }
+        }
+    },
+    "titles": {
+        "name": "Profile name",
+        "subtitle": "Subtitle",
+        "tagline": "Title message"
+    },
+    "name": "name",
+    "blurb": "blurb",
+    "style": "style",
+    "source": "src",
+    "error": "error",
+    "shell": "world-editor",
+    "screenChoices": [
+        {
+            "scene": "--world-title",
+            "shot": "title",
+            "label": "Title & opening",
+            "value": "--world-title"
+        },
+        {
+            "scene": "--world-creation",
+            "shot": "customize",
+            "label": "Character & deck",
+            "value": "--world-creation"
+        },
+        {
+            "scene": "--world-map",
+            "shot": "map",
+            "label": "World map",
+            "value": "--world-map"
+        },
+        {
+            "scene": "--world-combat",
+            "shot": "combat",
+            "label": "Combat",
+            "value": "--world-combat"
+        },
+        {
+            "scene": "--world-reward",
+            "shot": "reward",
+            "label": "Rewards",
+            "value": "--world-reward"
+        },
+        {
+            "scene": "--world-shop",
+            "shot": "shop",
+            "label": "Merchant",
+            "value": "--world-shop"
+        },
+        {
+            "scene": "--world-rest",
+            "shot": "rest",
+            "label": "Rest & shrine",
+            "value": "--world-rest"
+        },
+        {
+            "scene": "--world-event",
+            "shot": "event",
+            "label": "Story event",
+            "value": "--world-event"
+        },
+        {
+            "scene": "--world-forge",
+            "shot": "blacksmith",
+            "label": "Blacksmith",
+            "value": "--world-forge"
+        },
+        {
+            "scene": "--world-history",
+            "shot": "history",
+            "label": "Run history",
+            "value": "--world-history"
+        },
+        {
+            "scene": "--world-ending",
+            "shot": "victory",
+            "label": "Journey’s end",
+            "value": "--world-ending"
+        },
+        {
+            "scene": "--world-title",
+            "shot": "startup",
+            "label": "Opening gate",
+            "value": "startup"
+        },
+        {
+            "scene": "--world-ending",
+            "shot": "death",
+            "label": "Defeat",
+            "value": "death"
+        }
+    ],
+    "dark": {
+        "name": "Dark Fantasy · Original",
+        "subtitle": "A roguelike deckbuilder",
+        "tagline": "The ember flows upward. Follow it.",
+        "palette": {
+            "--bg": "#0d0b08",
+            "--bg-raise": "#171310",
+            "--panel": "#241d15",
+            "--line": "#3a3226",
+            "--line-soft": "#4a4034",
+            "--map-structure": "#7a6b54",
+            "--parchment": "#e8dcc0",
+            "--muted": "#8e826a",
+            "--environment-backdrop": "#17130f",
+            "--world-accent": "#c9a227",
+            "--world-aura": "#c9a227"
+        },
+        "scenes": {},
+        "original": true
+    },
+    "options": {
+        "font": {
+            "label": "Heading typeface",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Book serif",
+                    "value": "serif"
+                },
+                {
+                    "label": "Modern sans",
+                    "value": "sans"
+                }
+            ]
+        },
+        "light": {
+            "label": "Scene lighting",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Daylight",
+                    "value": "clear"
+                },
+                {
+                    "label": "Twilight",
+                    "value": "dusk"
+                }
+            ]
+        },
+        "menu": {
+            "label": "Title menu position",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Left",
+                    "value": "left"
+                },
+                {
+                    "label": "Right",
+                    "value": "right"
+                }
+            ]
+        },
+        "motes": {
+            "label": "Title particles",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Luminous",
+                    "value": "glow"
+                },
+                {
+                    "label": "Hidden",
+                    "value": "hidden"
+                }
+            ]
+        },
+        "entry": {
+            "label": "Scene transition",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Fade in",
+                    "value": "fade"
+                },
+                {
+                    "label": "Instant",
+                    "value": "instant"
+                }
+            ]
+        },
+        "synth": {
+            "label": "Music fallback",
+            "choices": [
+                {
+                    "label": "Game default",
+                    "value": ""
+                },
+                {
+                    "label": "Synthesized score",
+                    "value": "synth"
+                }
+            ]
+        }
+    },
+    "appearance": {
+        "source": "world-scene-source",
+        "override": "world-override",
+        "selection": "world-scene-active",
+        "contrast": "world-contrast"
+    },
+    "hexPattern": "^#[a-fA-F0-9]{6}$",
+    "keys": {
+        "name": "name",
+        "scenes": "scenes",
+        "palette": "palette",
+        "acts": "acts",
+        "nodes": "nodes"
+    },
+    "toggle": "toggle",
+    "nodeLabels": {
+        "name": "Name",
+        "blurb": "Description"
+    },
+    "viewports": [
+        {
+            "label": "Fit window",
+            "value": ""
+        },
+        {
+            "label": "Phone",
+            "value": "phone"
+        }
+    ]
+}

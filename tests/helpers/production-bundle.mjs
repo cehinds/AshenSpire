@@ -3,6 +3,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { scanDynamicImports, commentRanges } from '../../tools/dynamic-imports.mjs';
+import bundleSyntax from '../../tools/bundle-syntax.json' with { type: 'json' };
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -16,7 +17,7 @@ export function loadBundleCompiler({ root = ROOT, indexHtml } = {}) {
     return source.slice(first, last);
   };
   const bindings = {
-    resolve, dirname, relative, existsSync, scanDynamicImports, commentRanges,
+    resolve, dirname, relative, existsSync, scanDynamicImports, commentRanges, bundleSyntax,
     ROOT: root,
     readText: path => readFileSync(path, 'utf8').replace(/\r\n?/g, '\n'),
     fail: message => { throw new Error(message); },

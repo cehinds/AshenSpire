@@ -1,0 +1,55 @@
+{
+    "migration": "v1 settings preserve opaque fields and gain defaults only on a verified save",
+    "invalid": "Unknown schemas and malformed choices cannot replace a working profile",
+    "example": "The preview and Card tuning share percentage, selected resource and CP policies",
+    "limits": "The sample distinguishes policy refusal from an invalid provider result",
+    "ownership": "The provider catalogue reports suppliers and direct dependents until removal",
+    "binding": "A broken formula cannot replace a working project, even with a valid manifest",
+    "legacy": {
+        "version": 1,
+        "vendorData": [
+            1,
+            2
+        ],
+        "choices": {
+            "expression": "multiply",
+            "foreign": {
+                "enabled": true
+            }
+        }
+    },
+    "invalidProfiles": [
+        {
+            "version": 100,
+            "choices": {}
+        },
+        {
+            "version": 1,
+            "choices": []
+        },
+        {
+            "version": 2,
+            "choices": null
+        },
+        {
+            "version": 2,
+            "choices": 3
+        }
+    ],
+    "policy": {
+        "validation": "tolerance",
+        "expression": "percent",
+        "resource": "mana",
+        "adjustment": 25,
+        "allowance": 2
+    },
+    "rejected": -100,
+    "unrounded": 0.33,
+    "target": 5,
+    "supplier": "Example studio",
+    "extension": "communityFormula",
+    "dependent": "costPolicy",
+    "clamp": "clamp",
+    "set": "set",
+    "review": "Comparison restores only one chosen field and pending edits disable tests"
+}

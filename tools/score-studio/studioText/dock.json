@@ -1,0 +1,109 @@
+{
+  "$note": "Words of the dock workspace: pane titles, title bar glyphs and tips, zone names.",
+  "panes": {
+    "$note": "The title of each dock pane, by pane id.",
+    "cards": "Gallery",
+    "items": "Items",
+    "effects": "Effects",
+    "sandbox": "Sandbox",
+    "play": "Play",
+    "properties": "Inspector",
+    "deploy": "Deploy & Lists",
+    "history": "History",
+    "git": "Git"
+  },
+  "glyphs": {
+    "$note": "Characters on a pane's title bar buttons.",
+    "pin": "⊥",
+    "close": "×",
+    "fold": "▾",
+    "unfold": "▸",
+    "unpin": "📌",
+    "check": "✓"
+  },
+  "tips": {
+    "$note": "Hover text of the title bar buttons and the edge strip.",
+    "pin": "Auto hide",
+    "close": "Close",
+    "fold": "Fold",
+    "unfold": "Unfold",
+    "edge": "Pin {title} back into the workspace",
+    "unpin": "Keep open"
+  },
+  "zones": {
+    "$note": "Names of the dock zones.",
+    "left": "Left",
+    "right": "Right",
+    "bottom": "Bottom",
+    "center": "Center"
+  },
+  "workspaceLabel": "Workspace",
+  "menu": {
+    "$note": "The dock menu on a pane title or tab.",
+    "dockLeft": "Dock left",
+    "dockRight": "Dock right",
+    "dockBottom": "Dock bottom",
+    "float": "Floating window",
+    "documentTab": "Document tab in centre",
+    "autoHide": "Auto hide",
+    "close": "Close",
+    "tearOff": "Open as pane",
+    "putBack": "Put back"
+  },
+  "floatClose": "Close the window",
+  "windowPanes": "Panes",
+  "layouts": {
+    "$note": "Words of the Layouts menu and its dialogs.",
+    "heading": "Layouts",
+    "modifiedName": "{name} *",
+    "shortcutHint": "Ctrl+Alt+{number}",
+    "commands": {
+      "$note": "The command rows under the layout list.",
+      "save": "Save current layout…",
+      "rename": "Rename…",
+      "delete": "Delete",
+      "reset": "Reset this layout",
+      "resetAll": "Reset all"
+    },
+    "save": {
+      "$note": "Save current layout.",
+      "heading": "Save layout",
+      "note": "Keep the current arrangement under a name.",
+      "label": "Name",
+      "confirmText": "Save",
+      "cancelText": "Cancel"
+    },
+    "rename": {
+      "$note": "Rename a saved layout.",
+      "heading": "Rename layout",
+      "note": "Give this saved layout another name.",
+      "label": "Name",
+      "confirmText": "Rename",
+      "cancelText": "Cancel"
+    },
+    "replace": {
+      "$note": "A saved layout of that name exists.",
+      "heading": "Replace layout?",
+      "note": "A saved layout named {name} already exists. Replace it?",
+      "confirmText": "Replace",
+      "cancelText": "Cancel"
+    },
+    "delete": {
+      "$note": "Delete a saved layout.",
+      "heading": "Delete layout?",
+      "note": "Delete the saved layout {name}? This cannot be undone.",
+      "confirmText": "Delete",
+      "cancelText": "Cancel"
+    },
+    "resetAll": {
+      "$note": "Back to Default.",
+      "heading": "Reset the workspace?",
+      "note": "Go back to the Default layout and drop the changes made since.",
+      "confirmText": "Reset",
+      "cancelText": "Cancel"
+    },
+    "limit": "You can keep up to {count} saved layouts. Delete one first.",
+    "builtinName": "{name} is a built-in layout. Choose another name.",
+    "saveFailed": "The browser could not store the layouts. Nothing was changed."
+  }
+}

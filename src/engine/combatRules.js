@@ -5,7 +5,10 @@ import { attachSkillXp } from './skillXp.js';
 import * as Control from './combatStatusControl.js';
 import { ashenBlightRestorationPercent } from './ashenBlight.js';
 import * as Actions from './actions.js';
+import * as Causes from './causeTracking.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
+import * as Triggers from './triggers.js';
+import { AttachModifierAmountReader } from './modifierAmountReader.js';
 
 // The action pipeline's shared helpers: the card-action list, play refusals,
 // and the candidate-state / transaction pair every committed play runs inside.
@@ -67,9 +70,12 @@ export function candidateState(ctx, { detached = false } = {}) {
   // Catalogue accessors are immutable context, never serializable combat data.
   if (ctx.registriesForPlayer) candidate.registriesForPlayer = ctx.registriesForPlayer;
   if (ctx.registerPlayerRegistries) candidate.registerPlayerRegistries = ctx.registerPlayerRegistries;
+  if (!detached) Causes.CarryQueueCauses(ctx, candidate);
   if (candidate.player) bindTurnStamina(candidate.player);
   if (candidate.players) for (const seat of candidate.players.values()) bindTurnStamina(seat.entity);
   candidate.emit = (type, payload) => candidate._emitEvent(candidate, type, payload);
+  candidate.evalPredicate = (pred, pctx) => Triggers.evalPredicate(candidate, pred, pctx);
+  AttachModifierAmountReader(candidate);
   // Detached plays must pay the same receipt as the live event bus. Failed
   // plays and previews keep those payments confined to this candidate.
   attachSkillXp(candidate);
@@ -83,9 +89,11 @@ export function candidateState(ctx, { detached = false } = {}) {
     for (const [id, seat] of candidate.players) if (seat.entity === entity) return id;
     return null;
   };
-  if (ctx.players) candidate.drawCardsFor = (entity, amount) => {
+  // Runs `run(candidate)` with the seat that owns `entity` as the active one (its piles, hand rules, attributes),
+  // then puts the active seat back. An entity that sits in no seat runs as it is.
+  if (ctx.players) candidate.runForSeat = (entity, run) => {
     const seat = candidate.players.get(candidate.playerIdForEntity(entity));
-    if (!seat) return Actions.drawCards(candidate, amount);
+    if (!seat) return run(candidate);
     const fields = ['player', 'piles', 'playerKey', 'registries', 'attributes', 'allocatedAttributes', 'combatExpansionVersion',
       'loadout', 'itemUpgradeLevels', 'skills', 'attributeMode', 'orderedDraw', 'handRules', 'handMax', 'classId', 'characterLevel', 'derivedStatRuleSnapshot'];
     const previous = Object.fromEntries(fields.map(key => [key, candidate[key]]));
@@ -96,9 +104,10 @@ export function candidateState(ctx, { detached = false } = {}) {
       loadout: seat.loadout, itemUpgradeLevels: seat.itemUpgradeLevels, skills: seat.skills || {}, attributeMode: seat.attributeMode || null,
       orderedDraw: seat.orderedDraw || null, handRules: seat.handRules, handMax: seat.handMax,
       classId: seat.entity.classId, characterLevel: seat.level, derivedStatRuleSnapshot: seat.derivedStatRuleSnapshot });
-    try { return Actions.drawCards(candidate, amount); }
+    try { return run(candidate); }
     finally { Object.assign(candidate, previous); }
   };
+  if (ctx.players) candidate.drawCardsFor = (entity, amount) => candidate.runForSeat(entity, (seated) => Actions.drawCards(seated, amount));
   return candidate;
 }
 

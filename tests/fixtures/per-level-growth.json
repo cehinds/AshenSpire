@@ -1,0 +1,22 @@
+{
+  "$note": "Cases for tests/per-level-growth.test.mjs: the progression.perLevelGrowth switch zeroes every per-level term for players and enemies.",
+  "names": {
+    "playerOff": "with growth off a level 3 player gets the same stat rows as at level 1",
+    "playerOn": "with growth on a level 3 player gets more than at level 1",
+    "enemyOff": "with growth off a level 5 enemy gets the same pools and scaling as at level 1",
+    "keepsValues": "the authored per-level numbers stay in the content when growth is off"
+  },
+  "core": "ashen.core@2.0.0",
+  "offModules": { "progression": { "perLevelGrowth": false } },
+  "onModules": {},
+  "playerLevel": 3,
+  "enemyLevel": 5,
+  "baseLevel": 1,
+  "playerRows": ["hp", "stamina", "energy"],
+  "attributes": { "might": 2, "agility": 2, "constitution": 2, "mind": 2 },
+  "enemyRow": {
+    "tier": "minion",
+    "id": "levelProbe"
+  },
+  "scalingStats": ["hp", "damage", "block", "poise"]
+}

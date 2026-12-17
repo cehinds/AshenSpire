@@ -1,0 +1,5 @@
+{
+  "$note": "The list entries a new record writes for itself (listRowsHook.js): the hook name sections list in onCreate.",
+  "hookName": "listRows",
+  "pathSeparator": "."
+}

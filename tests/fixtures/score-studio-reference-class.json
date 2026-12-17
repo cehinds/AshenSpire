@@ -1,0 +1,15 @@
+{
+  "$note": "The reference run measures a card whatever the profile unlocks; the game keeps its class lock.",
+  "lockedCardClass": "starseer",
+  "unknownCardClass": "noSuchClass",
+  "seed": "reference",
+  "location": {
+    "pathname": "/",
+    "search": ""
+  },
+  "titles": {
+    "measured": "a card of a class the profile locks is measured under its own class",
+    "unknown": "a card of an unknown class is measured under a class that exists",
+    "gate": "a run still refuses a locked class unless it is a measurement"
+  }
+}

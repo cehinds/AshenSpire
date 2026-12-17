@@ -1,0 +1,106 @@
+{
+  "$note": "derivedStatIdsFor(version) captured before the catalog moved the lists into JSON; rulesets 1-9 must stay identical.",
+  "DERIVED_STAT_IDS": [
+    "energy",
+    "draw",
+    "hp",
+    "stamina",
+    "mana",
+    "poise",
+    "openingHand",
+    "handSize",
+    "ar",
+    "dr",
+    "pr",
+    "ward"
+  ],
+  "byVersion": {
+    "1": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana"
+    ],
+    "2": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana"
+    ],
+    "3": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana"
+    ],
+    "4": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana"
+    ],
+    "5": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana",
+      "poise"
+    ],
+    "6": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana",
+      "poise"
+    ],
+    "7": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana",
+      "poise",
+      "openingHand",
+      "handSize",
+      "ar",
+      "dr",
+      "pr",
+      "ward"
+    ],
+    "8": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana",
+      "poise",
+      "openingHand",
+      "handSize",
+      "ward"
+    ],
+    "9": [
+      "energy",
+      "draw",
+      "hp",
+      "stamina",
+      "mana",
+      "poise",
+      "openingHand",
+      "handSize",
+      "ar",
+      "dr",
+      "pr",
+      "ward"
+    ]
+  },
+  "names": {
+    "wiredIds": "the wired id list is unchanged",
+    "versionIds": "the required ids are unchanged for ruleset"
+  }
+}

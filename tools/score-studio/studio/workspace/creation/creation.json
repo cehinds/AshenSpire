@@ -1,0 +1,512 @@
+{
+    "$note": "The catalog connects Studio record factories, template-backed Game rules sections and specialist editors. Only listed record properties may inherit. Name, ID and draft flags always belong to the child.",
+    "groups": {
+        "records": "Project objects",
+        "templates": "Game templates",
+        "tools": "Specialist editors"
+    },
+    "types": [
+        {
+            "label": "Card",
+            "kind": "card",
+            "group": "records",
+            "builder": "card",
+            "keys": [
+                "class",
+                "rarity",
+                "type",
+                "cardType",
+                "cost",
+                "staminaCost",
+                "manaCost",
+                "costRule",
+                "damageSchool",
+                "magicShare",
+                "effects",
+                "tags",
+                "keywords",
+                "triggers",
+                "powerDuration",
+                "upgrade",
+                "flavor",
+                "textTemplate",
+                "icon",
+                "target",
+                "art",
+                "exposureBuildupPerHit",
+                "cardRatingValues",
+                "schoolVariant",
+                "wither",
+                "costGrowth",
+                "choiceModes",
+                "retreatRuleFaces",
+                "abilityKind",
+                "abilityRank",
+                "abilityFamily",
+                "gradeProfiles",
+                "legacyFace",
+                "faceTemplate",
+                "attack",
+                "minCombatExpansionVersion",
+                "onTurnEndInHand",
+                "corrupted",
+                "ashenBlightCost",
+                "range",
+                "targeting",
+                "counterCoverage",
+                "counterPayload",
+                "schoolEffect",
+                "upcast",
+                "usableWhile",
+                "pronePoiseBonus",
+                "projectile",
+                "comboHook",
+                "contest",
+                "wardOffTextTemplate",
+                "stanceTrigger",
+                "mirrors",
+                "ramp",
+                "manaAsWritten",
+                "playIf",
+                "upgradeMenu",
+                "targetLimit",
+                "effectVariants",
+                "playLimit",
+                "burden"
+            ]
+        },
+        {
+            "label": "Character",
+            "kind": "character",
+            "group": "records",
+            "builder": "character",
+            "keys": [
+                "enemy",
+                "mode",
+                "tier",
+                "classId",
+                "art",
+                "level",
+                "gear",
+                "deckEntries",
+                "description",
+                "tags",
+                "attributes",
+                "levelProfile",
+                "presentation",
+                "loadout",
+                "deck",
+                "enemyProfile",
+                "sprites"
+            ]
+        },
+        {
+            "label": "Deck",
+            "kind": "deck",
+            "group": "records",
+            "builder": "deck",
+            "keys": [
+                "assignedClassId",
+                "cardIds",
+                "copies",
+                "notes",
+                "boxArt"
+            ]
+        },
+        {
+            "label": "Class",
+            "kind": "class",
+            "group": "records",
+            "builder": "class",
+            "keys": [
+                "description",
+                "tint",
+                "maxHp",
+                "deckId",
+                "boxArt"
+            ]
+        },
+        {
+            "label": "Loadout",
+            "kind": "loadout",
+            "group": "records",
+            "builder": "loadout",
+            "keys": [
+                "assignedClassId",
+                "itemKeys",
+                "notes",
+                "boxArt"
+            ]
+        }
+    ],
+    "routes": [
+        {
+            "label": "Weapons",
+            "id": "weapons",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Armour",
+            "id": "armour",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Enemy",
+            "id": "enemies",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Relic",
+            "id": "relics",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Flask",
+            "id": "flasks",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Card category",
+            "id": "cardTypes",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Sigil",
+            "id": "sigils",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Tag",
+            "id": "tags",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "School",
+            "id": "schools",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Fight setup",
+            "id": "fightSetups",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Hit reaction",
+            "id": "combatFeel",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Game class",
+            "id": "classes",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Pack card",
+            "id": "cards",
+            "action": "template",
+            "group": "templates"
+        },
+        {
+            "label": "Mechanic",
+            "action": "mechanic",
+            "group": "tools"
+        },
+        {
+            "label": "Rule or formula",
+            "action": "lab",
+            "group": "tools"
+        },
+        {
+            "label": "World or theme",
+            "action": "world",
+            "group": "tools"
+        },
+        {
+            "label": "Component or object type",
+            "group": "tools",
+            "action": "extension"
+        },
+        {
+            "label": "Status effects",
+            "id": "statuses",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Attributes",
+            "id": "attributes",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Resources",
+            "id": "tuneCoreResources",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Ability and skill costs",
+            "id": "tuneBalanceSkill",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Damage over time",
+            "id": "mechanicsDamageOverTime",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Encounter table",
+            "id": "tuneMarchesEncounters",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Class skills",
+            "id": "tuneClassSkillFeats",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Action formula",
+            "id": "tuneActionFormula",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "World regions",
+            "id": "tuneWorldRegions",
+            "action": "section",
+            "group": "tools"
+        },
+        {
+            "label": "Creation templates",
+            "id": "tuneRulesCreationTemplates",
+            "action": "section",
+            "group": "tools"
+        }
+    ],
+    "actions": {
+        "blank": "blank",
+        "template": "template",
+        "select": "selection",
+        "derive": "derive",
+        "import": "import"
+    },
+    "choices": [
+        {
+            "label": "Blank",
+            "value": "blank"
+        },
+        {
+            "label": "From template",
+            "value": "template"
+        },
+        {
+            "label": "From selection",
+            "value": "selection"
+        },
+        {
+            "label": "Duplicate",
+            "value": "duplicate"
+        },
+        {
+            "label": "Inherit",
+            "value": "derive"
+        },
+        {
+            "label": "Import JSON",
+            "value": "import"
+        }
+    ],
+    "keys": {
+        "card": "card",
+        "deck": "deck",
+        "loadout": "loadout",
+        "character": "character",
+        "name": "name",
+        "identity": "id",
+        "block": [
+            "__proto__",
+            "prototype",
+            "constructor",
+            "toString"
+        ],
+        "ignore": [
+            "_custom",
+            "_edited",
+            "_autoName",
+            "_autoText",
+            "_newDraft",
+            "builtin",
+            "kindIds",
+            "createdAt",
+            "updatedAt",
+            "kind",
+            "deployMode"
+        ],
+        "cost": "cost"
+    },
+    "arrays": [
+        "effects",
+        "tags",
+        "triggers",
+        "keywords",
+        "cardIds",
+        "itemKeys"
+    ],
+    "numbers": [
+        "cost",
+        "staminaCost",
+        "manaCost",
+        "level",
+        "maxHp",
+        "deckEntries"
+    ],
+    "text": [
+        "name",
+        "description",
+        "rarity",
+        "type",
+        "cardType",
+        "class",
+        "flavor",
+        "textTemplate",
+        "classId",
+        "notes"
+    ],
+    "record": [
+        "attributes",
+        "levelProfile",
+        "loadout",
+        "deck",
+        "enemyProfile",
+        "presentation",
+        "sprites"
+    ],
+    "classes": {
+        "base": "creation-root",
+        "rail": "creation-rail",
+        "main": "creation-body",
+        "tabs": "creation-line",
+        "types": "creation-links",
+        "current": "ctl creation-current",
+        "option": "ctl ghost",
+        "commit": "ctl primary",
+        "prompt": "creation-muted",
+        "caption": "creation-caption",
+        "heading": "creation-heading",
+        "table": "creation-grid",
+        "pill": "creation-pill",
+        "field": "creation-field",
+        "code": "creation-json",
+        "detail": "creation-detail",
+        "wrap": "creation-lane",
+        "row": "creation-control",
+        "summary": "creation-summary"
+    },
+    "words": {
+        "source": "Start from",
+        "parent": "Parent",
+        "name": "Name",
+        "search": "Find an object or editor",
+        "nameTip": "Enter a unique name",
+        "local": "Local",
+        "inherited": "Inherited",
+        "overridden": "Override",
+        "computed": "Calculated",
+        "cp": "Combat Power",
+        "rank": "Rank",
+        "create": "Create",
+        "open": "Open in Inspector",
+        "restore": "Restore",
+        "invalid": "Enter a valid JSON object.",
+        "unknown": "Unsupported property",
+        "saved": "Added to the current project. Undo is available.",
+        "link": "Inheritance",
+        "draft": "Definition JSON",
+        "empty": "No matching entries",
+        "blank": "Start from the project’s normal defaults.",
+        "template": "Use saved templates or an existing definition as a starting point.",
+        "duplicate": "Make an independent copy. Later edits do not follow the source.",
+        "selection": "Copy the object currently selected in Properties.",
+        "derive": "Changes to inherited properties follow the parent. Editing a child’s property creates an override.",
+        "import": "Paste a single definition below or open a JSON file. Studio gives it a new ID.",
+        "edit": "Open editor",
+        "templateRoute": "Open the native template picker. Its editor handles required files and validation.",
+        "sectionRoute": "Open this collection in Game rules to edit its available definitions.",
+        "toolRoute": "Continue in the dedicated editor with its own preview and save controls.",
+        "impact": "Affected objects",
+        "emptyImpact": "No linked descendants.",
+        "detach": "Make independent",
+        "detachTip": "Keep all current values and stop inheriting.",
+        "parentMissing": "Missing or invalid parent. Detach to keep the current values.",
+        "restored": "Inherited value restored.",
+        "detached": "Object is now independent.",
+        "changed": "Parent edits updated",
+        "discard": "Discard changes",
+        "badField": "Invalid value for",
+        "exists": "This name is already used.",
+        "nameMissing": "Enter a name before creating.",
+        "stale": "The source has changed. Select it again to refresh the draft.",
+        "access": "Not available in this project.",
+        "changedSource": "Definition edited. Apply JSON to refresh the preview.",
+        "apply": "Apply JSON",
+        "linked": "Linked",
+        "emptySearch": "No matching tools",
+        "file": "Choose JSON file",
+        "noSelection": "Select a matching object in Properties first.",
+        "replace": "Replace this definition with the new source?",
+        "copy": "Copy",
+        "overrideAction": "Restore parent value",
+        "arrow": "→",
+        "linkManager": "Manage inheritance",
+        "linkHint": "Edit an inherited property in Properties to override it here.",
+        "noSource": "No available definitions. Choose Blank or Import JSON.",
+        "newRecord": "New",
+        "mode": "Start from",
+        "sourceKey": "Source object",
+        "inherit": "Changes to inherited properties follow the parent. Editing a child’s property creates an override."
+    },
+    "split": " · ",
+    "space": " ",
+    "list": ", ",
+    "jsonIndent": 2,
+    "accept": ".json,application/json",
+    "inputType": "file",
+    "joiner": "_",
+    "templateLabel": "Template",
+    "variableCost": "X",
+    "editorNumber": "number",
+    "controls": [
+        "class",
+        "rarity",
+        "type",
+        "staminaCost",
+        "manaCost",
+        "damageSchool",
+        "classId",
+        "tier",
+        "level",
+        "description",
+        "tint",
+        "maxHp",
+        "notes",
+        "assignedClassId"
+    ],
+    "labelPattern": "$1 $2",
+    "ariaLabel": "aria-label"
+}

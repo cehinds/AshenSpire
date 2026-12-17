@@ -11,8 +11,22 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { StanceBenefitRules, AttackDamageMultiplier, BlockGainMultiplier } from '../src/engine/stanceBenefits.js';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
+const profile = resolveGameProfile({
+  formatVersion: 1,
+  core: 'ashen.core@2.0.0',
+  modules:
+  {
+    ...MANEUVERS_ON_MODULES,
+    effects:
+    {
+      playerDamageMultiplier: 1,
+      enemyDamageMultiplier: 1,
+      blockGainMultiplier: 1,
+    },
+  },
+});
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 function liveCore() {
   const run = createRunState({ registries: reg, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
@@ -85,7 +99,8 @@ test('the figure\'s pose and glyph read the stance the engine ended on, live and
   assert.equal(CardAsEnteredStance(card, [played], played), card);
 });
 
-// Non-Core (createRegistries(contentBundle), no profile): the numbers match what dev paid before the stance change.
+// Non-Core (createRegistries(contentBundle), no profile): the numbers match the stored content.
+// Owner ruling 2026-11-28 rescaled the Oath Block (balanceTagMechanics.json) to 0, so it adds nothing.
 const plainReg = createRegistries(contentBundle);
 async function plainPlay(cardId, choice) {
   const { createCombat } = await import('../src/engine/combat.js');
@@ -98,6 +113,7 @@ async function plainPlay(cardId, choice) {
 }
 
 test('non-Core: Defend-stance cards do not restore Block and Barrier a second time (dev numbers)', async () => {
+  // Owner ruling 2026-11-28: Enter Bulwark carries the stored Oath Block of 2 on top of its own 11.
   for (const [cardId, block] of [['enterBulwark', 13], ['brace', 12]]) {
     const player = await plainPlay(cardId);
     assert.deepEqual([player.block, player.barrier ?? 0], [block, 0], cardId);
@@ -120,7 +136,7 @@ test('non-Core: Enter Gorefire pays no unquoted Precision entry grant', async ()
   const gorefire = await plainPlay('enterGorefire');
   assert.equal(gorefire.stanceId, 'gorefire');
   assert.equal(gorefire.statuses?.precision?.stacks ?? 0, 0);
-  assert.equal(gorefire.block ?? 0, 2, 'dev number');
+  assert.equal(gorefire.block ?? 0, 2, 'the stored Oath Block is 2');
 });
 
 test('entered-stance helper reads the play that caused the change, live and from the whole restored log', async () => {

@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.equipment",
+  "title": "AshenSpire equipment settings",
+  "type": "object",
+  "required": [
+    "balanceEquipment",
+    "balanceSigils"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceEquipment": {
+      "type": "object"
+    },
+    "balanceSigils": {
+      "type": "object"
+    }
+  }
+}

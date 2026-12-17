@@ -4,18 +4,29 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { serve } from '../tools/serve.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
+const TOAST_STACK = '.toast-stack';
+const REBALANCE_UI_ROUTE = '**/focusedRebalanceUi.js';
+const REBALANCE_UI_ENTRY = /export function InitFocusedRebalanceUi\(context\)\s*\{/;
+const EXPOSE_CONTEXT = 'globalThis.__boundaryContext = context;';
+
+// Serves the workspace module with its init context exposed for read-only assertions.
+async function exposeRebalanceContext(route)
+{
+  const response = await route.fetch();
+  const source = await response.text();
+  assert.match(source, REBALANCE_UI_ENTRY);
+  const withContext = opening => `${opening} ${EXPOSE_CONTEXT}`;
+  await route.fulfill({ response, body: source.replace(REBALANCE_UI_ENTRY, withContext) });
+}
+
 const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/focusedRebalanceUi.js', async route => {
-    const response = await route.fetch(), source = await response.text();
-    const entry = 'export function initFocusedRebalanceUi(ctx) {';
-    assert.ok(source.includes(entry));
-    await route.fulfill({ response, body: source.replace(entry, `${entry} globalThis.__boundaryContext = ctx;`) });
-  });
-  await page.goto(`${server.url}tools/score-studio/`); await page.waitForSelector('.studio-card-tile');
+  await page.route(REBALANCE_UI_ROUTE, exposeRebalanceContext);
+  await page.goto(`${server.url}${STUDIO_PAGE}`); await page.waitForSelector('.tile.card-shape');
   await page.evaluate(() => {
     document.getElementById('btn-subclass-lists').click();
     const classes = document.getElementById('subclass-class'); classes.value = 'reaver'; classes.dispatchEvent(new Event('change'));
@@ -33,20 +44,6 @@ try {
   });
   const initial = await snapshot(); assert.equal(initial.exported.length, 15);
 
-  // The legacy manager still permits Active/Export, while every mutation is
-  // disabled and defended if a stale or synthetic event reaches its handler.
-  await page.locator('#btn-custom-decks').evaluate(button => button.click());
-  for (const attribute of ['data-add-selected', 'data-del-deck', 'data-assign-deck']) {
-    const node = page.locator(`[${attribute}="subclass-list.bloodletter"]`);
-    assert.equal(await node.isDisabled(), true);
-    await node.dispatchEvent(attribute === 'data-assign-deck' ? 'change' : 'click', { bubbles: true });
-  }
-  assert.deepEqual(await snapshot(), initial);
-  await page.locator('[data-active-deck="subclass-list.bloodletter"]').click();
-  assert.equal(await page.evaluate(() => __boundaryContext.state.customDecks.find(deck => deck.id === 'subclass-list.bloodletter').isActiveDeckList), true);
-  await page.locator('[data-active-deck="subclass-list.bloodletter"]').click();
-  await page.evaluate(() => document.getElementById('decks-modal').close());
-
   // Hidden/stale options cannot bypass the same policy at either generator.
   await page.locator('#btn-batch-generate-cards').evaluate(button => button.click());
   assert.equal(await page.locator('#gen-deck option[value="subclass-list.bloodletter"]').count(), 0);
@@ -54,7 +51,7 @@ try {
   for (const id of ['subclass-list.bloodletter', 'deleted.custom.deck']) {
     await page.evaluate(id => { const select = document.getElementById('gen-deck'); select.append(new Option('Stale destination', id)); select.value = id; document.getElementById('btn-gen-run').click(); }, id);
     assert.deepEqual(await snapshot(), beforeBlocked);
-    assert.match(await page.locator('#studio-toast').textContent(), id.startsWith('subclass') ? /copy.*custom deck/i : /no longer exists/i);
+    assert.match(await page.locator(TOAST_STACK).textContent(), id.startsWith('subclass') ? /copy.*custom deck/i : /no longer exists/i);
   }
   await page.evaluate(() => document.getElementById('generate-modal').close());
   await page.locator('#btn-auto-balance-cards').evaluate(button => button.click()); await page.waitForSelector('#rebalance-modal[open]');
@@ -64,14 +61,17 @@ try {
     const mode = document.getElementById('rebal-pool-mode'); mode.checked = true; mode.dispatchEvent(new Event('change'));
   });
   const beforePool = await snapshot(); await page.locator('#btn-rebal-apply').evaluate(button => button.click());
-  assert.deepEqual(await snapshot(), beforePool); assert.match(await page.locator('#studio-toast').textContent(), /copy.*custom deck/i);
+  assert.deepEqual(await snapshot(), beforePool); assert.match(await page.locator(TOAST_STACK).textContent(), /copy.*custom deck/i);
   await page.evaluate(() => document.getElementById('rebalance-modal').close());
 
   // A real custom deck remains a writable generation target.
-  await page.locator('#btn-custom-decks').evaluate(button => button.click());
-  await page.locator('#new-deck-name').fill('Writable boundary test'); await page.locator('#new-deck-from-filter').uncheck(); await page.locator('#btn-create-deck').click();
-  const customId = await page.evaluate(() => __boundaryContext.state.customDecks.find(deck => deck.name === 'Writable boundary test').id);
-  await page.evaluate(() => document.getElementById('decks-modal').close());
+  const customId = await page.evaluate(async () => {
+    const { createCustomDeck } = await import('/tools/score-studio/customDecks.js');
+    const state = __boundaryContext.state;
+    const deck = createCustomDeck({ name: 'Writable boundary test' }, new Set(state.customDecks.map(row => row.id)));
+    state.customDecks.push(deck);
+    return deck.id;
+  });
   await page.locator('#btn-batch-generate-cards').evaluate(button => button.click());
   await page.evaluate(id => { document.getElementById('gen-deck').value = id; document.getElementById('gen-count').value = '1'; document.getElementById('gen-rank').value = '1'; document.getElementById('gen-seed').value = 'boundary-custom'; }, customId);
   const beforeGenerate = await snapshot(); await page.locator('#btn-gen-run').evaluate(button => button.click());

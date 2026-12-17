@@ -1,0 +1,84 @@
+{
+    "$note": "Data for tests/commands-doc.test.mjs: params schemas and the summary each gets in docs/reference/COMMANDS.md, and a registry whose description holds a table pipe.",
+    "testName": {
+        "summaries": "each params schema gets its one-cell summary",
+        "pipes": "a pipe in a description is escaped so the table keeps its columns",
+        "current": "docs/reference/COMMANDS.md matches the registries (node tools/commands-doc.mjs --check)"
+    },
+    "repoRootFromTests": "..",
+    "summaries": [
+        {
+            "schema": {
+                "type": "object"
+            },
+            "summary": "any"
+        },
+        {
+            "schema": {
+                "anyOf": [
+                    {
+                        "type": "object"
+                    }
+                ]
+            },
+            "summary": "any"
+        },
+        {
+            "schema": {
+                "type": "object",
+                "additionalProperties": false
+            },
+            "summary": "none"
+        },
+        {
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+            },
+            "summary": "`id`, `kind`?"
+        },
+        {
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "summary": "`id`?, …"
+        }
+    ],
+    "pipeRegistry": {
+        "path": "fixture.json",
+        "registry": {
+            "format": "ashen.commands@2",
+            "commands": {
+                "test.pipe": {
+                    "scope": "game",
+                    "handler": "pipe",
+                    "description": "Splits a | b.",
+                    "params": {
+                        "type": "object"
+                    },
+                    "result": {},
+                    "undo": "none",
+                    "agentSafe": false,
+                    "examples": []
+                }
+            }
+        }
+    },
+    "escapedDescription": "Splits a \\| b."
+}

@@ -1,7 +1,7 @@
 // src/model/gearEffects.js — the gear vocabulary made executable (owner, 2026-11-18, rulings 13 and 16-19).
 //
-// Equipment carries no code. A piece's `mods` strings, its TYPE's base mods and its armour GROUP's base mods (content/source/equipmentTypes.json) are
-// parsed here against the vocabulary rows of content/source/equipMods.csv and folded into ONE summary the fight reads (`player.itemProps`):
+// Equipment carries no code. A piece's `mods` strings, its TYPE's base mods and its armour GROUP's base mods (games/ashenspire/content/equipmentTypes.json) are
+// parsed here against the vocabulary rows of games/ashenspire/content/equipMods.csv and folded into ONE summary the fight reads (`player.itemProps`):
 //
 //   cardRules   [{ selector, arg, conds, stat, amount }]   a number on every matching card (damage, Poise damage, Block, Pierce, Multi-hit, Reach, cost ...)
 //   hitRules    [{ selector, arg, conds, status, stacks } | { ..., remove }]   what a matching hit applies to, or takes off, its target
@@ -12,15 +12,25 @@
 // Pure and headless. Card rules are applied to the card DEFINITION (ApplyGearCardRules), the one definition the face, the quote and the play all read,
 // so a preview equals the play. A rule with a target condition (Retreat-stacked, back row, front row) reads the target, so it rides the hit
 // (engine/gearHooks.js), through the same receipt the quote uses.
+import { RowLegacyManeuver } from './stanceTriangle.js';
 import { RANGES } from './combatRanges.js';
+import { StaminaCostOf, WriteStaminaCost } from './chargedCost.js';
 import * as CombatProfiles from './combatCardProfile.js';
 import { GEAR_TYPES } from '../content/gearTypes.js';
 import { parseMod } from './loadout/modStrings.js';
 import { equippedPieces, equippedIn } from './loadout/equipped.js';
 import { isFormula } from './formulas.js';
-import { SpellCategory, SpellTraditionsActive } from './spellTraditions.js';
+import { SpellCategory, SpellTraditionsActive, RealSpellSchool } from './spellTraditions.js';
+import { ITEM_PROPERTIES } from '../content/itemProperties.js';
+import { relics as RELICS } from '../content/relics.js';
 
 const TARGET_CONDS = new Set(['target']);
+// An Initiate mod (owner 2026-11-26) always reads Prepared stance;
+// a spell takes at most one Initiate cut.
+const INITIATE_FIELD = 'cardInitiate';
+const INITIATE_STANCE = 'prepared';
+const STANCE_COND = 'stance';
+const RELIC_PIECE_KIND = 'relic';
 
 /** ParseGearMod('anyAttack@target:retreating.cardAddDex=+1') -> { selector, arg, conds, field, mode, value } | null. */
 export function ParseGearMod(raw) {
@@ -49,39 +59,105 @@ export function GearTypeRow(piece) {
 
 /** GearPieceMods(piece) -> the mod strings a worn piece carries: its type or armour group base (one body piece wears the whole group base, Thorns and all), then its own mods. */
 export function GearPieceMods(piece, includeType = true) {
+  if (piece?.marchRarity) return [...piece.mods];
   const row = includeType ? GearTypeRow(piece) : null;
   return [...(row?.mods || []), ...(piece?.mods || [])];
 }
 
 const wholeNumber = (mode, value, prior = 0) => (mode === 'add' ? prior + value : value);
 
+/** An Initiate mod's conditions: its own, plus Prepared stance when it names no stance. */
+function initiateConds(conds)
+{
+  if (conds.some(cond => cond.name === STANCE_COND))
+  {
+    return conds;
+  }
+  return [
+    ...conds,
+    {
+      name: STANCE_COND,
+      arg: INITIATE_STANCE,
+    },
+  ];
+}
+
+/** The relic ids a run (`relics`) or a fight (`player.relicIds`) holds. */
+function heldRelicIds(subject)
+{
+  const relicIds = subject?.relics ?? subject?.player?.relicIds;
+  return Array.isArray(relicIds)
+    ? relicIds
+    : [];
+}
+
+/** The gear mod strings an item property carries (`fx.gearMods`, itemProperties.json). */
+function propertyGearMods(propertyId)
+{
+  const property = ITEM_PROPERTIES.find(row => row.id === propertyId);
+  return property?.fx?.gearMods || [];
+}
+
+/** Each held relic whose properties carry gear mods, as a worn piece with no type row. */
+export function GearRelicPieces(subject, relicRows = RELICS)
+{
+  const pieces = [];
+  for (const relicId of heldRelicIds(subject))
+  {
+    const propertyIds = relicRows.find(row => row.id === relicId)?.properties || [];
+    const mods = propertyIds.flatMap(propertyGearMods);
+    if (mods.length)
+    {
+      pieces.push({
+        id: relicId,
+        kind: RELIC_PIECE_KIND,
+        mods,
+      });
+    }
+  }
+  return pieces;
+}
+
 /**
  * GearSummary(registries, loadout, classId) -> the folded effects of every worn piece.
  * `statPoints` and `pools` are read by the receipt and runMods; the rest is stamped on the player for the fight.
  */
 export const GearTypeEffectsEnabled = subject => subject?.gameProfile?.modules?.gear?.typeEffectsVersion === 1;
+/** A project may switch the weapon and armour type defaults off; only its own mods then apply. */
+export const GearTypeDefaultsEnabled = subject => GearTypeEffectsEnabled(subject)
+  && subject?.gameProfile?.modules?.gear?.weaponTypeDefaults !== false;
 export const GearVocabularyEnabled = (subject, spec) => GearTypeEffectsEnabled(subject) || !(spec?.scope === 'gear' || ['statPoint', 'flag', 'resist'].includes(spec?.apply) || ['thorns', 'thornsFire'].includes(spec?.status));
 
 export function GearSummary(registries, loadout, classId, subject = registries) {
   const typeEffects = GearTypeEffectsEnabled(subject);
   const traditions = SpellTraditionsActive({ gameProfile: subject?.gameProfile });
   const fields = registries?.equipment?.modFields || {};
-  const worn = loadout ? equippedPieces(registries, loadout, classId) : [];
+  const pieces = loadout
+    ? equippedPieces(registries, loadout, classId)
+    : [];
+  const worn = [
+    ...pieces,
+    ...GearRelicPieces(subject),
+  ];
   const out = { cardRules: [], hitRules: [], turnGrants: [], playGrants: [], resist: {}, statPoints: {}, flags: {}, startStatuses: {},
-    mainWeaponType: typeEffects && loadout ? GearWeaponTypeOf(equippedIn(registries, loadout, classId, 'rightHand')) : null };
+    mainWeaponType: GearTypeDefaultsEnabled(subject) && loadout ? GearWeaponTypeOf(equippedIn(registries, loadout, classId, 'rightHand')) : null };
   if (!typeEffects) return out;
-  let focusTaken = false;
-  for (const piece of worn) for (const [modIndex, raw] of GearPieceMods(piece, typeEffects).entries()) {
+  for (const piece of worn) for (const raw of GearPieceMods(piece, GearTypeDefaultsEnabled(subject))) {
     const mod = ParseGearMod(raw), spec = mod && fields[mod.field];
     if (!spec) continue;
     // Arcane and Divine selectors match nothing on a profile saved without spell traditions.
     if (!traditions && GEAR_TYPES.selectors[mod.selector]?.spellCategory) continue;
-    // The built-in staff/sceptre Focus is one shared effect. Piece signatures and robe discounts remain independent.
-    const type = GearTypeRow(piece);
-    const focus = modIndex < (type?.mods?.length || 0) && ['staff', 'sceptre'].includes(type?.id) && mod.field === 'cardMana' && mod.conds.some(cond => cond.name === 'stance' && cond.arg === 'prepared');
-    if (focus && focusTaken) continue;
-    if (focus) focusTaken = true;
-    const common = { selector: mod.selector, arg: mod.arg, conds: mod.conds, source: piece.id };
+    const initiate = mod.field === INITIATE_FIELD;
+    const conds = initiate
+      ? initiateConds(mod.conds)
+      : mod.conds;
+    const common = {
+      selector: mod.selector,
+      arg: mod.arg,
+      conds,
+      source: piece.id,
+      ...(initiate ? { initiate: true } : {}),
+    };
     if (spec.scope === 'run') {
       if (spec.apply === 'statPoint') out.statPoints[spec.op] = wholeNumber(mod.mode, mod.value, out.statPoints[spec.op]);
       else if (spec.apply === 'flag') out.flags[spec.op] = wholeNumber(mod.mode, mod.value, out.flags[spec.op]);
@@ -95,12 +171,6 @@ export function GearSummary(registries, loadout, classId, subject = registries) 
       else if (spec.apply === 'turnGrant') out.turnGrants.push({ phase: mod.selector, conds: mod.conds, grant: spec.op || 'status', status: spec.status || null, amount: mod.value, source: piece.id });
       else if (spec.apply === 'playGrant') out.playGrants.push({ ...common, grant: spec.op || 'status', status: spec.status || null, amount: mod.value });
     }
-  }
-  // Existing Focus-tagged pieces (Dusk Chime) retain the same Prepared-only effect even without a staff/sceptre type row.
-  const taggedFocus = !focusTaken && worn.find(piece => (piece.itemTypeTags || []).includes(registries?.balance?.mana?.focusItemType));
-  if (taggedFocus) {
-    const mod = (GEAR_TYPES.weaponTypes.staff?.mods || []).map(ParseGearMod).find(row => row?.field === 'cardMana' && row.conds.some(cond => cond.name === 'stance' && cond.arg === 'prepared'));
-    if (mod && fields[mod.field]) out.cardRules.push({ selector: mod.selector, arg: mod.arg, conds: mod.conds, source: taggedFocus.id, stat: fields[mod.field].op, amount: mod.value, mode: mod.mode });
   }
   return out;
 }
@@ -123,25 +193,51 @@ export function GearItemProps(summary) {
 // ---- selectors and conditions -------------------------------------------------------------------------------------------------------------------
 
 const tagsOfDef = def => (def?.cardTags ?? def?.tags ?? []).map(tag => (typeof tag === 'string' ? tag : tag?.id)).filter(Boolean);
-const totalCostOf = def => (Number(def?.resourceCosts?.sp ?? def?.staminaCost ?? def?.cost) || 0) + (Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0);
+function totalCostOf(def, chargeRules)
+{
+  const stamina = Number(def?.resourceCosts?.sp ?? StaminaCostOf(def, chargeRules)) || 0;
+  const mana = Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0;
+  return stamina + mana;
+}
 
 /** Whether a selector (equipmentTypes.json `selectors`) names this card. `def` is a card definition or a hit carrier (tags only). */
-export function GearSelectorMatches(selector, arg, def) {
+export function GearSelectorMatches(
+  selector,
+  arg,
+  def,
+  chargeRules = undefined,
+)
+{
   const row = GEAR_TYPES.selectors[selector];
   if (!row) return false;
   const tags = tagsOfDef(def);
   if (row.allTags && !row.allTags.every(tag => tags.includes(tag))) return false;
   if (row.argTag && arg && !tags.includes(row.argTag.replace('{arg}', arg))) return false;
-  if (row.totalCost !== undefined && Array.isArray(def?.effects) && totalCostOf(def) !== row.totalCost) return false;
+  const pricedCard = row.totalCost !== undefined && Array.isArray(def?.effects);
+  if (pricedCard && totalCostOf(def, chargeRules) !== row.totalCost)
+  {
+    return false;
+  }
   if (row.hasEffect && !(def?.effects || []).some(effect => effect?.op === row.hasEffect)) return false;
   // An Arcane or Divine selector also names a Shared Spell (docs/plans/spell-categories.md, section 5).
   if (row.spellCategory && ![row.spellCategory, 'shared'].includes(SpellCategory(def))) return false;
+  if (row.argSchool && RealSpellSchool(def) !== arg)
+  {
+    return false;
+  }
   return true;
 }
 
 const categoryOf = rule => GEAR_TYPES.selectors[rule.selector]?.spellCategory || null;
-const groupTotal = (rules, category, key, field) => rules.filter(rule => categoryOf(rule) === category && key(rule) === field)
+const groupTotal = (rules, category, key, field) => rules
+  .filter(rule => !rule.initiate && categoryOf(rule) === category && key(rule) === field)
   .reduce((sum, rule) => sum + (Number(rule.amount ?? rule.stacks) || 0), 0);
+
+// Initiates never enter the overlap: GearManaCost keeps the single strongest one, so a larger Divine
+// Initiate still wins and no Initiate cancels a plain Mana change.
+const overlapCategoryOf = rule => (rule.initiate
+  ? null
+  : categoryOf(rule));
 
 /**
  * A Shared Spell draws on Arcane and Divine bonuses, but they do not stack: per field (`key`), only the larger group total counts
@@ -149,13 +245,14 @@ const groupTotal = (rules, category, key, field) => rules.filter(rule => categor
  */
 export function GearCategoryOverlap(rules, def, key = rule => rule.stat) {
   if (SpellCategory(def) !== 'shared') return rules;
-  const fields = new Set(rules.filter(rule => categoryOf(rule)).map(key));
+  const fields = new Set(rules.filter(rule => overlapCategoryOf(rule)).map(key));
   const dropped = new Set();
   for (const field of fields) {
     const arcane = groupTotal(rules, 'arcane', key, field), divine = groupTotal(rules, 'divine', key, field);
     dropped.add(`${Math.abs(divine) > Math.abs(arcane) ? 'arcane' : 'divine'}|${field}`);
   }
-  return rules.filter(rule => !categoryOf(rule) || !dropped.has(`${categoryOf(rule)}|${key(rule)}`));
+  const kept = rule => !overlapCategoryOf(rule) || !dropped.has(`${categoryOf(rule)}|${key(rule)}`);
+  return rules.filter(kept);
 }
 
 /** A rule is triggered (it reads the fight: a stance, a first play, a target) rather than always-on; triggered numbers colour on the face. */
@@ -205,8 +302,13 @@ const adjustAmount = (current, rule) => rule.mode === 'set' ? Math.max(0, rule.a
   : isFormula(current) ? { f: 'add', args: [current, rule.amount], min: 0 } : Math.max(0, adjust(current, rule));
 
 // Match selectors against the original branch, then project only its effects. Shared prices and flags belong to the card-level pass.
-function projectGearEffects(rules, def) {
-  const live = rules.filter(rule => EFFECT_STATS.has(rule.stat) && GearSelectorMatches(rule.selector, rule.arg, def));
+function projectGearEffects(rules, def, chargeRules = undefined)
+{
+  const live = rules.filter((rule) =>
+  {
+    const matched = GearSelectorMatches(rule.selector, rule.arg, def, chargeRules);
+    return EFFECT_STATS.has(rule.stat) && matched;
+  });
   const effects = (def.effects || []).map(effect => ({ ...effect })), applied = new Set();
   for (const rule of live) {
     const n = rule.amount;
@@ -229,19 +331,39 @@ function projectGearEffects(rules, def) {
 }
 
 /**
- * ApplyGearCardRules(rules, def, state) -> a new card definition, or `def` unchanged. Only rules without a target condition apply here.
+ * ApplyGearCardRules(rules, def, state, chargeRules) -> a new card definition, or `def` unchanged.
+ * Only rules without a target condition apply here.
  * Applied rules are recorded on `def.gearApplied` (stat, amount, triggered) so a face can colour a triggered number; the flags Pierce, Ignore
  * Block, DEX and a second STR travel on `def.gear` to the hit carrier.
  */
-export function ApplyGearCardRules(rules, def, state = {}) {
+export function ApplyGearCardRules(
+  rules,
+  def,
+  state = {},
+  chargeRules = undefined,
+)
+{
   const conditioned = (rules || []).filter(rule => !GearRuleNeedsTarget(rule) && rule.conds.every(cond => GearCondMet(cond, state)));
   if (!conditioned.length || !def) return def;
-  const eligible = GearCategoryOverlap(conditioned.filter(rule => !categoryOf(rule) || GearSelectorMatches(rule.selector, rule.arg, def)), def);
-  const live = eligible.filter(rule => GearSelectorMatches(rule.selector, rule.arg, def));
-  if (!live.length && !(def.effectVariants || []).some(variant => eligible.some(rule => EFFECT_STATS.has(rule.stat) && GearSelectorMatches(rule.selector, rule.arg, { ...def, effects: variant.effects })))) return def;
-  const base = projectGearEffects(eligible, def), common = new Set();
+  const matches = (rule, card) => GearSelectorMatches(rule.selector, rule.arg, card, chargeRules);
+  const categoryFits = conditioned.filter((rule) => !categoryOf(rule) || matches(rule, def));
+  const eligible = GearCategoryOverlap(categoryFits, def);
+  const live = eligible.filter((rule) => matches(rule, def));
+  const variantGains = (def.effectVariants || []).some((variant) =>
+  {
+    const variantCard = {
+      ...def,
+      effects: variant.effects,
+    };
+    return eligible.some((rule) => EFFECT_STATS.has(rule.stat) && matches(rule, variantCard));
+  });
+  if (!live.length && !variantGains)
+  {
+    return def;
+  }
+  const base = projectGearEffects(eligible, def, chargeRules), common = new Set();
   const gear = { ...(def.gear || {}) };
-  let stamina = Number(def.resourceCosts?.sp ?? def.staminaCost ?? def.cost);
+  let stamina = Number(def.resourceCosts?.sp ?? StaminaCostOf(def, chargeRules));
   const manaRules = [...(def.gearManaRules || [])];
   let keywords = def.keywords, costGrowth = def.costGrowth;
   let range = [def.range, def.combatProfile?.range, ...tagsOfDef(def).filter(tag => tag.startsWith('range:')).map(tag => tag.slice(6))].filter(id => RANGES.includes(id)).sort((a, b) => RANGES.indexOf(a) - RANGES.indexOf(b)).at(-1);
@@ -250,7 +372,15 @@ export function ApplyGearCardRules(rules, def, state = {}) {
     const n = rule.amount;
     const note = () => common.add(rule);
     if (rule.stat === 'cost' && hasCost) { stamina = Math.max(0, adjust(stamina, rule)); note(); }
-    else if (rule.stat === 'manaCost') { manaRules.push({ mode: rule.mode, amount: n }); note(); }
+    else if (rule.stat === 'manaCost')
+    {
+      manaRules.push({
+        mode: rule.mode,
+        amount: n,
+        ...(rule.initiate ? { initiate: true } : {}),
+      });
+      note();
+    }
     else if (rule.stat === 'reach') { if (range !== 'ranged') range = 'reach'; note(); }
     else if (rule.stat === 'retain') { keywords = [...new Set([...(keywords || []), 'retain'])]; note(); }
     else if (rule.stat === 'escalate') { costGrowth ||= { perUse: 1, max: Number.MAX_SAFE_INTEGER, stamina: 1 }; note(); }
@@ -260,10 +390,16 @@ export function ApplyGearCardRules(rules, def, state = {}) {
     .filter(rule => projection.applied.has(rule) || common.has(rule))
     .map(rule => ({ stat: rule.stat, amount: rule.amount, triggered: GearRuleTriggered(rule), source: rule.source }))];
   const variants = def.effectVariants?.map(variant => {
-    const projection = projectGearEffects(eligible, { ...def, effects: variant.effects });
+    const variantCard = {
+      ...def,
+      effects: variant.effects,
+    };
+    const projection = projectGearEffects(eligible, variantCard, chargeRules);
     return { ...variant, effects: projection.effects, gearApplied: notes(projection, variant) };
   });
-  const costs = hasCost ? { cost: stamina, staminaCost: stamina } : {};
+  const costs = hasCost
+    ? WriteStaminaCost({}, stamina, chargeRules)
+    : {};
   const next = { ...def, effects: base.effects, ...(variants ? { effectVariants: variants } : {}), ...costs, ...(manaRules.length ? { gearManaRules: manaRules } : {}), keywords, gear, gearApplied: notes(base),
     ...(costGrowth ? { costGrowth } : {}), ...(range && range !== def.range ? { range, combatProfile: { ...CombatProfiles.combatProfileFor(def), ...(def.combatProfile || {}), range } } : {}) };
   if (def.resourceCosts && hasCost) next.resourceCosts = { ...def.resourceCosts, sp: stamina };
@@ -322,32 +458,112 @@ const COND_WORDS = { stance: arg => `in ${arg[0].toUpperCase()}${arg.slice(1)} s
   weapon: arg => `with a ${humanize(arg)}`, breaks: () => 'that break Poise', target: arg => ({ retreating: 'against a Retreat-stacked target', backRow: 'against a back-row enemy', frontRow: 'against a front-row enemy' })[arg] || arg };
 const SELECTOR_WORDS = { any: 'cards', attack: 'attacks', sweep: 'Sweeps', smash: 'Smashes', counter: 'Counter cards', defend: 'Defend cards', anyAttack: 'physical attacks',
   zeroCost: '0-cost attacks', blockCard: 'Block cards', spell: 'spells', healSpell: 'healing spells', arcaneSpell: 'Arcane spells', divineSpell: 'Divine spells' };
+const capitalize = text => `${text[0].toUpperCase()}${text.slice(1)}`;
+// Selectors whose argument reads as part of the noun ("Fire spells" rather than "spells (fire)").
+const SELECTOR_ARG_WORDS = {
+  schoolSpell: arg => `${capitalize(arg)} spells`,
+};
+
+/** The cards a mod names, in words. */
+function selectorWords(mod)
+{
+  const argWords = SELECTOR_ARG_WORDS[mod.selector];
+  if (argWords && mod.arg)
+  {
+    return argWords(mod.arg);
+  }
+  const noun = SELECTOR_WORDS[mod.selector] || humanize(mod.selector);
+  return mod.arg
+    ? `${noun} (${mod.arg})`
+    : noun;
+}
+
+const LABEL_ONLY_FIELDS = new Set([
+  'cardReach',
+  'cardRetain',
+  'cardEscalate',
+]);
+
+/** What a non-Initiate mod does, in words ("+1 Damage", "apply 2 Burn"). */
+function plainModWords(spec, mod, sign)
+{
+  if (spec.apply === 'cardStat' && LABEL_ONLY_FIELDS.has(mod.field))
+  {
+    return spec.label;
+  }
+  if (spec.apply === 'hitStatus')
+  {
+    return `apply ${mod.value} ${spec.label.replace(' on hit', '')}`;
+  }
+  if (spec.apply === 'hitRemove')
+  {
+    return `remove ${mod.value} Retreat`;
+  }
+  if (spec.apply === 'resist' || (spec.apply === 'flag' && mod.value === 1))
+  {
+    return spec.label;
+  }
+  return `${sign} ${spec.label}`;
+}
 
 /** GearModText(registries, raw) -> one line of item text generated from the mod string and the vocabulary row ("Smashes: +1 Poise damage"). */
 export function GearModText(registries, raw) {
   const mod = ParseGearMod(raw), spec = mod && registries?.equipment?.modFields?.[mod.field];
   if (!mod || !spec) return String(raw);
   const sign = `${mod.value >= 0 ? '+' : ''}${mod.value}`;
-  const conds = mod.conds.map(cond => (COND_WORDS[cond.name] || (() => cond.name))(cond.arg || '')).join(', ');
+  const initiate = mod.field === INITIATE_FIELD;
+  const modConds = initiate
+    ? initiateConds(mod.conds)
+    : mod.conds;
+  const condWords = cond => (COND_WORDS[cond.name] || (() => cond.name))(cond.arg || '');
+  const conds = modConds.map(condWords).join(', ');
   const where = mod.selector === 'self' ? '' : mod.selector === 'start' ? 'Start of turn' : mod.selector === 'end' ? 'End of turn'
-    : `${SELECTOR_WORDS[mod.selector] || humanize(mod.selector)}${mod.arg ? ` (${mod.arg})` : ''}`;
-  const what = spec.apply === 'cardStat' && ['cardReach', 'cardRetain', 'cardEscalate'].includes(mod.field) ? spec.label : spec.apply === 'hitStatus' ? `apply ${mod.value} ${spec.label.replace(' on hit', '')}`
-    : spec.apply === 'hitRemove' ? `remove ${mod.value} Retreat` : spec.apply === 'resist' ? spec.label : spec.apply === 'flag' && mod.value === 1 ? spec.label : `${sign} ${spec.label}`;
+    : selectorWords(mod);
+  const what = initiate
+    ? `${spec.label}, ${sign} MP cost`
+    : plainModWords(spec, mod, sign);
   const head = [where, conds].filter(Boolean).join(' ');
   const text = head ? `${head}: ${what}` : what;
   return `${text[0].toUpperCase()}${text.slice(1)}`;
 }
 
 /** The counters, held stacks and stance a pure gear condition reads. */
-export const GearConditionState = (entity, weaponType = null) => ({
-  stance: entity?.combatStance?.maneuver,
+// Gear names old maneuvers (stance:counter): under the triangle (`subject`) a tagged row reads its tag's.
+export const GearConditionState = (entity, weaponType = null, subject = null) => ({
+  stance: RowLegacyManeuver(subject, entity?.combatStance),
   attacksPlayedThisCombat: entity?.counters?.attacksPlayedThisCombat || 0,
   spellsPlayedThisTurn: entity?.counters?.spellsPlayedThisTurn || 0,
   weaponType,
   holding: { counter: entity?.counterStacks || 0, evade: entity?.statuses?.evade?.stacks || 0 },
 });
 
-/** Gear Mana changes apply once to the final price, after surcharges; authored prices stay intact and only the result floors. */
-export function GearManaCost(def, price) {
-  return Math.max(0, (def?.gearManaRules || []).reduce((value, rule) => adjust(value, rule), price));
+/** The one Initiate cut a spell takes: the largest that matches, however many pieces carry one. */
+function strongestInitiate(rules)
+{
+  const initiates = rules.filter(rule => rule.initiate);
+  if (!initiates.length)
+  {
+    return [];
+  }
+  const strongest = initiates.reduce((best, rule) =>
+    rule.amount < best.amount
+      ? rule
+      : best
+  );
+  return [strongest];
+}
+
+/**
+ * Gear Mana changes apply once to the final price, after surcharges; authored prices stay intact
+ * and only the result floors.
+ * Every non-Initiate change applies, then at most one Initiate cut.
+ */
+export function GearManaCost(def, price)
+{
+  const rules = def?.gearManaRules || [];
+  const applied = [
+    ...rules.filter(rule => !rule.initiate),
+    ...strongestInitiate(rules),
+  ];
+  return Math.max(0, applied.reduce((value, rule) => adjust(value, rule), price));
 }

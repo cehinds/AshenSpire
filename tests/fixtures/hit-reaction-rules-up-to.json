@@ -1,0 +1,26 @@
+{
+  "$note": "tests/hit-reaction-rules-up-to.test.mjs: a rule's preview plays the rules above it and itself, never a later one.",
+  "title": "a rule's preview leaves out the rules after it",
+  "host": "localhost",
+  "rules": [
+    {
+      "id": "hit"
+    },
+    {
+      "id": "enemyRecoil"
+    },
+    {
+      "id": "heavy"
+    }
+  ],
+  "selected": 1,
+  "expected": [
+    "hit",
+    "enemyRecoil"
+  ],
+  "idKey": "id",
+  "missingTitle": "a rule not in the list previews every rule so nothing is silently dropped",
+  "missingRule": {
+    "id": "gone"
+  }
+}

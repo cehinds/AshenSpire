@@ -1,3 +1,4 @@
+import { UiPaint } from '../uiPaint.js';
 import { renderEquipmentCard, renderEquipmentInspection } from './equipmentCard.js';
 import { relicText } from './card.js';
 import { assetUrl } from '../assetmap.js';
@@ -24,7 +25,7 @@ function presentation(registries, item, kind, { charges = null, itemLayerConfig 
     art: (!potion && relicArtUrl(item)) || (item.artAsset ? assetUrl(item.artAsset) : null),
     itemArt: potion ? null : ItemArtComposition(item, { kind: 'relic', registries, ...(itemLayerConfig ? { layerConfig: itemLayerConfig } : {}) }),
     glyph: potion ? 'flask-health' : 'skill',
-    accent: item.tint || (potion ? '#87b5d0' : '#d0ac5d'),
+    accent: item.tint || (potion ? UiPaint.collectibleCard.potionAccent : UiPaint.collectibleCard.otherAccent),
     typeExplanation: potion ? 'A carried potion. Use it through the potion action menu.'
       : `A relic whose authored effects apply while owned.${variant.usage ? ` ${variant.usage}.` : ''}`,
     facts: [],

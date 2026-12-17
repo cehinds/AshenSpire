@@ -12,17 +12,24 @@ import { readFileSync, readdirSync, existsSync, realpathSync, mkdirSync, writeFi
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { LoadDeployConfig } from './deploy-lists-io.mjs';
+import { WriteLocalGenerated } from './deploy-overlay.mjs';
 import { canonicalGameJSON, resolveGameAuthor, validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { loadGameProfileCatalog } from './game-config.mjs';
 import { compileBindings, validateModifiers, validateParameters, validateParameterSchema, parameterDefaults } from '../engine/runtime/bindings.mjs';
 import { loadMechanics, loadOps } from '../engine/runtime/interpreter.mjs';
 import { buildAssetCatalog, readAliases } from './asset-catalog.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 import { contentBundle } from '../src/content/index.js';
 import { TARGETS } from '../src/model/schemas.js';
 import { combatStatusRules } from '../src/content/combatStatusRules.js';
 const engineCards = Array.isArray(contentBundle.cards) ? contentBundle.cards : Object.values(contentBundle.cards || {});
 import { resolveAtlasPath, validateMaps } from './maps-validate.mjs';
 import { visibilityErrors, validateUi } from './ui-validate.mjs';
+import { EnginePinProblems, ReadEngine } from './versioning/engineRange.mjs';
+import { GameBuildVersion } from './versioning/gameBuildVersion.mjs';
+import { FillText } from './versioning/versionText.mjs';
+import versioning from './versioning/versioningConfig.json' with { type: 'json' };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FORMAT = 'ashen.build@1';
@@ -69,12 +76,23 @@ function tagsOf(content) {
 }
 
 // `patch` (tests only) edits the loaded layers before validation, so reference checks can be exercised.
-export function buildGame({ game = 'ashenspire', patch = null } = {}) {
+// `switches` (game switch values) let the runtime.ops switches read module ops; without them, ops.json.
+export function buildGame({
+  game = 'ashenspire',
+  patch = null,
+  switches,
+  engine = ReadEngine(ROOT),
+  build = GameBuildVersion(ROOT),
+} = {}) {
   const errors = [];
   const fail = msg => errors.push(msg);
 
   // ----- profile and content -----
   const author = readJson(`games/${game}/game.json`);
+  for (const problem of EnginePinProblems(author, engine))
+  {
+    fail(problem);
+  }
   const resolved = resolveGameAuthor(author, loadGameProfileCatalog());
   // The resolved profile's hash/lock/provenance pin the JavaScript sources under src/ and the engine files;
   // they move on every code change, so they stay out of the artifact. Content and modules are the data.
@@ -82,6 +100,14 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // The resolved profile is frozen; a test patch edits a copy.
   const content = patch ? structuredClone(resolved.content) : resolved.content;
   const version = String(author.core || '').split('@')[1] || '0.0.0';
+  const opCatalog = switches === undefined
+    ? loadOps()
+    : loadOps({
+      switches,
+      modules: profile.modules,
+      moduleFolders: ModuleFolders(ROOT, game),
+      root: ROOT,
+    });
 
   // ----- mechanics -----
   const index = readJson('engine/mechanics/index.json');
@@ -143,7 +169,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // requires / call / emit targets exist
   const commandsOf = slug => Object.keys(mechanics[slug].interface.commands || {});
   const eventsOf = slug => Object.keys(mechanics[slug].interface.events || {});
-  const catalogOps = loadOps();
+  const catalogOps = opCatalog;
   // Condition shapes (SPEC section 5): both runtimes read operands unconditionally.
   const CMP = ['<', '<=', '==', '!=', '>=', '>'];
   const isValue = x => Number.isFinite(x) || (typeof x === 'string' && x.startsWith('$')) || (x && typeof x === 'object' && !Array.isArray(x) && 'f' in x);
@@ -199,7 +225,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
     // Host-adapter ops the engine implements (src/engine/actions.js) but the locked runtime catalog (engine/runtime/ops.json,
     // save-compat hashed) does not list: Reflect stacks, owner 2026-10-31.
     const HOST_OPS = { applyReflect: { params: { target: { type: 'entityRef', required: false }, amount: { type: 'value', required: true } } } };
-    const catalog = { ...loadOps().ops, ...HOST_OPS };
+    const catalog = { ...opCatalog.ops, ...HOST_OPS };
     const walk = (v, where) => {
       if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`));
       if (!v || typeof v !== 'object') return;
@@ -321,7 +347,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   }
 
   // ----- runtime -----
-  const ops = loadOps();
+  const ops = opCatalog;
   const formulas = readJson('engine/runtime/formulas.json');
   const runtime = { ops, formulas, specVersion: sha(readText('engine/runtime/SPEC.md')) };
 
@@ -363,13 +389,13 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // Atlas documents the maps and components reference travel with the artifact (like ui.layout), so a consumer
   // that loads only the artifact can resolve atlas.ref / atlas.path and placement.atlas.
   const atlas = {};
-  const sourceRoot = realpathSync(path.join(ROOT, 'content/source'));
+  const sourceRoot = realpathSync(path.join(ROOT, 'games/ashenspire/content'));
   const addAtlas = (ref, where) => {
-    if (typeof ref !== 'string' || !ref.startsWith('content/source/') || path.extname(ref) !== '.json') return fail(`${where}: atlas ref '${ref}' must live under content/source/ as JSON`);
+    if (typeof ref !== 'string' || !ref.startsWith('games/ashenspire/content/') || path.extname(ref) !== '.json') return fail(`${where}: atlas ref '${ref}' must live under games/ashenspire/content/ as JSON`);
     const file = path.join(ROOT, ref);
     if (!existsSync(file)) return fail(`${where}: atlas ref '${ref}' does not exist`);
     const relative = path.relative(sourceRoot, realpathSync(file));
-    if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return fail(`${where}: atlas ref '${ref}' must live under content/source/`);
+    if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return fail(`${where}: atlas ref '${ref}' must live under games/ashenspire/content/`);
     atlas[ref] ||= readJson(ref);
   };
   // Same rules as tools/maps-validate.mjs: every node has a component, every weighted type is a listed node component.
@@ -443,7 +469,7 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   artifact.hash = sha(canonicalGameJSON(artifact));
   validateGameSchema(JSON.parse(canonicalGameJSON(artifact)), readJson('engine/contracts/build-artifact.schema.json'));
   const text = canonicalGameJSON(artifact) + '\n';
-  return { artifact, text, summary: summarize(artifact, Buffer.byteLength(text)) };
+  return { artifact, text, summary: summarize(artifact, Buffer.byteLength(text), build) };
 }
 
 /** Recompute the hash of a parsed artifact (everything except `hash`). */
@@ -452,7 +478,7 @@ export function hashOf(artifact) {
   return sha(canonicalGameJSON(rest));
 }
 
-export function summarize(artifact, bytes) {
+export function summarize(artifact, bytes, build) {
   const r = artifact.report;
   return {
     _: 'DERIVED by node tools/build-game.mjs, never by hand. The full artifact is build output (dist/build/); this file pins it by hash.',
@@ -460,6 +486,7 @@ export function summarize(artifact, bytes) {
     artifactFormat: artifact.format,
     game: artifact.game,
     version: artifact.version,
+    build,
     hash: artifact.hash,
     bytes,
     report: {
@@ -471,7 +498,43 @@ export function summarize(artifact, bytes) {
 }
 export const summaryText = summary => JSON.stringify(summary, null, 2) + '\n';
 
+/**
+ * Whether a committed summary matches a fresh one; build is stamped on dev, so it is not compared.
+ * @param {string|null} committedText The committed summary file, or null when absent.
+ * @param {object} summary The fresh summary.
+ * @returns {boolean} True when every other field matches.
+ */
+export function SummaryIsCurrent(committedText, summary)
+{
+  try
+  {
+    const committed = JSON.parse(committedText);
+    return committed.build !== undefined
+      && summaryText({ ...committed, build: summary.build }) === summaryText(summary);
+  }
+  catch
+  {
+    return false;
+  }
+}
+
+// The local deploy overlay is for a developer's own build; a check never carries it.
+function localDeployRequested(argv)
+{
+  const config = LoadDeployConfig();
+  if (!argv.includes(config.localDeployFlag))
+  {
+    return false;
+  }
+  if (argv.includes('--check'))
+  {
+    throw new Error(`${config.localDeployFlag} cannot run with --check`);
+  }
+  return true;
+}
+
 async function main(argv) {
+  const localDeploy = localDeployRequested(argv);
   // The standalone build refuses anything the dedicated validators refuse (map generator parity with
   // src/content/mapconfig.js and src/engine/mapgen.js, UI rules), so an artifact never skips them.
   const gameArg = argv.find(a => a.startsWith('--game='));
@@ -483,8 +546,11 @@ async function main(argv) {
   const { text, summary } = buildGame({ game });
   const file = path.join(ROOT, summaryFile(game));
   if (check) {
-    if (!existsSync(file) || readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== summaryText(summary)) {
-      console.error(`error: ${summaryFile(game)} is stale; run node tools/build-game.mjs and commit it`);
+    const committed = existsSync(file)
+      ? readFileSync(file, 'utf8')
+      : null;
+    if (!SummaryIsCurrent(committed, summary)) {
+      console.error(FillText(versioning.message.summaryStale, { [versioning.token.file]: summaryFile(game) }));
       process.exit(1);
     }
   } else {
@@ -492,6 +558,11 @@ async function main(argv) {
     mkdirSync(path.dirname(out), { recursive: true });
     writeFileSync(out, text);
     writeFileSync(file, summaryText(summary));
+  }
+  if (localDeploy)
+  {
+    const wrote = WriteLocalGenerated(ROOT, LoadDeployConfig());
+    console.log(wrote ? 'local deploy modules written' : 'no local deploy manifest');
   }
   const r = summary.report;
   console.log(`${check ? 'build ok (summary current)' : 'built'}: ${artifactFile(game)} ${summary.bytes} bytes ${summary.hash}`);

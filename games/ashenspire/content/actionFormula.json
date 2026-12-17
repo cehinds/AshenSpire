@@ -1,0 +1,100 @@
+{
+  "$note": "How a formula amount is read: the passive-stat formula grammar (src/model/statFormulaText.js) over the owner's attributes, level and derived stats. The syntax and errorCodes here are the one copy; Studio's formula pill and the trigger rule text both read them. multiplySigns are read as one sign, levelWords name the per-level term. Level follows the passive-stat rule everywhere: a perLevel weight pays once per level above the first. With no rounding the result takes defaultRounding (floor), never a fraction.",
+  "keys": {
+    "base": "base",
+    "perLevel": "perLevel",
+    "rounding": "rounding"
+  },
+  "defaultRounding": "floor",
+  "roundingWords": [
+    "floor",
+    "round",
+    "ceil"
+  ],
+  "defaultLevel": 1,
+  "derivedStats": {
+    "$note": "Derived-stat terms: the term id, its short name and the owner field it reads.",
+    "hp": {
+      "label": "HP",
+      "name": "Max HP",
+      "ownerField": "maxHp"
+    },
+    "stamina": {
+      "label": "STA",
+      "name": "Max Stamina",
+      "ownerField": "maxStamina"
+    },
+    "mana": {
+      "label": "MANA",
+      "name": "Max Mana",
+      "ownerField": "maxMana"
+    },
+    "energy": {
+      "label": "ENG",
+      "name": "Max Energy",
+      "ownerField": "energyMax"
+    }
+  },
+  "syntax": {
+    "empty": "",
+    "plus": "+",
+    "minus": "-",
+    "joinPlus": " + ",
+    "joinMinus": " - ",
+    "multiplySigns": [
+      "×",
+      "*"
+    ],
+    "levelWords": [
+      "lvl",
+      "level"
+    ],
+    "levelLabel": "Lvl",
+    "wrapOpen": "(",
+    "wrapClose": ")"
+  },
+  "errorCodes": {
+    "empty": "empty",
+    "garbage": "garbage",
+    "unknownVar": "unknownVar"
+  },
+  "suggestKinds": {
+    "attribute": "attribute",
+    "level": "level",
+    "round": "round"
+  },
+  "types": {
+    "$note": "typeof words that tell a text formula, a row and an engine spec apart.",
+    "text": "string",
+    "object": "object"
+  },
+  "engineSpecKey": "op",
+  "emptyValue": 0,
+  "engineVariables": {
+    "$note": "A formula string that is one of these names is the older engine variable (priced as before), not stat-formula text.",
+    "names": [
+      "attrValue",
+      "scale",
+      "flat",
+      "scaleByAttribute"
+    ]
+  },
+  "messages": {
+    "$note": "Texts for formula validation and the one runtime warning. {text} is the offending part.",
+    "unknownTerm": "formula term '{text}' is not an attribute, a derived stat, base, perLevel or rounding",
+    "badWeight": "formula term '{text}' must be a finite number",
+    "badRounding": "formula rounding '{text}' must be one of the rounding words",
+    "badText": "formula '{text}' cannot be read; write it like floor(1 + 2×AGI)",
+    "unknownName": "formula name '{text}' is not an attribute, a derived stat or Lvl",
+    "unusable": "formula could not be priced and counts as 0: {text}"
+  },
+  "placeholder": "{text}",
+  "rawQuantityFields": {
+    "$note": "The fields a raw effect's quantity may sit in, first found wins: the number the calculator shows for it.",
+    "names": [
+      "amount",
+      "stacks",
+      "count"
+    ]
+  }
+}

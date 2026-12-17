@@ -35,10 +35,15 @@ function effectsOf(node, out = []) {
 const grantsStat = def => effectsOf(def.effects).some(effect => effect.op === 'applyStatus' && STATS.has(effect.status)
   && ['self', 'ally', 'player', undefined].includes(effect.target));
 
-test('the stat-buff list is exactly the player cards in the Core profile that grant Strength or Dexterity', () => {
+test('the named stat-buff cards stay in the Core profile, and any authored one follows the same Exhaust rule', () => {
   const enemyCardIds = new Set((current.content.enemyCards || []).map(card => card.id));
   const found = current.content.cards.filter(def => !enemyCardIds.has(def.id) && grantsStat(def)).map(def => def.id).sort();
-  assert.deepEqual(found, Object.keys(STAT_BUFF_CARDS).sort());
+  for (const cardId of Object.keys(STAT_BUFF_CARDS)) assert.ok(found.includes(cardId), `${cardId} still grants Strength or Dexterity`);
+  for (const cardId of found.filter(id => !(id in STAT_BUFF_CARDS))) {
+    const base = projectGameCard(registries, cardId), plus = projectGameCard(registries, upgraded(cardId));
+    assert.ok(base.keywords.includes('exhaust'), `${cardId} exhausts at base`);
+    assert.ok(!plus.keywords.includes('exhaust'), `${cardId}+ does not exhaust`);
+  }
 });
 
 test('each stat-buff card exhausts at base, and its upgrade removes Exhaust and keeps the rest of the upgrade', () => {

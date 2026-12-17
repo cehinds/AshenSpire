@@ -178,7 +178,7 @@ export function tagService(registries) {
     assertLegal(family, tagId) {
       const tag = byId.get(tagId);
       if (!tag) {
-        throw new Error(`unknown tag '${tagId}' — register it in content/source/nodes.csv (known: ${[...byId.keys()].join(', ')})`);
+        throw new Error(`unknown tag '${tagId}' — register it in games/ashenspire/content/nodes.csv (known: ${[...byId.keys()].join(', ')})`);
       }
       const domains = domainsByFamily.get(family) || [];
       if (!domains.includes(tag.domain)) {

@@ -1,0 +1,5 @@
+{
+  "$note": "How Studio follows edits to the Card views section: the content editor's sync event and the settings file the section edits.",
+  "syncEvent": "studio:game-content-sync",
+  "file": "games/ashenspire/content/settings/art.json#balanceCardViews"
+}

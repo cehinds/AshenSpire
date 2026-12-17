@@ -108,9 +108,9 @@ test('every command handler names code that exists today', () => {
   const mechanicCommands = new Set(readdirSync(`${root}engine/mechanics`)
     .filter(d => existsSync(`${root}engine/mechanics/${d}/interface.json`))
     .flatMap(d => { const i = read(`engine/mechanics/${d}/interface.json`); return Object.keys(i.commands || {}).map(c => `${i.mechanic}.${c}`); }));
-  for (const [id, { kind, handler }] of Object.entries(commands)) {
+  for (const [id, { handler }] of Object.entries(commands)) {
     if (handler === 'unresolved') continue;
-    if (kind === 'mechanic') { assert.ok(mechanicCommands.has(handler), `${id}: ${handler} is not a mechanic command`); continue; }
+    if (!handler.includes('#')) { assert.ok(mechanicCommands.has(handler), `${id}: ${handler} is not a mechanic command`); continue; }
     const [file, symbol] = handler.split('#');
     assert.ok(existsSync(`${root}${file}`), `${id}: ${file} does not exist`);
     for (const word of (symbol || '').split('.')) assert.ok(readFileSync(`${root}${file}`, 'utf8').includes(word), `${id}: ${file} never mentions ${word}`);

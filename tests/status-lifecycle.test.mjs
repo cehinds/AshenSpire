@@ -7,7 +7,7 @@ import { applyStatus, decayAtTurnEnd } from '../src/engine/statuses.js';
 import { statusTooltipText, statusInstancePresentation } from '../src/ui/uiContent.js';
 import { statusLifecycleText } from '../src/ui/statusLifecycle.js';
 import { combatStatusRules } from '../src/content/combatStatusRules.js';
-import { mechanics } from '../src/framework/data/mechanics.js';
+import { CatalogWithTurnStartLoss } from './featureLossCatalog.mjs';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
 
 const registries = createRegistries(contentBundle);
@@ -38,16 +38,19 @@ test('no-decay does not promise that Evade lasts the whole fight', () => {
 });
 
 test('Core Precision lifecycle copy follows configured decay; legacy wording remains separate', () => {
-  const original = mechanics.accuracy.precisionDecayPerTurn;
   const def = row('precision');
-  const context = { combatExpansionVersion: 2, fixCoreRules: structuredClone(fixCoreMechanics) };
-  try {
-    mechanics.accuracy.precisionDecayPerTurn = 5;
-    assert.match(statusLifecycleText(def, context), /Temporary stacks lose 5 at the start/);
-    assert.doesNotMatch(statusLifecycleText(def, { combatExpansionVersion: 1 }), /Temporary stacks lose 5/);
-  } finally {
-    mechanics.accuracy.precisionDecayPerTurn = original;
-  }
+  const featureCatalog = CatalogWithTurnStartLoss('precision', 5);
+  const context = {
+    combatExpansionVersion: 2,
+    fixCoreRules: structuredClone(fixCoreMechanics),
+    featureCatalog,
+  };
+  const legacy = {
+    combatExpansionVersion: 1,
+    featureCatalog,
+  };
+  assert.match(statusLifecycleText(def, context), /Temporary stacks lose 5 at the start/);
+  assert.doesNotMatch(statusLifecycleText(def, legacy), /Temporary stacks lose 5/);
 });
 
 test('owner-turn-end decay explains the same removal observed in the engine', () => {

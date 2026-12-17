@@ -1,0 +1,57 @@
+{
+  "$note": "Config for the dense number stepper (numberStepper.js): [-][ value ][+] with a slider that stays in sync. Data keys mark the parts inside one control root; hold repeats a held button after delayMs every repeatMs; glyphs are the button words.",
+  "dataKeys": {
+    "control": "stepper",
+    "input": "stepper-input",
+    "range": "stepper-range",
+    "decrease": "stepper-dec",
+    "increase": "stepper-inc"
+  },
+  "selectors": {
+    "control": "[data-stepper]",
+    "input": "[data-stepper-input]",
+    "range": "[data-stepper-range]",
+    "decrease": "[data-stepper-dec]",
+    "increase": "[data-stepper-inc]"
+  },
+  "glyphs": {
+    "decrease": "−",
+    "increase": "+"
+  },
+  "classes": {
+    "control": "sys-stepper",
+    "label": "sys-stepper-label",
+    "button": "sys-stepper-btn",
+    "input": "sys-stepper-input",
+    "range": "sys-stepper-range",
+    "bracketed": "is-bracketed"
+  },
+  "hold": {
+    "delayMs": 400,
+    "repeatMs": 70
+  },
+  "directions": {
+    "decrease": -1,
+    "increase": 1
+  },
+  "decimalSeparator": ".",
+  "unitStep": 1,
+  "layouts": {
+    "$note": "The order of the parts on a control's line, by layout name. inline: [-][value][+] then the slider (the default). bracketed: the slider sits between the buttons and the value comes last.",
+    "default": "inline",
+    "inline": [
+      "label",
+      "decrease",
+      "input",
+      "increase",
+      "range"
+    ],
+    "bracketed": [
+      "label",
+      "decrease",
+      "range",
+      "increase",
+      "input"
+    ]
+  }
+}

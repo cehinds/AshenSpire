@@ -7,7 +7,7 @@ for desktop, widescreen, mobile, and tablet."
 
 - `src/ui/displaySettings.js:264` `applyUiScale` is the single layout decider, run on every resize.
   - `:269` `resolveLayout` → `layoutForCap` (`:209`) computes a continuous zoom,
-    `min(w / 1200, h / 730)` clamped to 0.62–1.7 (`content/source/balanceUi.json` `uiScale`).
+    `min(w / 1200, h / 730)` clamped to 0.62–1.7 (`games/ashenspire/content/balanceUi.json` `uiScale`).
   - `:273` writes it to `--ui-zoom`; `styles/base.css:232` applies `zoom: var(--ui-zoom)` to `<body>`.
   - `:285` writes `data-form-factor` from `formFactorFor` (`src/ui/models/FormFactorModel.js:14`):
     widescreen (aspect ≥ 2 at w ≥ 1600, or w ≥ 2400), mobile (w ≤ 600), tablet (w ≤ 1100), desktop.

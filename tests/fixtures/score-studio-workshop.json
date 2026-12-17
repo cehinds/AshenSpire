@@ -1,0 +1,30 @@
+{
+    "titles": {
+        "catalog": "Workshop and native mode load exactly the packages and styles declared for them",
+        "templates": "All starter templates compile, including the empty workspace and mixed project",
+        "native": "Native tools and imported projects cannot cross host or project boundaries",
+        "portable": "A portable project keeps settings, disabled modules and scenes on another host",
+        "storage": "Saving verifies the previous bytes, detects stale writes and checks readback",
+        "library": "A damaged record cannot break project discovery or expose native preferences",
+        "validate": "Invalid story connections fail before save and cannot corrupt prior data",
+        "install": "Changing the trusted catalog needs no changes to the host or project format"
+    },
+    "template": "collection",
+    "story": "story",
+    "garden": "garden",
+    "grid": "grid",
+    "diagonals": "diagonals",
+    "activity": "activity",
+    "newId": "demo.test",
+    "secondId": "demo.second",
+    "otherName": "Another project",
+    "customName": "Sunlit Arcade",
+    "customTitle": "Paper Lanterns",
+    "badLink": "removed.scene",
+    "malformed": "{",
+    "unknownModule": "not.installed",
+    "unsupported": 100,
+    "damaged": "invalid",
+    "unrelated": "external.cache",
+    "hostPath": "../tools/score-studio/workshop/projects.js"
+}

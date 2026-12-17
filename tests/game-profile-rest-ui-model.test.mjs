@@ -18,9 +18,10 @@ const registries = bindGameProfileRegistries(createRegistries(applyGameProfileTo
 // The one-pick Core block is covered by tests/core-rest-one-pick.test.mjs.
 const LEGACY_RESTS = { servicesPerVisit: 'all', services: ['smith', 'levelUp', 'upgradeCard'],
   recovery: { hp: 'full', sp: 'full', mp: 'full', healingFlasks: 'full', mpFlasks: 'full' }, smith: { free: true, tiersPerService: 1 } };
-function fixture({ legacyDeck = false } = {}) {
+function fixture({ legacyDeck = false, classId = 'reaver' } = {}) {
   const reg = legacyDeck ? legacyCoreRegistries() : registries; // legacyDeck: the pre-rest Core, whose Basics mint without limit
-  const run = createRunState({ seed: 73, classId: 'reaver', registries: reg, runId: 'rest-ui-test' });
+  const profileMeta = classId === 'reaver' ? undefined : { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
+  const run = createRunState({ seed: 73, classId, registries: reg, runId: 'rest-ui-test', profileMeta });
   run.gameProfile.content.rests = structuredClone(LEGACY_RESTS);
   run.mapGraph = buildActMap(registries, createRng(73), run.seatOrder[0], 1);
   run.mapNodeId = Object.values(run.mapGraph.nodes).find(n => n.type === 'shrine').id; // the first rest of act 1 (a branch may open narrow)
@@ -74,8 +75,9 @@ test('earned Constitution selection previews its new maximum and exactly matches
   const model = gameProfileRestModel(registries, run, visit);
   const con = model.attributes.find(row => row.id === 'constitution');
   assert.equal(con.available, true);
-  // Owner, 2026-11-17: HP = 30 + 5 x (CON + level), so one CON point is 5 maximum HP.
-  assert.equal(con.preview.maxHp, run.maxHp + 5);
+  // One CON point buys the Constitution weight of the run's own HP row in maximum HP.
+  const hpPerConstitution = run.derivedStatRuleSnapshot.rules.rules.hp.constitution;
+  assert.equal(con.preview.maxHp, run.maxHp + hpPerConstitution);
   assert.equal(con.preview.hp, con.preview.maxHp);
   assert.deepEqual(run, before);
   commitGameProfileRest(registries, run, 'levelUp', { attributeId: 'constitution' });
@@ -94,7 +96,7 @@ test('normal Smithing quotes keep their authored cost and affordability', () => 
 test('the Core deck editor mints collected trained basics and rejects uncollected or legacy attack mints before mutation', async () => {
   const { deckEditorModel, openDeckEdit } = await import('../src/ui/models/DeckEditorModel.js');
   const { createGameProfileRestDraft } = await import('../src/model/gameProfileRest.js');
-  const { run } = fixture({ legacyDeck: true });
+  const { run } = fixture({ legacyDeck: true, classId: 'rogue' });
   const registries = legacyCoreRegistries();
   const draft = createGameProfileRestDraft(run);
   const session = openDeckEdit(registries, draft);

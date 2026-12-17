@@ -1,0 +1,54 @@
+{
+  "$note": "Card upgrade effect row config.",
+  "listId": "upgrade-features-list",
+  "valueFields": [
+    "amount",
+    "stacks"
+  ],
+  "valueMin": 0,
+  "valueMax": 99,
+  "statusOp": "applyStatus",
+  "classes": {
+    "row": "feature-row",
+    "label": "feature-label",
+    "controls": "feature-controls",
+    "targetSelect": "s-select s-select-sm",
+    "remove": "s-btn s-btn-sm"
+  },
+  "dataset": {
+    "index": "upgIndex",
+    "field": "upgField",
+    "target": "upgTarget",
+    "remove": "upgRemove"
+  },
+  "events": {
+    "burstEnd": "focusin",
+    "live": "input",
+    "commit": "change"
+  },
+  "text": {
+    "label": "cardsTab.upgradeRows.label",
+    "valueTip": "cardsTab.upgradeRows.valueTip",
+    "targetTip": "cardsTab.upgradeRows.targetTip",
+    "remove": "cardsTab.upgradeRows.remove"
+  },
+  "removeGlyph": "×",
+  "bindings": [
+    {
+      "$note": "Wired in order on the upgrade list when it exists: focus ends the edit burst, typing applies live, a change commits. idPath and eventPath are paths into this file.",
+      "idPath": "listId",
+      "eventPath": "events.burstEnd",
+      "action": "endBurst"
+    },
+    {
+      "idPath": "listId",
+      "eventPath": "events.live",
+      "action": "live"
+    },
+    {
+      "idPath": "listId",
+      "eventPath": "events.commit",
+      "action": "commit"
+    }
+  ]
+}

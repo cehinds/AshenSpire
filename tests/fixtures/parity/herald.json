@@ -1,0 +1,24 @@
+{
+  "$note": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+  "classId": "herald",
+  "runs": [
+    {
+      "classId": "herald",
+      "seed": 4401,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "2e880e296cd7908fa6e8dbd5361787db398753912700ae23410caca1cf426e97"
+    },
+    {
+      "classId": "herald",
+      "seed": 4402,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "2af556aabd091b66f050257e602685ca4d9a070fd1a36dc589161b4bb349c075"
+    }
+  ]
+}

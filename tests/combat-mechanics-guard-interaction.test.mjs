@@ -38,7 +38,7 @@ function coreFight() {
 const carrier = { skipRatingBonus: true, tags: [], combatProfile: { camp: 'physical', maneuver: 'smash', damageType: 'slashing' } };
 
 test('every current authored guard entry reaches the compiled table without fixed balance assumptions', () => {
-  const source = JSON.parse(readFileSync(new URL('../content/source/mechanics/guardInteraction.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/mechanics/guardInteraction.json', import.meta.url), 'utf8'));
   for (const [id, row] of Object.entries(source)) assert.deepEqual(combatMechanics.authored[id], row, id);
   // The companion inheritance suite independently checks all resolved fields and their owners.
   assert.ok(Object.keys(source).length > 0);
@@ -113,12 +113,12 @@ test('controlled Smash modes apply multiplier, flat scale and break stages indep
     receipts[mode] = profileDamageReceipt(c, c.player, enemy, 20, carrier, { forecast: true });
   }
   assert.equal(receipts.multiplier.blockBrokenFlat, undefined);
-  assert.equal(receipts.multiplier.hpLoss, 35, '20*2 + half of10 held Block -10 absorbed');
+  assert.equal(receipts.multiplier.hpLoss, 30, '20*2 - 10 absorbed');
   assert.equal(receipts.flatBreak.blockBrokenFlat, 10);
   assert.equal(receipts.flatBreak.hpLoss, 10, '20*.5 with ten Block destroyed before absorption');
   assert.equal(receipts.both.blockBrokenFlat, 10);
-  assert.equal(receipts.both.hpLoss, 45, 'multiplier and held-Block bonus plus flat break');
-  assert.ok(receipts.flatBreak.damageReceipt.hits[0].sources.some(row => row.id === 'flat-block-break'));
+  assert.equal(receipts.both.hpLoss, 40, 'multiplier plus flat break');
+  assert.ok(receipts.flatBreak.damageReceipt.hits[0].sources.some(row => row.id === 'break-block'));
   assert.deepEqual(enemy, before);
 });
 

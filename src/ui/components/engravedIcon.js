@@ -1,3 +1,4 @@
+import { UiPaint } from '../uiPaint.js';
 // Original icon geometry from the reviewed player-polish kit. Masks inherit
 // the caller's semantic colour; canonical item/character paintings stay intact.
 import { uiIconId, uiIconGlyph } from '../../content/uiIcons.js';
@@ -12,7 +13,7 @@ export function engravedGlyphId(char) { return uiIconId(char); }
 export function engravedIconUrl(id) {
   const resolved = engravedIconId(id);
   const glyph = uiIconGlyph(resolved);
-  if (glyph) return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(glyphSvgHtml(glyph, '#d8b976', URL_GLYPH_FONT_FAMILY));
+  if (glyph) return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(glyphSvgHtml(glyph, UiPaint.engravedIcon.glyphColor, URL_GLYPH_FONT_FAMILY));
   return resolved ? assetUrl(`assets/player-polish/ui/icons/${resolved}.svg`) : null;
 }
 // Both tiers carry identical vectors. Keep the exporter-inlined CSS mask so

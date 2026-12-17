@@ -18,6 +18,11 @@ export function intentFollowUps(symbols = []) {
         item.append(value);
       }
       item.append(intentIcon(symbol.icon));
+      // Under the stance triangle a tagged follow-up keeps its tag's mark (Counter, Sweep).
+      if (symbol.tagIcon)
+      {
+        item.append(intentIcon(symbol.tagIcon));
+      }
       // ...and BREAKS YOU when it is the move that breaks the player's Poise (owner, 2026-11-17); its Poise number is in the aria-label and tooltip.
       const poise = symbol.poise && IntentPoiseMark(symbol.poise, { tagOnly: true });
       if (poise) item.append(poise);

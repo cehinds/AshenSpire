@@ -1,0 +1,166 @@
+{
+  "$note": "Names, ids and files for tests/project-overlay-removals.test.mjs. The keep lists are what a Blank project keeps: one player, one enemy, the items they carry and the player's class.",
+  "names": {
+    "built": "a Blank project's removals build with one player and one enemy kept",
+    "copy": "the removals leave only the kept records in the overlay copy",
+    "players": "removing every player is refused",
+    "unknown": "removing a kind the overlay does not know is refused",
+    "scrubbers": "each scrub action edits a document the way its name says"
+  },
+  "tempPrefix": "overlay-removals-",
+  "encoding": "utf8",
+  "rootStep": "..",
+  "projectId": "removal-test",
+  "hashName": "sha256",
+  "hashEncoding": "base64",
+  "stubMarker": "marker.txt",
+  "keep": {
+    "character": [
+      "reaver",
+      "wanderingSoldier"
+    ],
+    "class": [
+      "reaver"
+    ],
+    "item": [
+      "greatsword",
+      "dagger"
+    ]
+  },
+  "files": {
+    "character": "{gameRoot}/packs/core/characters.json",
+    "class": "{gameRoot}/content/classes.json",
+    "item": "{gameRoot}/packs/core/gear.json",
+    "enemies": "{gameRoot}/content/act1Enemies.json",
+    "sheet": "{gameRoot}/packs/core/characters/{id}.json"
+  },
+  "playerId": "reaver",
+  "idToken": "{id}",
+  "removedEnemyProbe": "blightHound",
+  "keptEnemyProbe": "wanderingSoldier",
+  "builtModule": "src/content/generated/gameProfiles.js",
+  "unknownKind": "notAKind",
+  "scrubCases": [
+    {
+      "action": "dropRows",
+      "field": "id",
+      "document": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        }
+      ],
+      "ids": [
+        "a"
+      ],
+      "expected": [
+        {
+          "id": "b"
+        }
+      ]
+    },
+    {
+      "action": "dropRowsIncluding",
+      "field": "enemies",
+      "document": [
+        {
+          "enemies": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "enemies": [
+            "c"
+          ]
+        }
+      ],
+      "ids": [
+        "b"
+      ],
+      "expected": [
+        {
+          "enemies": [
+            "c"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "pruneIds",
+      "document": [
+        "a",
+        "b",
+        "c"
+      ],
+      "ids": [
+        "b"
+      ],
+      "expected": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "action": "dropKeys",
+      "document": {
+        "a": 1,
+        "b": 2
+      },
+      "ids": [
+        "a"
+      ],
+      "expected": {
+        "b": 2
+      }
+    },
+    {
+      "action": "pruneTags",
+      "tagPrefix": "class.",
+      "document": [
+        "class.a",
+        "class.b",
+        "tier.a"
+      ],
+      "ids": [
+        "a"
+      ],
+      "expected": [
+        "class.b",
+        "tier.a"
+      ]
+    },
+    {
+      "action": "dropRowsByPrefix",
+      "field": "id",
+      "separator": ".",
+      "document": [
+        {
+          "id": "a.slash"
+        },
+        {
+          "id": "b.slash"
+        },
+        {
+          "id": "ab.slash"
+        }
+      ],
+      "ids": [
+        "a"
+      ],
+      "expected": [
+        {
+          "id": "b.slash"
+        },
+        {
+          "id": "ab.slash"
+        }
+      ]
+    }
+  ],
+  "extraCopies": [
+    "tools/score-studio/studio/workspace/character/characterConfig.json"
+  ]
+}

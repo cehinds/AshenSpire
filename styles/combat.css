@@ -36,11 +36,11 @@
 /* Keep the board legible over art: a floor-to-mid scrim under the combatants. */
 .backdrop::before {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(13, 11, 8, 0.30) 0%, rgba(13, 11, 8, 0.10) 38%, rgba(13, 11, 8, 0.82) 100%);
+  background: linear-gradient(to bottom, var(--paint-combat-backdropBeforeBackground,rgba(13, 11, 8, 0.30)) 0%, var(--paint-combat-backdropBeforeBackground2,rgba(13, 11, 8, 0.10)) 38%, var(--paint-combat-backdropBeforeBackground3,rgba(13, 11, 8, 0.82)) 100%);
 }
 
 /* Approved environment paintings are selected with an SVG atlas viewBox. */
-.environment-backdrop { opacity: 1; overflow: hidden; background: #17130f; top: var(--environment-top, 0); bottom: auto; height: var(--environment-height, 65%); }
+.environment-backdrop { opacity: 1; overflow: hidden; background: var(--paint-combat-environmentBackdropBackground,#17130f); top: var(--environment-top, 0); bottom: auto; height: var(--environment-height, 65%); }
 .environment-backdrop > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform:scale(1.06); transform-origin:center; }
 @container game-viewport (max-width:600px) { .environment-backdrop > svg { transform:scale(1.02); } }
 /* WGS1: once the battlefield stage has fitted the plate (SceneLayerModel), its
@@ -51,21 +51,21 @@
 .environment-backdrop::after { display: none; }
 .environment-backdrop::before {
   z-index: 1;
-  background: linear-gradient(to bottom, rgba(13, 11, 8, 0.22), rgba(13, 11, 8, 0.06) 40%, rgba(13, 11, 8, 0.22) calc(var(--scene-paint-bottom, 100%) - 12%), #17130f var(--scene-paint-bottom, 100%));
+  background: linear-gradient(to bottom, var(--paint-combat-environmentBackdropBeforeBackground,rgba(13, 11, 8, 0.22)), var(--paint-combat-environmentBackdropBeforeBackground2,rgba(13, 11, 8, 0.06)) 40%, var(--paint-combat-environmentBackdropBeforeBackground3,rgba(13, 11, 8, 0.22)) calc(var(--scene-paint-bottom, 100%) - 12%), var(--paint-combat-environmentBackdropBeforeBackground4,#17130f) var(--scene-paint-bottom, 100%));
 }
 
 /* A pale alpha-shaped edge plus dark separation reads on snow and charcoal.
    Keep this on the art host, so frame-level target glows and pose auras compose. */
 .combat .combatant .sprite {
-  --combatant-edge: drop-shadow(0.7px 0 0 #f4e6c4) drop-shadow(-0.7px 0 0 #f4e6c4)
-    drop-shadow(0 0.7px 0 #f4e6c4) drop-shadow(0 -0.7px 0 #f4e6c4)
-    drop-shadow(0 0 2px #100e0c);
+  --combatant-edge: drop-shadow(0.7px 0 0 var(--paint-combat-combatCombatantSpriteCombatantEdge,#f4e6c4)) drop-shadow(-0.7px 0 0 var(--paint-combat-combatCombatantSpriteCombatantEdge2,#f4e6c4))
+    drop-shadow(0 0.7px 0 var(--paint-combat-combatCombatantSpriteCombatantEdge3,#f4e6c4)) drop-shadow(0 -0.7px 0 var(--paint-combat-combatCombatantSpriteCombatantEdge4,#f4e6c4))
+    drop-shadow(0 0 2px var(--paint-combat-combatCombatantSpriteCombatantEdge5,#100e0c));
 }
 .combat .combatant .pose-frame, .combat .combatant .defeated-frame { filter: var(--combatant-edge); }
 .combat .combatant .sprite::before {
   content: ''; position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
   width: var(--floor-shadow-width, 76%); height: 12px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse, rgba(10, 8, 6, .7), rgba(10, 8, 6, .28) 45%, transparent 72%);
+  background: radial-gradient(ellipse, var(--paint-combat-combatCombatantSpriteBeforeBackground,rgba(10, 8, 6, .7)), var(--paint-combat-combatCombatantSpriteBeforeBackground2,rgba(10, 8, 6, .28)) 45%, transparent 72%);
 }
 
 /* ---------- battlefield ---------- */
@@ -116,7 +116,7 @@
   pointer-events: auto; width: 100%; height: 100%; padding: 0.65rem 0.75rem;
   border: 1px solid var(--line); border-radius: var(--r-2);
   background: color-mix(in srgb, var(--panel) 96%, transparent);
-  box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.45);
+  box-shadow: 0 0.5rem 1.5rem var(--paint-combat-combatantInspectorHostFoldingTrayBoxShadow,rgba(0,0,0,0.45));
 }
 .combatant-inspector-host > .folding-tray[data-collapsed='1'] { width: var(--tap-floor); }
 .combatant-inspector-host .tray-content { padding-top: 0.5rem; }
@@ -238,7 +238,7 @@
   gap: calc(3px / var(--ui-zoom, 1));
   border: 1px solid var(--gold);
   border-radius: var(--r-3);
-  background: #211c17f2;
+  background: var(--paint-combat-enemyTargetButtonBackground,#211c17f2);
   color: var(--gold);
   font: inherit;
   font-size: calc(12px / var(--ui-zoom, 1));
@@ -248,8 +248,8 @@
   pointer-events: auto;
 }
 .enemy-target-name { white-space: normal; text-align: center; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.enemy-target-health { font-size: .8em; color: #eee2cf; }
-.enemy-target-button:is(:hover, :focus-visible) { outline: 2px solid var(--gold); outline-offset: -3px; background: #493c29; }
+.enemy-target-health { font-size: .8em; color: var(--paint-combat-enemyTargetHealthColor,#eee2cf); }
+.enemy-target-button:is(:hover, :focus-visible) { outline: 2px solid var(--gold); outline-offset: -3px; background: var(--paint-combat-enemyTargetButtonHoverBackground,#493c29); }
 .enemy-target-button:disabled { opacity: .5; cursor: default; }
 .enemy-target-button[hidden] { display: none; }
 
@@ -340,7 +340,7 @@
 .hand .card { margin: 0 -1.8rem; transform-origin: bottom center; }
 .hand .card:hover, .hand .card.selected {
   transform: translateY(-56px) scale(1.32) !important; z-index: 50 !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 14px 40px var(--paint-combat-handCardHoverBoxShadow,rgba(0, 0, 0, 0.8));
 }
 /* The selected card's glow is the shared WCF3 filter (kit.css); no second outline. */
 .hand .card.selected { border-color: var(--gold); }
@@ -357,7 +357,7 @@
 .card-drag-ghost .drop-verdict {
   position: absolute; left: 50%; top: -2.4rem; transform: translateX(-50%);
   min-width: max-content; padding: 0.25rem 0.65rem; border-radius: var(--r-2);
-  color: #120f0c; background: var(--gold); border: 1px solid #120f0c;
+  color: var(--paint-combat-cardDragGhostDropVerdictColor,#120f0c); background: var(--gold); border: 1px solid var(--paint-combat-cardDragGhostDropVerdictBorder,#120f0c);
   font-size: 0.9rem; font-weight: 900; letter-spacing: 0.08em;
 }
 .card-drag-ghost[data-drop-state='illegal'] .drop-verdict {
@@ -374,7 +374,7 @@
    survives reduced-motion the same way the hold fill does (rule 5). */
 .card-inspect {
   border-color: var(--parchment);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 18px 60px var(--paint-combat-cardInspectBoxShadow,rgba(0, 0, 0, 0.85));
 }
 
 /* THE ACTION ROW IS A KIT ButtonRow (`.as-btnrow[data-size="fill"]`); this
@@ -413,10 +413,10 @@
   /* --float-lift raises an earlier floater one line per newer floater showing (ui/fx.js liftFloaters): one column per combatant. */
   translate: -50% calc(var(--float-lift, 0px) * -1);
   transition: translate var(--floater-shift-ms, 220ms) ease-out;
-  position: absolute; font-family: var(--font-display); font-weight: 800; font-size: var(--floater-font, 2.8rem);
+  position: absolute; font-family: var(--font-display); font-weight: 800; font-size: calc(var(--floater-font, 2.8rem) * var(--floater-scale, 1));
   color: var(--parchment);
   /* A 1px dark outline keeps numbers legible over any sprite. */
-  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  text-shadow: -1px -1px 0 var(--paint-combat-floatNumTextShadow,#000), 1px -1px 0 var(--paint-combat-floatNumTextShadow2,#000), -1px 1px 0 var(--paint-combat-floatNumTextShadow3,#000), 1px 1px 0 var(--paint-combat-floatNumTextShadow4,#000);
   transform-origin: center bottom;
   /* Two animations, so the pop stays snappy while the life follows the Combat
      speed: `scale` pops in over 380 ms; `num-life` holds the number for the first
@@ -424,20 +424,20 @@
   animation: num-pop 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
     num-life var(--float-ms, 1650ms) linear forwards;
 }
-.float-num.dmg { color: #ff4a4a; }
+.float-num.dmg { color: var(--paint-combat-floatNumDmgColor,#ff4a4a); }
 /* Every floater is one size (owner, 2026-11-05; --floater-font from content/config floaterStack.json): a big hit
    (ui/fx.js dmgClass) is told by weight and colour, never by size. */
 .float-num.heavy, .float-num.pct20 { font-weight: 900; }
-.float-num.crit, .float-num.pct35 { font-weight: 900; color: #ff4a4a; }
+.float-num.crit, .float-num.pct35 { font-weight: 900; color: var(--paint-combat-floatNumCritColor,#ff4a4a); }
 /* Where a hit landed: Barrier blue, Ward purple, Block silver, Poise gold,
    Health red (owner, 2026-10-12). */
-.float-num.barrier { color: #5fa8ff; }
-.float-num.ward { color: #b38ae8; }
-.float-num.poise { color: #ffd34d; }
+.float-num.barrier { color: var(--paint-combat-floatNumBarrierColor,#5fa8ff); }
+.float-num.ward { color: var(--paint-combat-floatNumWardColor,#b38ae8); }
+.float-num.poise { color: var(--paint-combat-floatNumPoiseColor,#ffd34d); }
 .float-num.pierce { color: var(--ember); }
 /* The Force part a Silenced target was immune to: the IMMUNE callout's pale grey. */
-.float-num.immune { color: #cfd3d8; }
-.float-num.blk { color: #d8dde3; }
+.float-num.immune { color: var(--paint-combat-floatNumImmuneColor,#cfd3d8); }
+.float-num.blk { color: var(--paint-combat-floatNumBlkColor,#d8dde3); }
 .float-num.heal { color: var(--green); }
 /* The three parts of one hit (ui/fx.js guardHitFloatParts): Block absorbed white, Poise removed yellow, HP taken red (.dmg, above). */
 .float-num.hitpart.blk { color: var(--floater-block); }
@@ -458,31 +458,31 @@
   transition: translate var(--floater-shift-ms, 220ms) ease-out;
   font-family: var(--font-display); font-weight: 800; font-size: var(--floater-font, 2.8rem); letter-spacing: 0.08em;
   color: var(--gold); pointer-events: none;
-  text-shadow: var(--hud-text-shadow, 0 0 3px #000, 0 2px 5px #000);
+  text-shadow: var(--hud-text-shadow, 0 0 3px var(--paint-combat-fxCalloutTextShadow,#000), 0 2px 5px var(--paint-combat-fxCalloutTextShadow2,#000));
   /* A 1px outline under the HUD shadow (owner, 2026-10-12). */
-  -webkit-text-stroke: 1px #000; paint-order: stroke fill;
+  -webkit-text-stroke: 1px var(--paint-combat-fxCalloutWebkitTextStroke,#000); paint-order: stroke fill;
   animation: callout-rise var(--fx-callout-ms, 900ms) ease-out forwards,
     callout-glow var(--fx-callout-ms, 900ms) ease-out forwards;
 }
 .fx-callout.red { color: var(--ember); }
-.fx-callout.ward { color: #b38ae8; }
-.fx-callout.barrier { color: #5fa8ff; }
-.fx-callout.block { color: #d8dde3; }
-.fx-callout.immune { color: #cfd3d8; }
-.fx-callout.interrupt { color: #ff9a3c; }
+.fx-callout.ward { color: var(--paint-combat-fxCalloutWardColor,#b38ae8); }
+.fx-callout.barrier { color: var(--paint-combat-fxCalloutBarrierColor,#5fa8ff); }
+.fx-callout.block { color: var(--paint-combat-fxCalloutBlockColor,#d8dde3); }
+.fx-callout.immune { color: var(--paint-combat-fxCalloutImmuneColor,#cfd3d8); }
+.fx-callout.interrupt { color: var(--paint-combat-fxCalloutInterruptColor,#ff9a3c); }
 /* A break's shatter ring, in its tone: silver Block, blue Barrier, purple Ward, gold Poise, orange INTERRUPTED. */
-.fx-shatter { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--shatter, #fff);
+.fx-shatter { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--shatter, var(--paint-combat-fxShatterBorder,#fff));
   translate: -50% -50%; pointer-events: none; animation: fx-shatter-ring 420ms ease-out forwards; }
-.fx-shatter.block { --shatter: #d8dde3; }
-.fx-shatter.barrier { --shatter: #5fa8ff; }
-.fx-shatter.ward { --shatter: #b38ae8; }
-.fx-shatter.gold { --shatter: #ffd34d; }
-.fx-shatter.interrupt { --shatter: #ff9a3c; }
+.fx-shatter.block { --shatter: var(--paint-combat-fxShatterBlockShatter,#d8dde3); }
+.fx-shatter.barrier { --shatter: var(--paint-combat-fxShatterBarrierShatter,#5fa8ff); }
+.fx-shatter.ward { --shatter: var(--paint-combat-fxShatterWardShatter,#b38ae8); }
+.fx-shatter.gold { --shatter: var(--paint-combat-fxShatterGoldShatter,#ffd34d); }
+.fx-shatter.interrupt { --shatter: var(--paint-combat-fxShatterInterruptShatter,#ff9a3c); }
 @keyframes fx-shatter-ring { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(1.9) rotate(20deg); } }
 .fx-miss-streak { position: absolute; width: 96px; height: 4px; translate: -50% -50%; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #fff, transparent); animation: fx-miss-swish 380ms ease-out forwards; }
+  background: linear-gradient(90deg, transparent, var(--paint-combat-fxMissStreakBackground,#fff), transparent); animation: fx-miss-swish 380ms ease-out forwards; }
 @keyframes fx-miss-swish { from { opacity: 0; transform: translateX(-30px) scaleX(0.4); } 40% { opacity: 1; } to { opacity: 0; transform: translateX(30px) scaleX(1.2); } }
-.fx-callout.white { color: #fff; }
+.fx-callout.white { color: var(--paint-combat-fxCalloutWhiteColor,#fff); }
 .fx-callout[data-callout-kind^='action:'] {
   white-space: normal; max-width: min(28rem, calc(100% - 12px));
   line-height: 1.15; letter-spacing: 0.02em; text-align: center;
@@ -522,10 +522,10 @@
 .fx-banner {
   position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
   font-family: var(--font-display); font-size: 3rem; letter-spacing: 0.3em; color: var(--gold);
-  text-shadow: 0 0 30px rgba(201, 162, 39, 0.7); animation: banner-pop var(--fx-banner-ms, 300ms) ease-out forwards;
+  text-shadow: 0 0 30px var(--paint-combat-fxBannerTextShadow,rgba(201, 162, 39, 0.7)); animation: banner-pop var(--fx-banner-ms, 300ms) ease-out forwards;
 }
 .fx-banner.blood { color: var(--ember); }
-.fx-banner.turn { font-size: 2.4rem; color: var(--parchment); text-shadow: 0 0 24px rgba(230, 220, 195, 0.5); }
+.fx-banner.turn { font-size: 2.4rem; color: var(--parchment); text-shadow: 0 0 24px var(--paint-combat-fxBannerTurnTextShadow,rgba(230, 220, 195, 0.5)); }
 /* Impact feedback moves scenery and effects, never the actors or controls. */
 .combat.shake > .backdrop, .combat.shake .fx-layer { animation: shake 200ms; }
 /* Hit-stop (SPEC §7.4, content/combatFeel.js): the attacker's lunge and the
@@ -570,7 +570,7 @@
 }
 @keyframes act-step {
   0%, 100% { filter: none; }
-  40% { filter: brightness(1.35) drop-shadow(0 0 12px rgba(201, 162, 39, 0.55)); }
+  40% { filter: brightness(1.35) drop-shadow(0 0 12px var(--paint-combat-40Filter,rgba(201, 162, 39, 0.55))); }
 }
 .reduced-motion .sprite.act-attack,
 .reduced-motion .sprite.act-move { animation: none; }
@@ -628,54 +628,60 @@
 /* Hit reaction: the victim flashes AND recoils away from the blow — enemies are
    knocked right (struck from the player's side), the player left. A heavy hit
    (≥15, the top screen-shake step) recoils further with a tilt. */
-.sprite.hitflash > :first-child { animation: hitflash var(--hurt-duration, 220ms) linear; }
+.sprite.hitflash > :first-child {
+  animation:
+    hitflash var(--hurt-duration, 220ms) linear,
+    hit-tint calc(var(--hurt-duration, 220ms) * var(--hit-tint-end, 0.45)) linear;
+}
+/* The squash pivots on config's origin; only a figure that actually squashes carries the class. */
+.sprite.hitflash.hit-squash > :first-child { transform-origin: var(--hit-squash-origin); }
+/* Reduced motion: no squash, the recoil stays. */
+.reduced-motion .sprite.hitflash > :first-child { --hit-squash-x: 1; --hit-squash-y: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sprite.hitflash > :first-child { --hit-squash-x: 1; --hit-squash-y: 1; }
+}
 /* Pause the recoil layer alone; descendant action clips have their own clocks. */
 .sprite.hitflash.hit-stop > :first-child { animation-play-state: paused !important; }
-.enemy .sprite.hitflash > :first-child { animation-name: hit-enemy; }
-.player .sprite.hitflash > :first-child { animation-name: hit-player; }
-.enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy; }
-.player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy; }
-/* The red tint is stepped (no interpolation through hue-rotate) and runs from
-   impact through 45%, so it is already on screen while hit-stop holds the
-   animation at 0%. */
+.enemy .sprite.hitflash > :first-child { animation-name: hit-enemy, hit-tint; }
+.player .sprite.hitflash > :first-child { animation-name: hit-player, hit-tint; }
+.enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy, hit-tint; }
+.player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy, hit-tint; }
+/* The reaction's own offset and scale stops (ui/hitBodyKeyframes.js) replace the fixed keyframes above. */
+.sprite.hitflash.hit-body > :first-child { animation-name: var(--hit-body-anim), hit-tint; }
+/* The tint is its own animation so its length (hitFlash.tintEnd) can come from config; it is
+   one constant filter (no interpolation through hue-rotate), already on screen while hit-stop
+   holds the animation at 0%. combatFeel.json picks the filter (red or white). */
+@keyframes hit-tint {
+  0%, 100% { filter: var(--hit-tint-filter, sepia(1) saturate(8) hue-rotate(315deg)); }
+}
 @keyframes hitflash {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(4px); }
+  30% { transform: translateX(4px) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 @keyframes hit-enemy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0% { transform: none; }
-  20%, 45% { transform: translateX(22px); }
+  20%, 45% { transform: translateX(var(--hit-knock-enemy, 22px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
   100% { transform: none; }
 }
 @keyframes hit-player {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(-13px); }
+  30% { transform: translateX(var(--hit-knock-player, -13px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 @keyframes hit-enemy-heavy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0% { transform: none; }
-  20%, 45% { transform: translateX(34px); }
+  20%, 45% { transform: translateX(var(--hit-knock-enemy-heavy, 34px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
   100% { transform: none; }
 }
 @keyframes hit-player-heavy {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
-  45%, 100% { filter: none; }
   0%, 100% { transform: none; }
-  30% { transform: translateX(-26px); }
+  30% { transform: translateX(var(--hit-knock-player-heavy, -26px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); }
 }
 
 /* Attack impact: a slashing arc sweeping across the victim. */
 .fx-slash {
   position: absolute; width: 6.4rem; height: 6.4rem; margin: -3.2rem 0 0 -3.2rem;
-  border-radius: var(--r-round); border-top: 3px solid #f3e9cf; border-right: 3px solid transparent;
-  pointer-events: none; filter: drop-shadow(0 0 6px rgba(201, 162, 39, 0.8));
+  border-radius: var(--r-round); border-top: 3px solid var(--paint-combat-fxSlashBorderTop,#f3e9cf); border-right: 3px solid transparent;
+  pointer-events: none; filter: drop-shadow(0 0 6px var(--paint-combat-fxSlashFilter,rgba(201, 162, 39, 0.8)));
   animation: slash-sweep 260ms ease-out forwards;
 }
 @keyframes slash-sweep {
@@ -708,6 +714,21 @@
   to { transform: scale(1.5); opacity: 0; }
 }
 
+/* Pieces a hit's particles block throws (ui/hitParticles.js; numbers come from the block). */
+.hit-particle {
+  position: absolute; pointer-events: none;
+  width: var(--particle-size, 6px); height: var(--particle-size, 6px);
+  margin: calc(var(--particle-size, 6px) / -2) 0 0 calc(var(--particle-size, 6px) / -2);
+  background: var(--particle-color, white);
+  animation: particle-fly var(--particle-ms, 320ms) ease-out forwards;
+}
+.hit-particle-spark { border-radius: 50%; box-shadow: 0 0 6px var(--particle-color, white); }
+.hit-particle-shard { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+@keyframes particle-fly {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--particle-dx, 0), var(--particle-dy, 0)) scale(0.4); opacity: 0; }
+}
+
 /* Stagger: the figure teeters. */
 .sprite.wobble > :first-child { animation: wobble 550ms ease-in-out; }
 @keyframes wobble {
@@ -727,13 +748,16 @@
 }
 /* A stagger (broken Poise/Ward) has no canvas reaction: tint the root in a
    single step (never interpolating hue-rotate), with no transform. */
-.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
-.player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
-.player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child {
+.player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child {
   animation-name: rear-stagger-flash;
 }
+/* A still (Rendered) stage takes only the tint, for the configured hitFlash.tintEnd share. */
+.player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
+.player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child {
+  animation: hit-tint calc(var(--hurt-duration, 220ms) * var(--hit-tint-end, 0.45)) linear;
+}
 @keyframes rear-stagger-flash {
-  0%, 44.99% { filter: sepia(1) saturate(8) hue-rotate(315deg); }
+  0%, 44.99% { filter: var(--hit-tint-filter, sepia(1) saturate(8) hue-rotate(315deg)); }
   45%, 100% { filter: none; }
 }
 .relic.proc { animation: relicProc 300ms ease-out; }
@@ -743,7 +767,7 @@
 }
 
 @keyframes orbPulse {
-  0% { transform: scale(1.18); box-shadow: 0 0 34px rgba(201, 162, 39, 0.6); }
+  0% { transform: scale(1.18); box-shadow: 0 0 34px var(--paint-combat-0BoxShadow,rgba(201, 162, 39, 0.6)); }
   100% { transform: none; }
 }
 .card-ghost {
@@ -760,7 +784,8 @@
 }
 
 @keyframes float-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-42px); } }
-/* Punchy number: snap in with an overshoot, settle, then rise and fade. */
+/* Punchy number: snap in with an overshoot, settle, then rise and fade. The Damage number block's
+   size multiplier is on the base font-size, so it holds for the number's whole life. */
 @keyframes num-pop {
   0% { scale: 0.4; }
   40% { scale: var(--pop, 1.3); }
@@ -777,7 +802,7 @@
 @keyframes banner-pop { 0% { opacity: 0; letter-spacing: 0.6em; } 30% { opacity: 1; } 100% { opacity: 0; letter-spacing: 0.25em; } }
 /* --shake-px is the hit's amplitude (ui/fx.js shake, content/combatFeel.js); 4px is the old fixed shake. */
 @keyframes shake { 0%, 100% { transform: translate(0); } 25% { transform: translate(var(--shake-px, 4px), calc(var(--shake-px, 4px) * -0.75)); } 50% { transform: translate(calc(var(--shake-px, 4px) * -1), calc(var(--shake-px, 4px) * 0.5)); } 75% { transform: translate(calc(var(--shake-px, 4px) * 0.75), calc(var(--shake-px, 4px) * 0.75)); } }
-@keyframes pulse-gold { from { box-shadow: 0 0 6px rgba(201, 162, 39, 0.3); } to { box-shadow: 0 0 22px rgba(201, 162, 39, 0.8); } }
+@keyframes pulse-gold { from { box-shadow: 0 0 6px var(--paint-combat-fromBoxShadow,rgba(201, 162, 39, 0.3)); } to { box-shadow: 0 0 22px var(--paint-combat-toBoxShadow,rgba(201, 162, 39, 0.8)); } }
 
 /* ---- stationary resting figures + action/death feedback ---------------- */
 /* Fighters hold their authored resting pose in every rendering style. */
@@ -794,7 +819,7 @@
   margin-bottom: -1.1rem;
   pointer-events: none;
   animation: none;
-  filter: drop-shadow(0 0.55rem 0.5rem rgba(0, 0, 0, 0.58));
+  filter: drop-shadow(0 0.55rem 0.5rem var(--paint-combat-spriteImgReaverAttackSequenceFilter,rgba(0, 0, 0, 0.58)));
 }
 /* WCF3: one glow over the whole selected assembly — intent, the delayed
    inspect control, art, name and lower stack — never one per child. */
@@ -972,7 +997,7 @@
   :root[data-layout='narrow'] .hand .card:hover,
 :root[data-layout='narrow'] .hand .card.selected {
     transform: translateY(-4px) scale(1.04) !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 6px 18px var(--paint-combat-layoutNarrowHandCardHoverBoxShadow,rgba(0, 0, 0, 0.8));
   }
 
   /* Narrow puts the row back in the flow as a grid child of .hand-area, so
@@ -1006,7 +1031,7 @@
 /* ---------- boss splash beats (components/intro.js) --------------------------
    The card itself is kit atoms (styles/kit.css); these are its FX, and they
    live here with every other animation this screen plays. */
-.boss-intro { animation: bi-veil 480ms ease-out; background: radial-gradient(ellipse 70% 50% at 50% 46%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.88)); }
+.boss-intro { animation: bi-veil 480ms ease-out; background: radial-gradient(ellipse 70% 50% at 50% 46%, var(--paint-combat-bossIntroBackground,rgba(0, 0, 0, 0.55)), var(--paint-combat-bossIntroBackground2,rgba(0, 0, 0, 0.88))); }
 .boss-intro .bi-stack { animation: bi-rise 700ms cubic-bezier(0.2, 0.8, 0.3, 1); }
 .boss-intro .bi-rule { animation: bi-rule 900ms ease-out; }
 .boss-intro.bi-out { animation: bi-fade 460ms ease-in forwards; }
@@ -1094,7 +1119,7 @@
 :root .combat.combat .hand .card.inspection-selected,
 :root .combat.combat .hand .card.selected { transform: translateY(-28px) !important; z-index: 50 !important; }
 :root .combat.combat .hand { padding-top:calc(84px / var(--ui-zoom,1)); }
-.hand .card.beat-hold[data-hold='holding']::after { content:''; position:absolute; inset:0; z-index:6; pointer-events:none; border-radius:inherit; background:linear-gradient(0deg,rgba(72,166,98,.42),rgba(121,204,132,.22)); clip-path:inset(calc((1 - var(--hold,0)) * 100%) 0 0 0); }
+.hand .card.beat-hold[data-hold='holding']::after { content:''; position:absolute; inset:0; z-index:6; pointer-events:none; border-radius:inherit; background:linear-gradient(0deg,var(--paint-combat-beatHoldHoldHoldingAfterBackground,rgba(72,166,98,.42)),var(--paint-combat-beatHoldHoldHoldingAfterBackground2,rgba(121,204,132,.22))); clip-path:inset(calc((1 - var(--hold,0)) * 100%) 0 0 0); }
 .hand .card > .hold-hint { position:absolute; bottom:10px; left:0; right:0; margin:0; text-align:center; pointer-events:none; }
 
 @container game-viewport (max-width: 480px) {
@@ -1190,12 +1215,12 @@
   display: none; position: absolute; left: 6px; right: 6px; bottom: 6px;
   height: max(6px, calc(6px / var(--ui-zoom, 1)));
   z-index: 9; pointer-events: none; border-radius: 2px;
-  background: #17120e; box-shadow: 0 0 0 1px var(--gold);
+  background: var(--paint-combat-handCardCardHoldProgressBackground,#17120e); box-shadow: 0 0 0 1px var(--gold);
 }
 .combat .hand .card[data-hold="holding"] > .card-hold-progress { display: block; }
 .combat .hand .card > .card-hold-progress::before {
   content: ''; display: block; width: 100%; height: 100%;
-  background: repeating-linear-gradient(135deg, #ffe3a0 0 8px, #917025 8px 16px);
+  background: repeating-linear-gradient(135deg, var(--paint-combat-cardCardHoldProgressBeforeBackground,#ffe3a0) 0 8px, var(--paint-combat-cardCardHoldProgressBeforeBackground2,#917025) 8px 16px);
   transform: scaleX(var(--hold, 0)); transform-origin: left;
 }
 
@@ -1366,8 +1391,8 @@
   position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; pointer-events: none;
   padding: calc(3px / var(--ui-zoom,1)) calc(32px / var(--ui-zoom,1));
   font: small-caps bold calc(16px / var(--ui-zoom,1))/1.2 Georgia, serif; letter-spacing: .08em;
-  white-space: nowrap; color: #ead294; border-block: 1px solid #ac854b;
-  background: linear-gradient(90deg, transparent, #332515e8 20%, #332515e8 80%, transparent);
+  white-space: nowrap; color: var(--paint-combat-turnRibbonColor,#ead294); border-block: 1px solid var(--paint-combat-turnRibbonBorderBlock,#ac854b);
+  background: linear-gradient(90deg, transparent, var(--paint-combat-turnRibbonBackground,#332515e8) 20%, var(--paint-combat-turnRibbonBackground2,#332515e8) 80%, transparent);
   text-shadow: var(--hud-text-shadow, none);
 }
 .turn-ribbon::before { content: '‹ ✧ '; } .turn-ribbon::after { content: ' ✧ ›'; }
@@ -1378,7 +1403,7 @@
 .victory-beat {
   position: absolute; inset: 0; z-index: 60; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at center, #00000088, #000000cc);
+  background: radial-gradient(ellipse at center, var(--paint-combat-victoryBeatBackground,#00000088), var(--paint-combat-victoryBeatBackground2,#000000cc));
   opacity: 0; transition: opacity 180ms ease;
 }
 .victory-beat.is-in { opacity: 1; }
@@ -1386,8 +1411,8 @@
   margin: 0; width: 100%; text-align: center;
   padding: calc(8px / var(--ui-zoom,1)) calc(40px / var(--ui-zoom,1));
   font: small-caps bold calc(34px / var(--ui-zoom,1))/1.2 Georgia, serif; letter-spacing: .14em;
-  color: #ead294; border-block: 1px solid #ac854b;
-  background: linear-gradient(90deg, transparent, #332515e8 20%, #332515e8 80%, transparent);
+  color: var(--paint-combat-victoryBeatTitleColor,#ead294); border-block: 1px solid var(--paint-combat-victoryBeatTitleBorderBlock,#ac854b);
+  background: linear-gradient(90deg, transparent, var(--paint-combat-victoryBeatTitleBackground,#332515e8) 20%, var(--paint-combat-victoryBeatTitleBackground2,#332515e8) 80%, transparent);
 }
 .victory-beat-title::before { content: '‹ ✧ '; } .victory-beat-title::after { content: ' ✧ ›'; }
 /* While the enemies act, a pointer press skips their playback (ui/fx.js); the hint says so and is gone with the turn. */
@@ -1397,7 +1422,7 @@
   opacity: 0; transition: opacity 160ms ease;
 }
 [data-turn='enemy'] .turn-skip-hint { opacity: .8; }
-[data-turn='enemy'] .turn-ribbon { color: #ffc0a4; border-color: #9f492f; background: linear-gradient(90deg, transparent, #5a2017ec 20%, #5a2017ec 80%, transparent); }
+[data-turn='enemy'] .turn-ribbon { color: var(--paint-combat-turnEnemyTurnRibbonColor,#ffc0a4); border-color: var(--paint-combat-turnEnemyTurnRibbonBorderColor,#9f492f); background: linear-gradient(90deg, transparent, var(--paint-combat-turnEnemyTurnRibbonBackground,#5a2017ec) 20%, var(--paint-combat-turnEnemyTurnRibbonBackground2,#5a2017ec) 80%, transparent); }
 @container game-viewport (max-height: 500px) {
   :root .combat[data-layout='formation'] .combat-action-row { --combat-control-size: calc(42px / var(--ui-zoom,1)) !important; padding-block: 0; }
   :root .combat[data-layout='formation'] > .topbar .hud-info-row { display: none; }
@@ -1424,7 +1449,7 @@
 :root .combat[data-layout='formation'] .combatant .nm-inspect { cursor:pointer; }
 :root .combat[data-layout='formation'] .combatant[data-formation-row='1'] .nm,
 :root .combat[data-layout='formation'] .combatant[data-formation-row='1'] .meters {
- background:#17130fd9; border-radius:3px;
+ background:var(--paint-combat-combatantFormationRow1NmBackground,#17130fd9); border-radius:3px;
 }
 
 :root .combat[data-layout='formation'] > .hand-area { grid-template-columns:minmax(0,1fr); justify-content:stretch; }
@@ -1440,7 +1465,7 @@
  filter:var(--selection-glow, drop-shadow(0 0 calc(0.35 * max(16px / var(--ui-zoom, 1), 1rem)) var(--gold)));
 }
 :root .combat[data-layout='formation'] .combatant :is(.nm,.meters,.statuses) { position:relative; z-index:1000; }
-:root .combat[data-layout='formation'] .combatant .nm { background:#17130fa6; border-radius:3px; }
+:root .combat[data-layout='formation'] .combatant .nm { background:var(--paint-combat-combatLayoutFormationCombatantNmBackground,#17130fa6); border-radius:3px; }
 
 :root .combat[data-layout='formation'] > .hand-area { grid-template-rows:minmax(0,2fr) minmax(0,1fr); }
 :root .combat[data-layout='formation'] .combat-action-row { min-height:0; }
@@ -1515,18 +1540,21 @@
 }
 :root[data-formation-grid='true'] .formation-grid { display: grid; }
 :root[data-formation-movement='true'] .formation-grid { display: grid; }
+/* formation.gridOption off (Core): the overlay stays off whatever the saved preference says. */
+:root:not([data-formation-movement='true'])
+  .combat[data-formation-grid-option='off'] .formation-grid { display: none; }
 :root[data-formation-movement='true'] .formation-grid-cell:not(:disabled) { pointer-events: auto; cursor: pointer; }
-.formation-grid-cell.formation-selected { --grid-stroke: var(--selection-color, #59bd75); }
+.formation-grid-cell.formation-selected { --grid-stroke: var(--selection-color, var(--paint-combat-formationGridCellFormationSelectedGridStroke,#59bd75)); }
 .formation-grid-cell.formation-selected .formation-grid-outline > * { fill-opacity: .4; stroke-width: 3; }
 .formation-move-controls { position: absolute; z-index: 2500; top: 36px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
 .formation-move-controls[hidden] { display: none; }
-.formation-move-controls button { min-height: 44px; background: #191710; white-space: nowrap; }
+.formation-move-controls button { min-height: 44px; background: var(--paint-combat-formationMoveControlsButtonBackground,#191710); white-space: nowrap; }
 .formation-grid-cell {
   border: 0; border-radius: 0; padding: 0; background: transparent; color: inherit; opacity: 1; box-shadow: none;
   position: absolute;
   transform: translateY(-50%);
   min-width: 0; min-height: 0; box-sizing: border-box;
-  --grid-stroke: var(--player-grid-color, #d5cc63);
+  --grid-stroke: var(--player-grid-color, var(--paint-combat-formationGridCellGridStroke,#d5cc63));
 }
 .formation-grid-cell[hidden] { display: none !important; }
 :root .formation-grid-cell, :root .formation-grid-cell:disabled, :root .formation-grid-cell:hover, :root .formation-grid-cell:focus-visible {
@@ -1534,9 +1562,9 @@
 }
 .formation-grid-cell::after {
   content: none; position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, -50%); color: #fff2bb; font-weight: bold;
+  transform: translate(-50%, -50%); color: var(--paint-combat-formationGridCellAfterColor,#fff2bb); font-weight: bold;
 }
-.formation-grid-cell[data-side='enemy'] { --grid-stroke: var(--enemy-grid-color, #e1a679); }
+.formation-grid-cell[data-side='enemy'] { --grid-stroke: var(--enemy-grid-color, var(--paint-combat-formationGridCellSideEnemyGridStroke,#e1a679)); }
 .formation-grid-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: var(--tile-transform, none); transform-origin: center; }
 .formation-grid-outline > * { display: none; fill: var(--grid-stroke); fill-opacity: .07; stroke: var(--grid-stroke); stroke-width: 1; }
 .formation-grid[data-shape='rhombus'] polygon,
@@ -1548,7 +1576,7 @@
 .formation-grid-cell[data-occupied='true'] .formation-grid-outline > * { stroke-width: 2; fill-opacity: .25; }
 .formation-grid-cell span {
   position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap;
-  display: inline-block; background: #14110de6; color: #fff2bb;
+  display: inline-block; background: var(--paint-combat-formationGridCellSpanBackground,#14110de6); color: var(--paint-combat-formationGridCellSpanColor,#fff2bb);
   font: 500 max(1rem, calc(11px / var(--ui-zoom, 1)))/1.2 var(--font-ui, sans-serif); padding: .1rem .25rem;
   border-radius: .2rem;
 }
@@ -1559,13 +1587,13 @@
 :root[data-formation-grid='true'] .formation-grid[data-perspective='true'] .formation-grid-outline { display: block; }
 /* One uniform, unfilled outline follows each actual skewed cell box. */
 .formation-grid[data-perspective='true'] .formation-grid-outline > * {
-  display: none; fill: none; stroke: rgb(238 232 220 / 32%);
+  display: none; fill: none; stroke: var(--paint-combat-perspectiveTrueFormationGridOutlineStroke,rgb(238 232 220 / 32%));
   stroke-width: calc(1px / var(--ui-zoom, 1));
 }
 .formation-grid[data-perspective='true'] .formation-grid-outline > [data-perspective-outline] { display: block; }
 /* The team gap's two edges read firmer than the shared seams (owner 2026-11-05: the gap must read as open ground). */
 .formation-grid[data-perspective='true'] .formation-grid-outline > [data-team-edge-line] {
-  display: block; stroke: rgb(238 232 220 / 70%); stroke-width: calc(2px / var(--ui-zoom, 1));
+  display: block; stroke: var(--paint-combat-gridOutlineTeamEdgeLineStroke,rgb(238 232 220 / 70%)); stroke-width: calc(2px / var(--ui-zoom, 1));
 }
 .formation-grid[data-perspective='true'] .formation-grid-cell span { display: none; }
 /* Grid visibility is independent from movement and the foot-anchor marks. */
@@ -1575,7 +1603,7 @@
   width: min(58%, 112px); aspect-ratio: 4 / 1; translate: -50% -50%; border-radius: 50%;
   transform: skewX(var(--cell-unskew, 0rad));
   border: 2px solid color-mix(in srgb, var(--grid-stroke) 55%, transparent);
-  background: radial-gradient(closest-side, #0008, #0000);
+  background: radial-gradient(closest-side, var(--paint-combat-trueFormationGridCellBeforeBackground,#0008), var(--paint-combat-trueFormationGridCellBeforeBackground2,#0000));
 }
 .formation-grid[data-perspective='true'] .formation-grid-cell[data-occupied='true']::before {
   border-color: var(--grid-stroke);
@@ -1605,17 +1633,17 @@
 /* Match the card Information motif. Every living combatant shows its Inspect control. */
 .combatant-leading > .combatant-info { box-shadow: none; }
 .combatant-leading .intent {
-  --intent-accent: #ef4949;
+  --intent-accent: var(--paint-combat-combatantLeadingIntentIntentAccent,#ef4949);
   border: calc(2px / var(--ui-zoom, 1)) solid var(--intent-accent);
-  background-color: #201b15;
+  background-color: var(--paint-combat-combatantLeadingIntentBackgroundColor,#201b15);
   background-size: cover;
-  box-shadow: inset 0 1px 0 #ffffff36, 0 2px 5px #0009;
+  box-shadow: inset 0 1px 0 var(--paint-combat-combatantLeadingIntentBoxShadow,#ffffff36), 0 2px 5px var(--paint-combat-combatantLeadingIntentBoxShadow2,#0009);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: calc(5px / var(--ui-zoom, 1));
   width: calc(96px / var(--ui-zoom, 1)); min-height: calc(54px / var(--ui-zoom, 1));
   padding: calc(5px / var(--ui-zoom, 1)); box-sizing: border-box;
   border-radius: calc(8px / var(--ui-zoom, 1));
-  border-color: var(--intent-accent); color: #ffe7ab;
+  border-color: var(--intent-accent); color: var(--paint-combat-combatantLeadingIntentColor,#ffe7ab);
   font: 800 calc(20px / var(--ui-zoom, 1))/1.05 var(--font-ui, sans-serif);
   white-space: nowrap; letter-spacing: 0;
 }
@@ -1633,19 +1661,19 @@
    silver with a black outline for physical, blue with a purple outline for magic. */
 /* Line-art icons (prepare, power) have open subpaths, so they keep fill:none:
    the line takes the inner colour and a drop shadow draws the outline. */
-.intent[data-damage-class='physical'] .intent-icon { stroke: #c7ccd4; filter: drop-shadow(0 0 1px #0d0d0f) drop-shadow(0 0 1px #0d0d0f); }
-.intent[data-damage-class='magic'] .intent-icon { stroke: #4f63e6; filter: drop-shadow(0 0 1px #8a3fd6) drop-shadow(0 0 1px #8a3fd6); }
-.intent[data-damage-class='physical'] .intent-icon[data-solid='true'] { fill: #c7ccd4; stroke: #0d0d0f; stroke-width: 1.5; filter: none; }
-.intent[data-damage-class='magic'] .intent-icon[data-solid='true'] { fill: #4f63e6; stroke: #8a3fd6; stroke-width: 1.5; filter: none; }
-.combatant-leading .intent[data-intent-visibility='partial'] { --intent-accent: #e7c65c; }
-.combatant-leading .intent[data-intent-visibility='unknown'] { --intent-accent: #c88aeb; color: var(--intent-accent); }
+.intent[data-damage-class='physical'] .intent-icon { stroke: var(--paint-combat-damageClassPhysicalIntentIconStroke,#c7ccd4); filter: drop-shadow(0 0 1px var(--paint-combat-damageClassPhysicalIntentIconFilter,#0d0d0f)) drop-shadow(0 0 1px var(--paint-combat-damageClassPhysicalIntentIconFilter2,#0d0d0f)); }
+.intent[data-damage-class='magic'] .intent-icon { stroke: var(--paint-combat-damageClassMagicIntentIconStroke,#4f63e6); filter: drop-shadow(0 0 1px var(--paint-combat-damageClassMagicIntentIconFilter,#8a3fd6)) drop-shadow(0 0 1px var(--paint-combat-damageClassMagicIntentIconFilter2,#8a3fd6)); }
+.intent[data-damage-class='physical'] .intent-icon[data-solid='true'] { fill: var(--paint-combat-physicalIntentIconSolidTrueFill,#c7ccd4); stroke: var(--paint-combat-physicalIntentIconSolidTrueStroke,#0d0d0f); stroke-width: 1.5; filter: none; }
+.intent[data-damage-class='magic'] .intent-icon[data-solid='true'] { fill: var(--paint-combat-magicIntentIconSolidTrueFill,#4f63e6); stroke: var(--paint-combat-magicIntentIconSolidTrueStroke,#8a3fd6); stroke-width: 1.5; filter: none; }
+.combatant-leading .intent[data-intent-visibility='partial'] { --intent-accent: var(--paint-combat-leadingIntentIntentVisibilityPartialIntentAccent,#e7c65c); }
+.combatant-leading .intent[data-intent-visibility='unknown'] { --intent-accent: var(--paint-combat-leadingIntentIntentVisibilityUnknownIntentAccent,#c88aeb); color: var(--intent-accent); }
 .combatant-leading .intent[data-intent-visibility='unknown'] .intent-stance { font-size: calc(28px / var(--ui-zoom, 1)); }
-.combat-rule-hint { margin-block: .5rem; padding: .5rem; border-left: 2px solid #d9bc74; font-size: .9em; line-height: 1.4; }
+.combat-rule-hint { margin-block: .5rem; padding: .5rem; border-left: 2px solid var(--paint-combat-combatRuleHintBorderLeft,#d9bc74); font-size: .9em; line-height: 1.4; }
 .combatant-leading .intent.dashed { border-style: dashed; }
 .combatant-leading .overhead-control:is(.tooltip-selected, :focus-visible) {
   outline: var(--focus-ring);
   outline-offset: calc(3px / var(--ui-zoom, 1));
-  box-shadow: 0 0 12px #f8d98588, inset 0 1px 0 #ffffff55;
+  box-shadow: 0 0 12px var(--paint-combat-leadingOverheadControlTooltipSelectedBoxShadow,#f8d98588), inset 0 1px 0 var(--paint-combat-leadingOverheadControlTooltipSelectedBoxShadow2,#ffffff55);
 }
 .combatant-leading .enemy-key { position: absolute; left: calc(100% + 3px); bottom: 0; }
 .combatant-leading .enemy-key[hidden] { display: none; }
@@ -1676,26 +1704,26 @@
 .position-guides { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2500; touch-action: none; pointer-events: auto; }
 .position-guides [data-position-anchor] { cursor: grab; }
 .formation-positioning label { display: grid; gap: 4px; margin-block: 6px; font-size: max(12px, calc(12px / var(--ui-zoom, 1))); }
-.formation-positioning select, .formation-positioning input { width: 100%; min-width: 0; padding: 6px; color: inherit; background: #21333d; border: 1px solid #55707c; border-radius: 4px; }
-.formation-positioning button { padding: 6px 9px; color: inherit; background: #21333d; border: 1px solid #55707c; border-radius: 4px; cursor: pointer; }
+.formation-positioning select, .formation-positioning input { width: 100%; min-width: 0; padding: 6px; color: inherit; background: var(--paint-combat-formationPositioningSelectBackground,#21333d); border: 1px solid var(--paint-combat-formationPositioningSelectBorder,#55707c); border-radius: 4px; }
+.formation-positioning button { padding: 6px 9px; color: inherit; background: var(--paint-combat-formationPositioningButtonBackground,#21333d); border: 1px solid var(--paint-combat-formationPositioningButtonBorder,#55707c); border-radius: 4px; cursor: pointer; }
 .formation-positioning button:disabled { opacity: .45; cursor: default; }
 .position-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .position-nudges { display: flex; align-items: center; gap: 5px; margin-block: 8px; }
 .position-nudges label { max-width: 70px; margin-left: auto; }
-.formation-positioning output { display: block; margin-top: 10px; color: #ead38b; font-size: max(12px, calc(12px / var(--ui-zoom, 1))); line-height: 1.6; }
+.formation-positioning output { display: block; margin-top: 10px; color: var(--paint-combat-formationPositioningOutputColor,#ead38b); font-size: max(12px, calc(12px / var(--ui-zoom, 1))); line-height: 1.6; }
 .formation-positioning details { margin-top: 12px; }
 .formation-positioning .position-snap { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .formation-positioning .position-snap input { width: auto; }
-.formation-positioning textarea { box-sizing: border-box; width: 100%; font: 12px monospace; background: #0c171e; color: #d9e6eb; }
+.formation-positioning textarea { box-sizing: border-box; width: 100%; font: 12px monospace; background: var(--paint-combat-formationPositioningTextareaBackground,#0c171e); color: var(--paint-combat-formationPositioningTextareaColor,#d9e6eb); }
 .formation-positioning .formation-help { font-size: max(11px, calc(11px / var(--ui-zoom, 1))); line-height: 1.5; opacity: .8; }
 
 /* Selection and intent share a screen-sized plate and a single state motif. */
-.combatant.enemy { --enemy-intent-accent: #ef4949; --enemy-intent-outline: solid; }
-.combatant.enemy[data-intent-visibility='partial'] { --enemy-intent-accent: #e7c65c; --enemy-intent-outline: dashed; }
-.combatant.enemy[data-intent-visibility='unknown'] { --enemy-intent-accent: #c88aeb; --enemy-intent-outline: dashed; }
+.combatant.enemy { --enemy-intent-accent: var(--paint-combat-combatantEnemyEnemyIntentAccent,#ef4949); --enemy-intent-outline: solid; }
+.combatant.enemy[data-intent-visibility='partial'] { --enemy-intent-accent: var(--paint-combat-combatantEnemyIntentVisibilityPartialEnemyIntentAccent,#e7c65c); --enemy-intent-outline: dashed; }
+.combatant.enemy[data-intent-visibility='unknown'] { --enemy-intent-accent: var(--paint-combat-combatantEnemyIntentVisibilityUnknownEnemyIntentAccent,#c88aeb); --enemy-intent-outline: dashed; }
 :root .combat[data-composition='option-c'] .enemy:is(.context-selected,.targetable,.hover-target)::after {
   box-sizing: border-box; border: calc(2px / var(--ui-zoom, 1)) var(--enemy-intent-outline) var(--enemy-intent-accent);
-  border-radius: calc(8px / var(--ui-zoom, 1)); background-color: #201b15; background-size: cover;
+  border-radius: calc(8px / var(--ui-zoom, 1)); background-color: var(--paint-combat-optionCEnemyContextSelectedBackgroundColor,#201b15); background-size: cover;
   z-index: 880;
 }
 :root .combat[data-composition='option-c'] .enemy:is(.targetable,.hover-target) .sprite { outline: none; }
@@ -1727,21 +1755,21 @@
 .combat-tools > button { min-height: calc(44px / var(--ui-zoom,1)); padding: calc(5px / var(--ui-zoom,1)); font-size:inherit; }
 :root .combat[data-layout='formation'].combat .hand-overlay { width: calc(100% - var(--combat-tools-reserve, 0px)); }
 .combat-tools .reaction-switch { display:flex; align-items:center; justify-content:space-between; gap:4px; color:var(--parchment); }
-.reaction-switch, .reaction-switch-value { text-shadow: var(--hud-text-shadow, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000); }
-.reaction-switch-track { position:relative; display:flex; align-items:center; border:1px solid var(--gold); border-radius:20px; width:calc(72px / var(--ui-zoom,1)); height:calc(24px / var(--ui-zoom,1)); background:#397342; color:var(--parchment); }
+.reaction-switch, .reaction-switch-value { text-shadow: var(--hud-text-shadow, -1px -1px 0 var(--paint-combat-reactionSwitchTextShadow,#000), 1px -1px 0 var(--paint-combat-reactionSwitchTextShadow2,#000), -1px 1px 0 var(--paint-combat-reactionSwitchTextShadow3,#000), 1px 1px 0 var(--paint-combat-reactionSwitchTextShadow4,#000)); }
+.reaction-switch-track { position:relative; display:flex; align-items:center; border:1px solid var(--gold); border-radius:20px; width:calc(72px / var(--ui-zoom,1)); height:calc(24px / var(--ui-zoom,1)); background:var(--paint-combat-reactionSwitchTrackBackground,#397342); color:var(--parchment); }
 .reaction-switch-value { padding-left:calc(6px / var(--ui-zoom,1)); font-size:calc(11px / var(--ui-zoom,1)); }
-.reaction-switch-thumb { position:absolute; right:calc(2px / var(--ui-zoom,1)); width:calc(18px / var(--ui-zoom,1)); height:calc(18px / var(--ui-zoom,1)); border-radius:50%; background:var(--gold); box-shadow:0 0 0 1px #17120b; }
-.reaction-switch[data-enabled='false'] .reaction-switch-track { background:#923d36; }
+.reaction-switch-thumb { position:absolute; right:calc(2px / var(--ui-zoom,1)); width:calc(18px / var(--ui-zoom,1)); height:calc(18px / var(--ui-zoom,1)); border-radius:50%; background:var(--gold); box-shadow:0 0 0 1px var(--paint-combat-reactionSwitchThumbBoxShadow,#17120b); }
+.reaction-switch[data-enabled='false'] .reaction-switch-track { background:var(--paint-combat-enabledFalseReactionSwitchTrackBackground,#923d36); }
 .reaction-switch[data-enabled='false'] .reaction-switch-thumb { right:auto; left:calc(2px / var(--ui-zoom,1)); }
 .reaction-switch[data-enabled='false'] .reaction-switch-value { padding-left:calc(23px / var(--ui-zoom,1)); }
-.combat-log-panel { position:absolute; right:0; bottom:calc(100% + 6px / var(--ui-zoom,1)); width:min(calc(300px / var(--ui-zoom,1)),calc(calc(100 * var(--view-vw, 1vw)) / var(--ui-zoom,1) - 24px / var(--ui-zoom,1))); display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; border:1px solid var(--gold); border-radius:4px; background:rgba(19,16,12,.82); color:#fff7e4; box-shadow:0 4px 18px #0008; }
+.combat-log-panel { position:absolute; right:0; bottom:calc(100% + 6px / var(--ui-zoom,1)); width:min(calc(300px / var(--ui-zoom,1)),calc(calc(100 * var(--view-vw, 1vw)) / var(--ui-zoom,1) - 24px / var(--ui-zoom,1))); display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; border:1px solid var(--gold); border-radius:4px; background:var(--paint-combat-combatLogPanelBackground,rgba(19,16,12,.82)); color:var(--paint-combat-combatLogPanelColor,#fff7e4); box-shadow:0 4px 18px var(--paint-combat-combatLogPanelBoxShadow,#0008); }
 .combat-log-panel[hidden] { display:none; }
 /* The "no reaction: why" note (components/reactionNote.js), placed by JS just
    above the Reaction switch. It never takes a click. */
 .reaction-note { position:absolute; z-index:calc(var(--combat-layer-hud, 700) + 2); max-width:min(calc(280px / var(--ui-zoom,1)),calc(calc(100 * var(--view-vw, 1vw)) / var(--ui-zoom,1) - 24px / var(--ui-zoom,1)));
   padding:calc(5px / var(--ui-zoom,1)) calc(9px / var(--ui-zoom,1)); border:1px solid var(--gold); border-radius:4px;
-  background:rgba(19,16,12,.88); color:#fff7e4; font-size:calc(12px / var(--ui-zoom,1)); line-height:1.3;
-  text-shadow: var(--hud-text-shadow, none); box-shadow:0 2px 10px #0008; pointer-events:none;
+  background:var(--paint-combat-reactionNoteBackground,rgba(19,16,12,.88)); color:var(--paint-combat-reactionNoteColor,#fff7e4); font-size:calc(12px / var(--ui-zoom,1)); line-height:1.3;
+  text-shadow: var(--hud-text-shadow, none); box-shadow:0 2px 10px var(--paint-combat-reactionNoteBoxShadow,#0008); pointer-events:none;
   animation: reaction-note-life 2500ms ease-out forwards; }
 .reaction-note[hidden] { display:none; }
 @keyframes reaction-note-life { 0% { opacity:0; } 6% { opacity:1; } 88% { opacity:1; } 100% { opacity:0; } }
@@ -1763,24 +1791,24 @@
 .combat-log-modal-entries { padding: 0.6rem 1.4rem 2rem; font-size: calc(15px / var(--ui-zoom,1)); line-height: 1.45; user-select: text; }
 .combat-log-modal-entries h3 { font-size: inherit; color: var(--gold); margin: 1rem 0 0.3rem; }
 .combat-log-modal-entries ol { list-style: none; padding: 0; margin: 0; }
-.combat-log-modal-entries li { border-bottom: 1px solid #b4925438; padding: 0.35rem 0; }
+.combat-log-modal-entries li { border-bottom: 1px solid var(--paint-combat-combatLogModalEntriesLiBorderBottom,#b4925438); padding: 0.35rem 0; }
 .combat-log-sizes { display:flex; gap:3px; padding:0 4px 4px; }
 .combat-log-sizes > button { flex:1; min-width:0; min-height:calc(44px / var(--ui-zoom,1)); padding:2px; font-size:inherit; }
-.combat-log-sizes > button[aria-pressed='true'] { border-color:var(--gold); color:var(--gold); background:#3d3021; }
+.combat-log-sizes > button[aria-pressed='true'] { border-color:var(--gold); color:var(--gold); background:var(--paint-combat-sizesButtonAriaPressedTrueBackground,#3d3021); }
 .combat-log-entries { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 8px; font-size:calc(12px / var(--ui-zoom,1)); line-height:1.4; }
 .combat-log-entries h3 { font-size:inherit; color:var(--gold); margin:4px 0; }
 .combat-log-entries ol { list-style:none; padding:0; margin:0; }
-.combat-log-entries li { border-bottom:1px solid #b4925438; padding:3px 0; }
+.combat-log-entries li { border-bottom:1px solid var(--paint-combat-combatLogEntriesLiBorderBottom,#b4925438); padding:3px 0; }
 @media (prefers-reduced-motion:no-preference) { .combat-log-panel:not([hidden]) { animation:combat-log-open 120ms ease-out; } }
 @keyframes combat-log-open { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 
 /* Approved original composition: preserve groups, enlarge readable content. */
 :root[data-display-appearance='alternative'] .combat[data-layout='formation'] {
-  background: #211d16;
+  background: var(--paint-combat-appearanceAlternativeCombatLayoutFormationBackground,#211d16);
   grid-template-rows: var(--w4-band-hud) minmax(0,1fr) calc(var(--w4-band-context) + var(--w4-band-footer));
 }
 :root[data-display-appearance='alternative'] .combat[data-layout='formation'] > .hand-area {
-  background: #211d16;
+  background: var(--paint-combat-combatLayoutFormationHandAreaBackground,#211d16);
   grid-template-rows: minmax(0,1fr) var(--w4-band-footer);
 }
 :root[data-display-appearance='alternative'] .combat[data-layout='formation'] .combat-action-row { background: none !important; box-shadow: none; }
@@ -1826,7 +1854,7 @@
 }
 :root[data-display-appearance='alternative'] .combat[data-layout='formation'][data-desktop-footer='true'] > .hand-area::before {
   content:''; position:absolute; inset:var(--desktop-background-top) 0 0; pointer-events:none;
-  background:linear-gradient(to bottom, rgb(33 29 22 / 0), #211d16 var(--desktop-background-fade-height));
+  background:linear-gradient(to bottom, var(--paint-combat-footerTrueHandAreaBeforeBackground,rgb(33 29 22 / 0)), var(--paint-combat-footerTrueHandAreaBeforeBackground2,#211d16) var(--desktop-background-fade-height));
 }
 :root .combat[data-layout='formation'][data-desktop-footer='true'].combat .hand-overlay {
   position:absolute; inset:var(--desktop-hand-top) 0 auto; height:var(--desktop-hand-height); width:100%; overflow:visible;
@@ -1866,13 +1894,13 @@
   display:flex; align-items:center; gap:calc(6px / var(--ui-zoom,1));
   height:calc(28px / var(--ui-zoom,1)); min-height:0; margin:0; padding:0 calc(2px / var(--ui-zoom,1));
   width:max-content; min-width:calc(58px / var(--ui-zoom,1));
-  color:#eee8dc; font:calc(12px / var(--ui-zoom,1))/1 var(--font-ui,sans-serif);
-  text-shadow:0 1px 3px #000,0 0 4px #000; pointer-events:auto; cursor:pointer;
+  color:var(--paint-combat-combatToolsCombatGridToggleColor,#eee8dc); font:calc(12px / var(--ui-zoom,1))/1 var(--font-ui,sans-serif);
+  text-shadow:0 1px 3px var(--paint-combat-combatToolsCombatGridToggleTextShadow,#000),0 0 4px var(--paint-combat-combatToolsCombatGridToggleTextShadow2,#000); pointer-events:auto; cursor:pointer;
 }
 :root .combat[data-layout='formation'] .combat-tools > .combat-grid-toggle > input {
   appearance:auto; width:calc(18px / var(--ui-zoom,1)); height:calc(18px / var(--ui-zoom,1));
   min-width:0; min-height:0; max-width:none; max-height:none; margin:0; padding:0;
-  accent-color:#d4bd82; cursor:pointer; flex:none;
+  accent-color:var(--paint-combat-toolsCombatGridToggleInputAccentColor,#d4bd82); cursor:pointer; flex:none;
 }
 
 /* Desktop alternative formation: contextual target details. The battlefield
@@ -1883,7 +1911,7 @@
 .combat[data-target-hud='true'] .target-hud-layer { z-index: 28; }
 .target-hud-layer[hidden], .target-hud-cells[hidden] { display: none !important; }
 /* Owner (2026-11-06): every panel exists from combat mount and is only shown or hidden. A hidden one takes no pointer or focus. */
-.target-hud-detail { position: absolute; box-sizing: border-box; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity var(--target-hud-fade, 150ms) ease, visibility 0s linear var(--target-hud-fade, 150ms); font-size: var(--target-hud-font, 13px); line-height: 1.2; color: #e9dfc8; }
+.target-hud-detail { position: absolute; box-sizing: border-box; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity var(--target-hud-fade, 150ms) ease, visibility 0s linear var(--target-hud-fade, 150ms); font-size: var(--target-hud-font, 13px); line-height: 1.2; color: var(--paint-combat-targetHudDetailColor,#e9dfc8); }
 .target-hud-detail.visible { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .target-hud-detail.leaving { opacity: 0; pointer-events: none; }
 /* An enemy's panel hangs from its bottom edge, which stays on the head: a taller status tray grows it upward. */
@@ -1892,7 +1920,7 @@
 /* The Inspect control sits in the panel's top-right corner: the name keeps clear of it. */
 .target-hud-detail .target-hud-name { padding-right: 1.9em; }
 :root .combat .combat-health-row > .combat-health-badge[hidden] { display: none !important; }
-.target-hud-panel { box-sizing: border-box; padding: .65em .75em; border: 1px solid #84734c; border-radius: .35em; background: linear-gradient(145deg, #28231bf5, #15130ff5); box-shadow: 0 .2em .8em #0008; }
+.target-hud-panel { box-sizing: border-box; padding: .65em .75em; border: 1px solid var(--paint-combat-targetHudPanelBorder,#84734c); border-radius: .35em; background: linear-gradient(145deg, var(--paint-combat-targetHudPanelBackground,#28231bf5), var(--paint-combat-targetHudPanelBackground2,#15130ff5)); box-shadow: 0 .2em .8em var(--paint-combat-targetHudPanelBoxShadow,#0008); }
 /* Owner 2026-11-06: the enemy panel's name slot carries its intent, so the overhead copy steps aside while the panel is up. */
 .combat[data-target-hud='true'] .combatant.enemy.target-hud-selected > .target-hud-overhead-meters > .intent { display: none !important; }
 :root .combat .combatant.enemy .combatant-card > .nm.nm-sr { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; overflow: hidden !important; clip-path: inset(50%); border: 0 !important; padding: 0 !important; background: none !important; display: block !important; }
@@ -1907,7 +1935,7 @@
 .target-hud-meters .m-label { display: none; }
 .target-hud-meters .combat-health-row { height: auto !important; min-height: 0; }
 .target-hud-meters .combat-health-badge { font-size: .64em; }
-.target-hud-damage { color: #f17e73; font-variant-numeric: tabular-nums; }
+.target-hud-damage { color: var(--paint-combat-targetHudDamageColor,#f17e73); font-variant-numeric: tabular-nums; }
 .target-hud-statuses.statuses { display: flex !important; justify-content: flex-end; gap: .35em; margin: .4em 0 0; padding: 0; width: 100%; min-height: 0; overflow: visible; }
 .target-hud-statuses .tray-icon { flex: none; width: var(--target-hud-status-size) !important; height: var(--target-hud-status-size) !important; min-width: 0; min-height: 0; font-size: 1em; }
 .target-hud-statuses .combat-evade-icon > svg { position: absolute; width: 82%; height: 82%; inset: 9%; margin: 0; }
@@ -1917,9 +1945,9 @@
 .combat[data-target-hud='true'] .combatant .combatant-leading > .statuses { display: none !important; }
 .combat[data-target-hud='true'] .combatant .combatant-leading .meters > :not([data-meter-row='hp']),
 .combat[data-target-hud='true'] .combatant.target-hud-selected .combatant-leading [data-meter-row='hp'] { display: none !important; }
-.combat[data-target-hud='true'] .combatant.target-hud-candidate .sprite { filter: drop-shadow(0 0 2px #d99b64); }
-.combat[data-target-hud='true'] .combatant:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px #ffe0a4) drop-shadow(0 0 2px #ffe0a4); }
-.combat[data-target-hud='true'] .combatant.player:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px #87caff) drop-shadow(0 0 2px #87caff); }
+.combat[data-target-hud='true'] .combatant.target-hud-candidate .sprite { filter: drop-shadow(0 0 2px var(--paint-combat-combatantTargetHudCandidateSpriteFilter,#d99b64)); }
+.combat[data-target-hud='true'] .combatant:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px var(--paint-combat-trueCombatantTargetHudSelectedFilter,#ffe0a4)) drop-shadow(0 0 2px var(--paint-combat-trueCombatantTargetHudSelectedFilter2,#ffe0a4)); }
+.combat[data-target-hud='true'] .combatant.player:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px var(--paint-combat-combatantPlayerTargetHudSelectedFilter,#87caff)) drop-shadow(0 0 2px var(--paint-combat-combatantPlayerTargetHudSelectedFilter2,#87caff)); }
 @media (prefers-reduced-motion: reduce) { .target-hud-detail { transition: none; } }
 body.reduce-motion .target-hud-detail { transition: none; }
 .combat[data-target-hud='true'] .target-hud-overhead-meters { width: 100%; }
@@ -1933,7 +1961,7 @@ body.reduce-motion .target-hud-detail { transition: none; }
   visibility: visible !important; display: flex; align-items: center; justify-content: center; width: auto !important; min-width: 0 !important;
   min-height: calc(30px / var(--ui-zoom,1)) !important; height: calc(30px / var(--ui-zoom,1)) !important;
   padding: 0 !important; margin: 0; border: 0 !important; background: transparent !important; box-shadow: none !important;
-  font-size: calc(16px / var(--ui-zoom,1)); color: #ffe7ab;
+  font-size: calc(16px / var(--ui-zoom,1)); color: var(--paint-combat-trueCombatantCombatantLeadingIntentColor,#ffe7ab);
 }
 :root .combat[data-target-hud='true'] .combatant .intent > :not(.intent-compact) { display: none !important; }
 :root .combat[data-target-hud='true'] .combatant .intent .intent-compact { display: inline-flex !important; align-items: center; gap: calc(5px / var(--ui-zoom,1)); }
@@ -1950,19 +1978,19 @@ body.reduce-motion .target-hud-detail { transition: none; }
 :root .combat[data-target-hud='true'] .target-hud-statuses.statuses { flex-wrap: wrap; }
 :root .combat[data-target-hud='true'] .target-hud-statuses .status-icon-glyph svg { width: 100%; height: 100%; object-fit: contain; }
 
-:root .combat[data-target-hud='true'] .target-hud-meters .combat-health-meter { --meter-tone: #ad403a; }
+:root .combat[data-target-hud='true'] .target-hud-meters .combat-health-meter { --meter-tone: var(--paint-combat-hudMetersCombatHealthMeterMeterTone,#ad403a); }
 :root .combat[data-target-hud='true'] .target-hud-meters .m-plate { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 :root .combat[data-target-hud='true'] .target-hud-statuses.statuses { justify-content: flex-end !important; }
 :root .combat[data-target-hud='true'] .target-hud-statuses .stk { position: absolute; right: -.12em; bottom: -.12em; top: auto; min-width: 1em; padding: 0 .15em; font-size: .7em; line-height: 1.2; }
-:root .combat[data-target-hud='true'] .intent-compact-damage { color: #f17e73; }
-:root .combat[data-target-hud='true'] .intent-compact-damage[data-damage-tone='green'] { color: #8ad498; }
-:root .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px #ef6660) drop-shadow(0 0 2px #ef6660); }
+:root .combat[data-target-hud='true'] .intent-compact-damage { color: var(--paint-combat-hudTrueIntentCompactDamageColor,#f17e73); }
+:root .combat[data-target-hud='true'] .intent-compact-damage[data-damage-tone='green'] { color: var(--paint-combat-compactDamageDamageToneGreenColor,#8ad498); }
+:root .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite { filter: drop-shadow(0 0 2px var(--paint-combat-combatantEnemyTargetHudSelectedFilter,#ef6660)) drop-shadow(0 0 2px var(--paint-combat-combatantEnemyTargetHudSelectedFilter2,#ef6660)); }
 :root .combat[data-target-hud='true'] .target-hud-statuses[hidden] { display: none !important; }
 :root .combat[data-target-hud='true'] .target-hud-panel { padding: var(--target-hud-padding-block, .65em) var(--target-hud-padding-inline, .75em); }
 :root .combat[data-target-hud='true'] .target-hud-detail[data-crowded='true'] .target-hud-name { margin-bottom: .3em; }
 :root .combat[data-target-hud='true'] .aim-silho { display: none !important; }
-:root .combat[data-target-hud='true'] .combatant.enemy:is(.targetable, .target-hud-candidate) .sprite { outline: none; filter: drop-shadow(1px 0 0 #de6c5b99) drop-shadow(-1px 0 0 #de6c5b99); }
-:root .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite { outline: none; filter: drop-shadow(1px 0 0 #ef756bcc) drop-shadow(-1px 0 0 #ef756bcc) drop-shadow(0 1px 0 #ef756bcc); }
+:root .combat[data-target-hud='true'] .combatant.enemy:is(.targetable, .target-hud-candidate) .sprite { outline: none; filter: drop-shadow(1px 0 0 var(--paint-combat-hudTrueCombatantEnemyTargetableFilter,#de6c5b99)) drop-shadow(-1px 0 0 var(--paint-combat-hudTrueCombatantEnemyTargetableFilter2,#de6c5b99)); }
+:root .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite { outline: none; filter: drop-shadow(1px 0 0 var(--paint-combat-combatantEnemyTargetHudSelectedFilter3,#ef756bcc)) drop-shadow(-1px 0 0 var(--paint-combat-combatantEnemyTargetHudSelectedFilter4,#ef756bcc)) drop-shadow(0 1px 0 var(--paint-combat-combatantEnemyTargetHudSelectedFilter5,#ef756bcc)); }
 :root .combat[data-target-hud='true'] .combatant.enemy::after { background: none !important; border: 0 !important; box-shadow: none !important; }
 /* Tactical preview previously painted four cumulative bright edges directly
    on the artwork. The target HUD owns its subtle host outline instead. */
@@ -1970,7 +1998,7 @@ body.reduce-motion .target-hud-detail { transition: none; }
 /* A host outline must follow opaque art, not the broad readability shadow
    already painted on each frame; otherwise that shadow becomes a red halo. */
 :root .combat[data-target-hud='true'] .combatant:is(.target-hud-candidate, .target-hud-selected, .target-hud-focused) .sprite { --combatant-edge: none; }
-:root .combat[data-target-hud='true'] .combatant.enemy.target-hud-candidate:not(.target-hud-focused) .sprite { filter: drop-shadow(1px 0 0 #de6c5b99) drop-shadow(-1px 0 0 #de6c5b99); }
+:root .combat[data-target-hud='true'] .combatant.enemy.target-hud-candidate:not(.target-hud-focused) .sprite { filter: drop-shadow(1px 0 0 var(--paint-combat-notTargetHudFocusedSpriteFilter,#de6c5b99)) drop-shadow(-1px 0 0 var(--paint-combat-notTargetHudFocusedSpriteFilter2,#de6c5b99)); }
 
 /* Mobile player mini HUD: the existing HP meter spans the complete inner
  width, with the existing defense badges and HP fraction beneath it. Undo
@@ -2219,16 +2247,17 @@ body.motion-defeat-off .combatant.down { transition: none; animation: none; }
 /* Idle motion: the pose aura holds still too (pose swaps are gated in ui/services/PoseAnimator.js). */
 body.motion-idle-off .combat-pose-aura svg { animation: none; opacity: .28; }
 /* Effects off keeps the recoil (motionHit) and drops the red tint the same keyframes carry. */
-@keyframes hitflash-notint { 0%, 100% { transform: none; } 30% { transform: translateX(4px); } }
-@keyframes hit-enemy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(22px); } 100% { transform: none; } }
-@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(-13px); } }
-@keyframes hit-enemy-heavy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(34px); } 100% { transform: none; } }
-@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(-26px); } }
+@keyframes hitflash-notint { 0%, 100% { transform: none; } 30% { transform: translateX(4px) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-enemy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy, 22px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
+@keyframes hit-player-notint { 0%, 100% { transform: none; } 30% { transform: translateX(var(--hit-knock-player, -13px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
+@keyframes hit-enemy-heavy-notint { 0% { transform: none; } 20%, 45% { transform: translateX(var(--hit-knock-enemy-heavy, 34px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } 100% { transform: none; } }
+@keyframes hit-player-heavy-notint { 0%, 100% { transform: none; } 30% { transform: translateX(var(--hit-knock-player-heavy, -26px)) scale(var(--hit-squash-x, 1), var(--hit-squash-y, 1)); } }
 :root[data-effects='off'] .sprite.hitflash > :first-child { animation-name: hitflash-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash > :first-child { animation-name: hit-enemy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash > :first-child { animation-name: hit-player-notint; }
 :root[data-effects='off'] .enemy .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-enemy-heavy-notint; }
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > :first-child { animation-name: hit-player-heavy-notint; }
+:root[data-effects='off'] .hitflash.sprite.hit-body > :first-child { animation-name: var(--hit-body-anim); }
 :root[data-effects='off'] .player .sprite.wobble:not(.hitflash) > .alternative-card-stage:first-child,
 :root[data-effects='off'] .player .sprite.hitflash > .alternative-card-stage[data-still]:first-child,
 :root[data-effects='off'] .player .sprite.hitflash.hit-heavy > .alternative-card-stage[data-still]:first-child { animation-name: none; }
@@ -2276,3 +2305,5 @@ body.motion-idle-off .combat-pose-aura svg { animation: none; opacity: .28; }
 
 /* Owner (2026-11-07): the player has no selected panel, so its status tray stands in the overhead rack under the HP row. */
 :root .combat[data-target-hud='true'] .target-hud-overhead-meters > .statuses.target-hud-statuses { --target-hud-status-size: calc(var(--target-hud-status-px, 29px) * var(--mini-hud-scale, 1) / var(--ui-zoom, 1)); display: flex !important; flex-wrap: wrap; justify-content: flex-end; gap: calc(3px / var(--ui-zoom, 1)); margin: calc(2px / var(--ui-zoom, 1)) 0 0; pointer-events: auto; }
+/* A hand card that would meet a highlighted trigger (classes and colour: combatRules.handGlow). */
+.hand .card.hand-glow { box-shadow:0 0 .6rem .2rem var(--hand-glow-color); }

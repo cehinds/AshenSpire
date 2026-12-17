@@ -1,0 +1,12 @@
+{
+  "$note": "Config for the save split button (saveSplitButton.js): a Save button with a ▾ part that opens a menu of more ways to save. Both parts are flat icon-style buttons; the caller names their data keys.",
+  "classes": {
+    "split": "sys-save-split",
+    "main": "sys-save-main",
+    "menu": "sys-save-menu"
+  },
+  "variant": "icon",
+  "menuAlign": {
+    "alignRight": true
+  }
+}

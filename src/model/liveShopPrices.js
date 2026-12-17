@@ -26,6 +26,8 @@ export function PricedShops(subject) {
     ...pinned,
     ...(live.rankPricePct !== undefined ? { rankPricePct: live.rankPricePct } : {}),
     ...(pinned.cardCopy && live.cardCopy ? { cardCopy: { ...pinned.cardCopy, price: live.cardCopy.price } } : {}),
+    // A run saved before the trader sold card removal (owner, 2026-11-28) takes the current row.
+    ...(live.cardRemoval ? { cardRemoval: pinned.cardRemoval || live.cardRemoval } : {}),
     blacksmith: pinned.blacksmith && live.blacksmith ? {
       ...pinned.blacksmith,
       prices: live.blacksmith.prices,

@@ -1,0 +1,60 @@
+{
+  "$note": "Cases for tests/rules-purity.test.mjs: a planted temp tree with a zero scope, a baseline scope, an adapter and a comment-only file. Every value the test uses lives here.",
+  "encoding": "utf8",
+  "emptyText": "",
+  "tempPrefix": "rules-purity-",
+  "files": {
+    "zero": "core/rules.js",
+    "baseline": "legacy/rules.js",
+    "adapter": "core/host/clock.js",
+    "comment": "legacy/notes.js"
+  },
+  "lines": {
+    "random": "const roll = Math.random();\n",
+    "clock": "const now = Date.now();\n",
+    "storage": "localStorage.setItem(key, value);\n"
+  },
+  "commentSource": "// Headless: no localStorage, no Date.now().\n/* Math.random is banned here. */\nexport const url = 'https://example.test//path';\n",
+  "planted": {
+    "zero": ["random"],
+    "baseline": ["random", "clock", "clock"],
+    "adapter": ["clock", "storage"]
+  },
+  "scopes": [
+    {
+      "id": "core",
+      "roots": ["core"],
+      "start": "zero"
+    },
+    {
+      "id": "legacy",
+      "roots": ["legacy"],
+      "start": "baseline"
+    }
+  ],
+  "adapterPaths": ["core/host/**"],
+  "ruleSites": [
+    "src/engine/attributeTriggers.js",
+    "src/model/rewardRules.js",
+    "src/model/state.js"
+  ],
+  "keys": {
+    "random": "mathRandom",
+    "clock": "dateNow",
+    "storage": "localStorage"
+  },
+  "twoHits": 2,
+  "highBaseline": 9,
+  "message": {
+    "stillRandom": " still calls Math.random"
+  },
+  "name": {
+    "realTree": "today's tree has no hit beyond its baseline, and engine/ has none at all",
+    "ruleSites": "the three rule-path random sites roll on the seeded rng",
+    "countsCode": "each forbidden name is counted in code, never in a comment",
+    "adapterAndComment": "an adapter is not scanned and a comment-only file has no hit",
+    "zeroScope": "a zero scope fails even when the baseline lists the file",
+    "baselineScope": "a baseline scope fails on growth and passes when hits drop",
+    "register": "register lowers, refuses a raise, drops a clean file and never records a zero scope"
+  }
+}

@@ -1,0 +1,70 @@
+{
+    "$note": "How AshenSpire runs on the headless host (src/host/headlessCommands.js): the run it starts, the engine actions its commands send, and the JSON state it shows the host.",
+    "profileId": "default",
+    "combatExpansionVersion": 2,
+    "$note_combatExpansionVersion": "The combat rules version a headless run starts on, as the simulators play it.",
+    "runIdPrefix": "headless",
+    "defaultTargetIndex": 0,
+    "$note_defaultTargetIndex": "The living enemy a card targets when the step names none: the first.",
+    "actions": {
+        "$note": "Engine action types the commands dispatch (src/engine/combat.js).",
+        "playCard": "playCard",
+        "endTurn": "endTurn"
+    },
+    "enemyTargetMode": "enemy",
+    "$note_enemyTargetMode": "The card target plan mode (src/model/cardTargets.js) that aims a card at an enemy.",
+    "cardIdKey": "cardId",
+    "handPile": "piles.hand",
+    "projection": {
+        "$note": "The host state: each field reads a path of the open fight. pick copies named fields, each maps a list with them, sizes counts each list.",
+        "fields": {
+            "turn": {
+                "path": "turn"
+            },
+            "phase": {
+                "path": "phase"
+            },
+            "result": {
+                "path": "result"
+            },
+            "player": {
+                "path": "player",
+                "pick": [
+                    "hp",
+                    "maxHp",
+                    "block",
+                    "energy"
+                ]
+            },
+            "enemies": {
+                "path": "enemies",
+                "each": [
+                    "enemyId",
+                    "hp",
+                    "block",
+                    "alive"
+                ]
+            },
+            "piles": {
+                "path": "piles",
+                "sizes": true
+            },
+            "hand": {
+                "path": "piles.hand",
+                "each": [
+                    "cardId"
+                ]
+            }
+        }
+    },
+    "stateKey": "combat",
+    "$note_stateKey": "The host state holds the projected fight under this key; null before combat.start.",
+    "tokens": {
+        "index": "{index}"
+    },
+    "messages": {
+        "noFight": "No fight is open: run combat.start first",
+        "noCard": "The hand has no card at position {index}",
+        "noTarget": "No living enemy at position {index}"
+    }
+}

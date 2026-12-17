@@ -1,0 +1,100 @@
+{
+    "$note": "Moveable on the selected parts of a Card preview face: move and resize or scale with live preview, the options Moveable offers, and the keys. The fit stays frozen while a gesture runs and each part is written once on release through its driver. Box parts resize by their edges; other parts scale from the corners (scaleDirections). With Snap on, a move lands on the toolbar grid (gridCqw, faceMoveable/gridSnap.json).",
+    "library": "moveable",
+    "faceSelector": ".illustrated-card-face",
+    "options": {
+        "draggable": true,
+        "resizable": true,
+        "keepRatio": false,
+        "edge": false,
+        "dragArea": true,
+        "useResizeObserver": true,
+        "useMutationObserver": true,
+        "origin": false,
+        "throttleDrag": 0,
+        "throttleResize": 0,
+        "snappable": true,
+        "snapThreshold": 5,
+        "renderDirections": [
+            "nw",
+            "n",
+            "ne",
+            "w",
+            "e",
+            "sw",
+            "s",
+            "se"
+        ],
+        "snapDirections": {
+            "top": true,
+            "left": true,
+            "bottom": true,
+            "right": true,
+            "center": true,
+            "middle": true
+        },
+        "elementSnapDirections": {
+            "top": true,
+            "left": true,
+            "bottom": true,
+            "right": true,
+            "center": true,
+            "middle": true
+        },
+        "snapGap": false
+    },
+    "snap": {
+        "enabledKey": "enabled"
+    },
+    "minSizePx": 12,
+    "centre": [
+        0,
+        0
+    ],
+    "cancelKey": "Escape",
+    "keyEvent": "keydown",
+    "px": "{value}px",
+    "valueToken": "{value}",
+    "actions": {
+        "move": "move",
+        "resize": "resize",
+        "scale": "scale"
+    },
+    "controlSelector": ".moveable-control-box",
+    "styleKeys": [
+        "transform",
+        "width",
+        "height"
+    ],
+    "rootSelector": "#tab-card-preview",
+    "observed": {
+        "childList": true,
+        "subtree": true
+    },
+    "guidelineSelector": ".ic-layer",
+    "selectorJoiner": ", ",
+    "scaleDirections": [
+        "nw",
+        "ne",
+        "sw",
+        "se"
+    ],
+    "verticalTransform": "translate(0px, {y}px)",
+    "translateTransform": "translate({x}px, {y}px)",
+    "xToken": "{x}",
+    "yToken": "{y}",
+    "events": {
+        "dragStart": "dragStart",
+        "drag": "drag",
+        "dragEnd": "dragEnd",
+        "resizeStart": "resizeStart",
+        "resize": "resize",
+        "resizeEnd": "resizeEnd",
+        "scaleStart": "scaleStart",
+        "scale": "scale",
+        "scaleEnd": "scaleEnd",
+        "dragGroupStart": "dragGroupStart",
+        "dragGroup": "dragGroup",
+        "dragGroupEnd": "dragGroupEnd"
+    }
+}

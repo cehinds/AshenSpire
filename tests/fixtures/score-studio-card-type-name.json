@@ -1,0 +1,32 @@
+{
+  "$note": "The gallery subtitle names a card by its Card Type, not its base type (tests/score-studio-card-type-name.test.mjs).",
+  "title": "a card's Card Type name is the one the picker shows, so a Smash card is not called Attack",
+  "location": {
+    "pathname": "/",
+    "search": "",
+    "href": "http://localhost/"
+  },
+  "cards": [
+    {
+      "id": "fx.hit",
+      "type": "attack",
+      "cardType": "smash",
+      "tags": [
+        "maneuver:smash"
+      ],
+      "expected": "Smash"
+    },
+    {
+      "id": "fx.plain",
+      "type": "skill",
+      "tags": [],
+      "expected": "Skill"
+    },
+    {
+      "id": "fx.attack",
+      "type": "attack",
+      "tags": [],
+      "expected": "Attack"
+    }
+  ]
+}

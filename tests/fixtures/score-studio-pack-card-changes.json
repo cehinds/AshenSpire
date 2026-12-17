@@ -1,0 +1,76 @@
+{
+  "$note": "Cards and edits for tests/score-studio-pack-card-changes.test.mjs: a baseline pack card, the edits each case makes, and the change each must send.",
+  "editedId": "core.qaEdited",
+  "untouchedId": "core.qaUntouched",
+  "editedFlag": "_edited",
+  "removedKey": "flavor",
+  "baselineCard": {
+    "id": "core.qaEdited",
+    "name": "QA Strike",
+    "cost": 1,
+    "flavor": "Old flavor",
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 6
+      }
+    ],
+    "kindIds": [
+      "classification.attack"
+    ],
+    "cardRatingValues": {
+      "poise": 2
+    }
+  },
+  "studioOnlyEdit": {
+    "overrides": {
+      "name": "QA Heavy Strike",
+      "kindIds": [
+        "classification.skill"
+      ],
+      "face": {
+        "rank": 3
+      }
+    },
+    "expected": {
+      "id": "core.qaEdited",
+      "set": {
+        "name": "QA Heavy Strike"
+      },
+      "unset": []
+    }
+  },
+  "nestedEdit": {
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 8
+      }
+    ]
+  },
+  "newCard": {
+    "card": {
+      "id": "custom.qaNew",
+      "name": "QA New",
+      "effects": [],
+      "_custom": true,
+      "kindIds": [
+        "classification.skill"
+      ]
+    },
+    "expected": {
+      "id": "custom.qaNew",
+      "set": {
+        "name": "QA New",
+        "effects": []
+      },
+      "unset": []
+    }
+  },
+  "costEdit": {
+    "cost": 2
+  },
+  "rename": {
+    "name": "QA Renamed"
+  }
+}

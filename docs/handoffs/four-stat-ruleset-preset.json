@@ -1,0 +1,172 @@
+{
+  "$note": "Complete JSON-only preset for the 4-stat / no-Poise / no-AR-DR / equipment-driven ruleset stress test. Apply any section directly inside Score Studio (Game rules + Tools > Refactor content) with zero code changes.",
+  "attributes": [
+    { "id": "might", "label": "Might", "shortLabel": "MGT", "order": 1, "disclosure": "face", "sense": "Adds +1 damage per point to physical and magic attacks." },
+    { "id": "agility", "label": "Agility", "shortLabel": "AGI", "order": 2, "disclosure": "face", "sense": "Increases Stamina (SP) per turn." },
+    { "id": "con", "label": "Constitution", "shortLabel": "CON", "order": 3, "disclosure": "face", "sense": "Increases maximum HP (+10 per point)." },
+    { "id": "mind", "label": "Mind", "shortLabel": "MND", "order": 4, "disclosure": "face", "sense": "Increases maximum Mana (MP)." }
+  ],
+  "systemModules": {
+    "stagger": { "poise": false },
+    "stats": { "combatRatings": false }
+  },
+  "coreStats": {
+    "attributePointTotal": 1,
+    "handBase": 4,
+    "handAttribute": null,
+    "handPointsPerIncrease": 1,
+    "poolBases": { "hp": 40, "stamina": 3, "mana": 1 },
+    "levelGrowth": { "hp": 5, "stamina": 0, "mana": 0 },
+    "pointsPerIncrease": { "sp": 1, "mp": 1 },
+    "levelGains": {
+      "agility": { "sp": 1 },
+      "con": { "hp": 10 },
+      "mind": { "mp": 1 }
+    },
+    "secondaryPolicy": "primaryOnly"
+  },
+  "derivedStatRules": {
+    "rulesetVersion": 8,
+    "defaults": { "perLevel": 0 },
+    "rules": {
+      "energy": { "base": 3, "agility": 1 },
+      "openingHand": { "base": 4, "min": 1, "max": 10 },
+      "draw": { "base": 4, "min": 1, "max": 10 },
+      "handSize": { "base": 10, "min": 1, "max": 20 },
+      "hp": { "base": 40, "con": 10 },
+      "stamina": { "base": 3, "agility": 1 },
+      "mana": { "base": 1, "mind": 1 },
+      "ward": { "base": 0 },
+      "poise": { "base": 0 }
+    },
+    "combatScaling": {
+      "damage": { "base": 0, "might": 1 },
+      "block": { "base": 0 }
+    }
+  },
+  "playerClasses": {
+    "reaver": { "enabled": true, "attributes": { "might": 0, "agility": 0, "con": 1, "mind": 0 } },
+    "rogue": { "enabled": true, "attributes": { "might": 0, "agility": 1, "con": 0, "mind": 0 } },
+    "starseer": { "enabled": true, "attributes": { "might": 0, "agility": 0, "con": 0, "mind": 1 } },
+    "herald": { "enabled": false, "attributes": { "might": 0, "agility": 0, "con": 0, "mind": 1 } }
+  },
+  "classUnlocks": {
+    "initial": ["reaver", "rogue", "starseer"],
+    "sequence": [],
+    "disabled": ["herald"]
+  },
+  "refactorPlan": {
+    "renameAttributes": {
+      "strength": "might",
+      "dexterity": "agility",
+      "constitution": "con",
+      "wisdom": "mind",
+      "intelligence": "mind"
+    },
+    "renameStatuses": {
+      "strength": "might",
+      "dexterity": "agility",
+      "constitution": "con",
+      "wisdom": "mind",
+      "intelligence": "mind"
+    },
+    "removeOps": ["poiseDamage", "gainPoise", "restorePoise", "gainBarrier"],
+    "removeTags": []
+  },
+  "equipmentBudget": {
+    "minEffects": 1,
+    "maxEffects": 2,
+    "minBudget": 0,
+    "maxBudget": 2,
+    "requireDrawbackOrCondition": true
+  },
+  "equipment": [
+    {
+      "id": "heavyArmor",
+      "kind": "armor",
+      "slot": "armor",
+      "modifiers": [
+        { "target": "pool.stamina", "delta": -1 },
+        { "target": "calc.blockGained", "delta": 2 }
+      ]
+    },
+    {
+      "id": "greatSword",
+      "kind": "weapon",
+      "slot": "rightHand",
+      "modifiers": [
+        { "target": "pool.draw", "delta": -1 },
+        { "target": "stat.might", "delta": 2 }
+      ]
+    },
+    {
+      "id": "scepter",
+      "kind": "staff",
+      "slot": "rightHand",
+      "modifiers": [
+        { "target": "pool.mana", "delta": 1 },
+        { "target": "stat.might", "delta": -1 }
+      ]
+    },
+    {
+      "id": "bleedSword",
+      "kind": "weapon",
+      "slot": "rightHand",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": { "p": "cardTagIs", "tag": "melee" },
+          "do": [{ "op": "applyStatus", "target": "target", "status": "bleed", "stacks": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "defendShield",
+      "kind": "shield",
+      "slot": "leftHand",
+      "modifiers": [
+        { "target": "calc.blockGained", "delta": 1, "if": { "p": "inStance", "stance": "defend" } }
+      ]
+    },
+    {
+      "id": "smashHammer",
+      "kind": "weapon",
+      "slot": "rightHand",
+      "modifiers": [
+        { "target": "stat.might", "delta": 1, "if": { "p": "inStance", "stance": "smash" } }
+      ]
+    },
+    {
+      "id": "turnBlockArmor",
+      "kind": "armor",
+      "slot": "armor",
+      "triggers": [
+        { "on": "playerTurnStart", "do": [{ "op": "block", "target": "self", "amount": 1 }] }
+      ]
+    },
+    {
+      "id": "drawGrimoire",
+      "kind": "relic",
+      "slot": "relic",
+      "modifiers": [
+        { "target": "pool.draw", "delta": 1, "if": { "p": "turnMetric", "metric": "cardsPlayed", "atLeast": 0 } }
+      ]
+    },
+    {
+      "id": "retainSpellGrimoire",
+      "kind": "relic",
+      "slot": "relic",
+      "eventTriggers": [
+        { "on": "playerTurnEnd", "do": [{ "op": "retain", "amount": 1, "tag": "spell", "choose": true }] }
+      ]
+    },
+    {
+      "id": "spellCloak",
+      "kind": "armor",
+      "slot": "armor",
+      "modifiers": [
+        { "target": "calc.incomingDamage", "delta": -1, "if": { "p": "cardTagIs", "tag": "spell" } }
+      ]
+    }
+  ]
+}

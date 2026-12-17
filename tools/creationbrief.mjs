@@ -1576,7 +1576,7 @@ async function main() {
     // The flow probe's restore left the reveal on pick:kit (its restore click
     // advances — that is the mechanism working), so this drive picks where a
     // player now stands. BEFORE UNLOCKS A CLASS LISTS ONE KIT (its baseline,
-    // already chosen; content/source/startingKits.csv's own rule) — the
+    // already chosen; games/ashenspire/content/startingKits.csv's own rule) — the
     // player's kit pick is a tap on that sole tile, and it must still advance.
     const kitKey = 'pick:kit';
     const kitNext = FOLDED[FOLDED.findIndex((row) => row.key === kitKey) + 1];

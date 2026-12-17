@@ -1,0 +1,11 @@
+{
+  "$note": "Config file and key paths read by studio/kit/storage.js.",
+  "file": "storage",
+  "paths": {
+    "prefix": "prefix",
+    "keys": "keys",
+    "unknownKeyError": "unknownKeyError"
+  },
+  "notePrefix": "$note",
+  "stringType": "string"
+}

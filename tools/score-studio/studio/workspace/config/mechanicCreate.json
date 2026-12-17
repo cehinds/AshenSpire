@@ -1,0 +1,54 @@
+{
+  "$note": "New mechanic from the tag picker, and the keyword every new mechanic gets. The mechanics folder and the Mechanics section come from contentEditor/sections/mechanics.json. keywordEntry is the scoring entry a new mechanic's keyword starts with: no weight, until Weights sets one. Words are studioText keys under textRoot.",
+  "textRoot": "workspaceInspector.tags.mechanicCreate",
+  "keySeparator": ".",
+  "hookName": "mechanicKeyword",
+  "defaultBase": "useLimit",
+  "baseRowKey": "base",
+  "idRowKey": "id",
+  "whyRowKey": "why",
+  "keywordPrefix": "kw:",
+  "textKeys": {
+    "title": "title",
+    "note": "note",
+    "confirm": "confirm",
+    "noStore": "noStore"
+  },
+  "section": {
+    "$note": "The part of a Mechanics section that adding an entry reads.",
+    "entries": [
+      {
+        "each": ""
+      }
+    ]
+  },
+  "rows": [
+    {
+      "key": "base",
+      "type": "select",
+      "label": "base",
+      "tip": "baseTip"
+    },
+    {
+      "key": "id",
+      "type": "text",
+      "label": "id",
+      "tip": "idTip"
+    },
+    {
+      "key": "why",
+      "type": "textarea",
+      "label": "why",
+      "tip": "whyTip"
+    }
+  ],
+  "keywordsFile": "games/ashenspire/content/keywords.json",
+  "keywordRowKeys": {
+    "id": "id",
+    "name": "name",
+    "tooltip": "tooltip"
+  },
+  "keywordEntry": {
+    "flat": 0
+  }
+}

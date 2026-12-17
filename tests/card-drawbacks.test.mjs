@@ -17,6 +17,7 @@ import { gameProfileRewardPools } from '../src/model/gameProfileRewards.js';
 import { playingCardDefinition, playingCardModel } from '../src/model/playingCard.js';
 import { cardPlainText } from '../src/ui/components/card.js';
 import { cardUpgradeChanges } from '../src/ui/models/CardUpgradeModel.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const contractTest = (name, body) => test(name, () => withScoring(body));
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -28,7 +29,7 @@ const locations = (combat, id) => Object.entries(combat.piles).filter(([, pile])
 test('current authored costs, drawbacks and upgrade definitions reach the profile unchanged and validate', () => {
   const current = resolveGameProfile('core');
   const currentReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, current)), current);
-  const source = [...read('games/ashenspire/packs/core/cards.json'),
+  const source = [...ReadResolvedContent('games/ashenspire/packs/core/cards.json'),
     ...read('games/ashenspire/packs/base-cards/cards.json').cards.map(row => row.definition)];
   for (const card of source) {
     const actual = current.content.cards.find(row => row.id === card.id) || currentReg.cards.get(card.id);

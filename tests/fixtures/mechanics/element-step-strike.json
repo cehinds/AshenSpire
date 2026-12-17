@@ -1,0 +1,5 @@
+{
+  "$note": "A Strike damage large enough to hold an element packet inside the +100% upgrade guard, so the element-step mechanic is rolled whatever Score Studio ships for Strike.",
+  "cardId": "core.strike",
+  "damage": 6
+}

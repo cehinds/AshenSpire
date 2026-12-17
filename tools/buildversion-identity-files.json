@@ -1,0 +1,32 @@
+{
+  "$note": "Canonical list of build-identity files hashed by tools/buildversion.mjs (moved out of buildversion.mjs to stay within the literal ratchet).",
+  "files": [
+    "tools/bundle.mjs",
+    "tools/buildversion-calibration-schema.json",
+    "tools/buildversion-identity-files.json",
+    "tools/card-cutout-assets.mjs",
+    "tools/card-cutout-assets.json",
+    "tools/literal-asset-references.mjs",
+    "tools/card-components.mjs",
+    "tools/score-sprite-files.mjs",
+    "tools/score-sprite-files.json",
+    "tools/assetmime.mjs",
+    "tools/buildversion.mjs",
+    "tools/dirorder.mjs",
+    "tools/mobileart-policy.mjs",
+    "tools/head-meta.mjs",
+    "tools/css-strip.mjs",
+    "tools/js-preamble.mjs",
+    "tools/dynamic-imports.mjs",
+    "tools/bundle-syntax.json",
+    "tools/art-source.mjs",
+    "tools/fetch-art.mjs",
+    "tools/zip.mjs",
+    "tools/art-manifest.mjs",
+    "tools/asset-pack.mjs",
+    "tools/layered-art.mjs",
+    "tools/asset-css.mjs",
+    "art-release.json",
+    "art-manifest.json"
+  ]
+}

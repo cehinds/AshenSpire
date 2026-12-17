@@ -1,0 +1,48 @@
+{
+  "$note": "Where each mark group keeps its box in the Game rules files, so a hand edit on the face writes the same values the Footer marks and Right-edge marks sections edit. Offsets are cqw in the editing code: a file value is cqw times the axis scale (percent of the face's height is 1.5 cqw) times the sign (-1 for a group anchored to the right).",
+  "targets": {
+    "footer": {
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+      "root": "footer",
+      "section": "footerMarks",
+      "xSign": 1,
+      "ySign": 1,
+      "sizePath": "markBox.byMarkCount.{count}.sizeCqw",
+      "offsetXPath": "offsetXCqw",
+      "offsetYPath": "offsetYCqw",
+      "overridesPath": "markOverrides",
+      "xScale": 1,
+      "yScale": 1,
+      "marksFollowGroup": true
+    },
+    "rail": {
+      "file": "games/ashenspire/content/settings/art.json#balanceCardIconRail",
+      "root": "base",
+      "section": "railMarks",
+      "xSign": -1,
+      "ySign": 1,
+      "sizePath": "sizeCqw",
+      "offsetXPath": "placement.offsetXPercent",
+      "offsetYPath": "placement.offsetYPercent",
+      "overridesPath": "markBox.markOverrides",
+      "xScale": 1,
+      "yScale": 0.6667,
+      "marksFollowGroup": false
+    }
+  },
+  "partTargets": {
+    "footerGroup": "footer",
+    "footerMark": "footer",
+    "typeMark": "footer",
+    "railGroup": "rail",
+    "railMark": "rail"
+  },
+  "countPlaceholder": "{count}",
+  "pathSeparator": ".",
+  "keys": {
+    "size": "sizeCqw",
+    "offsetX": "offsetXCqw",
+    "offsetY": "offsetYCqw"
+  },
+  "zero": 0
+}

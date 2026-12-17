@@ -1,6 +1,10 @@
 import {abilityDraftId,pendingAbilityDraftLevels} from './abilityDraftReceipts.js';
 import { abilityKindForSkill, abilityRankAt, applyAbilityGrade } from './abilityGrades.js';
+import { CardChargeRules } from './chargedCost.js';
 import { activeIn, HAND_SLOT_IDS } from './zones.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from './attributeCatalog.js';
+
+const BONUS_RANK_SOURCE_ATTRIBUTE = RETIRED_INTELLIGENCE;
 
 export function abilityOfferPool(registries, run, skillId, rank, { classLevel = null } = {}) {
   const rules = registries.balance.progression;
@@ -21,7 +25,7 @@ export function abilityOfferPool(registries, run, skillId, rank, { classLevel = 
       const schools = new Set((source.nodes || []).filter(node => node.parentId === 'card').map(node => node.id));
       if (!held.some(pieceId => source.equipment.armaments.find(piece => piece.id === pieceId)?.tags?.some(tag => schools.has(tag) && card.tags.includes(tag)))) return false;
     }
-    const face = applyAbilityGrade(card, rank);
+    const face = applyAbilityGrade(card, rank, CardChargeRules(registries));
     return Object.entries(face.requirements?.attributes || {}).every(([attribute, minimum]) => (run.attributes?.[attribute] || 0) >= minimum);
   });
 }
@@ -44,7 +48,8 @@ export function rollAbilityOffer(registries, rng, run, { skillId, level, gradeLe
   const fresh = familyPool.filter(id => !owned.has(`${id}:${rank}`));
   const ordered = [...rng.shuffle('cardRewards', fresh), ...rng.shuffle('cardRewards', familyPool.filter(id => !fresh.includes(id)))];
   const cardIds = ordered.slice(0, rules.draftSize), abilityRanks = cardIds.map(() => rank);
-  const intelligenceSnapshot = Math.max(0, run.attributes?.intelligence || 0);
+  const bonusRankAttribute = AttributeHeir(BONUS_RANK_SOURCE_ATTRIBUTE, registries);
+  const intelligenceSnapshot = Math.max(0, run.attributes?.[bonusRankAttribute] || 0);
   let bonusRank = null;
   if (rank < 5 && rng.float('cardRewards') < Math.min(1, intelligenceSnapshot * rules.intelligenceChance)) {
     const legal = Array.from({ length: Math.min(rules.bonusRankDepth, 5 - rank) }, (_, i) => rank + i + 1)

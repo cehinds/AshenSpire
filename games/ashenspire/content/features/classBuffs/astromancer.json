@@ -1,0 +1,69 @@
+{
+  "id": "astromancer",
+  "name": "Astromancer",
+  "extends": "classBuffBase",
+  "$note": "Astromancer gives its holder Starstone Charge and a card at the start of each turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "astromancer",
+  "values": {
+    "chargeGained": 1,
+    "cardsDrawn": 1
+  },
+  "fields": {
+    "values.chargeGained": {
+      "label": "Charge gained",
+      "hint": "Starstone Charge its holder gains at the start of each turn."
+    },
+    "values.cardsDrawn": {
+      "label": "Cards drawn",
+      "hint": "Cards its holder draws at the start of each turn. The tooltip still says \"a card\"."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Astromancer",
+      "icon": "quest",
+      "stackMode": "unique",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "starstoneCharge",
+              "stacks": "{values.chargeGained}"
+            },
+            {
+              "op": "draw",
+              "target": "owner",
+              "amount": "{values.cardsDrawn}"
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn, gain Starstone Charge and draw a card."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "starstoneCharge",
+          "stacks": "{values.chargeGained}"
+        },
+        {
+          "method": "drawCards",
+          "amount": "{values.cardsDrawn}"
+        }
+      ]
+    }
+  ]
+}

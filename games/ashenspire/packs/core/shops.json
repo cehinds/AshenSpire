@@ -127,6 +127,11 @@
     "uses": 1,
     "price": 320
   },
+  "cardRemoval": {
+    "$note": "Owner 2026-11-28: every trader sells card removal, the paid removal of one card from your deck. enabled turns it on; uses is how many cards one visit removes. The price is balance.shop removeBase plus removeStep per removal bought this run.",
+    "enabled": true,
+    "uses": 1
+  },
   "trader": {
     "always": [
       "weapons",
@@ -141,5 +146,10 @@
     "minCategories": 3,
     "maxCategories": 6,
     "smithChance": 25
+  },
+  "classFilter": {
+    "enabled": true,
+    "weapons": true,
+    "combatCards": true
   }
 }

@@ -1,0 +1,218 @@
+{
+    "$note": "Data for tests/runtime-module-ops.test.mjs: module-declared ops (MG-F2.2, engine/runtime/opCatalog.js).",
+    "repoRootFromTests": "..",
+    "fileEncoding": "utf8",
+    "game": "ashenspire",
+    "environment": "dev",
+    "legacyReference": "legacy",
+    "switchValue": {
+        "legacy": "legacy",
+        "module": "module"
+    },
+    "legacyOpsCap": 32,
+    "$note_legacyOpsCap": "Ratchet (MG-F2.2.4): ops marked reference legacy across the module ops files. It only goes down: lower it when an op moves to core-op steps or engine code.",
+    "testName": {
+        "schemas": "every module ops file and module.json fits its contract",
+        "owners": "every ops.json op has one owner module that declares it",
+        "sameCatalog": "with every runtime.ops switch at module the catalog equals ops.json but for steps",
+        "legacyDefault": "without switches, or at legacy, the catalog is ops.json itself",
+        "offModule": "a module the profile switches off loads none of its ops",
+        "newOp": "a module may add an op of its own",
+        "foreignOp": "a module may not declare an op another module owns",
+        "missingOp": "a module switched to module must declare every op it owns",
+        "noOwner": "an op with no owner is refused",
+        "build": "the dev build artifact equals the legacy build but for op steps",
+        "ratchet": "the count of legacy ops only goes down",
+        "stepsMatch": "an op written in core-op steps gives the engine code result on v2",
+        "legacyBound": "every legacy op names a file and symbol that exist",
+        "stepsOnlyOnV2": "steps never run on runtime.state v1"
+    },
+    "offProfile": {
+        "$note": "A profile with cards on and defenses off.",
+        "on": "cards",
+        "off": "defenses",
+        "onValue": {
+            "mode": "configured"
+        },
+        "offValue": false
+    },
+    "newOp": {
+        "module": "cards",
+        "name": "shuffleHandIntoDraw",
+        "definition": {
+            "params": {},
+            "description": "A test op a module adds beyond ops.json.",
+            "reference": "legacy",
+            "legacy": {
+                "file": "tests/runtime-module-ops.test.mjs",
+                "symbol": "newOp"
+            }
+        }
+    },
+    "foreignOp": {
+        "module": "cards",
+        "op": "block"
+    },
+    "missingOp": {
+        "module": "cards",
+        "op": "draw"
+    },
+    "unownedOp": "draw",
+    "errors": {
+        "foreignOp": "gives to defenses",
+        "missingOp": "does not declare draw",
+        "noOwner": "has no owner"
+    },
+    "stepKeys": [
+        "steps",
+        "stepDefaults"
+    ],
+    "stepOps": [
+        "block",
+        "gainPoise",
+        "applyStatus",
+        "draw",
+        "heal",
+        "stagger"
+    ],
+    "$note_stepOps": "Ops a module writes in core-op steps (MG-F2.2.3), in ops.json order; stepsCases covers each in the same order.",
+    "symbolSeparator": " ",
+    "probe": {
+        "$note": "A mechanic whose command runs one op step; the event handler lets raised events resolve.",
+        "slug": "probe",
+        "command": "probe.run",
+        "handlerOn": "command.run",
+        "eventHandlers": [
+            "runtime.staggered",
+            "runtime.poiseBroken"
+        ],
+        "state": {
+            "entities": {
+                "self": {
+                    "hp": 5,
+                    "maxHp": 10,
+                    "block": 2,
+                    "poise": 1,
+                    "statuses": {
+                        "weak": 1
+                    }
+                },
+                "enemy": {
+                    "hp": 8,
+                    "maxHp": 8,
+                    "block": 0,
+                    "statuses": {},
+                    "tags": [
+                        "enemy"
+                    ]
+                }
+            },
+            "piles": {
+                "draw": [
+                    "a",
+                    "b",
+                    "c"
+                ],
+                "hand": [
+                    "x"
+                ],
+                "discard": [],
+                "exhaust": []
+            }
+        }
+    },
+    "stepsCases": [
+        {
+            "op": "block",
+            "amount": 3
+        },
+        {
+            "op": "block",
+            "amount": -2
+        },
+        {
+            "op": "block",
+            "amount": 2.7,
+            "target": [
+                "self",
+                "enemy"
+            ]
+        },
+        {
+            "op": "gainPoise",
+            "amount": 4
+        },
+        {
+            "op": "gainPoise",
+            "amount": {
+                "f": "add",
+                "args": [
+                    1,
+                    1
+                ]
+            },
+            "target": "allEnemies"
+        },
+        {
+            "op": "applyStatus",
+            "status": "weak"
+        },
+        {
+            "op": "applyStatus",
+            "status": "weak",
+            "stacks": -1
+        },
+        {
+            "op": "applyStatus",
+            "status": "burn",
+            "stacks": 2,
+            "target": "allEnemies"
+        },
+        {
+            "op": "applyStatus",
+            "status": "burn",
+            "stacks": -3
+        },
+        {
+            "op": "draw"
+        },
+        {
+            "op": "draw",
+            "amount": 5
+        },
+        {
+            "op": "draw",
+            "amount": 0
+        },
+        {
+            "op": "draw",
+            "amount": -1
+        },
+        {
+            "op": "heal",
+            "amount": 9
+        },
+        {
+            "op": "heal",
+            "amount": {
+                "f": "add",
+                "args": [
+                    1,
+                    2
+                ]
+            },
+            "target": "enemy"
+        },
+        {
+            "op": "stagger",
+            "target": [
+                "self",
+                "enemy"
+            ]
+        },
+        {
+            "op": "stagger"
+        }
+    ],
+    "artifactHashKey": "hash"
+}

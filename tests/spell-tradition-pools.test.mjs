@@ -8,8 +8,9 @@ import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistrie
 import { validateContent } from '../src/model/validate.js';
 import { CardSpellTraditions, CardTraditionTags, SpellPoolRole, SpellPoolWeights } from '../src/model/spellTraditions.js';
 import { gameProfileRewardPools } from '../src/model/gameProfileRewards.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const sourceCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const sourceCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const profile = resolveGameProfile('core');
 const bundle = applyGameProfileToContent(contentBundle, profile);
 const registries = bindGameProfileRegistries(createRegistries(bundle), profile);
@@ -113,6 +114,16 @@ test('switching casting focus filters exclusive spells while keeping shared, mar
   const profileMeta = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
   const run = createRunState({ registries, classId: 'rogue', seed: 7, profileMeta });
   run.maxMana = 99;
+  // No class list holds both traditions, so the focus switch is measured with rewards.json classPools off.
+  const rewards = structuredClone(run.gameProfile.content.rewards);
+  rewards.classPools.enabled = false;
+  run.gameProfile = {
+    ...run.gameProfile,
+    content: {
+      ...run.gameProfile.content,
+      rewards,
+    },
+  };
   // Owner ruling 2026-11-21: the Rogue's ten-card starter no longer holds Venomed Edge, so the owned martial fixture is added here.
   run.deck.push({ instanceId: 'fixture:venomedEdge', cardId: 'core.venomedEdge', upgraded: false });
   const pool = (intelligence, wisdom) => {

@@ -1,0 +1,182 @@
+{
+  "$note": "The engine calls Score Studio makes (engineAdapter.js), as ashen.commands@2. With commands.contract v2 each call runs through the command bus; params.args are the engine function's arguments in order.",
+  "format": "ashen.commands@2",
+  "defs": {
+    "call": {
+      "type": "object",
+      "required": [
+        "args"
+      ],
+      "properties": {
+        "args": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "commands": {
+    "engine.createRng": {
+      "scope": "game",
+      "handler": "createRng",
+      "description": "Makes seeded random streams (src/engine/rng.js createRng).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.createRunCombat": {
+      "scope": "game",
+      "handler": "createRunCombat",
+      "description": "Makes a combat for a run (src/engine/runCombat.js createRunCombat).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.dispatch": {
+      "scope": "game",
+      "handler": "dispatch",
+      "description": "Plays one intent in a combat (src/engine/combat.js dispatch).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.cardPlayCosts": {
+      "scope": "game",
+      "handler": "cardPlayCosts",
+      "description": "Says what playing a card costs (src/engine/combat.js cardPlayCosts).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.previewCard": {
+      "scope": "game",
+      "handler": "previewCard",
+      "description": "Says what a card would do if played now (src/engine/combat.js previewCard).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.actionAmount": {
+      "scope": "game",
+      "handler": "actionAmount",
+      "description": "Gives a trigger action's amount for an attribute value (src/engine/attributeTriggers.js).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.rollDynamicCombatRewards": {
+      "scope": "game",
+      "handler": "rollDynamicCombatRewards",
+      "description": "Rolls a combat's rewards (src/engine/encounters.js RollDynamicCombatRewards).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.calibrateDifficultyCurveWithCombat": {
+      "scope": "game",
+      "handler": "calibrateDifficultyCurveWithCombat",
+      "description": "Fits the difficulty curve with real fights (src/engine/crCalibration.js).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    },
+    "engine.resolveCalibrationConfig": {
+      "scope": "game",
+      "handler": "resolveCalibrationConfig",
+      "description": "Lays overrides over the calibration config (src/engine/crCalibration.js).",
+      "params": {
+        "$ref": "#/defs/call"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "args": []
+          }
+        }
+      ]
+    }
+  }
+}

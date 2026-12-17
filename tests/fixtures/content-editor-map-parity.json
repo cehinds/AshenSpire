@@ -1,0 +1,1623 @@
+{
+  "$note": "Each plain map field path is pinned to a rendered control tree. Fields with identical trees share one snapshot. Numeric inputs use text for expressions and toggle captions use spans.",
+  "valuesByType": {
+    "text": {
+      "first": "One line",
+      "second": "card:ember-strike"
+    },
+    "number": {
+      "combat": 4,
+      "rest": 0.5
+    },
+    "boolean": {
+      "kept on": true,
+      "switched off": false
+    },
+    "json": {
+      "setting": {
+        "config": "games/ashenspire/content/settings/resources.json#balanceCore",
+        "path": "rewards.gold",
+        "asText": false
+      }
+    },
+    "select": {
+      "reaver": "strength",
+      "rogue": "dexterity"
+    },
+    "list": {
+      "major": [
+        0,
+        2
+      ],
+      "minor": []
+    },
+    "wording": {
+      "first": "One line",
+      "second": "card:ember-strike"
+    },
+    "colorText": {
+      "ember": "#bb4422",
+      "ocean": "#002266"
+    }
+  },
+  "drawn": [
+    {
+      "fields": [
+        ".fieldSets.combatSettings.dodge.stamina",
+        ".fieldSets.combatSettings.impact.delivery",
+        ".fieldSets.combatSettings.impact.family",
+        ".fieldSets.combatSettings.impact.grip",
+        ".sections.tuneAct1Enemies.fields.attributes",
+        ".sections.tuneAct2Enemies.fields.attributes",
+        ".sections.tuneAct3Enemies.fields.attributes",
+        ".sections.tuneBalanceClassMastery.fields.pay",
+        ".sections.tuneBalanceClassMastery.fields.xp",
+        ".sections.tuneBalanceProgression.fields.ability.xp",
+        ".sections.tuneBalanceRewards.fields.rarityWeights.boss",
+        ".sections.tuneBalanceRewards.fields.rarityWeights.elite",
+        ".sections.tuneBalanceRewards.fields.rarityWeights.normal",
+        ".sections.tuneBalanceSigils.fields.dropChancePct",
+        ".sections.tuneComponentsButtons.fields.sizing.heightMultipliers",
+        ".sections.tuneComponentsButtons.fields.sizing.presets",
+        ".sections.tuneComponentsCard.fields.components.rulesFace.face",
+        ".sections.tuneComponentsCard.fields.components.rulesFace.rulesText",
+        ".sections.tuneComponentsCard.fields.sizing.shelf",
+        ".sections.tuneComponentsModal.fields.components.base",
+        ".sections.tuneMapActShape.fields.typeWeights",
+        ".sections.tuneMapActShape.fields.unknownWeights",
+        ".sections.tuneModuleRewardRanks.fields.depthBias.late",
+        ".sections.tuneModuleRewardRanks.fields.rankOfRarity",
+        ".sections.tuneModuleRewardRanks.fields.tagWeights",
+        ".sections.tuneModuleRewardRanks.fields.typeWeights",
+        ".sections.tunePresentationActionPacing.fields.motion.enemyTurn",
+        ".sections.tunePresentationArmouryLayout.fields.behavior.limits",
+        ".sections.tunePresentationArmouryLayout.fields.sizing.defaults.shell",
+        ".sections.tunePresentationCombatAura.fields.components.powerFrames.power2",
+        ".sections.tunePresentationCombatAura.fields.components.powerFrames.power3",
+        ".sections.tunePresentationCombatAura.fields.sizing.lit",
+        ".sections.tunePresentationCombatEffectDirection.fields.behavior.directions",
+        ".sections.tunePresentationCombatEffectPresentation.fields.behavior.treatments.full",
+        ".sections.tunePresentationCombatFormationModel.fields.behavior.relayout",
+        ".sections.tunePresentationCombatFormationModel.fields.sizing.grid",
+        ".sections.tunePresentationCombatFormationModel.fields.sizing.layout",
+        ".sections.tunePresentationPresentationSequence.fields.behavior.playback",
+        ".sections.tunePresentationPresentationSequence.fields.motion.cues",
+        ".sections.tunePresentationPresentationSequence.fields.motion.frames",
+        ".sections.tunePresentationStartupGate.fields.motion.particles.durationMs",
+        ".sections.tunePresentationStartupGate.fields.motion.particles.leftPct",
+        ".sections.tunePresentationTooltipHelp.fields.behavior.help.textLengths",
+        ".sections.tunePresentationTooltipPlacement.fields.behavior.defaults",
+        ".sections.tuneScenesW4acombat.fields.layering.formation",
+        ".sections.tuneScenesW4acombat.fields.positioning.formation",
+        ".sections.tuneScenesW4acombat.fields.positioning.hand",
+        ".sections.tuneScenesW4acombat.fields.sizing.bands",
+        ".sections.tuneScenesW4acombat.fields.sizing.compactCombat",
+        ".sections.tuneScenesW4acombat.fields.sizing.desktopHeader",
+        ".sections.tuneScenesW4acombat.fields.sizing.overlay",
+        ".sections.tuneScenesW4acombat.fields.sizing.responsiveHand.desktop",
+        ".sections.tuneScenesW4acombat.fields.sizing.responsiveHand.mobile",
+        ".sections.tuneScenesW4acombat.fields.sizing.responsiveHand.tablet",
+        ".sections.tuneScenesW4acombat.fields.sizing.responsiveHand.widescreen",
+        ".sections.tuneScenesW4bmap.fields.behavior.tray",
+        ".sections.tuneScenesW4cdialogue.fields.positioning.portraits.listener",
+        ".sections.tuneScenesW4cdialogue.fields.sizing.bands",
+        ".sections.tuneScenesW4cdialogue.fields.sizing.bandsCompact",
+        ".sections.tuneScenesW4cdialogue.fields.sizing.bandsDesktop",
+        ".sections.tuneScreensShop.fields.components.bookOffers"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "combat",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "4",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "rest",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "0.5",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".fieldSets.deckSettings.classSpecials",
+        ".sections.cardCharge.fields.costFields",
+        ".sections.cardPools.fields.byTag",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.herald",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.reaver",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.rogue",
+        ".sections.playerSourceSelections.fields.heldPoseSelections.starseer",
+        ".sections.testSuites.fields.configs",
+        ".sections.testSuites.fields.criteria.off"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text"
+                },
+                "value": "first",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "One line",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text"
+                },
+                "value": "second",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "card:ember-strike",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".fieldSets.suite.settingsDefaultsMatchJson.criteria.settings"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text"
+                },
+                "value": "setting",
+                "children": []
+              },
+              {
+                "tag": "textarea",
+                "attributes": {
+                  "class": "ce-control ce-json"
+                },
+                "value": "{\n  \"config\": \"games/ashenspire/content/settings/resources.json#balanceCore\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.cardWording.fields.durations"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "first",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Frequency words"
+                    },
+                    "value": "One line",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "second",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Frequency words"
+                    },
+                    "value": "card:ember-strike",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.cardWording.fields.parts"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "first",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Joining words"
+                    },
+                    "value": "One line",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "second",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Joining words"
+                    },
+                    "value": "card:ember-strike",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.cardWording.fields.templates"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "first",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Sentence order"
+                    },
+                    "value": "One line",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "second",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-wording"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text",
+                      "aria-label": "Sentence order"
+                    },
+                    "value": "card:ember-strike",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.classLevelBonus.fields.attributeByClass"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "reaver",
+                "children": []
+              },
+              {
+                "tag": "select",
+                "attributes": {
+                  "class": "ce-control"
+                },
+                "value": "strength",
+                "children": [
+                  {
+                    "tag": "option",
+                    "attributes": {},
+                    "text": "strength",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "rogue",
+                "children": []
+              },
+              {
+                "tag": "select",
+                "attributes": {
+                  "class": "ce-control"
+                },
+                "value": "dexterity",
+                "children": [
+                  {
+                    "tag": "option",
+                    "attributes": {},
+                    "text": "dexterity",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.cardWording.fields.reminder.texts",
+        ".sections.conditionWording.fields.qualifier",
+        ".sections.tests.fields.reasons"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "first",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "One line",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "second",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "card:ember-strike",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.counterStacks.fields.stacksByCard",
+        ".sections.counterStacks.fields.stacksByTag"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "combat",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "4",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "rest",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "0.5",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.mapRules.fields.typeWeights"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text"
+                },
+                "value": "combat",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "4",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text"
+                },
+                "value": "rest",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "0.5",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.stances.fields.triangle.map",
+        ".sections.stances.fields.triangle.overrides",
+        ".sections.stances.fields.triangle.reads"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "reaver",
+                "children": []
+              },
+              {
+                "tag": "select",
+                "attributes": {
+                  "class": "ce-control"
+                },
+                "value": "strength",
+                "children": [
+                  {
+                    "tag": "option",
+                    "attributes": {},
+                    "text": "strength",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "rogue",
+                "children": []
+              },
+              {
+                "tag": "select",
+                "attributes": {
+                  "class": "ce-control"
+                },
+                "value": "dexterity",
+                "children": [
+                  {
+                    "tag": "option",
+                    "attributes": {},
+                    "text": "dexterity",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.stances.fields.triangle.predictionStances"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "setting",
+                "children": []
+              },
+              {
+                "tag": "textarea",
+                "attributes": {
+                  "class": "ce-control ce-json"
+                },
+                "value": "{\n  \"config\": \"games/ashenspire/content/settings/resources.json#balanceCore\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
+                "children": []
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.tests.fields.tests",
+        ".sections.tuneComponentsHud.fields.components.potions",
+        ".sections.tuneComponentsHud.fields.layering.layers"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "kept on",
+                "children": []
+              },
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "studio-toggle ce-bool-toggle"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "type": "checkbox"
+                    },
+                    "checked": true,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "switched off",
+                "children": []
+              },
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "studio-toggle ce-bool-toggle"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "type": "checkbox"
+                    },
+                    "checked": false,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.cardWording.fields.reminder.show.byCardType"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "kept on",
+                "children": []
+              },
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "studio-toggle ce-bool-toggle"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "type": "checkbox"
+                    },
+                    "checked": true,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control ce-key",
+                  "type": "text",
+                  "list": ""
+                },
+                "value": "switched off",
+                "children": []
+              },
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "studio-toggle ce-bool-toggle"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "type": "checkbox"
+                    },
+                    "checked": false,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "attributes": {
+                  "class": "s-btn s-btn-sm ce-remove",
+                  "type": "button"
+                },
+                "text": "×",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.tuneBalanceEquipment.fields.startingDeck.sources",
+        ".sections.tuneBalanceEquipment.fields.unarmedProfiles",
+        ".sections.tuneBalanceLevelUp.fields.characterLevelRewards.classPrimaryAttribute",
+        ".sections.tuneBalanceStanceReading.fields.hitRange",
+        ".sections.tuneBalanceStanceReading.fields.stanceAliases",
+        ".sections.tuneBalanceStanceReading.fields.stances",
+        ".sections.tuneComponentsIdentity.fields.positioning.artworkAnchorByHost",
+        ".sections.tuneComponentsModal.fields.components.cardChoice",
+        ".sections.tuneComponentsModal.fields.components.reactionChoice",
+        ".sections.tuneComponentsModal.fields.components.slotChoice",
+        ".sections.tuneComponentsModal.fields.components.smithKeep",
+        ".sections.tuneComponentsModal.fields.components.smithOptions",
+        ".sections.tuneComponentsTooltip.fields.components.wireframeByRung",
+        ".sections.tuneEquipmentTypes.fields.defaultOutfitGroups",
+        ".sections.tunePresentationActionAnimations.fields.behavior.types",
+        ".sections.tunePresentationCombatAura.fields.components.colors",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.bloodRite",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.bulwark",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.gorefire",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.prepared",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.prototypeFocusStance",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.prototypeGuardStance",
+        ".sections.tunePresentationCombatPoseStates.fields.components.poseStates.starstoneCharge",
+        ".sections.tunePresentationPresentationSequence.fields.components.messages",
+        ".sections.tunePresentationStartupGate.fields.components.prompts",
+        ".sections.tunePresentationUiContent.fields.behavior.armamentKindLabels",
+        ".sections.tunePresentationUiContent.fields.components.actNames",
+        ".sections.tunePresentationUiContent.fields.components.intentBadges.attack",
+        ".sections.tunePresentationUiContent.fields.components.intentBadges.buff",
+        ".sections.tunePresentationUiContent.fields.components.intentBadges.debuff",
+        ".sections.tunePresentationUiContent.fields.components.intentBadges.staggered",
+        ".sections.tunePresentationUiContent.fields.components.intentBadges.unknown",
+        ".sections.tunePresentationUiContent.fields.components.intentIcons",
+        ".sections.tunePresentationUiContent.fields.components.nodeTint",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.boss",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.elite",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.event",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.fight",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.merchant",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.monster",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.shrine",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.treasure",
+        ".sections.tunePresentationUiContent.fields.components.nodeTypes.unknown",
+        ".sections.tuneScreensKnowledgeDoor.fields.components.compendium",
+        ".sections.tuneScreensPrologue.fields.components.sequence.labels"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "first",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "One line",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "second",
+                "children": []
+              },
+              {
+                "tag": "input",
+                "attributes": {
+                  "class": "ce-control",
+                  "type": "text"
+                },
+                "value": "card:ember-strike",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.tuneMusicScales.fields.scales"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "major",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-rows"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attributes": {
+                      "class": "ce-row"
+                    },
+                    "children": [
+                      {
+                        "tag": "input",
+                        "attributes": {
+                          "class": "ce-control",
+                          "type": "text"
+                        },
+                        "value": "0",
+                        "children": []
+                      },
+                      {
+                        "tag": "button",
+                        "attributes": {
+                          "class": "s-btn s-btn-sm ce-remove",
+                          "type": "button"
+                        },
+                        "text": "×",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "attributes": {
+                      "class": "ce-row"
+                    },
+                    "children": [
+                      {
+                        "tag": "input",
+                        "attributes": {
+                          "class": "ce-control",
+                          "type": "text"
+                        },
+                        "value": "2",
+                        "children": []
+                      },
+                      {
+                        "tag": "button",
+                        "attributes": {
+                          "class": "s-btn s-btn-sm ce-remove",
+                          "type": "button"
+                        },
+                        "text": "×",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "attributes": {
+                      "class": "ce-row-actions"
+                    },
+                    "children": [
+                      {
+                        "tag": "button",
+                        "attributes": {
+                          "class": "s-btn s-btn-sm ce-add",
+                          "type": "button"
+                        },
+                        "text": "+ Add",
+                        "children": []
+                      },
+                      {
+                        "tag": "span",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "tag": "button",
+                            "attributes": {
+                              "class": "s-btn s-btn-sm ce-load-json",
+                              "type": "button"
+                            },
+                            "text": "Load JSON",
+                            "children": []
+                          },
+                          {
+                            "tag": "input",
+                            "attributes": {
+                              "type": "file",
+                              "hidden": ""
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "attributes": {
+                          "class": "s-btn s-btn-sm ce-clear",
+                          "type": "button"
+                        },
+                        "text": "Clear",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "minor",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-rows"
+                },
+                "children": [
+                  {
+                    "tag": "div",
+                    "attributes": {
+                      "class": "ce-row-actions"
+                    },
+                    "children": [
+                      {
+                        "tag": "button",
+                        "attributes": {
+                          "class": "s-btn s-btn-sm ce-add",
+                          "type": "button"
+                        },
+                        "text": "+ Add",
+                        "children": []
+                      },
+                      {
+                        "tag": "span",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "tag": "button",
+                            "attributes": {
+                              "class": "s-btn s-btn-sm ce-load-json",
+                              "type": "button"
+                            },
+                            "text": "Load JSON",
+                            "children": []
+                          },
+                          {
+                            "tag": "input",
+                            "attributes": {
+                              "type": "file",
+                              "hidden": ""
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fields": [
+        ".sections.tunePalette.fields.color.palette",
+        ".sections.tunePalette.fields.color.themes.cbSafe.colors",
+        ".sections.tunePalette.fields.color.themes.hiContrast.colors"
+      ],
+      "tree": {
+        "tag": "div",
+        "attributes": {
+          "class": "ce-rows"
+        },
+        "children": [
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "ember",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-color-text"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-color-picker",
+                      "type": "color"
+                    },
+                    "value": "#bb4422",
+                    "children": []
+                  },
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text"
+                    },
+                    "value": "#bb4422",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "attributes": {
+              "class": "ce-row"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {
+                  "class": "ce-fixed-key"
+                },
+                "text": "ocean",
+                "children": []
+              },
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "ce-color-text"
+                },
+                "children": [
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-color-picker",
+                      "type": "color"
+                    },
+                    "value": "#002266",
+                    "children": []
+                  },
+                  {
+                    "tag": "input",
+                    "attributes": {
+                      "class": "ce-control",
+                      "type": "text"
+                    },
+                    "value": "#002266",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "newerOptions": [
+    "skipKeys",
+    "groupType",
+    "noteKey",
+    "keysFrom"
+  ],
+  "titles": {
+    "headAdd": "a map list hands its Add to the field head"
+  },
+  "addHeadClass": "ce-add-head"
+}

@@ -15,6 +15,7 @@ import { ItemArtLayersParts } from '../src/ui/itemArtLayers.js';
 import { buildItemRoster, scoreItemEntry, livePieceFromEntry } from '../tools/score-studio/itemStudio.js';
 import { weightSentence, weightExample } from '../tools/score-studio/weightExamples.js';
 import { readStudioConfig, saveStudioItemArtLayers } from '../tools/score-studio-save.mjs';
+import { GameContentDir } from '../tools/lib/gamePaths.mjs';
 
 test('CP module scores inherent weapon poise damage, armour poise bonuses, and gear-vocabulary mods cleanly', () => {
   assert.deepEqual(ValidateScoringConfig(scoring), []);
@@ -119,11 +120,11 @@ test('Score Studio item roster, weight examples, and itemArtLayers persistence w
 
   const tmp = mkdtempSync(join(tmpdir(), 'ashenspire-item-layers-'));
   try {
-    mkdirSync(join(tmp, 'content', 'source'), { recursive: true });
-    writeFileSync(join(tmp, 'content', 'source', 'scoring.json'), JSON.stringify(scoring));
-    const saved = saveStudioItemArtLayers(tmp, { path: 'content/source/customItemLayers.json', itemArtLayers, rebuild: false });
+    mkdirSync(GameContentDir(tmp), { recursive: true });
+    writeFileSync(join(GameContentDir(tmp), 'scoring.json'), JSON.stringify(scoring));
+    const saved = saveStudioItemArtLayers(tmp, { path: 'games/ashenspire/content/customItemLayers.json', itemArtLayers, rebuild: false });
     assert.equal(saved.layerCount, itemArtLayers.layers.length);
-    const loaded = readStudioConfig(tmp, { itemArtLayersPath: 'content/source/customItemLayers.json' });
+    const loaded = readStudioConfig(tmp, { itemArtLayersPath: 'games/ashenspire/content/customItemLayers.json' });
     assert.equal(loaded.itemArtLayersExists, true);
     assert.equal(loaded.itemArtLayers.layers.length, itemArtLayers.layers.length);
   } finally {

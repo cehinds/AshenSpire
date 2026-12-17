@@ -1,0 +1,14 @@
+{
+  "$note": "The Add Card picker row: the card name, its class and its first effect's value, with the id on hover.",
+  "joiner": " · ",
+  "valueJoiner": " ",
+  "opWords": {
+    "damage": "dmg",
+    "block": "block",
+    "heal": "heal",
+    "draw": "draw",
+    "changeAttribute": "attr"
+  },
+  "amountKey": "amount",
+  "opKey": "op"
+}

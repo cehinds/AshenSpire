@@ -1,0 +1,41 @@
+{
+    "$note": "How a hand edit changes the text box (the rules layer): the unit conversion, the smallest box a drag leaves, which edges each handle moves, and the field names a write uses. Card units are 360 wide, so 1 cqw is 3.6 card units. A fit-to layer writes the inset on each side; otherwise x, y, w and h are written.",
+    "unitsPerCqw": 3.6,
+    "minBoxCqw": 6,
+    "decimals": 100,
+    "scaleHandle": "se",
+    "fitToKey": "fitTo",
+    "insetKey": "inset",
+    "allKey": "all",
+    "blank": "",
+    "sides": {
+        "left": "left",
+        "top": "top",
+        "right": "right",
+        "bottom": "bottom"
+    },
+    "rectKeys": {
+        "x": "x",
+        "y": "y",
+        "w": "w",
+        "h": "h"
+    },
+    "edgeKeys": {
+        "left": "L",
+        "right": "R",
+        "top": "T",
+        "bottom": "B"
+    },
+    "horizontalEdges": ["left", "right"],
+    "edges": {
+        "n": ["top"],
+        "s": ["bottom"],
+        "e": ["right"],
+        "w": ["left"],
+        "ne": ["top", "right"],
+        "nw": ["top", "left"],
+        "se": ["bottom", "right"],
+        "sw": ["bottom", "left"]
+    },
+    "pathJoin": "."
+}

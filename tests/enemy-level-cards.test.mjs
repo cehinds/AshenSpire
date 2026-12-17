@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { LEVEL_CARD_TOP, LevelCardMoves, LevelCardsFor } from '../src/model/enemyLevelCards.js';
-import { buildEnemyLevelCards, serialise } from '../tools/enemy-level-cards.mjs';
+import {
+    buildEnemyLevelCards,
+    loadSources,
+    serialise,
+} from '../tools/enemy-level-cards.mjs';
 
 const readJson = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const committedText = readFileSync(new URL('../games/ashenspire/packs/core/enemyLevelCards.json', import.meta.url), 'utf8');
@@ -67,6 +71,10 @@ test('the committed list is what the generator builds', () =>
 {
     assert.equal(committedText.replace(/\r\n/g, '\n'), serialise(buildEnemyLevelCards()),
         'run node tools/enemy-level-cards.mjs --write');
+    // An unknown attribute id would fit no shared card and silently empty the shared lists.
+    const sources = loadSources();
+    const unknownPriority = sources.rows.map(row => ({ ...row, attributePriority: [row.id] }));
+    assert.throws(() => buildEnemyLevelCards({ ...sources, rows: unknownPriority }), Error);
 });
 
 test('no level card hits harder than 1.6x the enemy\'s strongest move in the shipped game', () =>

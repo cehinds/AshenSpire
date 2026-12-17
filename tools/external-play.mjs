@@ -197,6 +197,25 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // headless browser's own screen is 800×600, which is not a desktop's.
 const PHONE = { width: 390, height: 844, screenWidth: 390, screenHeight: 844, deviceScaleFactor: 2, mobile: true };
 const DESKTOP = { width: 1280, height: 800, screenWidth: 1920, screenHeight: 1080, deviceScaleFactor: 1, mobile: false };
+// The owner turned music off by default (#3042), so each ?shot= screen turns
+// it on through the game's own ?shotSettings= seam, to prove the score still arrives.
+const MUSIC_SETTING_KEY = 'musicEnabled';
+const MUSIC_SETTING_ON = true;
+const SHOT_SETTINGS_PARAM = 'shotSettings';
+const MUSIC_ON_SETTINGS = JSON.stringify(
+  {
+    [MUSIC_SETTING_KEY]: MUSIC_SETTING_ON,
+  });
+// A ?shot= boot runs on memory storage and never reads localStorage, so the
+// setting rides on the URL; the cold-boot gate screens carry no query.
+function withMusicOn(query)
+{
+  if (!query.startsWith('?shot='))
+  {
+    return query;
+  }
+  return `${query}&${SHOT_SETTINGS_PARAM}=${encodeURIComponent(MUSIC_ON_SETTINGS)}`;
+}
 const SCREENS = [
   // The cold boot's startup gate: the river citadel backdrops and the
   // entrance hall's door mask (CSS assets, step 3b).
@@ -456,7 +475,10 @@ for (const [name, query, ready, viewport] of SCREENS) {
   screenLog = [];
   // The document this navigation makes: requests are kept by its loaderId, so
   // a late request from the screen before cannot be counted as this one's.
-  const pageUrl = FILE_MODE ? `${DIR_URL}AshenSpire.html${query}` : `http://localhost:${server.port}/AshenSpire.html${query}`;
+  const screenQuery = withMusicOn(query);
+  const pageUrl = FILE_MODE
+    ? `${DIR_URL}AshenSpire.html${screenQuery}`
+    : `http://localhost:${server.port}/AshenSpire.html${screenQuery}`;
   const { loaderId } = await cdp.send('Page.navigate', { url: pageUrl }, S);
   const t0 = Date.now(); let up = false;
   while (Date.now() - t0 < 20000) { if (await ev(ready).catch(() => false)) { up = true; break; } await wait(200); }

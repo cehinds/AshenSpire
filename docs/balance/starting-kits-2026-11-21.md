@@ -1,6 +1,6 @@
 # Starting kits, 2026-11-21
 
-Measured with `node tools/combat-power-report.mjs` under the 2026-11-21 scoring weights (`content/source/scoring.json`, including `effectCount`).
+Measured with `node tools/combat-power-report.mjs` under the 2026-11-21 scoring weights (`games/ashenspire/content/scoring.json`, including `effectCount`).
 Rank 0 = Unranked (cp <= 0); Rank 1 = cp 1-4. The deck recipe lives in `games/ashenspire/packs/core/starterDeck.json` (`classDecks`).
 The weapon art is granted by the starting weapon. Budget: `scoring.starter.budget` (cards 9-11, at most 2 special, no card above Rank 2,
 sum of max(raw, -2) at most 20), checked by `tests/core-starting-decks.test.mjs`.

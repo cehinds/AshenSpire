@@ -1,0 +1,218 @@
+{
+  "request": "Verify the full settings library at desktop and phone sizes. Keep changes in memory, inspect a proposed edit and undo it. No file writes.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Enemy tuning",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "All settings"
+          }
+        },
+        {
+          "click": ".desk-open[data-tool=\"settingsLibrary/\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-nav input",
+            "text": "enemy knowledge"
+          }
+        },
+        {
+          "click": ".sl-file[data-file=\"games/ashenspire/tuning/enemyKnowledge.json\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-crumbs input",
+            "text": "base exact"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".sl-list input",
+            "text": "0.45"
+          }
+        },
+        {
+          "click": ".sl-actions button:text-is(\"Review\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".sl-list",
+          "includes": "0.45",
+          "label": "0.45"
+        },
+        {
+          "kind": "text",
+          "selector": ".sl-list",
+          "includes": "0.3",
+          "label": "0.3"
+        },
+        {
+          "kind": "visible",
+          "selector": ".sl-save:enabled",
+          "label": ".sl-save:enabled"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No errors in browser"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Restore title label",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "All settings"
+          }
+        },
+        {
+          "click": ".desk-open[data-tool=\"settingsLibrary/\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-nav input",
+            "text": "title menu"
+          }
+        },
+        {
+          "click": ".sl-file[data-file=\"games/ashenspire/ui/settings/titleMenu.json\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-crumbs input",
+            "text": "settings label"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".sl-list input",
+            "text": "Edit preferences"
+          }
+        },
+        {
+          "click": ".sl-actions button:text-is(\"Undo\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "selector": ".sl-save:disabled",
+          "label": ".sl-save:disabled"
+        },
+        {
+          "kind": "visible",
+          "selector": ".sl-list .sl-input",
+          "label": ".sl-list .sl-input"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No errors in browser"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Portable mechanics",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".path-start"
+        },
+        {
+          "fill": {
+            "selector": ".desk-search",
+            "text": "All settings"
+          }
+        },
+        {
+          "click": ".desk-open[data-tool=\"settingsLibrary/\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-nav input",
+            "text": "mechanic.stagger"
+          }
+        },
+        {
+          "click": ".sl-file[data-file=\"engine/mechanics/mechanic.stagger/model.schema.json\"]"
+        },
+        {
+          "fill": {
+            "selector": ".sl-crumbs input",
+            "text": "default"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".sl-list",
+          "includes": "Sp Loss",
+          "label": "Sp Loss"
+        },
+        {
+          "kind": "visible",
+          "selector": ".sl-list input[type=\"number\"]",
+          "label": ".sl-list input[type=\"number\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "max": 0,
+          "label": "No errors in browser"
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

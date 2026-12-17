@@ -13,7 +13,7 @@
     },
     {
       "on": "event.runtime.poiseBroken",
-      "description": "Numbers come from the model (copied from engine/modules/stagger/defaults.json).",
+      "description": "Numbers come from the model (copied from games/ashenspire/modules/stagger/defaults.json).",
       "do": [
         {
           "op": "stagger",

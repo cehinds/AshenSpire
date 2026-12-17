@@ -1,0 +1,36 @@
+{
+  "$note": "Fake game files for tests/score-studio-game-source.test.mjs: a descriptor, a content map, data and a module export, read through a fake fetch and importer.",
+  "name": {
+    "loadsKinds": "LoadGameContent fetches JSON kinds and takes the named export of module kinds",
+    "skipsBroken": "LoadGameContent skips a kind that fails and still loads the others",
+    "survivesNoDescriptor": "LoadGameContent does not throw when the game descriptor cannot be read",
+    "registers": "GameContent returns what RegisterGameContent was given"
+  },
+  "paths": {
+    "descriptor": "fixture/active.json",
+    "map": "fixture/contentMap.json",
+    "data": "fixture/rows.json",
+    "module": "fixture/rules.js",
+    "broken": "fixture/missing.json"
+  },
+  "settingsKey": "gameDescriptor",
+  "contentMapField": "studioContent",
+  "kindsField": "kinds",
+  "moduleSpec": "fixture/rules.js#namedRules",
+  "exportName": "namedRules",
+  "rows": [{ "id": "row-one" }],
+  "rules": { "limit": 3 },
+  "kinds": {
+    "rows": "fixtureRows",
+    "rules": "fixtureRules",
+    "broken": "fixtureBroken",
+    "good": "fixtureGood",
+    "neverLoaded": "neverLoaded",
+    "registered": "fixtureRegistered"
+  },
+  "registered": { "id": "registered-value" },
+  "errors": {
+    "missingFile": "no file",
+    "offline": "offline"
+  }
+}

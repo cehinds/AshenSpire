@@ -1,0 +1,251 @@
+{
+    "$note": "Diagnostics group stable finding types, navigation destinations, guidance and repair availability. Only missing links have an in-place repair.",
+    "refreshDelay": 250,
+    "cardFields": [
+        "effects",
+        "tags",
+        "name",
+        "textTemplate"
+    ],
+    "selectors": {
+        "preview": "health-preview",
+        "apply": "health-apply",
+        "undo": "health-undo",
+        "counts": "health-counts",
+        "list": "health-findings"
+    },
+    "marks": {
+        "label": "health-tag",
+        "counts": "health-counts",
+        "finding": "health-finding",
+        "result": "health-repair",
+        "row": "health-row",
+        "source": "health-snippet",
+        "bar": "health-filters",
+        "applied": "health-applied"
+    },
+    "levels": {
+        "error": "Errors",
+        "warning": "Warnings",
+        "suggestion": "Suggestions"
+    },
+    "levelNames": {
+        "error": "Error",
+        "warning": "Warning",
+        "suggestion": "Suggestion"
+    },
+    "actions": {
+        "open": "open",
+        "settings": "settings",
+        "source": "source",
+        "repair": "repair"
+    },
+    "props": {
+        "decks": "customDecks",
+        "cards": "customCards",
+        "scoring": "scoring"
+    },
+    "words": {
+        "all": "All",
+        "cause": "Why",
+        "affected": "Affected",
+        "remedy": "Next step",
+        "automatic": "Automatic repair",
+        "manual": "Manual review",
+        "available": "Choose a replacement, then review and apply.",
+        "review": "Review replacement",
+        "preview": "Preview changes",
+        "apply": "Apply to working deck lists",
+        "undo": "Undo link repair",
+        "applied": "Deck links repaired. Review the new checks before saving.",
+        "undone": "Link repair undone. The previous links are restored.",
+        "stale": "The draft or saved project changed. Check again before applying a repair.",
+        "unsafe": "This version cannot be repaired in place. Export a copy and review the reported data or storage issue.",
+        "missing": "This target is no longer available. Check again.",
+        "card": "Open card JSON",
+        "source": "Inspect source",
+        "deck": "Open deck",
+        "signal": "Checking for changes…",
+        "from": "Before",
+        "to": "After",
+        "counts": "copies",
+        "copy": "copy",
+        "times": " × ",
+        "selected": "Selected",
+        "reviewHelp": "Review every affected deck. Other edits and the saved project stay untouched. Apply creates one Studio undo step.",
+        "saveSuggestion": "The working project contains unsaved changes.",
+        "pending": "Review the current data before you change it.",
+        "change": "Changed decks",
+        "noMatches": "No findings at this level.",
+        "deckLabel": "Deck",
+        "field": "Property",
+        "sourceFallback": "Current project",
+        "backup": "Export a backup",
+        "linkHint": "Choose an existing card for each missing ID. Matching cards combine their copy counts.",
+        "invalidRule": "Deck rules",
+        "changed": "Changes detected. Check again to review the latest data."
+    },
+    "kinds": {
+        "invalid": "invalid",
+        "duplicate": "duplicate",
+        "badDeck": "badDeck",
+        "failed": "failed",
+        "off": "off",
+        "badDraft": "badDraft",
+        "draftUnavailable": "draftUnavailable",
+        "memory": "memory",
+        "gone": "gone",
+        "stale": "stale",
+        "unreadable": "unreadable",
+        "provider": "provider",
+        "providerFailed": "providerFailed",
+        "problemCheck": "problemCheck",
+        "scoring": "scoring",
+        "missing": "missing",
+        "card": "card",
+        "deck": "deck",
+        "dirty": "dirty"
+    },
+    "rules": {
+        "invalid": {
+            "level": "error",
+            "cause": "A card has no stable ID for deck references.",
+            "remedy": "Inspect the card data and supply a unique ID before importing.",
+            "source": "working",
+            "action": "source",
+            "property": "customCards"
+        },
+        "duplicate": {
+            "level": "error",
+            "cause": "More than one card uses this ID. References are ambiguous.",
+            "remedy": "Give each card a distinct ID and update affected references.",
+            "source": "working",
+            "action": "source",
+            "property": "customCards"
+        },
+        "badDeck": {
+            "level": "error",
+            "cause": "The deck does not contain a readable list of card IDs.",
+            "remedy": "Inspect the deck data and recover its card list from a backup.",
+            "source": "working",
+            "action": "source",
+            "property": "customDecks"
+        },
+        "failed": {
+            "level": "warning",
+            "cause": "The browser could not store the draft.",
+            "remedy": "Export a backup, then check storage space and site permissions.",
+            "source": "working",
+            "action": "source"
+        },
+        "off": {
+            "level": "warning",
+            "cause": "Automatic draft recovery is disabled.",
+            "remedy": "Export a backup or enable draft autosave.",
+            "source": "working",
+            "action": "source"
+        },
+        "badDraft": {
+            "level": "error",
+            "cause": "The stored draft is malformed or has invalid scoring settings.",
+            "remedy": "Inspect the browser draft and back up your current work before replacing it.",
+            "source": "draftData",
+            "action": "source"
+        },
+        "draftUnavailable": {
+            "level": "warning",
+            "cause": "Studio cannot access local browser storage.",
+            "remedy": "Export your edits and check browser storage permissions.",
+            "source": "working",
+            "action": "source"
+        },
+        "memory": {
+            "level": "warning",
+            "cause": "This project exists only in memory.",
+            "remedy": "Export a backup before closing Studio.",
+            "source": "working",
+            "action": "source"
+        },
+        "gone": {
+            "level": "error",
+            "cause": "Studio did not find this project in the current store.",
+            "remedy": "Export your edits before switching projects.",
+            "source": "working",
+            "action": "source"
+        },
+        "stale": {
+            "level": "error",
+            "cause": "The stored version differs from the project opened in this editor.",
+            "remedy": "Export a separate backup, then compare the saved snapshot before reopening it.",
+            "source": "savedData",
+            "action": "source"
+        },
+        "unreadable": {
+            "level": "error",
+            "cause": "Studio could not read the stored project.",
+            "remedy": "Export the open project and check access to its storage.",
+            "source": "working",
+            "action": "source"
+        },
+        "provider": {
+            "level": "error",
+            "cause": "An active provider or setting conflicts with the installed systems.",
+            "remedy": "Choose a supported provider or resolve the reported setting.",
+            "source": "profile",
+            "action": "settings"
+        },
+        "providerFailed": {
+            "level": "error",
+            "cause": "Studio could not read the provider configuration.",
+            "remedy": "Open Project systems and check the configuration source.",
+            "source": "profile",
+            "action": "settings"
+        },
+        "problemCheck": {
+            "level": "warning",
+            "cause": "Card or deck data could not be evaluated.",
+            "remedy": "Inspect the data and check the project again.",
+            "source": "working",
+            "action": "source"
+        },
+        "scoring": {
+            "level": "error",
+            "cause": "The scoring definition failed the project import check.",
+            "remedy": "Compare scoring with a valid saved version before continuing.",
+            "source": "working",
+            "action": "source",
+            "property": "scoring"
+        },
+        "missing": {
+            "level": "error",
+            "cause": "A deck points to an ID absent from the card catalog.",
+            "remedy": "Choose a valid card below or export a repaired copy.",
+            "source": "working",
+            "action": "repair",
+            "property": "customDecks"
+        },
+        "card": {
+            "level": "error",
+            "cause": "This property has a shape the card editor cannot display.",
+            "remedy": "Correct the highlighted property in the card source.",
+            "source": "working",
+            "action": "open",
+            "property": "customCards"
+        },
+        "deck": {
+            "level": "error",
+            "cause": "The deck violates its configured rules.",
+            "remedy": "Review the linked deck and adjust the indicated rule or its entries.",
+            "source": "working",
+            "action": "open",
+            "property": "customDecks"
+        },
+        "dirty": {
+            "level": "suggestion",
+            "cause": "The working data differs from the last project save.",
+            "remedy": "Save the project or export a recovery copy before closing.",
+            "source": "working",
+            "action": "source"
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "$note": "Cases for tests/profile-hand-draw-count.test.mjs: the rows an author changes, the Draw stat and the room, and the cards one draw deals.",
+  "cases": [
+    {
+      "name": "refill deals the room left, whatever the Draw stat",
+      "rows": {},
+      "deal": { "drawStat": 2, "room": 5, "opening": false },
+      "expected": 5
+    },
+    {
+      "name": "refill and a set amount deal the amount capped at the room",
+      "rows": { "drawAmount": { "active": true } },
+      "deal": { "drawStat": 2, "room": 5, "opening": false },
+      "expected": 2
+    },
+    {
+      "name": "a set amount over the room is capped at the room",
+      "rows": { "drawAmount": { "active": true } },
+      "deal": { "drawStat": 9, "room": 5, "opening": false },
+      "expected": 5
+    },
+    {
+      "name": "a set amount without refill ignores the room",
+      "rows": {
+        "drawAmount": { "active": true },
+        "refillHand": { "active": false }
+      },
+      "deal": { "drawStat": 9, "room": 5, "opening": false },
+      "expected": 9
+    },
+    {
+      "name": "an opening hand row sets the first draw",
+      "rows": { "openingHand": { "active": true, "count": 4 } },
+      "deal": { "drawStat": 2, "room": 5, "opening": true },
+      "expected": 4
+    }
+  ]
+}

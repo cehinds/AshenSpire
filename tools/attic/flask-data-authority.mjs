@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Data-authority contract for capacity, charge identity, and Grace labels.
-// Layout is out of scope; every check is model/content/source semantic.
+// Layout is out of scope; every check is model/games/ashenspire/content semantic.
 //
 // DOOR. Real input enters two ways: the content bundle by import, and the
 // production sources by readFileSync of the files named in `sources` below.

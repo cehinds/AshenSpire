@@ -1,7 +1,9 @@
-import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreWardDecay, FixCoreWardHpBuffer, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
+import { fixCoreEnabled, fixCoreStatusDefinition } from '../model/fixCoreMechanics.js';
+import { GainStackPool, LoseStackPool, StackPoolActive, StackPoolPointsOf } from './stackPool.js';
+import { StackPoolPart } from '../model/features/stackPool.js';
 import { ItemStatusStacks } from './itemPropertyHooks.js';
+import { SwitchedOffStatusIds, TurnStartStackLosses } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
-import { mechanics } from '../framework/data/mechanics.js';
 import { GearTypeEffectsEnabled } from '../model/gearEffects.js';
 // src/engine/statuses.js — generic status-model interpreter (SPEC §3.7)
 //
@@ -49,7 +51,15 @@ function syncPoolsAfterStatus(ctx, target) {
   syncPoiseMaximum(ctx, target);
 }
 
-const seatOf = (ctx, entity) => ctx?.playerIdForEntity && entity?.kind === 'player' ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {};
+const SWITCHED_OFF_STATUSES = SwitchedOffStatusIds();
+const TURN_START_LOSSES = TurnStartStackLosses();
+const TURN_START_REASON = 'ownerTurnStart';
+const PER_TURN_END_DECAY = 'perTurnEnd';
+const EVADE_STATUS_ID = 'evade';
+const STACK_POOL_ACCESS = Object.freeze({
+  stacksOf: getStacks,
+  removeRaw: removeStatusRaw,
+});
 
 /**
  * applyStatus(ctx, target, statusId, stacks, source?) — the applyStatus opcode
@@ -57,13 +67,18 @@ const seatOf = (ctx, entity) => ctx?.playerIdForEntity && entity?.kind === 'play
  * meter onFill (SPEC §3.7). Emits statusApplied (and meterFilled on fill).
  */
 export function applyStatus(ctx, target, statusId, stacks = 1, source = null, options = {}) {
+  // A status whose feature file is switched off (games/ashenspire/content/features/) is never applied.
+  if (SWITCHED_OFF_STATUSES.has(statusId))
+  {
+    return;
+  }
   // An item property can make a status smaller on the player (W25 step 6); one shortened to nothing is not applied.
   const shortened = ItemStatusStacks(target, statusId, stacks);
   if (shortened !== stacks) { if (shortened <= 0) return; stacks = shortened; }
   // Damp (SPEC 4.7): Burn applied to a Damp holder is halved.
   if (statusId === 'burn' && fixCoreEnabled(ctx)) stacks = dampBurnStacks(target, stacks);
   const before = getStacks(target, statusId);
-  const wardHpBefore = statusId === 'ward' && FixCoreWardHpBuffer(ctx) ? EffectiveWardHp(ctx, target) : 0;
+  const poolPointsBefore = StackPoolPointsOf(ctx, target, statusId);
   // Enemy weaknesses (SPEC 5.3): a status an opponent applies to an enemy weak to it lands with extra stacks.
   const weakBonus = stacks > 0 ? weaknessStackBonus(ctx, target, statusId, source) : 0;
   if (weakBonus > 0) ctx.emit?.('weaknessTriggered', { sourceId: source?.id || null, targetId: target.id, to: statusId, effect: 'stacks', amount: weakBonus });
@@ -76,17 +91,145 @@ export function applyStatus(ctx, target, statusId, stacks = 1, source = null, op
       inst.persistentStacks = Math.min(inst.stacks, (inst.persistentStacks || 0) + Math.max(0, inst.stacks - before));
     }
   }
-  if (statusId === 'ward' && FixCoreWardHpBuffer(ctx)) {
-    const per = FixCoreWardHpPerStack(ctx);
-    const added = Math.max(0, getStacks(target, 'ward') - before);
-    if (per > 0 && added > 0 && target?.statuses?.ward) {
-      target.wardHp = wardHpBefore + added * per;
-      target.statuses.ward.stacks = Math.ceil(target.wardHp / per);
-      ctx.emit?.('wardHpChanged', { targetId: target.id, value: target.wardHp, delta: added * per, stacks: target.statuses.ward.stacks, source: 'status', ...seatOf(ctx, target) });
-    }
-  }
+  GainStackPool(ctx, target, statusId, {
+    stacksBefore: before,
+    stacksAfter: getStacks(target, statusId),
+    pointsBefore: poolPointsBefore,
+  });
   syncPoolsAfterStatus(ctx, target);
   return result;
+}
+
+// The one place a status instance is built, for a gain and for a restore alike: meter and proc
+// statuses count in their meter, the rest in stacks, and a duration status starts its clock.
+function newStatusInstance(def)
+{
+  const inst = { stacks: 0 };
+  if (def.meter)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.meter.max,
+    };
+  }
+  else if (def.proc)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.proc.threshold,
+    };
+  }
+  if (isDurationDecay(def.decay))
+  {
+    inst.duration = def.decay.duration;
+  }
+  return inst;
+}
+
+/**
+ * StatusState(entity, statusId) — everything a status holds that a restore must bring back:
+ * { stacks: the effective total (the meter's value for a meter status), meter: the whole meter,
+ * ...every other field of the instance, such as a remaining duration, and linked: the fighter
+ * fields the status's pool keeps outside the instance, such as Ward's points }, or null when the
+ * status is not held.
+ * Plain data; the pool's field name comes from the feature catalog, not from code.
+ */
+export function StatusState(entity, statusId)
+{
+  const inst = getStatusInstance(entity, statusId);
+  if (!inst)
+  {
+    return null;
+  }
+  const { stacks, meter, ...others } = structuredClone(inst);
+  return {
+    stacks: meter
+      ? meter.value
+      : stacks,
+    ...(meter ? { meter } : {}),
+    ...others,
+    ...linkedFieldsOf(entity, statusId),
+  };
+}
+
+// The fighter fields a status's pool keeps outside its instance, as { linked: { field: value } }.
+function linkedFieldsOf(entity, statusId)
+{
+  const pool = StackPoolPart(statusId);
+  const held = pool && entity[pool.field];
+  return Number.isFinite(held)
+    ? { linked: { [pool.field]: held } }
+    : {};
+}
+
+// Puts the linked fields back as captured; a field the state lacks is cleared.
+function restoreLinkedFields(target, statusId, linked)
+{
+  const pool = StackPoolPart(statusId);
+  if (!pool)
+  {
+    return;
+  }
+  if (linked?.[pool.field] === undefined)
+  {
+    delete target[pool.field];
+    return;
+  }
+  target[pool.field] = linked[pool.field];
+}
+
+/**
+ * RestoreStatusState(ctx, target, statusId, state) — puts a status back as StatusState captured
+ * it: the instance is built the way a gain builds it, then its total and every other captured
+ * field are set exactly. Nothing fires (no applied event, no gain hooks, no meter fill), but the
+ * derived Ward and Poise pools follow. A null state, or a total of 0 or less, clears the status.
+ */
+export function RestoreStatusState(ctx, target, statusId, state)
+{
+  if (!target)
+  {
+    return;
+  }
+  const total = state?.stacks ?? 0;
+  if (total <= 0)
+  {
+    delete target.statuses[statusId];
+    restoreLinkedFields(target, statusId, null);
+  }
+  else
+  {
+    const { stacks, linked, meter, ...others } = structuredClone(state);
+    const inst = newStatusInstance(statusDefinition(ctx, statusId));
+    if (inst.meter)
+    {
+      // The captured meter keeps a maximum the status grew; the total is always the state's own.
+      inst.meter = {
+        ...inst.meter,
+        ...meter,
+        value: stacks,
+      };
+    }
+    else
+    {
+      inst.stacks = stacks;
+    }
+    target.statuses[statusId] = Object.assign(inst, others);
+    restoreLinkedFields(target, statusId, linked);
+  }
+  // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
+  syncPoolsAfterStatus(ctx, target);
+}
+
+/** Sets a status's total and keeps whatever else it already held (a duration, say). */
+export function SetStatusTotal(ctx, target, statusId, total)
+{
+  const held = StatusState(target, statusId);
+  RestoreStatusState(ctx, target, statusId, total > 0
+    ? {
+      ...held,
+      stacks: total,
+    }
+    : null);
 }
 
 function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
@@ -120,12 +263,7 @@ function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
     }
   }
 
-  let inst = target.statuses[statusId];
-  if (!inst) {
-    inst = target.statuses[statusId] = { stacks: 0 };
-    if (def.meter) inst.meter = { value: 0, max: def.meter.max };
-    else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
-  }
+  const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
 
   switch (def.stackMode) {
     case 'add':
@@ -233,34 +371,9 @@ function checkMeterFill(ctx, entity, statusId, def, inst) {
 
 export function removeStatus(ctx, target, statusId, opts = {}) {
   const before = getStacks(target, statusId);
-  if (statusId === 'ward' && FixCoreWardHpBuffer(ctx)) {
-    const beforeHp = EffectiveWardHp(ctx, target);
-    if (opts.reason === 'depleted') {
-      delete target.wardHp;
-      const result = removeStatusRaw(ctx, target, statusId, opts);
-      syncPoolsAfterStatus(ctx, target);
-      return result;
-    }
-    const per = FixCoreWardHpPerStack(ctx);
-    let result;
-    if (opts.amount === undefined) {
-      result = removeStatusRaw(ctx, target, statusId, opts);
-      delete target.wardHp;
-      if (beforeHp > 0) ctx.emit?.('wardHpChanged', { targetId: target.id, value: 0, delta: -beforeHp, stacks: 0, source: opts.reason || 'removed', ...seatOf(ctx, target) });
-    } else {
-      const afterHp = per > 0 ? Math.max(0, beforeHp - opts.amount * per) : 0;
-      if (afterHp === 0) {
-        delete target.wardHp;
-        result = removeStatusRaw(ctx, target, statusId, { ...opts, amount: undefined });
-      } else {
-        target.wardHp = afterHp;
-        const newStacks = Math.ceil(afterHp / per);
-        const stackLoss = Math.max(0, before - newStacks);
-        if (stackLoss > 0) result = removeStatusRaw(ctx, target, statusId, { ...opts, amount: stackLoss });
-        if (target.statuses?.ward) target.statuses.ward.stacks = newStacks;
-      }
-      if (afterHp !== beforeHp) ctx.emit?.('wardHpChanged', { targetId: target.id, value: afterHp, delta: afterHp - beforeHp, stacks: getStacks(target, 'ward'), source: opts.reason || 'removed', ...seatOf(ctx, target) });
-    }
+  if (StackPoolActive(ctx, statusId))
+  {
+    const result = LoseStackPool(ctx, target, statusId, opts, STACK_POOL_ACCESS);
     syncPoolsAfterStatus(ctx, target);
     return result;
   }
@@ -479,6 +592,39 @@ export function ExpireBreakStatuses(ctx, entity) {
   RemoveBreakGrants(ctx, entity, record.statusGrants);
   delete record.statusGrants;
 }
+
+// A feature loseStacks rule, or the shared stack decay, takes stacks at its owner's turn start.
+function losesStacksAtTurnStart(id, def)
+{
+  return TURN_START_LOSSES.has(id) || def.decay === PER_TURN_END_DECAY || id === EVADE_STATUS_ID;
+}
+
+// Persistent stacks (granted by a Persistent effect) are spared; only the rest are lost.
+function loseTurnStartStacks(
+  ctx,
+  entity,
+  id,
+  loss,
+)
+{
+  const persistent = entity.statuses[id].persistentStacks || 0;
+  const temporary = Math.max(0, getStacks(entity, id) - persistent);
+  const lost = Math.min(temporary, loss);
+  if (lost <= 0)
+  {
+    return;
+  }
+  removeStatus(
+    ctx,
+    entity,
+    id,
+    {
+      amount: lost,
+      reason: TURN_START_REASON,
+    },
+  );
+}
+
 export function decayAtTurnStart(ctx, entity) {
   if (!fixCoreEnabled(ctx) || entity.fixCoreDecayRound === ctx.turn) return;
   ExpireBreakStatuses(ctx, entity);
@@ -487,17 +633,18 @@ export function decayAtTurnStart(ctx, entity) {
   for (const id of Object.keys(entity.statuses || {})) {
     const inst = entity.statuses[id], def = statusDefinition(ctx, id);
     if (reachDecaysAtOwnerEnd(ctx, id, def)) continue;
-    if (id === 'precision') {
-      // Persistent stacks are exempt; the decay amount is the Core 2 accuracy constant, not statuses.decayAmount.
-      const temporary = Math.max(0, inst.stacks - (inst.persistentStacks || 0));
-      const lost = Math.min(temporary, mechanics.accuracy.precisionDecayPerTurn);
-      if (lost > 0) removeStatus(ctx, entity, id, { amount: lost, reason: 'ownerTurnStart' });
-    } else if (def.decay === 'ownerTurnStart') {
+    if (def.decay === 'ownerTurnStart') {
       // Gone entirely at the start of its owner's turn, like Block (Stone Skin).
       removeStatus(ctx, entity, id, { reason: 'ownerTurnStart' });
-    } else if (def.decay === 'perTurnEnd' || id === 'evade') {
-      // Owner, 2026-11-18: Ward's own decay is `ward.decayPerTurn`; its max Poise leaves with each stack (syncPoolsAfterStatus clamps current Poise).
-      removeStatus(ctx, entity, id, { amount: id === 'ward' ? FixCoreWardDecay(ctx, entity, amount) : amount, reason: 'ownerTurnStart' });
+    } else if (losesStacksAtTurnStart(id, def)) {
+      // A feature status loses what its own loseStacks rule says (games/ashenspire/content/features/).
+      const loss = TURN_START_LOSSES.get(id) ?? amount;
+      loseTurnStartStacks(
+        ctx,
+        entity,
+        id,
+        loss,
+      );
     } else if (isDurationDecay(def.decay)) {
       inst.duration -= 1;
       if (inst.duration <= 0) removeStatus(ctx, entity, id, { reason: 'expired' });

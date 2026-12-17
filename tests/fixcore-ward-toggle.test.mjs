@@ -1,5 +1,5 @@
 // Owner, 2026-10-18 15:55: "I like ward I just want it toggled off in the json for now".
-// content/source/fixCoreMechanics.json ward.enabled switches Ward off under FixCore; code stays.
+// games/ashenspire/content/fixCoreMechanics.json ward.enabled switches Ward off under FixCore; code stays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';

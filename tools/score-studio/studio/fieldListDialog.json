@@ -1,0 +1,9 @@
+{
+  "$note": "The Edit list modal config, read by studio/fieldListDialog.js: text group, dialog return values and CSS classes.",
+  "textGroup": "contextMenu.listDialog",
+  "openValue": "open",
+  "closeValue": "close",
+  "listClass": "studio-list-options",
+  "rowClass": "studio-list-option",
+  "valueClass": "studio-muted"
+}

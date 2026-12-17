@@ -1,0 +1,579 @@
+{
+  "$note": "Code navigation in Score Studio: follow selection with preview tabs and breadcrumbs, Go to JSON, Peek, Find references, Go to code, and a deleted record.",
+  "request": "I just want to quickly go to the code I need to edit when I need to, be it a json or specific methods",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Selecting a card, then a deck, opens each as the one preview tab with breadcrumbs",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Code\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Gallery\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "[data-tile-kind=\"deck\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Code\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Exactly one preview (italic) tab",
+          "selector": ".code-tab.preview",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "The tab is the deck, which replaced the card",
+          "selector": ".code-tabs",
+          "includes": "deck"
+        },
+        {
+          "kind": "visible",
+          "label": "The breadcrumbs bar shows",
+          "selector": ".code-crumbs"
+        },
+        {
+          "kind": "text",
+          "label": "The breadcrumbs name the decks folder",
+          "selector": ".code-crumbs",
+          "includes": "decks"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Two preview tabs are open",
+          "selector": ".code-tab.preview",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "name": "Editing a previewed file pins its tab",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Code\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "#code-view textarea",
+            "text": "{\"id\":\"x\"}"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No tab is a preview any more",
+          "selector": ".code-tab.preview",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "The edited tab stays open",
+          "selector": ".code-tab",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The edited tab is still a preview",
+          "selector": ".code-tab.preview",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "With Follow selection set to Off the Code view does not follow",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Code\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No file opened for the selected card",
+          "selector": ".code-tab",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "A tab opened although follow is Off",
+          "selector": ".code-tab",
+          "min": 1
+        }
+      ],
+      "seedStorage": {
+        "scoreStudio.workspace.layout.codeFollow": "{\"mode\":\"off\"}"
+      }
+    },
+    {
+      "name": "F12 goes to the JSON of the selected record",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "F12"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Code view shows",
+          "selector": "#code-view"
+        },
+        {
+          "kind": "count",
+          "label": "The record opened in a tab",
+          "selector": ".code-tab",
+          "min": 1
+        },
+        {
+          "kind": "text",
+          "label": "The tab names a card file",
+          "selector": ".code-tabs",
+          "includes": ".json"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Nothing opened",
+          "selector": ".code-tab",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Alt+F12 peeks the JSON; an edit is applied",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Alt+F12"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#nav-popup textarea"
+        },
+        {
+          "key": "Control+Home"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "End"
+        },
+        {
+          "key": "ArrowLeft"
+        },
+        {
+          "key": "Backspace"
+        },
+        {
+          "key": "7"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": "#nav-popup .nav-popup-foot .primary"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The peek popup shows",
+          "selector": "#nav-popup"
+        },
+        {
+          "kind": "text",
+          "label": "The edit applied, so no unapplied note stays",
+          "selector": ".toast-stack",
+          "includes": "Applied JSON"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The peek reports a JSON problem",
+          "selector": "#nav-popup .nav-popup-foot",
+          "matches": "Line.[0-9]+"
+        },
+        {
+          "kind": "text",
+          "label": "The edit is still not applied",
+          "selector": "#nav-popup .nav-popup-foot",
+          "includes": "Edited"
+        }
+      ]
+    },
+    {
+      "name": "Shift+F12 lists the decks that hold the card",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Shift+F12"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The references popup shows",
+          "selector": "#nav-popup"
+        },
+        {
+          "kind": "count",
+          "label": "At least one record refers to the card",
+          "selector": "#nav-popup .nav-ref-row",
+          "min": 1
+        },
+        {
+          "kind": "text",
+          "label": "A deck is listed",
+          "selector": "#nav-popup .nav-ref-kind",
+          "includes": "deck"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The popup says nothing refers to the card",
+          "selector": "#nav-popup",
+          "includes": "Nothing refers"
+        }
+      ]
+    },
+    {
+      "name": "Go to code opens an effect handler at its line",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "rightClick": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Go to code\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"OPCODE_HANDLERS.\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The engine file is open",
+          "selector": ".code-tabs",
+          "includes": "actions.js"
+        },
+        {
+          "kind": "text",
+          "label": "The caret sits deep in the file, on the handler",
+          "selector": ".code-status",
+          "matches": "Ln.[0-9][0-9][0-9]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The file opened at its first line",
+          "selector": ".code-status",
+          "matches": "Ln.1,"
+        }
+      ]
+    },
+    {
+      "name": "Deleting the inspected record, then F12, does nothing and throws nothing",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-kind=\"deck\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Delete"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".modal-backdrop .modal-buttons .primary"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "key": "F12"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No peek or references popup opened",
+          "selector": "#nav-popup",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "No file was opened by F12",
+          "selector": ".code-tab",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "A popup opened for a record that is gone",
+          "selector": "#nav-popup",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

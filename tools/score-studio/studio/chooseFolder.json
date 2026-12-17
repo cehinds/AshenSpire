@@ -1,0 +1,82 @@
+{
+  "$note": "The folder chooser: a local server route that opens the host's folder dialog and returns the path, shared by every Studio path field (formKit/pathField.js). Read by tools/studio-choose-folder.mjs and formKit/folderPicker.js.",
+  "endpoint": "/studio/choose-folder",
+  "request": {
+    "$note": "The one request key: the folder the dialog starts in (ignored unless it is an absolute existing folder).",
+    "initial": "initial"
+  },
+  "reply": {
+    "ok": "ok",
+    "path": "path",
+    "cancelled": "cancelled",
+    "error": "error"
+  },
+  "picker": {
+    "$note": "Windows only. The script reads the start folder and the title from environment variables, so no path is ever part of a command line. It prints the chosen folder, or nothing when the dialog is cancelled.",
+    "platform": "win32",
+    "command": "powershell.exe",
+    "args": [
+      "-NoProfile",
+      "-NonInteractive",
+      "-STA",
+      "-Command"
+    ],
+    "startVariable": "ASHEN_PICK_START",
+    "titleVariable": "ASHEN_PICK_TITLE",
+    "title": "Choose a folder",
+    "script": "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; $owner = New-Object System.Windows.Forms.Form; $owner.TopMost = $true; $dialog = New-Object System.Windows.Forms.FolderBrowserDialog; $dialog.Description = $env:ASHEN_PICK_TITLE; $dialog.ShowNewFolderButton = $false; if ($env:ASHEN_PICK_START) { $dialog.SelectedPath = $env:ASHEN_PICK_START }; if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($dialog.SelectedPath) }",
+    "timeoutMs": 300000
+  },
+  "limits": {
+    "bodyBytes": 4096,
+    "maxPathLength": 1024,
+    "nulCharacter": "\\u0000"
+  },
+  "events": {
+    "data": "data",
+    "error": "error",
+    "close": "close"
+  },
+  "http": {
+    "get": "GET",
+    "post": "POST",
+    "ok": 200,
+    "badRequest": 400,
+    "forbidden": 403,
+    "methodNotAllowed": 405,
+    "conflict": 409,
+    "tooLarge": 413,
+    "serverError": 500,
+    "notSupported": 501,
+    "timedOut": 504,
+    "originScheme": "http://",
+    "originHeader": "origin",
+    "contentTypeHeader": "content-type",
+    "jsonPattern": "^application/json(?:\\s*;|$)",
+    "jsonPatternFlags": "i",
+    "jsonType": "application/json; charset=utf-8",
+    "cacheHeader": "Cache-Control",
+    "noStore": "no-store",
+    "typeHeader": "Content-Type",
+    "emptyBody": "{}",
+    "encoding": "utf8"
+  },
+  "keys": {
+    "needsEditorWrite": "needsEditorWrite",
+    "sendJsonPost": "sendJsonPost",
+    "bodyTooLarge": "bodyTooLarge",
+    "busy": "busy",
+    "notSupported": "notSupported",
+    "failed": "failed",
+    "timedOut": "timedOut"
+  },
+  "messages": {
+    "needsEditorWrite": "Choosing a folder needs a local --editor-write server.",
+    "sendJsonPost": "Send a JSON POST from the local Score Studio.",
+    "bodyTooLarge": "Request body is too large.",
+    "busy": "A folder dialog is already open.",
+    "notSupported": "Choosing a folder with a dialog is not supported on this computer. Type the path instead.",
+    "failed": "The folder dialog could not be opened.",
+    "timedOut": "The folder dialog was left open too long and was closed."
+  }
+}

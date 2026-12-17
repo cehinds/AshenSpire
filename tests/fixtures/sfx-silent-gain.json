@@ -1,0 +1,14 @@
+{
+  "$note": "tests/sfx-voices.test.mjs: a cue with no audible gain plays nothing.",
+  "title": "a cue with a gain of 0 or less plays nothing instead of ramping to 0",
+  "cue": "hit_light",
+  "clock": 100,
+  "silentGains": [
+    0,
+    -0.5,
+    null
+  ],
+  "audibleGain": 0.5,
+  "silentMessage": "a silent gain makes no voice",
+  "audibleMessage": "a positive gain still plays"
+}

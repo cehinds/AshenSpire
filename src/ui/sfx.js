@@ -21,3 +21,12 @@ import { CreateCueChannel } from './cueChannel.js';
 
 /** @type {import('./contracts.js').FeedbackChannel} */
 export const sfx = CreateCueChannel();
+
+/**
+ * ConnectSfxSink(audio) routes every sfx.play(id, options) to the audio engine's synth.
+ * @param {{ sfx: (id: string, options?: object) => void }} audio What initAudio returns.
+ */
+export function ConnectSfxSink(audio)
+{
+    sfx.sink = (cueId, options) => audio.sfx(cueId, options);
+}

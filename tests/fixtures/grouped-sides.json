@@ -1,0 +1,353 @@
+{
+  "$note": "Cases for grouped sides: each stored value, what it inherits, and the four sides it gives; plus the header, child, mixed and migration cases the Studio field uses.",
+  "titles": [
+    "all, axis and sides each give the right four values",
+    "a blank side inherits from global and a set side wins",
+    "an old save's padding keys read as top and bottom",
+    "padding and margin reach the style, margin only when set",
+    "the header sets every side and clears the overrides",
+    "a child sets one side and becomes an override",
+    "sides that differ show the header as mixed",
+    "a blank side inherits the header",
+    "older mode keys migrate to all and sides"
+  ],
+  "modes": [
+    {
+      "stored": {
+        "mode": "all",
+        "all": 2,
+        "x": 9,
+        "top": 9
+      },
+      "sides": {
+        "top": 2,
+        "right": 2,
+        "bottom": 2,
+        "left": 2
+      }
+    },
+    {
+      "stored": {
+        "mode": "axis",
+        "x": 3,
+        "y": 1,
+        "all": 9
+      },
+      "sides": {
+        "top": 1,
+        "right": 3,
+        "bottom": 1,
+        "left": 3
+      }
+    },
+    {
+      "stored": {
+        "mode": "sides",
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4,
+        "all": 9
+      },
+      "sides": {
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4
+      }
+    },
+    {
+      "stored": {
+        "mode": "sides",
+        "top": "",
+        "right": -5
+      },
+      "sides": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  ],
+  "inherit": {
+    "global": {
+      "top": 4,
+      "right": 5,
+      "bottom": 6,
+      "left": 7
+    },
+    "stored": {
+      "mode": "sides",
+      "top": 1,
+      "right": "",
+      "bottom": "",
+      "left": 0
+    },
+    "sides": {
+      "top": 1,
+      "right": 5,
+      "bottom": 6,
+      "left": 0
+    },
+    "axisStored": {
+      "mode": "axis",
+      "x": "",
+      "y": 2
+    },
+    "axisSides": {
+      "top": 2,
+      "right": 5,
+      "bottom": 2,
+      "left": 7
+    }
+  },
+  "legacy": {
+    "textBox": {
+      "paddingTopCqw": 1.5,
+      "paddingBottomCqw": 2
+    },
+    "sides": {
+      "top": 1.5,
+      "right": 0,
+      "bottom": 2,
+      "left": 0
+    },
+    "own": {
+      "padding": {
+        "mode": "all",
+        "all": 3
+      },
+      "paddingTopCqw": 8
+    },
+    "ownSides": {
+      "top": 3,
+      "right": 3,
+      "bottom": 3,
+      "left": 3
+    }
+  },
+  "style": {
+    "padding": {
+      "mode": "sides",
+      "top": 1,
+      "right": 2,
+      "bottom": 3,
+      "left": 0
+    },
+    "margin": {
+      "mode": "axis",
+      "x": 4,
+      "y": ""
+    },
+    "variables": {
+      "--ic-rules-pad-top": "1cqw",
+      "--ic-rules-pad-bottom": "3cqw",
+      "--ic-rules-pad-right": "2cqw",
+      "--ic-rules-margin-left": "4cqw",
+      "--ic-rules-margin-right": "4cqw"
+    },
+    "absent": [
+      "--ic-rules-pad-left",
+      "--ic-rules-margin-top",
+      "--ic-rules-margin-bottom"
+    ]
+  },
+  "kind": {
+    "padding": "padding",
+    "margin": "margin"
+  },
+  "separator": ":",
+  "keys": {
+    "sides": [
+      "top",
+      "right",
+      "bottom",
+      "left"
+    ],
+    "allKey": "all",
+    "modeKey": "mode",
+    "modeKeys": {
+      "all": {
+        "top": "all",
+        "right": "all",
+        "bottom": "all",
+        "left": "all"
+      },
+      "axis": {
+        "top": "y",
+        "right": "x",
+        "bottom": "y",
+        "left": "x"
+      },
+      "sides": {
+        "top": "top",
+        "right": "right",
+        "bottom": "bottom",
+        "left": "left"
+      }
+    }
+  },
+  "header": {
+    "start": {
+      "all": "",
+      "top": 8,
+      "right": "",
+      "bottom": "",
+      "left": ""
+    },
+    "typed": 3,
+    "cleared": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": "",
+      "left": ""
+    }
+  },
+  "child": {
+    "start": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": "",
+      "left": ""
+    },
+    "side": "bottom",
+    "typed": 8,
+    "after": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": 8,
+      "left": ""
+    },
+    "effective": {
+      "top": 3,
+      "right": 3,
+      "bottom": 8,
+      "left": 3
+    },
+    "hasOverrides": true,
+    "noOverrides": false
+  },
+  "mixed": {
+    "grouped": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": 8,
+      "left": ""
+    },
+    "header": {
+      "value": "",
+      "mixed": true
+    },
+    "same": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": "",
+      "left": ""
+    },
+    "sameHeader": {
+      "value": 3,
+      "mixed": false
+    }
+  },
+  "inherit2": {
+    "grouped": {
+      "all": 3,
+      "top": "",
+      "right": "",
+      "bottom": "",
+      "left": 5
+    },
+    "effective": {
+      "top": 3,
+      "right": 3,
+      "bottom": 3,
+      "left": 5
+    }
+  },
+  "migrate": [
+    {
+      "old": {
+        "mode": "all",
+        "all": 2,
+        "x": 9,
+        "unit": "cqw"
+      },
+      "migrated": {
+        "unit": "cqw",
+        "all": 2,
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    {
+      "old": {
+        "mode": "axis",
+        "x": 3,
+        "y": 1,
+        "all": 9
+      },
+      "migrated": {
+        "all": "",
+        "top": 1,
+        "right": 3,
+        "bottom": 1,
+        "left": 3
+      }
+    },
+    {
+      "old": {
+        "mode": "sides",
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4,
+        "all": 9
+      },
+      "migrated": {
+        "all": "",
+        "top": 1,
+        "right": 2,
+        "bottom": 3,
+        "left": 4
+      }
+    },
+    {
+      "old": {
+        "mode": "sides",
+        "top": 0,
+        "bottom": 0
+      },
+      "migrated": {
+        "all": "",
+        "top": 0,
+        "right": "",
+        "bottom": 0,
+        "left": ""
+      }
+    },
+    {
+      "old": {
+        "all": 4,
+        "top": "",
+        "right": "",
+        "bottom": 9,
+        "left": ""
+      },
+      "migrated": {
+        "all": 4,
+        "top": "",
+        "right": "",
+        "bottom": 9,
+        "left": ""
+      }
+    }
+  ]
+}

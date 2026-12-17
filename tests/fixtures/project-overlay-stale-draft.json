@@ -1,0 +1,21 @@
+{
+  "$note": "A project that drafted the combat rules block before the game added a new section: the overlay keeps the project's own change and the new section. Ids and values for tests/project-overlay-stale-draft.test.mjs.",
+  "names": {
+    "gained": "a draft made before the game added a rules section still gets the section",
+    "mine": "the project's own change to a rules value is kept",
+    "removed": "a section the project removed stays removed",
+    "noBase": "a draft with no base also gets the game's new sections",
+    "measure": "every key the game's rules block has reaches the overlay's copy"
+  },
+  "tempPrefix": "overlay-stale-draft-",
+  "encoding": "utf8",
+  "rootStep": "..",
+  "projectId": "stale-draft",
+  "file": "{gameRoot}/content/settings/effects.json",
+  "key": "balanceCombatRules",
+  "keySeparator": "#",
+  "gained": "power",
+  "changed": { "section": "triggers", "field": "maxDepth", "value": 3 },
+  "removed": "guard",
+  "emptyOut": "out"
+}

@@ -1,0 +1,99 @@
+{
+  "$note": "Merchant and chest card inspection: the shop run, the chest offer, selectors, labels and the commit acts each test presses.",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "shop": {
+    "seed": 71,
+    "classId": "reaver",
+    "shopId": "market",
+    "richPurse": 100000,
+    "emptyPurse": 0,
+    "cardKind": "combatCards"
+  },
+  "appId": "app",
+  "referenceInstanceId": "reference",
+  "nonCardKinds": [
+    "relics",
+    "potions",
+    "weapons",
+    "armor"
+  ],
+  "inspectableKinds": [
+    "weapons",
+    "armor",
+    "relics",
+    "potions"
+  ],
+  "chest": {
+    "offerId": "1:node:treasure",
+    "title": "Treasure",
+    "takeCount": 1,
+    "pickedIndex": 1,
+    "committedIndex": 2,
+    "run": {
+      "class": "reaver",
+      "deck": [],
+      "sideboard": [],
+      "cinders": 0,
+      "xp": 0,
+      "skills": {}
+    },
+    "cardIds": [
+      "frostNova",
+      "scholarsInsight",
+      "guardCounter"
+    ],
+    "actLabels": [
+      "Add to deck",
+      "Send to library"
+    ],
+    "commits": [
+      {
+        "act": "addToDeck",
+        "destination": "deck"
+      },
+      {
+        "act": "addToLibrary",
+        "destination": "library"
+      }
+    ]
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "click": "click",
+    "keyDown": "keydown"
+  },
+  "touchPointer": "touch",
+  "activationKey": "Enter",
+  "artSourceAttribute": "src",
+  "shieldSlackMs": 50,
+  "selectors": {
+    "inspectionModal": ".card-inspection-modal",
+    "infoButton": ".card-info-button",
+    "shelf": "[data-shop-shelf=\"{kind}\"]",
+    "offer": ".merchant-offer",
+    "art": ".playing-card-art",
+    "artLayer": "[data-card-art-component]",
+    "thumbnailCard": ".merchant-thumbnail .card",
+    "thumbnail": ".merchant-thumbnail",
+    "offerDetails": ".merchant-offer-details",
+    "inspectedCard": ".card[data-level=\"inspect\"]",
+    "act": "[data-act=\"{act}\"]",
+    "inspectionBack": ".card-inspection-back",
+    "modalClose": ".modal-close",
+    "buyReview": ".beat-review, [data-shop-review]",
+    "rowBuy": "[data-shop-action=\"buy\"]",
+    "confirm": ".confirmation-confirm",
+    "confirmationModal": ".confirmation-modal",
+    "actionReason": ".card-action-reason",
+    "choiceFace": ".reward-choice-face",
+    "inspectionAct": ".card-inspection-act"
+  },
+  "acts": {
+    "buy": "buy"
+  },
+  "chosenClass": "is-chosen"
+}

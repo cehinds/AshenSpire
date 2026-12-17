@@ -1,0 +1,184 @@
+# games/ashenspire/content/nodeTerms.csv — the player-facing words a node has, if any
+#
+# Split from nodes.csv because most nodes have none: a term row only where the
+# node reaches the player. playerTermId/tooltipTermId are ids into
+# content/framework/terms.json (the framework's words for a card property);
+# template is a conferring node's own sentence, whose {tokens} are its
+# variables (nodeVariables.csv) — {poiseDamage} reads the variable poiseDamage.
+#
+# columns: nodeId, playerTermId, tooltipTermId, template
+nodeId,playerTermId,tooltipTermId,template
+classification.attack,term.attack,term.tooltip.attack,
+classification.strike,term.strike,term.tooltip.strike,
+classification.guard,term.guard,term.tooltip.guard,
+classification.weaponArt,term.weaponArt,term.tooltip.weaponArt,
+classification.skill,term.skill,term.tooltip.skill,
+classification.power,term.power,term.tooltip.power,
+classification.curse,term.curse,term.tooltip.curse,
+classification.statusCard,term.statusCard,term.tooltip.statusCard,
+damage.physical,term.physical,term.tooltip.physical,
+damage.magic,term.magic,term.tooltip.magic,
+damage.arcane,term.arcane,term.tooltip.arcane,
+damage.fire,term.fire,term.tooltip.fire,
+damage.holy,term.sacred,term.tooltip.sacred,
+damage.blade,term.blade,term.tooltip.blade,
+damage.blunt,term.blunt,term.tooltip.blunt,
+damage.piercing,term.piercing,term.tooltip.piercing,
+scaling.strength,term.strength,term.tooltip.strength,
+scaling.dexterity,term.dexterity,term.tooltip.dexterity,
+scaling.constitution,term.constitution,term.tooltip.constitution,
+scaling.intelligence,term.intelligence,term.tooltip.intelligence,
+scaling.wisdom,term.wisdom,term.tooltip.wisdom,
+cost.action,term.action,term.tooltip.action,
+cost.stamina,term.stamina,term.tooltip.stamina,
+cost.mana,term.mana,term.tooltip.mana,
+cost.alternative,term.alternativeCost,term.tooltip.alternativeCost,
+cost.manaOnly,term.manaOnly,term.tooltip.manaOnly,
+lifecycle.innate,term.innate,term.tooltip.innate,
+lifecycle.retain,term.retain,term.tooltip.retain,
+lifecycle.recall,term.recall,term.tooltip.recall,
+lifecycle.recall.afterUse,term.recallAfterUse,term.tooltip.recallAfterUse,
+lifecycle.recall.afterTurnDraw,term.recallAfterTurnDraw,term.tooltip.recallAfterTurnDraw,
+lifecycle.recall.afterCardPlay,term.recallAfterCardPlay,term.tooltip.recallAfterCardPlay,
+lifecycle.exhaust,term.exhaust,term.tooltip.exhaust,
+lifecycle.seal,term.seal,term.tooltip.seal,
+lifecycle.ethereal,term.ethereal,term.tooltip.ethereal,
+equipment.bound,term.equipmentBound,term.tooltip.equipmentBound,
+equipment.mainHand,term.mainHand,term.tooltip.mainHand,
+equipment.offHand,term.offHand,term.tooltip.offHand,
+equipment.twoHanded,term.twoHanded,term.tooltip.twoHanded,
+equipment.shield,term.shield,term.tooltip.shield,
+equipment.parryTool,term.parryTool,term.tooltip.parryTool,
+equipment.dualWield,term.dualWield,term.tooltip.dualWield,
+utility.evasion,term.evasion,term.tooltip.evasion,
+utility.conduit,term.conduit,term.tooltip.conduit,
+utility.manaCharge,term.manaCharge,term.tooltip.manaCharge,
+targeting.self,term.targetSelf,term.tooltip.targetSelf,
+targeting.enemy,term.targetEnemy,term.tooltip.targetEnemy,
+targeting.allEnemies,term.targetAllEnemies,term.tooltip.targetAllEnemies,
+targeting.randomEnemy,term.targetRandomEnemy,term.tooltip.targetRandomEnemy,
+targeting.otherEnemy,term.targetOtherEnemy,term.tooltip.targetOtherEnemy,
+targeting.ally,term.targetAlly,term.tooltip.targetAlly,
+targeting.allAllies,term.targetAllAllies,term.tooltip.targetAllAllies,
+internal.unplayable,term.unplayable,term.tooltip.unplayable,
+siphon,,,"Breaking a foe's Arcane Exposure restores {restoreMana} Mana, or {restoreMana.2} once your focus skill is mastered."
+overcharge,,,Your hits build Arcane Exposure faster.
+staggerBreak,,,"Breaking a foe's Arcane Exposure deals {poiseDamage} Poise damage to it."
+resonance,,,"Breaking a foe's Arcane Exposure builds {spreadPct}% of its threshold on every other foe."
+ironFooting,,,"Entering a stance grants {block} Block."
+bloodTempo,,,"The first stance you enter each turn draws {draw} card."
+ashenReserve,,,"At the start of your turn, recover {restoreStamina} Stamina."
+grimHarvest,,,"Whenever an enemy dies, heal {heal}."
+warlord,,,"Begin each combat with {strength} Strength."
+bulwarkKing,,,"At the start of your turn, gain {block} Block."
+attunedMind,,,"The first time you restore Mana each turn, draw {draw} card."
+starlitFocus,,,"Begin each combat with {starstoneCharge} Starstone Charge."
+lodestarCap,,,"Begin each combat with {restoreMana} more Mana."
+arcaneDraw,,,"The first Arcane break each combat draws {draw} cards."
+conduit,,,"At the start of your turn, recover {restoreStamina} Stamina."
+reservoir,,,"At the start of your turn, restore {restoreMana} Mana."
+warmth,,,"Whenever you heal, gain {block} Block."
+vigil,,,"At the start of your turn, heal {heal}."
+sealOfPlenty,,,"The first time you heal each combat, restore {restoreMana} Mana."
+wakingRot,,,"Your attacks apply {crimsonBlight} Crimson Blight."
+martyr,,,"Whenever you lose HP, gain {block} Block."
+saint,,,"Begin each combat healing {heal}."
+quickHands,,,"Begin each combat with {prepared} Prepared."
+secondWind,,,"The first card you exhaust each turn draws {draw} card."
+honedEdge,,,"Your attacks while Prepared apply {bleed} Bleed."
+poisonedPouch,,,"Your attacks while Prepared apply {venom} Venom."
+assassin,,,"When an enemy becomes Broken, gain {prepared} Prepared and draw {draw} card."
+shadow,,,"At the start of your turn, gain {block} Block."
+partingBlow,,,"Leaving a stance deals {damage} damage to a random enemy."
+ironRebuke,,,"While in Brace, losing HP deals {damage} damage to a random enemy."
+cinderGrip,,,"The first stance you enter each turn applies {bleed} Bleed to every enemy."
+mendingGrip,,,"The first stance you enter each turn heals {heal}."
+spentStars,,,"The first card you exhaust each turn restores {restoreMana} Mana."
+fallingStar,,,"The first time you restore Mana each turn, deal {damage} damage to a random enemy."
+lodestarPull,,,"Begin each combat with {vulnerable} Vulnerable on every enemy."
+shardHunger,,,"Whenever an enemy becomes Broken, restore {restoreMana} Mana."
+burningGrace,,,"Whenever you heal, deal {damage} damage to a random enemy."
+dazzlingLight,,,"The first time you heal each turn, apply {weak} Weak to every enemy."
+anointedBlade,,,"The first time you heal each combat, gain {strength} Strength."
+unsealedScroll,,,"The first time you heal each combat, draw {draw} cards."
+lowProfile,,,"Each time Prepared is applied to you, gain {block} Block."
+feint,,,"The first time Prepared is applied to you each turn, deal {poiseDamage} Poise damage to a random enemy."
+spareWhetstone,,,"Your first attack while Prepared each combat gains {gainEnergy} Stamina."
+whettedGuard,,,"Each hit you land while Prepared grants {block} Block."
+restHpSmall,,,"Resting restores {pct}% of your max HP."
+restHpPartial,,,"Resting restores {pct}% of your max HP."
+restHpFull,,,"Resting restores your HP to full."
+restManaFlat,,,"Resting restores {restoreMana} Mana."
+restManaFloor,,,"Resting restores Mana to {floorPct}% of max, or to full if already there."
+restManaFull,,,"Resting restores your Mana to full."
+restFlasks,,,"Arriving refills your flask charges."
+hollowSquire,,,"At the start of each fight, gain {block} Block."
+emberHound,,,"At the start of each of your turns, deal {damage} damage to a random enemy."
+emberSigil,,,"At the start of each fight, gain {block} Block."
+thornSigil,,,"The first time you hit with an attack each fight, apply {bleed} Bleed."
+tideSigil,,,"Every {n}th card you play in a fight draws {draw} card."
+hearthSigil,,,"Whenever you heal, gain {block} Block."
+vigilSigil,,,"At the start of each fight, if your HP is at or below {pct}%, gain {block} Block."
+pyreSigil,,,"Whenever a card is exhausted, gain {block} Block."
+gravelightSigil,,,"Whenever an enemy dies while your HP is at or below {pct}%, heal {heal} HP."
+feat:coal-on-steel,,,The first Blade hit each turn applies +{bleed} Bleed buildup.
+feat:brace-and-bite,,,The first Blade attack each turn played while you have Block deals +{damage} damage.
+feat:red-footwork,,,The first Guard card each turn targeting an enemy with Bleed buildup draws {draw} card.
+feat:anvil-discipline,,,The first Heavy attack each turn deals +{break} Break damage.
+feat:forge-momentum,,,Your first Blade attack after a Guard card each turn deals +{damage} damage.
+feat:paid-in-blood,,,The first Blood attack after you have lost HP since your previous turn began deals +{damage} damage.
+feat:last-rampart,,,"At {hpPct}% HP or lower, your first Guard card each turn grants +{block} Block."
+feat:war-cadence,,,"After your second Heavy card in a turn, gain {block} Block, once per turn."
+feat:broad-sentence,,,Your first attack that hits all living enemies each turn deals +{damage} damage to each target.
+feat:ember-sovereign,,,"Once per turn, a Crown of Cinders charge gains +{damage} damage before it is consumed."
+feat:dread-of-the-hammer,,,Your first Heavy attack against a Broken target each turn deals +{damage} damage.
+feat:scarred-oath,,,"Your first Guard card after losing HP since your previous turn began grants +{block} Block, once per turn."
+feat:harvest-the-wound,,,"Your first credited kill of an enemy with Bleed buildup heals {heal} HP, once per combat."
+feat:orbit-keeper,,,Your first Starstone spell following another spell each turn deals +{damage} direct damage.
+feat:moonward-scholar,,,The first Guard spell played after you spent at least {manaSpent} Mana this turn grants +{block} Block.
+feat:comet-reader,,,The first Comet Mark attack each turn applies +{vulnerable} Vulnerable after damage.
+feat:mirror-of-rime,,,Your first Rime Mirror each turn applies +{buildup} Frost buildup.
+feat:constellation-keeper,,,Your first Starstone attack after two distinct Starstone card IDs this turn deals +{damage} damage.
+feat:patient-wellspring,,,The first Mana Weave restoration each turn also grants {block} Block.
+feat:weight-of-the-void,,,The first Gravity Snare each turn applies +{weak} Weak after damage.
+feat:nightglass-scholar,,,"Once per turn, your Nightglass charge grants +{damage} additional damage when consumed."
+feat:eclipse-hunter,,,Your first Starstone attack against a Frost-built-up or Frost-exposed target each turn deals +{damage} damage.
+feat:firmament-keeper,,,"Once per turn, consuming a Warded Casting charge also grants {block} Block."
+feat:celestial-refrain,,,"The second play of the same Starstone card ID in a turn grants {block} Block, once per turn."
+feat:memory-of-winter,,,Retain up to {retainBlockUpTo} Block into your next turn; use the highest retention allowance if another source also retains Block.
+feat:threefold-sky,,,"Playing your third distinct Starstone card ID in a turn draws {draw} card, once per turn."
+feat:first-knife,,,"If your first card this turn is a Blade attack, it deals +{damage} damage."
+feat:pocket-method,,,Your first Guard card after an explicit discard each turn grants +{block} Block.
+feat:crooked-measure,,,Your first Crooked Guard hit each turn applies +{weak} Weak after damage.
+feat:open-flank,,,Your first Blade attack against an enemy with zero Block each turn deals +{damage} damage.
+feat:hidden-palm,,,The first Sleight of Hand sequence each turn grants {block} Block after the discard.
+feat:tighten-the-wire,,,Your first Tether Cut attack each turn against a Weak or Vulnerable enemy deals +{damage} damage.
+feat:smoke-dancer,,,"Once per turn, a Smoke Edge charge adds +{damage} damage before it is consumed."
+feat:carrion-measure,,,Your first Blade attack against an enemy at {hpPct}% HP or lower each turn deals +{damage} damage.
+feat:two-quiet-knives,,,Your first Paired Strikes attack each turn deals +{damage} damage on each of its two hits.
+feat:trapdoor-smile,,,Your first Blade attack after both a Guile card and a Guard card this turn deals +{damage} damage.
+feat:clean-exit,,,"Your first Guard card played before any attack this turn restores {restoreStamina} Stamina, once per turn."
+feat:razor-ledger,,,Your first Blade attack after an explicit discard each turn deals +{damage} damage.
+feat:ashen-mercy,,,The first Mercy in Ash card each turn heals +{heal} HP.
+feat:censer-keeper,,,The first Blood Censer offering each turn grants +{block} Block after its HP payment.
+feat:sower-of-blight,,,The first Blight Seed hit each turn applies +{buildup} Crimson Blight buildup.
+feat:funeral-watch,,,"At {hpPct}% HP or lower, your first Guard card each turn grants +{block} Block."
+feat:ember-almoner,,,Your first Ember Tithe each turn grants +{regen} Regen after the HP payment.
+feat:choir-of-bone,,,"The first Guard card you play while any living enemy has Crimson or Necrotic Blight buildup restores {restoreStamina} Stamina, once per turn."
+feat:requiem-reader,,,The first Ritual hit against an enemy with Crimson or Necrotic Blight buildup each turn deals +{damage} damage.
+feat:pilgrim-of-scars,,,"If you began the turn at {hpPct}% HP or lower, your first Guard card that turn heals {heal} HP."
+feat:crowned-offering,,,The first Ritual attack after an earlier HP offering this turn deals +{damage} damage.
+feat:dawn-cantor,,,The first Dawn Rite removal each turn also grants {block} Block.
+feat:bearer-of-burdens,,,The first negative status newly applied to you by an enemy each turn restores {restoreMana} Mana.
+feat:sepulchral-promise,,,"Your first credited kill of an enemy with Crimson or Necrotic Blight buildup heals {heal} HP, once per combat."
+progression-emberjaw-token,,,Your first Blade hit each combat applies {bleed} additional Bleed buildup.
+progression-cracked-war-anvil,,,Your first Heavy attack each turn deals {poiseDamage} additional Break damage.
+progression-cinderbound-crown,,,Your first credited kill of an enemy with Bleed buildup each combat heals {heal} HP.
+progression-moonwell-lens,,,Your first Starstone spell each turn played after spending at least 2 Mana grants {block} Block.
+progression-nightglass-rosary,,,"The second play of the same Starstone card ID in a turn restores {restoreMana} Mana, once per turn."
+progression-fragment-of-the-third-sky,,,"Your third distinct Starstone card ID played in a turn grants {block} Block, once per turn."
+progression-whisperglass-die,,,"If your first card in combat is a Blade attack, it deals +{chargeDamage} damage."
+progression-purse-of-borrowed-shadows,,,"After your first explicit discard each turn, gain {block} Block."
+progression-ember-alms-bowl,,,Your first nonlethal HP offering each turn grants {block} Block after its payment.
+progression-ossuary-prayer-wheel,,,Your first credited kill of an enemy with Crimson or Necrotic Blight buildup each combat restores {restoreMana} Mana.
+throw,,,"Choose Throw to attack one extra band; retain the weapon."

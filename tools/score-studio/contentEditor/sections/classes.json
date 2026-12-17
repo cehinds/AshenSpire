@@ -1,0 +1,304 @@
+{
+  "id": "classes",
+  "label": "Classes",
+  "$note": "One class lives in several files. Its character sheet (packs/core/characters) is built from these by the sheets tool, so it is not a home here. Core max HP comes from that sheet.",
+  "file": "{gameRoot}/content/classes.json",
+  "entries": [
+    {
+      "each": ""
+    }
+  ],
+  "keyField": "id",
+  "labelField": "class.name",
+  "templates": "classes",
+  "listValue": "{class.maxHp} HP",
+  "join": {
+    "primary": "class",
+    "homes": {
+      "class": {
+        "file": "{gameRoot}/content/classes.json",
+        "shape": "arrayRow",
+        "match": "id"
+      },
+      "unlock": {
+        "file": "{gameRoot}/packs/core/classUnlocks.json",
+        "shape": "listMember",
+        "at": "sequence",
+        "optional": true
+      },
+      "special": {
+        "file": "{gameRoot}/packs/core/starterDeck.json",
+        "shape": "mapValue",
+        "at": "classSpecials"
+      },
+      "deck": {
+        "file": "{gameRoot}/packs/core/starterDeck.json",
+        "shape": "mapValue",
+        "at": "classDecks"
+      },
+      "kit": {
+        "file": "{gameRoot}/content/startingKits.csv",
+        "shape": "csvRow",
+        "match": "id",
+        "key": "{id}Baseline"
+      },
+      "creation": {
+        "file": "{gameRoot}/content/characterCreation.json",
+        "shape": "mapEntry",
+        "at": "classes"
+      },
+      "outfit": {
+        "file": "{gameRoot}/content/outfits.csv",
+        "shape": "csvRow",
+        "match": {
+          "id": "default",
+          "classId": "{id}"
+        }
+      }
+    }
+  },
+  "optionSources": {
+    "weapons": {
+      "section": "weapons"
+    },
+    "relics": {
+      "section": "relics"
+    },
+    "cards": {
+      "$note": "Every card a class can name, listed by the bare id the classes file stores: the pack's cards without their core. namespace, the class card files, and the project's custom cards. Shown by name.",
+      "any": [
+        {
+          "file": "{gameRoot}/packs/core/cards.json",
+          "dropPrefix": "core."
+        },
+        {
+          "file": "{gameRoot}/content/cards/armamentCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/colorlessCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/combatExpansionNewCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/corruptedCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/heraldCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/reaverCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/rogueCards.json"
+        },
+        {
+          "file": "{gameRoot}/content/cards/starseerCards.json"
+        },
+        {
+          "records": "customCards"
+        }
+      ],
+      "labelField": "name"
+    },
+    "armourNames": {
+      "$note": "The names of the Armour section's records.",
+      "section": "armour",
+      "key": "name"
+    },
+    "packCards": {
+      "$note": "The pack's cards by the namespaced id the starter deck file stores, plus the project's custom cards. Shown by name.",
+      "any": [
+        {
+          "file": "{gameRoot}/packs/core/cards.json"
+        },
+        {
+          "records": "customCards"
+        }
+      ],
+      "labelField": "name"
+    }
+  },
+  "fields": [
+    {
+      "path": "class.name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "path": "class.description",
+      "label": "Description",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "path": "class.maxHp",
+      "label": "Max HP",
+      "type": "number",
+      "min": 1,
+      "hint": "Shown for reference: the game reads max HP from the character sheet."
+    },
+    {
+      "path": "class.cardTint",
+      "label": "Card tint",
+      "type": "text"
+    },
+    {
+      "path": "class.glyph",
+      "label": "Glyph",
+      "type": "text"
+    },
+    {
+      "path": "class.startingFlaskAllocation",
+      "label": "Starting flasks",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Flasks carried at the start; they add up to the flask capacity."
+    },
+    {
+      "path": "class.startingRelic",
+      "label": "Starting relic",
+      "type": "select",
+      "from": {
+        "sourceRef": "relics"
+      }
+    },
+    {
+      "path": "class.kitRelic",
+      "label": "Kit relic",
+      "type": "select",
+      "omitEmpty": true,
+      "emptyText": "None",
+      "from": {
+        "sourceRef": "relics"
+      }
+    },
+    {
+      "path": "class.startingSignatureCard",
+      "label": "Signature card",
+      "type": "select",
+      "from": {
+        "sourceRef": "cards"
+      },
+      "acceptForms": [
+        "core."
+      ]
+    },
+    {
+      "path": "class.abilityCard",
+      "label": "Ability card",
+      "type": "select",
+      "from": {
+        "sourceRef": "cards"
+      },
+      "acceptForms": [
+        "core."
+      ]
+    },
+    {
+      "path": "special.value",
+      "label": "Class card(s)",
+      "hint": "The class card the class holds, a card of a category that is active while its class is held. It is never in a deck or hand.",
+      "type": "select",
+      "from": {
+        "sourceRef": "packCards"
+      },
+      "acceptForms": [
+        "core."
+      ]
+    },
+    {
+      "path": "class.cardPool",
+      "label": "Card pool",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "kit.label",
+      "label": "Starting kit name",
+      "type": "text"
+    },
+    {
+      "path": "kit.rightHand",
+      "label": "Kit main hand",
+      "type": "select",
+      "from": {
+        "sourceRef": "weapons"
+      },
+      "omitEmpty": true
+    },
+    {
+      "path": "kit.leftHand",
+      "label": "Kit off hand",
+      "type": "select",
+      "from": {
+        "sourceRef": "weapons"
+      },
+      "omitEmpty": true
+    },
+    {
+      "path": "creation.armourIds",
+      "label": "Armour choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "creation.handIds",
+      "label": "Weapon choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "creation.relicIds",
+      "label": "Relic choices",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "outfit.name",
+      "label": "Starting armour",
+      "type": "select",
+      "from": {
+        "sourceRef": "armourNames"
+      }
+    },
+    {
+      "path": "unlock.member",
+      "label": "Unlocks after the first run",
+      "type": "boolean"
+    }
+  ],
+  "tagRows": [
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "class",
+      "objectId": "{id}",
+      "tags": [
+        "classification.class",
+        "oathKept"
+      ]
+    },
+    {
+      "file": "{gameRoot}/content/tagging.csv",
+      "family": "startingKit",
+      "objectId": "{id}Baseline",
+      "tags": [
+        "classification.startingKit"
+      ]
+    }
+  ],
+  "listRows": [
+    {
+      "file": "{gameRoot}/packs/core/classUnlocks.json",
+      "path": "initial",
+      "value": "{id}"
+    }
+  ],
+  "onCreate": [
+    "tagRows",
+    "listRows"
+  ]
+}

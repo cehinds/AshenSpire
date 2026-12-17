@@ -1,0 +1,34 @@
+{
+  "request": "fix the other code you listed that still uses retired attribute ids, as its own fix/* PR cut from dev",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "combat",
+      "url": "?shot=combat&shotSeed=4",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "success": [
+        { "kind": "count", "label": "Hand shows at least 3 cards", "selector": ".hand .card", "min": 3 },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "count", "label": "Hand is empty", "selector": ".hand .card", "eq": 0 }
+      ]
+    },
+    {
+      "name": "smith",
+      "url": "?shot=smith",
+      "ready": "body",
+      "settleMs": 2000,
+      "success": [
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "text", "label": "The Smith still names a retired attribute (STR, DEX, WIS or INT)", "selector": "body", "matches": "\\b(STR|DEX|WIS|INT)\\b" }
+      ]
+    }
+  ]
+}

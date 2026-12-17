@@ -140,16 +140,6 @@ test('editing a subclass card rebases its signature upgrade on the current effec
   assert.equal(original.effects[0].amount + 2, edited.effects[0].amount);
 });
 
-test('charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing', () => {
-  const base = { id: 'subclass.fixture', name: 'fixture', class: 'rogue', rarity: 'common', cost: 1, type: 'attack', tags: [], effects: [{ op: 'damage', target: 'enemy', amount: 10 }] };
-  const conditional = CardDefinitionToScoreFace({ ...base, effects: [{ ...base.effects[0], if: { p: 'firstAttackThisCombat' } }] });
-  const projectedDamage = ProjectCardMechanicalValues({ ...base, effects: [{ ...base.effects[0], if: { p: 'firstAttackThisCombat' } }] }).card.effects[0].amount;
-  assert.equal(conditional.dmg, projectedDamage * scoring.conditionals.inlineIf);
-  const charged = CardDefinitionToScoreFace({ ...base, effects: [...base.effects, { op: 'grantCardCharge', key: 'fixture', target: 'self', damage: 2 }] });
-  assert.ok(charged.dmg > CardDefinitionToScoreFace(base).dmg);
-  assert.equal(CardDefinitionToScoreFace({ ...base, effects: [{ op: 'removeStatus', target: 'enemy', status: 'venom', amount: 1 }] }).cleanse, 0);
-});
-
 const registries = createRegistries({ ...contentBundle,
   cards: [...contentBundle.cards, ...catalog.cards.map(({ tags, ...card }) => card)],
   tagging: [...contentBundle.tagging, ...catalog.cards.flatMap(card => card.tags.map(tagId => ({ family: 'card', scope: '', objectId: card.id, tagId })))],

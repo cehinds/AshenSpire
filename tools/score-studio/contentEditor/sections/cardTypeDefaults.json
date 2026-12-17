@@ -1,0 +1,169 @@
+{
+  "id": "cardTypeDefaults",
+  "label": "Card category defaults",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+  "entries": [
+    {
+      "path": "flagDefaults",
+      "label": "Defaults"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "playable",
+      "label": "Playable",
+      "type": "boolean",
+      "hint": "Off: the card is never played from a hand."
+    },
+    {
+      "path": "hasCost",
+      "label": "Has a cost",
+      "type": "boolean",
+      "hint": "Off: the card form hides the cost and the card face drops the cost gem."
+    },
+    {
+      "path": "hasTarget",
+      "label": "Has a target",
+      "type": "boolean",
+      "hint": "Off: the card form hides the target."
+    },
+    {
+      "path": "entersDeck",
+      "label": "Enters decks",
+      "type": "boolean",
+      "hint": "Off: the card is never put in a deck, at the start or later."
+    },
+    {
+      "path": "entersHand",
+      "label": "Enters hands",
+      "type": "boolean",
+      "hint": "Off: the card is never dealt or drawn into a hand."
+    },
+    {
+      "path": "entersRewards",
+      "label": "Enters rewards",
+      "type": "boolean",
+      "hint": "Off: reward offers never show the card."
+    },
+    {
+      "path": "entersShops",
+      "label": "Enters shops",
+      "type": "boolean",
+      "hint": "Off: shops never stock the card."
+    },
+    {
+      "path": "activeWhile",
+      "label": "Active while",
+      "type": "select",
+      "options": [
+        "played",
+        "always",
+        "held",
+        "classHeld",
+        "equipped"
+      ],
+      "optionWords": {
+        "played": "Played",
+        "always": "Always",
+        "held": "Held",
+        "classHeld": "Its class is held",
+        "equipped": "Equipped"
+      },
+      "hint": "When the card's passive triggers count: only when played, or while it is held in its zone."
+    },
+    {
+      "path": "zone",
+      "label": "Zone",
+      "type": "select",
+      "options": [
+        "hand",
+        "relicStrip",
+        "passiveStrip"
+      ],
+      "optionWords": {
+        "hand": "Hand",
+        "relicStrip": "Relic strip",
+        "passiveStrip": "Passive strip"
+      },
+      "hint": "Where the card shows in a fight."
+    },
+    {
+      "path": "countsAsStance",
+      "label": "Counts as a stance",
+      "type": "boolean",
+      "hint": "Off: playing the card does not change the stance."
+    },
+    {
+      "path": "frame",
+      "label": "Frame",
+      "type": "text",
+      "hint": "The card frame the face draws, a key of the card type looks. Blank uses the type's own."
+    },
+    {
+      "path": "sigil",
+      "label": "Footer mark",
+      "type": "searchSelect",
+      "from": {
+        "any": [
+          {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          {
+            "options": [
+              "none"
+            ]
+          }
+        ]
+      },
+      "allowEmpty": true,
+      "optionWords": {
+        "none": "None (face word only)"
+      },
+      "hint": "The mark a category wears when it names none and neither its face word nor its engine type has one. Blank: no mark.",
+      "iconFrom": "shape",
+      "labelKey": "label",
+      "hintKey": "help",
+      "offLabel": "None"
+    },
+    {
+      "path": "showsCornerMarks",
+      "label": "Right-edge marks",
+      "type": "boolean",
+      "hint": "Off: the card face drops the small marks down its right edge."
+    },
+    {
+      "path": "showsCategoryRailMark",
+      "label": "Category mark on right edge",
+      "type": "boolean",
+      "hint": "Off: the card's own category mark (Skill, Power) is not drawn at the top of the right edge."
+    },
+    {
+      "path": "tint",
+      "label": "Frame tint",
+      "type": "select",
+      "from": {
+        "file": "content/config/ui/tokens.json",
+        "path": "color.palette"
+      },
+      "allowEmpty": true,
+      "hint": "A colour from the design tokens that tints the card face. Blank keeps the normal frame."
+    },
+    {
+      "path": "hidesFields",
+      "label": "Hides form fields",
+      "type": "list",
+      "itemType": "select",
+      "omitEmpty": true,
+      "hint": "Card form fields this category hides, besides cost and target which the flags above hide.",
+      "from": {
+        "options": [
+          "class",
+          "school",
+          "rarity"
+        ]
+      }
+    }
+  ]
+}

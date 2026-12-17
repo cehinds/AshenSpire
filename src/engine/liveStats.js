@@ -13,29 +13,43 @@
 //   turnBoosts  the part of `boosts` that leaves again at the end of the owner's turn
 // The run's own attributes are never written: combat holds its own copies.
 import { persistentPoiseMaximum } from '../model/combatRatings.js';
+import { PoiseEnabled } from '../model/simpleCombatFlags.js';
 import { ChannelRowValue } from '../model/channelRowValue.js';
 import { SpellScalingValue, SpellTraditionsActive } from '../model/spellTraditions.js';
 import { turnStaminaAliasData } from '../model/turnStamina.js';
 import { handRow, scaledCards } from '../model/handRules.js';
+import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
+import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
+import { livePools } from '../content/generated/livePools.js';
+import { DerivedStatValues } from '../model/derivedStatValues.js';
+import { ApplyEntityModifiers, ApplyPoolModifiersToEntity, StatModifierTarget } from '../model/entityModifiers.js';
 
-export const LIVE_ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
+export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
 
-/** The per-attribute scale of each element's stat-scaled numbers (owner, 2026-11-14), read from the attacker's CURRENT attributes. */
+export function LiveAttributeIds(ctx = null) {
+  const dynamic = ActiveAttributeIds(ctx?.registries);
+  return dynamic.length ? dynamic : LIVE_ATTRIBUTE_IDS;
+}
+
+/** Dynamic element stat scaling read from current attributes/spellTraditions. */
 export const ELEMENT_STAT_SCALING = Object.freeze({
-  fire: Object.freeze({ ids: ['wisdom', 'intelligence'], mode: 'sum' }), // Poise ignored per WIS + INT
-  lightning: Object.freeze({ ids: ['intelligence', 'wisdom'], mode: 'max' }), // Shock per max(INT, WIS)
-  frost: Object.freeze({ ids: ['intelligence'], mode: 'sum' }), // Chill scales INT
-  divine: Object.freeze({ ids: ['wisdom'], mode: 'sum' }), // heal and cleanse per WIS
-  necrotic: Object.freeze({ ids: ['intelligence'], mode: 'sum' }), // build-up per INT
-  force: Object.freeze({ ids: ['strength', 'intelligence'], mode: 'sum' }), // Poise damage scales STR + INT
+  fire: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  lightning: Object.freeze({ channel: 'pr', mode: 'max' }),
+  frost: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  divine: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  necrotic: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  force: Object.freeze({ channels: ['ar', 'pr'], mode: 'sum' }),
 });
 
-/** LiveAttribute(entity, id) -> the entity's attribute as it stands now in the fight (boosts included). */
-export function LiveAttribute(entity, id) {
+/** LiveAttribute(entity, id, ctx) -> the entity's attribute as it stands now in the fight (boosts & conditional modifiers included). */
+export function LiveAttribute(entity, id, ctx = null) {
   const value = Number(entity?.attributes?.[id]);
-  return Number.isFinite(value) ? value : 0;
+  const base = Number.isFinite(value) ? value : 0;
+  if (!ctx) return base;
+  const check = ctx.evalPredicate ? (pred) => ctx.evalPredicate(pred, { owner: entity }) : null;
+  return ApplyEntityModifiers(ctx, entity, StatModifierTarget(id), base, check);
 }
 
 /** StatScaledNumber(entity, ids, mode) -> the sum (or the highest) of the entity's CURRENT attributes `ids`: the one reader every stat-scaled number uses. */
@@ -48,8 +62,13 @@ export function StatScaledNumber(entity, ids, mode = 'sum') {
 export function ElementStatScale(entity, element, ctx = null) {
   const rule = ELEMENT_STAT_SCALING[element];
   if (!rule) return 0;
-  return SpellTraditionsActive(ctx) ? SpellScalingValue(entity?.attributes || {}, { school: element })
-    : StatScaledNumber(entity, rule.ids, rule.mode);
+  if (SpellTraditionsActive(ctx)) return SpellScalingValue(entity?.attributes || {}, { school: element });
+  const ids = rule.ids
+    ? rule.ids
+    : (rule.channels || [rule.channel])
+      .map(channel => PrimaryChannelAttribute(channel, ctx?.registries))
+      .filter(Boolean);
+  return StatScaledNumber(entity, [...new Set(ids)], rule.mode);
 }
 
 const whole = value => Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
@@ -68,6 +87,7 @@ function snapshot(ctx, entity) {
     attributeRow: attributeRow(entity) ? Object.fromEntries(RATING_IDS.map(id => [id, Number(attributeRow(entity)[id]) || 0])) : null,
     maxHp: entity.maxHp, maxStamina: entity.maxStamina, maxMana: entity.maxMana, energyMax: entity.energyMax,
     drawPerTurn: entity.drawPerTurn,
+    appliedPoolDeltas: { ...(entity._appliedPoolDeltas || {}) },
     persistentPoiseMax: Number.isFinite(entity.persistentPoise?.max) ? Math.max(0, entity.persistentPoise.max - (entity.persistentPoise.barrierBonus || 0)) : entity.persistentPoise?.max, persistentWardMax: entity.persistentWard?.max, poiseMeterMax: entity.poiseMeter?.max,
     ...(isPlayer ? { handMax: ctx.handMax, combatDrawPerTurn: ctx.drawPerTurn } : {}),
   };
@@ -79,6 +99,27 @@ function ensure(ctx, entity) {
 }
 
 const clamp = (value, max) => Math.max(0, Math.min(max, value));
+
+// The live Poise maximum after a stat change.
+// stagger.poise off keeps every pool at 0, bonus and all.
+function livePoiseMaximum(
+  ctx,
+  entity,
+  base,
+  poiseDelta,
+)
+{
+  if (!PoiseEnabled(ctx))
+  {
+    return 0;
+  }
+  const bonus = entity.persistentPoise.barrierBonus || 0;
+  const rated = entity.ratings && ctx.combatExpansionVersion === 2;
+  const max = rated
+    ? persistentPoiseMaximum(ctx, entity)
+    : whole(base.persistentPoiseMax + poiseDelta);
+  return max + bonus;
+}
 
 function resize(entity, field, max, currentFields) {
   if (!Number.isFinite(max)) return;
@@ -104,12 +145,17 @@ export function RecomputeLiveStats(ctx, entity) {
   const live = entity.liveStats;
   if (!live) return;
   const { base, boosts } = live;
+  const heldBefore = heldPools(entity);
   const attributes = liveAttributes(base.attributes, boosts);
   const delta = id => rowValue(ctx, entity, id, attributes) - rowValue(ctx, entity, id, base.attributes);
   const poolBase = base.poolAttributes || base.attributes;
   const poolAttributes = base.poolAttributes ? liveAttributes(poolBase, boosts) : attributes;
   const poolDelta = id => rowValue(ctx, entity, id, poolAttributes) - rowValue(ctx, entity, id, poolBase);
   entity.attributes = attributes;
+  if (entity.derivedStats)
+  {
+    entity.derivedStats = DerivedStatValues(ctx, entity, attributes) || entity.derivedStats;
+  }
   if (entity === ctx.player && ctx.attributes) {
     ctx.attributes = { ...ctx.attributes, ...attributes };
   }
@@ -132,8 +178,12 @@ export function RecomputeLiveStats(ctx, entity) {
     // Barrier and Ward stacks add their Poise on top (persistentPoise.barrierBonus, SPEC 4.1a). With a rating table the maximum comes from the
     // same source syncPoiseMaximum uses (rating maximum + bonus), so the stored base format (a fight saved by 0.7.4.216 holds the bonus in it)
     // no longer matters; otherwise the fight-start base plus the rating delta, plus the bonus.
-    const bonus = entity.persistentPoise.barrierBonus || 0;
-    const max = (entity.ratings && ctx.combatExpansionVersion === 2 ? persistentPoiseMaximum(ctx, entity) : whole(base.persistentPoiseMax + delta('poise'))) + bonus;
+    const max = livePoiseMaximum(
+      ctx,
+      entity,
+      base,
+      delta('poise'),
+    );
     entity.persistentPoise.value = clamp(entity.persistentPoise.value + Math.max(0, max - entity.persistentPoise.max), max);
     entity.persistentPoise.max = max;
   }
@@ -150,6 +200,51 @@ export function RecomputeLiveStats(ctx, entity) {
       const draw = Math.max(0, base.drawPerTurn + poolDelta('draw'));
       entity.drawPerTurn = draw;
       ctx.drawPerTurn = Number.isFinite(base.combatDrawPerTurn) ? Math.max(0, base.combatDrawPerTurn + poolDelta('draw')) : ctx.drawPerTurn;
+    }
+  }
+  refreshFedPools(ctx, entity, heldBefore);
+}
+
+// Held amounts that follow their pool's fed maximum (games/ashenspire/content/livePools.json).
+const FED_POOLS = livePools.fedPools;
+
+// The held amounts before a recompute resizes anything.
+function heldPools(entity)
+{
+  return Object.fromEntries(FED_POOLS.map(({ held }) => [held, entity[held]]));
+}
+
+// A custom stat that feeds a pool.* modifier changed with the attributes, so the pools follow it now.
+// The maxima were just reset from the fight-start base, which holds the deltas applied back then, so
+// the recorded deltas are rewound to those for the reapply; held amounts move by the real change.
+function refreshFedPools(ctx, entity, held)
+{
+  if (!entity.derivedStats)
+  {
+    return;
+  }
+  const check = ctx.evalPredicate
+    ? pred => ctx.evalPredicate(pred, { owner: entity })
+    : null;
+  const recorded = entity._appliedPoolDeltas;
+  const baseline = entity.liveStats?.base?.appliedPoolDeltas;
+  if (!recorded || !baseline)
+  {
+    ApplyPoolModifiersToEntity(ctx, entity, check);
+    return;
+  }
+  entity._appliedPoolDeltas = { ...recorded, ...baseline };
+  ApplyPoolModifiersToEntity(ctx, entity, check);
+  for (const { pool, held: field, max, floor, mirror } of FED_POOLS)
+  {
+    const gained = (entity._appliedPoolDeltas[pool] || 0) - (recorded[pool] || 0);
+    if (Number.isFinite(held[field]) && Number.isFinite(entity[max]))
+    {
+      entity[field] = Math.min(entity[max], Math.max(floor, held[field] + gained));
+    }
+    if (mirror && Number.isFinite(entity[field]))
+    {
+      entity[mirror] = entity[field];
     }
   }
 }
@@ -190,8 +285,14 @@ export function LiveEquipmentPoolMaximum(ctx, entity, field, nextMax) {
  * ChangeAttribute(ctx, entity, id, amount, { thisTurn }) — add `amount` (negative lowers) to one attribute of `entity` for the rest of
  * the fight, or until the end of its turn with `thisTurn`, and re-derive everything that reads it at once. Stacks per call.
  */
-export function ChangeAttribute(ctx, entity, id, amount, { thisTurn = false } = {}) {
-  if (!entity || !LIVE_ATTRIBUTE_IDS.includes(id) || !Number.isFinite(amount) || amount === 0) return false;
+export function ChangeAttribute(ctx, entity, authoredId, amount, { thisTurn = false } = {})
+{
+  const validIds = AttributeIdsOf(ctx);
+  // A card or save authored on a retired attribute raises the heir its migration names.
+  const id = validIds.includes(authoredId)
+    ? authoredId
+    : AttributeHeir(authoredId, ctx?.registries);
+  if (!entity || !validIds.includes(id) || !Number.isFinite(amount) || amount === 0) return false;
   const live = ensure(ctx, entity);
   live.boosts[id] = (live.boosts[id] || 0) + amount;
   if (thisTurn) live.turnBoosts[id] = (live.turnBoosts[id] || 0) + amount;

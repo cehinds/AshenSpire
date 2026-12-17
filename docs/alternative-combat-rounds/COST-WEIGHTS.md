@@ -53,7 +53,7 @@ multiplies its effect amounts by twoCostMultiplier (SPEC §4.3a).
 | `castingEffortWeight` | 6 | SP-side points on every cast card: a spell costs 1 SP unless it carries a drawback. |
 | `restoreWeight` | 1 | Price per point a card restores, in the restored pool. At 1 the restore pays it all, so the restore breaks even (owner, 2026-10-13). |
 | `smashPoiseBase` | 3 | Poise damage every smash adds to its own (owner, 2026-10-13: "All smashes deal poise damage"). |
-| `twoCostMultiplier` | 1.8 | The owner's 2-cost buff, applied at 2 SP or more (owner, 2026-10-12). On a sweep it skips damage (below). |
+| `twoCostMultiplier` | 1 | The owner's 2-cost buff, applied at 2 SP or more (owner, 2026-10-12); neutral (1) since 2026-11-28. On a sweep it skips damage (below). |
 | `statusWeight` | 2 | The owner's floor for a status. |
 | `statusStackCap` | none | Every stack counts (owner, 2026-10-12). A whole number caps the stacks a status is priced at. |
 

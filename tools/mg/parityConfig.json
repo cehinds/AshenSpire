@@ -1,0 +1,195 @@
+{
+    "$note": "Seeded headless runs whose final state hash the parity suite replays; edit seeds here.",
+    "repoRootFromTools": [
+        "..",
+        ".."
+    ],
+    "repoRootFromTests": [
+        ".."
+    ],
+    "acts": 1,
+    "policy": "greedy",
+    "finalState": {
+        "$note": "Which parts of a finished run the parity hash covers: each field reads a path from the stats record, the final run or the RNG counters. The deck is hashed whole, so upgrade steps and rank or rarity overrides count.",
+        "fields": [
+            {
+                "name": "record",
+                "path": [
+                    "record"
+                ]
+            },
+            {
+                "name": "cinders",
+                "path": [
+                    "run",
+                    "cinders"
+                ]
+            },
+            {
+                "name": "deck",
+                "path": [
+                    "run",
+                    "deck"
+                ]
+            },
+            {
+                "name": "relicIds",
+                "path": [
+                    "run",
+                    "relics"
+                ]
+            },
+            {
+                "name": "loadout",
+                "path": [
+                    "run",
+                    "loadout"
+                ]
+            },
+            {
+                "name": "itemUpgradeLevels",
+                "path": [
+                    "run",
+                    "itemUpgradeLevels"
+                ]
+            },
+            {
+                "name": "hp",
+                "path": [
+                    "run",
+                    "hp"
+                ]
+            },
+            {
+                "name": "maxHp",
+                "path": [
+                    "run",
+                    "maxHp"
+                ]
+            },
+            {
+                "name": "level",
+                "path": [
+                    "run",
+                    "level"
+                ]
+            },
+            {
+                "name": "attributes",
+                "path": [
+                    "run",
+                    "attributes"
+                ]
+            },
+            {
+                "name": "rngCounters",
+                "path": [
+                    "rngCounters"
+                ]
+            }
+        ]
+    },
+    "cinderProbe": {
+        "$note": "The suite moves this combat pool's cinder reward range by shift and expects the replay hash to move with it.",
+        "pool": "normal",
+        "shift": 1
+    },
+    "seeds": {
+        "reaver": [
+            4101,
+            4102
+        ],
+        "starseer": [
+            4201,
+            4202
+        ],
+        "rogue": [
+            4301,
+            4302
+        ],
+        "herald": [
+            4401,
+            4402
+        ]
+    },
+    "classesPath": "games/ashenspire/content/classes.json",
+    "fixtureDir": "tests/fixtures/parity",
+    "fileSuffix": ".json",
+    "canonicalFixture": "canonical.json",
+    "jsonIndent": 2,
+    "trailingNewline": "\n",
+    "fileEncoding": "utf8",
+    "mkdirOptions": {
+        "recursive": true
+    },
+    "typeName": {
+        "object": "object"
+    },
+    "minRunsPerClass": 1,
+    "minTotalRuns": 5,
+    "argvOffset": 2,
+    "exitCode": {
+        "failure": 1
+    },
+    "flag": {
+        "write": "--write",
+        "check": "--check",
+        "switch": "--switch",
+        "envMatrix": "--env-matrix"
+    },
+    "token": {
+        "classId": "{classId}",
+        "seed": "{seed}",
+        "hash": "{hash}",
+        "expected": "{expected}",
+        "path": "{path}",
+        "count": "{count}",
+        "min": "{min}",
+        "command": "{command}",
+        "key": "{key}",
+        "value": "{value}",
+        "legacyHash": "{legacyHash}",
+        "story": "{story}"
+    },
+    "fixtureNote": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+    "recordCommand": "node tools/mg/recordParity.mjs --write",
+    "message": {
+        "noSeeds": "Class {classId} has no parity seeds; add them to tools/mg/parityConfig.json.",
+        "runLine": "{classId} seed {seed} {hash}",
+        "written": "Wrote {path}",
+        "mismatch": "Parity mismatch: {classId} seed {seed} recorded {expected} but got {hash}",
+        "allMatch": "All parity runs match.",
+        "missingFixture": "No parity fixture for class {classId} at {path}.",
+        "tooFewRuns": "Class {classId} has {count} recorded runs; at least {min} needed.",
+        "tooFewTotal": "Parity fixtures hold {count} runs; at least {min} needed.",
+        "replayDrift": "Replay of {classId} seed {seed} gave {hash}, recorded {expected}. Re-record with {command} only when a change is meant to alter gameplay.",
+        "switchLine": "{classId} seed {seed} [{key}] legacy {legacyHash} switched {hash}",
+        "switchMismatch": "Switch parity mismatch: {classId} seed {seed} with {key} gave {hash}, the legacy path {legacyHash}.",
+        "switchesMatch": "switch-parity: OK — {count} of {count} switched runs ran",
+        "noDifferingSwitch": "No game switch differs between environments, so no run to compare.",
+        "badSwitchArgument": "--switch takes key=value; got {value}.",
+        "switchKeysChecked": "switch-parity: OK — {count} checks passed",
+        "notImplemented": "{key}={value} has no engine code yet (story {story} adds it), so a parity run would only replay the legacy path."
+    },
+    "testName": {
+        "everyClass": "every class has a parity fixture with at least one run",
+        "enoughRuns": "the fixtures hold enough runs in all",
+        "replay": "replay {classId} seed {seed} to its recorded final state hash",
+        "sortedKeys": "CanonicalJson hashes key order away",
+        "canonicalText": "CanonicalJson writes sorted keys without whitespace",
+        "arrayOrder": "CanonicalJson keeps array order",
+        "cinderReward": "a changed cinder reward changes the final state hash",
+        "switchLegacy": "{key} at its legacy value replays every class to its recorded hash",
+        "switchArgs": "--switch arguments parse into overrides",
+        "differing": "only switches whose value differs between environments enter the matrix"
+    },
+    "switches": {
+        "$note": "--switch key=value (repeatable) replays every run on the legacy path and on the switched path and compares the hashes; --env-matrix does it for every value of each game switch whose value differs between environments. Keys and values are in engine/contracts/switches.schema.json.",
+        "gameId": "ashenspire",
+        "scope": "game",
+        "assignment": "=",
+        "legacyPath": "legacy",
+        "switchedPath": "switched",
+        "labelSeparator": " "
+    }
+}

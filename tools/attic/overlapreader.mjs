@@ -82,7 +82,7 @@ const browserPath = argOf('--browser') || BROWSERS.find((p) => existsSync(p));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const W = 390, H = 844, DPR = 2;
 
-// The two content rows, as content/source/balanceUi.json spells them today. Exact strings, not
+// The two content rows, as games/ashenspire/content/balanceUi.json spells them today. Exact strings, not
 // regexes wide enough to "find" something else — and each mutation asserts it
 // matched exactly once or the whole run refuses (exit 2): an empty mutation is
 // a wrong-place empty, and it means the opposite of clean (SOP 2's ⚙ clause).
@@ -106,12 +106,12 @@ function sandbox() {
   return dir;
 }
 
-// Apply [from, to] replacements to the copy's content/source/balanceUi.json,
+// Apply [from, to] replacements to the copy's games/ashenspire/content/balanceUi.json,
 // then recompile it (tools/content-build.mjs) so the game reads the edited row
 // through the generated module; refuse loudly if any pattern is not present
 // exactly once.
 function mutate(dir, edits) {
-  const p = resolve(dir, 'content/source/balanceUi.json');
+  const p = resolve(dir, 'games/ashenspire/content/balanceUi.json');
   let src = readFileSync(p, 'utf8');
   for (const [from, to, what] of edits) {
     const first = src.indexOf(from);
@@ -168,7 +168,7 @@ const CASES = [
 async function main() {
   if (!browserPath) { console.error('overlapreader: no Chrome found — pass --browser or set $CHROME'); process.exit(2); }
   console.log(`overlapreader — root ${ROOT}`);
-  console.log('  door, for every case below: known-bad enters as a CONTENT ROW (content/source/balanceUi.json in a');
+  console.log('  door, for every case below: known-bad enters as a CONTENT ROW (games/ashenspire/content/balanceUi.json in a');
   console.log('  disposable copy of this tree), then a REAL BOOT judges it — served over http, headless');
   console.log('  Chromium, index.html -> src/main.js -> validateContent(contentBundle) -> failureBanner:');
   console.log('  every stage a player\'s boot performs. Nothing is handed to validateContent() directly.');

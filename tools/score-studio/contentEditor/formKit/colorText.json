@@ -1,0 +1,5 @@
+{
+  "$note": "The colour field's picker: the input type, the colour it shows for text that is not #rrggbb.",
+  "pickerType": "color",
+  "pickerFallback": "#000000"
+}

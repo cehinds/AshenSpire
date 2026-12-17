@@ -1,0 +1,20 @@
+{
+  "$note": "How the card footer reads its tag marks: the mark list key, the labels separator and the mark-count keys.",
+  "placements": {
+    "before": "before",
+    "after": "after"
+  },
+  "labelSeparator": ", ",
+  "countKeyField": "byMarkCount",
+  "boxField": "markBox",
+  "blank": "",
+  "tagMarkFields": [
+    "footerSigil",
+    "railSigil"
+  ],
+  "railBoxField": "markBox",
+  "markSizeVariable": "--footer-mark-size",
+  "units": {
+    "cqw": "cqw"
+  }
+}

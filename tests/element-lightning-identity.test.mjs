@@ -8,10 +8,14 @@ import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { applyStatus, getStacks, decayAtTurnStart } from '../src/engine/statuses.js';
 import { ElementTurnStart, ElementSecondaryPlan, ElementPreviewBreak } from '../src/engine/elementIdentity.js';
 import { StatusCapsLifted } from '../src/model/fixCoreMechanics.js';
+import { AttributeHeir } from '../src/model/attributeCatalog.js';
 
+// Shock reads INT and WIS through their shared heir, so one attribute stands for both.
+const MIND = AttributeHeir('wisdom');
 const SPARK = { combatProfile: { camp: 'spell', school: 'lightning', damageType: 'arcane', magicShare: 1 }, tags: ['school:lightning'], magicShare: 1 };
-// Base doubled: Core halves card base damage (ceil, effects.baseDamageMultiplier 0.5), so the hit meets the element rules at the old 10.
-const hit = (combat, target, carrier = SPARK, base = 20) => profileDamageReceipt(combat, combat.player, target, base, { ...carrier, skipRatingBonus: true }, { roll: 0 });
+// Owner ruling 2026-11-28: damage is 1:1 (no base-damage scale), so the hit meets the element rules at 10.
+const HIT_DAMAGE = 10;
+const hit = (combat, target, carrier = SPARK, base = HIT_DAMAGE) => profileDamageReceipt(combat, combat.player, target, base, { ...carrier, skipRatingBonus: true }, { roll: 0 });
 const stage = (receipt, id) => receipt.damageReceipt.hits[0].sources.find(row => row.id === id);
 
 test('the chain goes to the next living enemy in order, for 50% of the hit, and only from a single-target lightning hit', () => {
@@ -40,7 +44,7 @@ test('live: Spark hits its target and chains half to another enemy; the quote of
 });
 
 test('breaking Poise with lightning adds Shock equal to the larger of INT and WIS; no cap on the stacks held (a fight saved before the no-cap rule stops at 10)', () => {
-  for (const [attributes, stacks] of [[{ intelligence: 4, wisdom: 2 }, 4], [{ intelligence: 1, wisdom: 6 }, 6], [{ intelligence: 15, wisdom: 1 }, 15]]) {
+  for (const [attributes, stacks] of [[{ [MIND]: 4 }, 4], [{ [MIND]: 6 }, 6], [{ [MIND]: 15 }, 15]]) {
     const { combat, enemies } = fight({ enemies: 1, poise: 3, attributes });
     play(combat, 'core.spark', enemies[0].id);
     assert.equal(enemies[0].persistentPoise.value, 0);
@@ -50,7 +54,7 @@ test('breaking Poise with lightning adds Shock equal to the larger of INT and WI
   play(old.combat, 'core.spark', old.enemy.id);
   assert.equal(getStacks(old.enemy, 'shock'), 0);
   // Legacy twin: element rules but no `statusCaps` key (a fight saved before 2026-11-15) keeps Shock's cap of 10, at the break and in a forecast.
-  const capped = fight({ enemies: 1, poise: 3, attributes: { intelligence: 15, wisdom: 1 }, oldCaps: true });
+  const capped = fight({ enemies: 1, poise: 3, attributes: { [MIND]: 15 }, oldCaps: true });
   play(capped.combat, 'core.spark', capped.enemy.id);
   assert.equal(getStacks(capped.enemy, 'shock'), 10);
 });

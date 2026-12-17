@@ -12,18 +12,21 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { previewEnemyAction } from '../src/engine/enemyActionPreview.js';
 import { projectCombatIntent, ProjectPlannedFollowUpDamage } from '../src/ui/models/CombatIntentProjectionModel.js';
+import { WithIdleWeakness, WithSameStanceBonus } from './helpers/mech-b.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { physicalDamageMultiplier: 1 } } }); // the playtest physical cut is off: this file pins Poise-break mechanics with hand-sized hits
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES, effects: { physicalDamageMultiplier: 1 } } }); // the playtest physical cut is off: this file pins Poise-break mechanics with hand-sized hits
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 
 /** A fight against `moves` ([enemyId, moveId] each, in turn order) with the player holding `poise` Poise and `block` Block in `stance`. */
 function fight(moves, { poise = 12, block = 0, stance = null, ward = 0, hp = 500, legacyPoise = true } = {}) {
   const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: moves.map(([enemyId]) => enemyId) });
+  // These Poise sizes assume the Idle weakness and same-stance bonus, so the fixture sets both.
+  WithIdleWeakness(combat.fixCoreRules);
+  WithSameStanceBonus(combat.fixCoreRules);
   if (legacyPoise) {
     // Preserve the original intent examples under their saved Poise routing policy.
     combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-    combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
   }
   dispatch(combat, { type: 'setReactions', enabled: false });
   const player = combat.player;
@@ -168,6 +171,7 @@ test('no Poise mark when the attack costs no Poise, or the intent is hidden', ()
 import { withKitDom } from './helpers/dom.mjs';
 import { IntentPoiseMark } from '../src/ui/components/combatantOverhead.js';
 import { t } from '../src/ui/strings.js';
+import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
 
 test('the intent tag says whose Poise breaks: BREAKS YOU, never the target quote BREAK', () => {
   withKitDom(() => {

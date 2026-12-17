@@ -1,0 +1,104 @@
+{
+  "$note": "Cases for the Weights tab categories and defaults (studio/weightSettings.js) and its bulk actions (studio/weightBulk.js). rows are fake weight rows: groupKey, key, base (the game value) and val (the shown value).",
+  "groups": [
+    {
+      "id": "costs",
+      "label": "Costs"
+    },
+    {
+      "id": "rank",
+      "label": "Rank Bands"
+    }
+  ],
+  "fallbackLabel": "Unsorted",
+  "rows": [
+    {
+      "groupKey": "costs",
+      "key": "costs:sp",
+      "base": 5,
+      "val": 7
+    },
+    {
+      "groupKey": "costs",
+      "key": "costs:mp",
+      "base": 6,
+      "val": 6
+    },
+    {
+      "groupKey": "rank",
+      "key": "rank:width",
+      "base": 20,
+      "val": 25
+    },
+    {
+      "groupKey": "tags",
+      "key": "tags:fire",
+      "base": 3,
+      "val": 4
+    }
+  ],
+  "create": {
+    "label": "My Picks!",
+    "id": "my-picks",
+    "duplicateId": "my-picks-2",
+    "blankLabel": "!!",
+    "blankId": "category"
+  },
+  "rename": {
+    "id": "costs",
+    "label": "Card Costs"
+  },
+  "assign": {
+    "keys": [
+      "costs:sp",
+      "tags:fire"
+    ]
+  },
+  "expectedCategories": {
+    "costs:sp": "costs",
+    "rank:width": "rank",
+    "tags:fire": "unsorted"
+  },
+  "defaults": {
+    "costs:sp": 9,
+    "rank:width": "not a number"
+  },
+  "expectedDefaults": {
+    "costs:sp": 9,
+    "costs:mp": 6,
+    "rank:width": 20
+  },
+  "zeroSkipGroups": [
+    "rank"
+  ],
+  "expectedZero": {
+    "changed": 3,
+    "skipped": 1
+  },
+  "importDocument": {
+    "kind": "ashenspire.studioWeightsExport",
+    "version": 1,
+    "weights": {
+      "costs:sp": 11,
+      "tags:fire": 2,
+      "nothing:here": 4,
+      "costs:mp": "seven"
+    },
+    "categories": [
+      {
+        "id": "imported",
+        "label": "Imported"
+      }
+    ],
+    "assignments": {
+      "costs:mp": "imported"
+    },
+    "defaults": {
+      "tags:fire": 1
+    }
+  },
+  "expectedImport": {
+    "applied": 2,
+    "unknown": 2
+  }
+}

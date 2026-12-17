@@ -1,0 +1,94 @@
+{
+  "$note": "A card whose trigger holds an if/else that holds more effects, and the edits the Studio Triggers editor makes inside it: effects are addressed by a path such as 0.then.1.",
+  "card": {
+    "id": "fixture.compose.editor",
+    "tags": [],
+    "keywords": [],
+    "effects": [],
+    "triggers": [
+      {
+        "on": "cardPlayed",
+        "do": [
+          {
+            "op": "ifElse",
+            "when": {
+              "p": "hasBlock",
+              "of": "owner"
+            },
+            "then": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 1
+              },
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 2
+              }
+            ],
+            "else": [
+              {
+                "op": "block",
+                "target": "self",
+                "amount": 3
+              }
+            ]
+          },
+          {
+            "op": "repeat",
+            "times": 2,
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "trigger": 0,
+  "paths": {
+    "then": "0.then",
+    "thenFirst": "0.then.0",
+    "thenSecond": "0.then.1",
+    "elseFirst": "0.else.0",
+    "repeatList": "1.do",
+    "repeat": "1",
+    "elseList": "0.else",
+    "ifElse": "0"
+  },
+  "addFeature": "effect:block",
+  "newCondition": {
+    "p": "hasBlock",
+    "of": "target"
+  },
+  "amounts": {
+    "reordered": [
+      2,
+      1
+    ],
+    "duplicated": [
+      1,
+      1,
+      2
+    ],
+    "afterRemove": [
+      2
+    ],
+    "elseLength": 2
+  },
+  "childLabelsOf": {
+    "ifElse": 2,
+    "repeat": 1
+  },
+  "newTimes": 5,
+  "fields": {
+    "condition": "when",
+    "count": "times"
+  },
+  "titles": {
+    "model": "the model reads each nested list of an effect, with its path",
+    "move": "moving an effect inside a nested list reorders only that list",
+    "copyRemove": "copying and removing an effect works inside a nested list",
+    "add": "an effect is added into a nested list, and an empty list is made on demand",
+    "set": "a condition and a count are set on the combining effect by path"
+  }
+}

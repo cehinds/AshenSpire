@@ -1,0 +1,9 @@
+{
+  "$note": "plural.js: which count takes the singular form, and the names of the two forms a count label's text keys hold.",
+  "singularCount": 1,
+  "forms": {
+    "one": "one",
+    "other": "other"
+  },
+  "keySeparator": "."
+}

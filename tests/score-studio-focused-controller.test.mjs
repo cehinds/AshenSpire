@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewardDom, installDom } from './helpers/dom.mjs';
-import { initFocusedRebalanceUi, rebalanceMechanicalChanges } from '../tools/score-studio/focusedRebalanceUi.js';
-import { focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
+import { InitFocusedRebalanceUi as initFocusedRebalanceUi, RebalanceMechanicalChanges as rebalanceMechanicalChanges } from '../tools/score-studio/focusedRebalanceUi.js';
+import { FocusedCardMetrics as focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { GenerateItem, ScoreGeneratedItem } from '../src/model/itemGenerator.js';
 import { scoring } from '../src/content/generated/scoring.js';
+import { RealPhysicalAttackCard } from './helpers/real-cards.mjs';
 
-const card = id => ({ id, name: `Hand named ${id}`, class: 'reaver', type: 'attack', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'attack', tags: ['camp:physical', 'source:weapon', 'maneuver:attack'], keywords: [], effects: [{ op: 'damage', target: 'enemy', amount: 6 }], textTemplate: 'Deal {damage} damage.' });
+const BASE_ATTACK = RealPhysicalAttackCard();
+const REACHABLE_CARD_RANK = String(focusedCardMetrics(BASE_ATTACK, { scoring }).rank);
+const card = id => ({ ...structuredClone(BASE_ATTACK), id, name: `${BASE_ATTACK.name} ${id}` });
 function fixture({ ids = ['a'], target = 'cards' } = {}) {
   const dom = rewardDom(), doc = dom.document;
   doc.getElementById = id => doc.querySelector(`#${id}`);
@@ -33,7 +36,7 @@ test('controller previews and rerolls without draft writes; Apply commits exact 
   const f = fixture({ ids: ['a', 'b'] });
   try {
     await f.ui.open(); const openingPreviews = f.calls.previews; assert.ok(openingPreviews >= 2, 'previews render again after dialog becomes visible');
-    f.doc.getElementById('rebal-target-rank').value = '2';
+    f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK;
     const pending = f.ui.run(); assert.equal(f.dialog.getAttribute('aria-busy'), 'true'); assert.equal(f.doc.getElementById('btn-rebal-apply').disabled, true);
     await pending; assert.deepEqual(f.state, f.original); assert.equal(f.ui.getSession().canApply, true);
     await f.ui.run(true); assert.equal(f.ui.getSession().view().variationTotal, 2);
@@ -111,7 +114,7 @@ test('a changed scope cancels a queued batch and gives the replacement session c
 test('newly inserted existing-status preferences invalidate staged previews through delegated events', async () => {
   const f = fixture();
   try {
-    await f.ui.open(); f.doc.getElementById('rebal-target-rank').value = '2'; await f.ui.run(); assert.equal(f.ui.getSession().canApply, true);
+    await f.ui.open(); f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK; await f.ui.run(); assert.equal(f.ui.getSession().canApply, true);
     const input = f.node('dynamic-bleed-option', 'input', 'status:bleed'); input.setAttribute('data-rebal-effect', ''); input.checked = true;
     f.doc.getElementById('rebal-effect-options').append(input); input.dispatchEvent(new f.dom.Event('change', { bubbles: true }));
     assert.deepEqual(f.ui.getSession().settings.preferredEffects, ['status:bleed']); assert.equal(f.ui.getSession().canApply, false);
@@ -123,7 +126,7 @@ test('newly inserted existing-status preferences invalidate staged previews thro
 test('invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview', async () => {
   const f = fixture();
   try {
-    await f.ui.open(); f.doc.getElementById('rebal-target-rank').value = '2'; await f.ui.run(); assert.equal(f.ui.getSession().canApply, true);
+    await f.ui.open(); f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK; await f.ui.run(); assert.equal(f.ui.getSession().canApply, true);
     for (const id of ['rebal-target-cp', 'rebal-sp']) {
       const input = f.doc.getElementById(id); input.value = ''; input.validity = { badInput: true }; input.dispatchEvent(new f.dom.Event('input'));
       assert.equal(f.ui.getSession().canApply, false); assert.equal(f.doc.getElementById('btn-rebal-apply').disabled, true);
@@ -183,5 +186,31 @@ test('only completed explicit mobile previews reveal results, respecting reduced
     mobile = false; await f.ui.run(); assert.equal(scrolls.length, 2, 'desktop previews do not move');
     mobile = true; const cancelled = f.ui.run(); f.dialog.close(); await cancelled;
     assert.equal(scrolls.length, 2, 'cancelled results do not scroll');
+  } finally { f.restore(); }
+});
+
+test('multi-card batch with some infeasible cards enables Apply for valid entries and leaves infeasible cards unchanged', async () => {
+  const f = fixture({ ids: ['a', 'b'] });
+  try {
+    // Give card 'b' a status locked at Rank 1 so it cannot meet constraints while 'a' succeeds.
+    f.state.cards[1].tags = ['camp:spell', 'source:spell', 'maneuver:casting', 'school:divine'];
+    f.state.cards[1].rarity = 'common';
+    const before = structuredClone(f.state);
+    await f.ui.open();
+    f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK;
+    await f.ui.run();
+    assert.equal(f.ui.getSession().invalidCandidates.length, 1);
+    assert.equal(f.ui.getSession().canApply, false);
+    assert.equal(f.ui.getSession().canApplyValid, true);
+    assert.equal(f.doc.getElementById('btn-rebal-apply').disabled, false);
+    assert.match(f.doc.getElementById('btn-rebal-apply').textContent, /Apply 1 valid/);
+    assert.match(f.doc.getElementById('rebal-status').textContent, /1 staged changes ready; 1 cannot meet constraints/);
+    f.ui.apply();
+    assert.equal(f.calls.undos.length, 1);
+    assert.deepEqual(f.calls.hookSnapshots, [{ id: 'a', undos: 1 }]);
+    assert.notDeepEqual(f.state.cards[0], before.cards[0]);
+    assert.deepEqual(f.state.cards[1], before.cards[1]);
+    assert.deepEqual(f.state.cards[2], before.cards[2]);
+    assert.equal(f.dialog.open, false);
   } finally { f.restore(); }
 });

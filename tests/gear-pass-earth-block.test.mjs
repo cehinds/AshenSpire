@@ -22,6 +22,8 @@ function world() {
   return state;
 }
 const quote = (combat, enemy, carrier, base = 10) => profileDamageReceipt(combat, combat.player, enemy, base, carrier, { roll: 0 });
+// Card values play 1:1, so each base below is the amount the hit lands.
+const LIGHTNING_BASE = 6;
 const hit = (combat, enemy, carrier, base = 10) => applyAttackDamage(combat, combat.player, enemy, base, carrier.tags, carrier);
 
 test('consumed Earth Block does not protect a later ordinary Block grant from Lightning Pierce', () => {
@@ -42,16 +44,16 @@ test('consumed Earth Block does not protect a later ordinary Block grant from Li
 test('partial consumption retains only the Earth Block still held before ordinary Block is added', () => {
   const { combat, enemy } = world();
   gainBlock(combat, enemy, 5, earth);
-  hit(combat, enemy, plain, 6); // Core halves the base: 3 Block spent.
+  hit(combat, enemy, plain, 3); // 3 Block spent.
   assert.equal(enemy.block, 2);
   assert.equal(gainBlock(combat, enemy, 1), 1);
-  const receipt = quote(combat, enemy, lightning);
+  const receipt = quote(combat, enemy, lightning, LIGHTNING_BASE);
   assert.equal(receipt.pierceBypassed, 1, '2 Earth + 1 ordinary Block allows the built-in Pierce');
   assert.equal(enemy.earthBlock, 2);
-  assert.equal(receipt.damageReceipt.hits[0].incoming, 6, 'the matching Prepared stance keeps its existing spell multiplier');
+  assert.equal(receipt.damageReceipt.hits[0].incoming, LIGHTNING_BASE, 'the Lightning hit lands at its card value');
   assert.equal(receipt.hpLoss, 4);
   const hp = enemy.hp;
-  hit(combat, enemy, lightning);
+  hit(combat, enemy, lightning, LIGHTNING_BASE);
   assert.equal(hp - enemy.hp, receipt.hpLoss);
   assert.equal(enemy.earthBlock, 0);
 });
@@ -62,21 +64,21 @@ test('mixed Earth and ordinary Block stays bounded across repeated pure multi-hi
   gainBlock(combat, enemy, 5);
   const before = serializeCombatSnapshot(combat), counters = combat.rng.getCounters();
   const state = damagePreviewState(combat, enemy);
-  const first = previewDamageHits(combat, combat.player, enemy, 6, plain.tags, plain, 3, state);
-  assert.deepEqual(previewDamageHits(combat, combat.player, enemy, 6, plain.tags, plain, 3), first);
+  const first = previewDamageHits(combat, combat.player, enemy, 3, plain.tags, plain, 3, state);
+  assert.deepEqual(previewDamageHits(combat, combat.player, enemy, 3, plain.tags, plain, 3), first);
   assert.deepEqual(serializeCombatSnapshot(combat), before, 'quotes leave live defenses and provenance untouched');
   assert.deepEqual(combat.rng.getCounters(), counters);
-  for (let i = 0; i < 3; i++) hit(combat, enemy, plain, 6);
+  for (let i = 0; i < 3; i++) hit(combat, enemy, plain, 3);
   assert.equal(enemy.block, 1);
   assert.equal(state.defender.earthBlock, 1, 'detached provenance follows the same remaining-Block pool');
   assert.equal(enemy.earthBlock, state.defender.earthBlock);
   gainBlock(combat, enemy, 4);
   const secondBefore = serializeCombatSnapshot(combat);
-  const second = previewDamageHits(combat, combat.player, enemy, 6, lightning.tags, lightning, 3);
-  assert.deepEqual(previewDamageHits(combat, combat.player, enemy, 6, lightning.tags, lightning, 3), second);
+  const second = previewDamageHits(combat, combat.player, enemy, 3, lightning.tags, lightning, 3);
+  assert.deepEqual(previewDamageHits(combat, combat.player, enemy, 3, lightning.tags, lightning, 3), second);
   assert.deepEqual(serializeCombatSnapshot(combat), secondBefore);
   const hp = enemy.hp;
-  for (let i = 0; i < 3; i++) hit(combat, enemy, lightning, 6);
+  for (let i = 0; i < 3; i++) hit(combat, enemy, lightning, 3);
   assert.equal(hp - enemy.hp, second.hpLoss);
   assert.equal(enemy.earthBlock, 0);
 });
@@ -107,7 +109,7 @@ test('consuming ordinary Block never adds an Earth provenance field to live or p
   assert.equal(Object.hasOwn(state.defender, 'earthBlock'), false);
 });
 
-for (const [base, remaining, ordinary] of [[6, 2, 1], [10, 0, 5]]) {
+for (const [base, remaining, ordinary] of [[3, 2, 1], [10, 0, 5]]) {
   test(`save/restore retains ${remaining} Earth Block after consumption and preserves the next Lightning hit`, () => {
     const { combat, enemy } = world();
     gainBlock(combat, enemy, 5, earth);

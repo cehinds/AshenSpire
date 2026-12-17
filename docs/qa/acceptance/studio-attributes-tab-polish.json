@@ -1,0 +1,95 @@
+{
+  "$note": "Score Studio Attributes tab: dense list rows with order, edit and menu buttons, an in-place editor, a column-grid formula list that never scrolls sideways, one-line calculator steppers and flat buttons.",
+  "request": "Attributes tab: order numbers on the left, an edit pencil and a menu on the right, the editor only after edit, resizable formula columns, compact calculator lines, code views, and buttons that look plain until hovered",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Attributes tab opens with list rows, formula grid and calculator",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, button[data-menu]:has-text(\"View\"):visible"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".mi:visible:has-text(\"Attributes\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".sys-attr-row button[title^=\"Edit\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Four attribute rows",
+          "selector": ".sys-attr-row",
+          "eq": 4
+        },
+        {
+          "kind": "visible",
+          "label": "Edit opens the attribute editor",
+          "selector": ".sys-attr-editor"
+        },
+        {
+          "kind": "visible",
+          "label": "Formula list has its column header",
+          "selector": ".sys-formula-head"
+        },
+        {
+          "kind": "count",
+          "label": "Calculator draws one stepper per control",
+          "selector": ".sys-stepper",
+          "min": 5
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Studio failed to start",
+          "selector": ".studio-boot-error-card"
+        },
+        {
+          "kind": "text",
+          "label": "A script error surfaced",
+          "selector": "body",
+          "includes": "STOPPED WORKING"
+        }
+      ]
+    }
+  ]
+}

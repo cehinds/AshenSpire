@@ -1,0 +1,1341 @@
+[
+  {
+    "id": "tunePresentationActionAnimations",
+    "label": "Presentation · Action animations",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/actionAnimations.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Action animations"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.types", "label": "Types", "type": "map", "valueType": "text", "fixedKeys": true},
+      {
+        "path": "behavior.tags",
+        "label": "Behavior / Tags",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.actors",
+        "label": "Behavior / Actors",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "motion", "label": "Motion", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tunePresentationActionPacing",
+    "label": "Presentation · Action pacing",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/actionPacing.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Action pacing"}],
+    "fields": [
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.spritePlaybackRate", "label": "Sprite playback rate", "type": "number"},
+      {"path": "motion.stageGapMs", "label": "Stage gap (ms)", "type": "number"},
+      {"path": "motion.animationStepDurationMs", "label": "Animation step duration (ms)", "type": "number"},
+      {"path": "motion.animationStepDefaultMs", "label": "Animation step default (ms)", "type": "number"},
+      {"path": "motion.enemyAttackDefaultMs", "label": "Enemy attack default (ms)", "type": "number"},
+      {
+        "path": "motion.enemyFloaterIntervalDefaultMs",
+        "label": "Enemy floater interval default (ms)",
+        "type": "number"
+      },
+      {
+        "path": "motion.enemyTurn",
+        "label": "Enemy turn",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Motion / Counter", "path": "motion.counter"},
+      {"path": "motion.counter.floaterToAnimMs", "label": "Floater to anim (ms)", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.autoCombat", "label": "Auto combat", "type": "boolean"},
+      {"path": "behavior.combatSpeed", "label": "Combat speed", "type": "number"},
+      {"path": "behavior.combatPreference", "label": "Combat preference", "type": "text"},
+      {"path": "behavior.speedMinimum", "label": "Speed minimum", "type": "number"},
+      {"path": "behavior.speedMaximum", "label": "Speed maximum", "type": "number"},
+      {"path": "behavior.delayMaximumMs", "label": "Delay maximum (ms)", "type": "number"},
+      {"path": "behavior.maxActionsPerTurn", "label": "Max actions per turn", "type": "number"},
+      {"path": "behavior.autoCombatSpeed", "label": "Auto combat speed", "type": "number"},
+      {"path": "behavior.autoSpeedMinimum", "label": "Auto speed minimum", "type": "number"},
+      {"path": "behavior.autoSpeedMaximum", "label": "Auto speed maximum", "type": "number"},
+      {"path": "behavior.stageGapMinimumMs", "label": "Stage gap minimum (ms)", "type": "number"},
+      {"path": "behavior.stageGapMaximumMs", "label": "Stage gap maximum (ms)", "type": "number"},
+      {"path": "behavior.animationStepMinimumMs", "label": "Animation step minimum (ms)", "type": "number"},
+      {"path": "behavior.animationStepMaximumMs", "label": "Animation step maximum (ms)", "type": "number"},
+      {"path": "behavior.enemyPacingMinimumMs", "label": "Enemy pacing minimum (ms)", "type": "number"},
+      {"path": "behavior.enemyPacingMaximumMs", "label": "Enemy pacing maximum (ms)", "type": "number"},
+      {"type": "heading", "label": "Behavior / Mobile fast preset", "path": "behavior.mobileFastPreset"},
+      {"path": "behavior.mobileFastPreset.combatStepPause", "label": "Combat step pause", "type": "number"},
+      {
+        "path": "behavior.mobileFastPreset.animationStepDuration",
+        "label": "Animation step duration",
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationArmamentRadial",
+    "label": "Presentation · Armament radial",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/armamentRadial.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Armament radial"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.holdMs", "label": "Hold (ms)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationArmouryLayout",
+    "label": "Presentation · Armoury layout",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/armouryLayout.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Armoury layout"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing / Defaults", "path": "sizing.defaults"},
+      {
+        "path": "sizing.defaults.shell",
+        "label": "Shell",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.limits", "label": "Limits", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "sizing.defaults.character",
+        "label": "Sizing / Defaults / Character",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.equipment",
+        "label": "Sizing / Defaults / Equipment",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.inventorySplit",
+        "label": "Sizing / Defaults / Inventory split",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.trays",
+        "label": "Sizing / Defaults / Trays",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.combatPower",
+        "label": "Sizing / Defaults / Combat power",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.cards",
+        "label": "Sizing / Defaults / Cards",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.comparison",
+        "label": "Sizing / Defaults / Comparison",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.cardClasses",
+        "label": "Sizing / Defaults / Card classes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.viewModes",
+        "label": "Sizing / Defaults / View modes",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "sizing.defaults.responsive",
+        "label": "Sizing / Defaults / Responsive",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneClassArtAnchors",
+    "label": "Presentation · Class portrait anchors",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/classArtAnchors.json",
+    "fixedEntries": true,
+    "entries": [{"each": "positioning.medallionPct"}],
+    "fields": [
+      {"path": "x", "label": "Horizontal (%)", "type": "number"},
+      {"path": "y", "label": "Vertical (%)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatAura",
+    "label": "Presentation · Combat aura",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatAura.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat aura"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.fadedBlur", "label": "Faded blur", "type": "number"},
+      {"type": "heading", "label": "Components / Power frames", "path": "components.powerFrames"},
+      {
+        "path": "components.powerFrames.power2",
+        "label": "Power2",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.powerFrames.power3",
+        "label": "Power3",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components", "path": "components"},
+      {"path": "components.colors", "label": "Colors", "type": "map", "valueType": "text", "fixedKeys": true},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.guardedRestPoses", "label": "Guarded rest poses", "type": "list", "itemType": "text"},
+      {"path": "behavior.defaultPalette", "label": "Default palette", "type": "text"},
+      {"path": "behavior.guardedPalette", "label": "Guarded palette", "type": "text"},
+      {"type": "heading", "label": "Sizing / Resting glow", "path": "sizing.restingGlow"},
+      {"path": "sizing.restingGlow.innerBlurPx", "label": "Inner blur (px)", "type": "number"},
+      {"path": "sizing.restingGlow.outerBlurPx", "label": "Outer blur (px)", "type": "number"},
+      {"path": "sizing.restingGlow.innerAlphaHex", "label": "Inner alpha hex", "type": "text"},
+      {"path": "sizing.restingGlow.outerAlphaHex", "label": "Outer alpha hex", "type": "text"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.spread", "label": "Spread", "type": "number"},
+      {"path": "sizing.lit", "label": "Lit", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"type": "heading", "label": "Sizing / Faded", "path": "sizing.faded"},
+      {"path": "sizing.faded.radius", "label": "Radius", "type": "number"},
+      {"path": "sizing.faded.alpha", "label": "Alpha", "type": "number"},
+      {"path": "sizing.faded.blur", "label": "Blur", "type": "text"},
+      {
+        "path": "components.powerFrames.power1",
+        "label": "Components / Power frames / Power1",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationCombatEffectAnchors",
+    "label": "Presentation · Combat effect anchors",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatEffectAnchors.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat effect anchors"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.weaponSize", "label": "Weapon size", "type": "number"},
+      {"type": "heading", "label": "Sizing / Attachment", "path": "sizing.attachment"},
+      {"path": "sizing.attachment.weapon", "label": "Weapon", "type": "text"},
+      {"path": "sizing.attachment.shield", "label": "Shield", "type": "number"},
+      {"path": "sizing.attachment.hand", "label": "Hand", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.attackPoses", "label": "Attack poses", "type": "list", "itemType": "text"},
+      {"path": "behavior.shieldBashPoses", "label": "Shield bash poses", "type": "list", "itemType": "text"},
+      {"path": "behavior.defaultPose", "label": "Default pose", "type": "text"},
+      {"path": "behavior.defaultAnchor", "label": "Default anchor", "type": "text"},
+      {"path": "behavior.handAnchor", "label": "Hand anchor", "type": "text"},
+      {"path": "behavior.shieldAnchor", "label": "Shield anchor", "type": "text"},
+      {"path": "behavior.castRow", "label": "Cast row", "type": "text"},
+      {"path": "behavior.weaponRow", "label": "Weapon row", "type": "text"},
+      {"path": "behavior.shieldRow", "label": "Shield row", "type": "text"},
+      {"path": "behavior.attachTargetEvent", "label": "Attach target event", "type": "text"},
+      {"path": "behavior.shieldBashKind", "label": "Shield bash kind", "type": "text"},
+      {"path": "behavior.weaponKinds", "label": "Weapon kinds", "type": "list", "itemType": "text"},
+      {
+        "path": "positioning",
+        "label": "Positioning",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "layering", "label": "Layering", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatEffectDirection",
+    "label": "Presentation · Combat effect direction",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatEffectDirection.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat effect direction"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {
+        "path": "behavior.directions",
+        "label": "Directions",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "behavior.defaultDirection", "label": "Default direction", "type": "text"},
+      {"path": "behavior.mirrorBeyondDeg", "label": "Mirror beyond deg", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatEffectPlayback",
+    "label": "Presentation · Combat effect playback",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatEffectPlayback.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat effect playback"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.effectMs", "label": "Effect (ms)", "type": "number"},
+      {"path": "vars.castMs", "label": "Cast (ms)", "type": "number"},
+      {"path": "vars.impactLeadMs", "label": "Impact lead (ms)", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.poseCanvas", "label": "Pose canvas", "type": "number"},
+      {"path": "sizing.defaultEffectSize", "label": "Default effect size", "type": "number"},
+      {"path": "sizing.planEffectSize", "label": "Plan effect size", "type": "number"},
+      {"path": "sizing.defaultAttachment", "label": "Default attachment", "type": "number"},
+      {"path": "sizing.percent", "label": "Percent", "type": "number"},
+      {"path": "sizing.castSizeFraction", "label": "Cast size fraction", "type": "number"},
+      {"path": "sizing.impactSizeFraction", "label": "Impact size fraction", "type": "number"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.defaultDurationMs", "label": "Default duration (ms)", "type": "text"},
+      {"path": "motion.layerDurationMs", "label": "Layer duration (ms)", "type": "text"},
+      {"path": "motion.layerFrameCount", "label": "Layer frame count", "type": "number"},
+      {"path": "motion.minimumFrameMs", "label": "Minimum frame (ms)", "type": "number"},
+      {"path": "motion.minimumWrappedMs", "label": "Minimum wrapped (ms)", "type": "text"},
+      {"path": "motion.castDelayMs", "label": "Cast delay (ms)", "type": "number"},
+      {"path": "motion.castDurationMs", "label": "Cast duration (ms)", "type": "text"},
+      {"path": "motion.projectileDelayFraction", "label": "Projectile delay fraction", "type": "number"},
+      {"path": "motion.targetLocalDelayFraction", "label": "Target local delay fraction", "type": "number"},
+      {"path": "motion.impactDelayFraction", "label": "Impact delay fraction", "type": "number"},
+      {"path": "motion.impactDurationMs", "label": "Impact duration (ms)", "type": "number"},
+      {"path": "motion.impactSize", "label": "Impact size", "type": "number"},
+      {"path": "motion.impactCastMs", "label": "Impact cast (ms)", "type": "text"},
+      {"path": "motion.impactShortMs", "label": "Impact short (ms)", "type": "number"},
+      {"path": "motion.impactLingerMs", "label": "Impact linger (ms)", "type": "number"},
+      {"path": "motion.entryOpacityFraction", "label": "Entry opacity fraction", "type": "number"},
+      {"path": "motion.travelMidFraction", "label": "Travel mid fraction", "type": "number"},
+      {"path": "motion.travelMidOffset", "label": "Travel mid offset", "type": "number"},
+      {"path": "layering", "label": "Layering", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatEffectPresentation",
+    "label": "Presentation · Combat effect presentation",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatEffectPresentation.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat effect presentation"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.fadedOpacity", "label": "Faded opacity", "type": "number"},
+      {"path": "vars.restingEndScale", "label": "Resting end scale", "type": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.subtleEffects", "label": "Subtle effects", "type": "list", "itemType": "text"},
+      {
+        "path": "behavior.layeredCardEffects",
+        "label": "Layered card effects",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "behavior.auraEffects", "label": "Aura effects", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Behavior / Card opacity", "path": "behavior.cardOpacity"},
+      {"path": "behavior.cardOpacity.layered", "label": "Layered", "type": "number"},
+      {"path": "behavior.cardOpacity.plain", "label": "Plain", "type": "number"},
+      {"type": "heading", "label": "Behavior / Treatments", "path": "behavior.treatments"},
+      {
+        "path": "behavior.treatments.full",
+        "label": "Full",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "behavior.treatments.aura",
+        "label": "Behavior / Treatments / Aura",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.treatments.subtle",
+        "label": "Behavior / Treatments / Subtle",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {"path": "layering", "label": "Layering", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatFormationModel",
+    "label": "Presentation · Combat formation model",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatFormationModel.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat formation model"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.layout", "label": "Layout", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "sizing.figureReference", "label": "Figure reference", "type": "number"},
+      {"path": "sizing.artWidthAllowance", "label": "Art width allowance", "type": "number"},
+      {"path": "sizing.narrowMinHeightFraction", "label": "Narrow min height fraction", "type": "number"},
+      {"path": "sizing.insetCapDivisor", "label": "Inset cap divisor", "type": "number"},
+      {"path": "sizing.stepCapDivisor", "label": "Step cap divisor", "type": "number"},
+      {"path": "sizing.grid", "label": "Grid", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"type": "heading", "label": "Sizing / Ceiling", "path": "sizing.ceiling"},
+      {"path": "sizing.ceiling.heightFraction", "label": "Height fraction", "type": "number"},
+      {"path": "sizing.ceiling.widthFraction", "label": "Width fraction", "type": "number"},
+      {"type": "heading", "label": "Sizing / Gap ramp", "path": "sizing.gapRamp"},
+      {"path": "sizing.gapRamp.narrowPx", "label": "Narrow (px)", "type": "number"},
+      {"path": "sizing.gapRamp.widePx", "label": "Wide (px)", "type": "number"},
+      {"type": "heading", "label": "Sizing / Viewport scale", "path": "sizing.viewportScale"},
+      {"path": "sizing.viewportScale.statureCap", "label": "Stature cap", "type": "number"},
+      {"path": "sizing.viewportScale.combatantScale", "label": "Combatant scale", "type": "number"},
+      {"path": "sizing.viewportScale.playerBodyScale", "label": "Player body scale", "type": "number"},
+      {"path": "sizing.viewportScale.overlapAllowance", "label": "Overlap allowance", "type": "number"},
+      {"path": "sizing.viewportScale.edgeMarginPx", "label": "Edge margin (px)", "type": "number"},
+      {"path": "sizing.viewportScale.minCommonFactor", "label": "Min common factor", "type": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.detailReserveFraction", "label": "Detail reserve fraction", "type": "number"},
+      {"path": "positioning.firstFootFraction", "label": "First foot fraction", "type": "number"},
+      {"path": "positioning.footSteps", "label": "Foot steps", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {
+        "path": "behavior.relayout",
+        "label": "Relayout",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "sizing.viewportScale.bodyHeightFraction",
+        "label": "Sizing / Viewport scale / Body height fraction",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "positioning.perspectiveGrid",
+        "label": "Positioning / Perspective grid",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationCombatInspection",
+    "label": "Presentation · Combat inspection",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatInspection.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat inspection"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.holdMs", "label": "Hold (ms)", "type": "number"},
+      {"path": "behavior.movementTolerancePx", "label": "Movement tolerance (px)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationCombatPoseStates",
+    "label": "Presentation · Combat pose states",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/combatPoseStates.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Combat pose states"}],
+    "fields": [
+      {"type": "heading", "label": "Components / Pose states", "path": "components.poseStates"},
+      {
+        "path": "components.poseStates.prototypeGuardStance",
+        "label": "Prototype guard stance",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.prototypeFocusStance",
+        "label": "Prototype focus stance",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.prepared",
+        "label": "Prepared",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.starstoneCharge",
+        "label": "Starstone charge",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.bloodRite",
+        "label": "Blood rite",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.gorefire",
+        "label": "Gorefire",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.poseStates.bulwark",
+        "label": "Bulwark",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {
+        "path": "behavior.bloodRiteStatuses",
+        "label": "Blood rite statuses",
+        "type": "list",
+        "itemType": "text"
+      }
+    ]
+  },
+  {
+    "id": "tuneDeckEditorCosts",
+    "label": "Presentation · Deck cost labels",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/deckEditorCosts.json",
+    "fixedEntries": true,
+    "entries": [{"each": "components.resourceGroups"}],
+    "fields": [
+      {"path": "label", "label": "Label", "type": "text"},
+      {"path": "art", "label": "Icon path", "type": "text"},
+      {"path": "resources", "label": "Resources", "type": "list", "itemType": "text"}
+    ],
+    "labelField": "label",
+    "keyField": "id"
+  },
+  {
+    "id": "tunePresentationEnvironments",
+    "label": "Presentation · Environments",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/environments.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Environments"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.paneWidth", "label": "Pane width", "type": "number"},
+      {"path": "vars.paneHeight", "label": "Pane height", "type": "number"},
+      {"path": "vars.fieldRatio", "label": "Field ratio", "type": "number"},
+      {"path": "vars.groundAnchor", "label": "Ground anchor", "type": "number"},
+      {"type": "heading", "label": "Vars / Atlas width", "path": "vars.atlasWidth"},
+      {"path": "vars.atlasWidth.numerator", "label": "Numerator", "type": "text"},
+      {"path": "vars.atlasWidth.denominator", "label": "Denominator", "type": "number"},
+      {"type": "heading", "label": "Vars / Atlas height", "path": "vars.atlasHeight"},
+      {"path": "vars.atlasHeight.numerator", "label": "Numerator", "type": "text"},
+      {"path": "vars.atlasHeight.denominator", "label": "Denominator", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.atlasSize", "label": "Atlas size", "type": "list", "itemType": "text"},
+      {"path": "sizing.mapTerrainRevealRadius", "label": "Map terrain reveal radius", "type": "number"},
+      {"path": "components", "label": "Components", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tunePresentationEquipmentAnimations",
+    "label": "Presentation · Equipment animations",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/equipmentAnimations.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Equipment animations"}],
+    "fields": [
+      {"type": "heading", "label": "Components / Weapon groups", "path": "components.weaponGroups"},
+      {"path": "components.weaponGroups.sword", "label": "Sword", "type": "list", "itemType": "text"},
+      {
+        "path": "components.weaponGroups.greatsword",
+        "label": "Greatsword",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "components.weaponGroups.dagger", "label": "Dagger", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.bow", "label": "Bow", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.polearm", "label": "Polearm", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.hammer", "label": "Hammer", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.twinblade", "label": "Twinblade", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.axe", "label": "Axe", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.shield", "label": "Shield", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.lantern", "label": "Lantern", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.torch", "label": "Torch", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.staff", "label": "Staff", "type": "list", "itemType": "text"},
+      {"path": "components.weaponGroups.sceptre", "label": "Sceptre", "type": "list", "itemType": "text"},
+      {
+        "path": "components.motionProfiles",
+        "label": "Components / Motion profiles",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationFloaterStack",
+    "label": "Presentation · Floater stack",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/floaterStack.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Floater stack"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.floaterFontPx", "label": "Floater font (px)", "type": "number"},
+      {"path": "sizing.floaterFontMinPx", "label": "Floater font min (px)", "type": "number"},
+      {"path": "sizing.floaterFontVw", "label": "Floater font vw", "type": "number"},
+      {"path": "sizing.floaterLineGapPx", "label": "Floater line gap (px)", "type": "number"},
+      {"path": "sizing.floaterEdgeMarginPx", "label": "Floater edge margin (px)", "type": "number"},
+      {"path": "sizing.floaterPopPeak", "label": "Floater pop peak", "type": "number"},
+      {"path": "sizing.floaterCalloutPeak", "label": "Floater callout peak", "type": "number"},
+      {"path": "sizing.floaterMaxVisible", "label": "Floater max visible", "type": "number"},
+      {"path": "sizing.floaterMaxQueued", "label": "Floater max queued", "type": "number"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.floaterStaggerMs", "label": "Floater stagger (ms)", "type": "number"},
+      {"path": "motion.floaterShiftMs", "label": "Floater shift (ms)", "type": "number"},
+      {"path": "motion.floaterStaggerMinMs", "label": "Floater stagger min (ms)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationFooterLayout",
+    "label": "Presentation · Footer layout",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/footerLayout.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Footer layout"}],
+    "fields": [
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.maximumWidthPx", "label": "Maximum width (px)", "type": "number"},
+      {"path": "sizing.desktopMaximumWidthPx", "label": "Desktop maximum width (px)", "type": "number"},
+      {"path": "sizing.minimumHeightPx", "label": "Minimum height (px)", "type": "number"},
+      {"path": "sizing.compactBelowPx", "label": "Compact below (px)", "type": "number"},
+      {"type": "heading", "label": "Components / Layout", "path": "components.layout"},
+      {"path": "components.layout.schema", "label": "Schema", "type": "text"},
+      {"path": "components.layout.width", "label": "Width", "type": "number"},
+      {"path": "components.layout.height", "label": "Height", "type": "number"},
+      {
+        "path": "components.layout.items",
+        "label": "Components / Layout / Items",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationMapPresentation",
+    "label": "Presentation · Map presentation",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/mapPresentation.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Map presentation"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.tile", "label": "Tile", "type": "number"},
+      {"type": "heading", "label": "Behavior / Presentation", "path": "behavior.presentation"},
+      {"path": "behavior.presentation.tileSize", "label": "Tile size", "type": "text"},
+      {"path": "behavior.presentation.pixelRatioCap", "label": "Pixel ratio cap", "type": "number"},
+      {"path": "behavior.presentation.concurrentLoads", "label": "Concurrent loads", "type": "number"},
+      {"path": "behavior.presentation.cacheTiles", "label": "Cache tiles", "type": "number"},
+      {"path": "behavior.presentation.levelHysteresis", "label": "Level hysteresis", "type": "number"},
+      {"path": "behavior.presentation.atlasZoomMax", "label": "Atlas zoom max", "type": "number"},
+      {"path": "behavior.presentation.routeWidth", "label": "Route width", "type": "number"},
+      {"path": "behavior.presentation.routeOutlineWidth", "label": "Route outline width", "type": "number"},
+      {"path": "behavior.presentation.boardOpenZoomMax", "label": "Board open zoom max", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.closeNodeScale", "label": "Close node scale", "type": "number"},
+      {
+        "path": "behavior.presentation.levels",
+        "label": "Behavior / Presentation / Levels",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationPaintedOutfits",
+    "label": "Presentation · Painted outfits",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/paintedOutfits.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Painted outfits"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.canvas", "label": "Canvas", "type": "number"},
+      {"path": "vars.transitionMs", "label": "Transition (ms)", "type": "number"},
+      {"path": "vars.reactionMs", "label": "Reaction (ms)", "type": "number"},
+      {"path": "vars.percent", "label": "Percent", "type": "number"},
+      {"type": "heading", "label": "Sizing / Stage", "path": "sizing.stage"},
+      {"path": "sizing.stage.canvas", "label": "Canvas", "type": "text"},
+      {"path": "sizing.stage.floorY", "label": "Floor y", "type": "number"},
+      {"path": "sizing.stage.percent", "label": "Percent", "type": "text"},
+      {"type": "heading", "label": "Sizing / Defeated", "path": "sizing.defeated"},
+      {"path": "sizing.defeated.defaultScale", "label": "Default scale", "type": "number"},
+      {"path": "sizing.defeated.transform", "label": "Transform", "type": "text"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.blendMs", "label": "Blend (ms)", "type": "number"},
+      {
+        "path": "motion.immediateBlendThresholdMs",
+        "label": "Immediate blend threshold (ms)",
+        "type": "number"
+      },
+      {"path": "motion.transitionMs", "label": "Transition (ms)", "type": "text"},
+      {"path": "motion.transitionMidpointMs", "label": "Transition midpoint (ms)", "type": "number"},
+      {"path": "motion.auraFadeMs", "label": "Aura fade (ms)", "type": "text"},
+      {"path": "motion.auraEasing", "label": "Aura easing", "type": "text"},
+      {"path": "motion.auraResumeEasing", "label": "Aura resume easing", "type": "text"},
+      {"path": "motion.pulseCycleMs", "label": "Pulse cycle (ms)", "type": "number"},
+      {"path": "motion.reactionMs", "label": "Reaction (ms)", "type": "text"},
+      {"path": "motion.defaultPlayMs", "label": "Default play (ms)", "type": "text"},
+      {"path": "motion.minPlayMs", "label": "Min play (ms)", "type": "number"},
+      {"path": "motion.fourStepSequenceLength", "label": "Four step sequence length", "type": "number"},
+      {"path": "motion.fourStepOffsets", "label": "Four step offsets", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.restPose", "label": "Rest pose", "type": "text"},
+      {"path": "behavior.defeatedPose", "label": "Defeated pose", "type": "text"},
+      {"path": "behavior.guardedRestPoses", "label": "Guarded rest poses", "type": "list", "itemType": "text"},
+      {"path": "behavior.guardAura", "label": "Guard aura", "type": "text"},
+      {
+        "path": "behavior.reactionResources",
+        "label": "Reaction resources",
+        "type": "list",
+        "itemType": "text"
+      },
+      {"path": "behavior.attackSequenceKey", "label": "Attack sequence key", "type": "text"},
+      {"path": "behavior.defaultArmourId", "label": "Default armour id", "type": "text"},
+      {"path": "behavior.attackPoses", "label": "Attack poses", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Components / Aura", "path": "components.aura"},
+      {"path": "components.aura.viewBox", "label": "View box", "type": "text"},
+      {"path": "components.aura.svg", "label": "Svg", "type": "text"},
+      {
+        "path": "sizing.stage.centerX",
+        "label": "Sizing / Stage / Center x",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationPoseAnimator",
+    "label": "Presentation · Pose animator",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/poseAnimator.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Pose animator"}],
+    "fields": [
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.defaultPlayMs", "label": "Default play (ms)", "type": "number"},
+      {"path": "motion.minimumPlayMs", "label": "Minimum play (ms)", "type": "number"},
+      {"type": "heading", "label": "Sizing", "path": "sizing"},
+      {"path": "sizing.percent", "label": "Percent", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationPresentationSequence",
+    "label": "Presentation · Presentation sequence",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/presentationSequence.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Presentation sequence"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.schemaVersion", "label": "Schema version", "type": "number"},
+      {"path": "behavior.historyDepth", "label": "History depth", "type": "number"},
+      {"path": "behavior.highActionMinimum", "label": "High action minimum", "type": "number"},
+      {
+        "path": "behavior.playback",
+        "label": "Playback",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior / Limits", "path": "behavior.limits"},
+      {"path": "behavior.limits.maxClips", "label": "Max clips", "type": "number"},
+      {"path": "behavior.limits.maxBindings", "label": "Max bindings", "type": "number"},
+      {"path": "behavior.limits.anchorPair", "label": "Anchor pair", "type": "number"},
+      {"path": "behavior.limits.defaultStringLength", "label": "Default string length", "type": "number"},
+      {"type": "heading", "label": "Behavior / Binding score", "path": "behavior.bindingScore"},
+      {"path": "behavior.bindingScore.objectMatch", "label": "Object match", "type": "number"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.cues", "label": "Cues", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"path": "motion.frames", "label": "Frames", "type": "map", "valueType": "number", "fixedKeys": true},
+      {"type": "heading", "label": "Positioning / Anchors", "path": "positioning.anchors"},
+      {"path": "positioning.anchors.hand", "label": "Hand", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.weapon", "label": "Weapon", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.shield", "label": "Shield", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.torso", "label": "Torso", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.feet", "label": "Feet", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.target", "label": "Target", "type": "list", "itemType": "number"},
+      {"path": "positioning.anchors.ground", "label": "Ground", "type": "list", "itemType": "number"},
+      {"type": "heading", "label": "Positioning", "path": "positioning"},
+      {"path": "positioning.referenceWidth", "label": "Reference width", "type": "number"},
+      {"path": "positioning.referenceHeight", "label": "Reference height", "type": "number"},
+      {"path": "positioning.verticalCentreFraction", "label": "Vertical centre fraction", "type": "number"},
+      {"type": "heading", "label": "Positioning / Figure reference", "path": "positioning.figureReference"},
+      {"path": "positioning.figureReference.width", "label": "Width", "type": "number"},
+      {"path": "positioning.figureReference.height", "label": "Height", "type": "number"},
+      {"type": "heading", "label": "Positioning / Travel origin", "path": "positioning.travelOrigin"},
+      {"path": "positioning.travelOrigin.x", "label": "X", "type": "number"},
+      {"path": "positioning.travelOrigin.y", "label": "Y", "type": "number"},
+      {"type": "heading", "label": "Components / Starter", "path": "components.starter"},
+      {"path": "components.starter.schemaVersion", "label": "Schema version", "type": "number"},
+      {"path": "components.starter.name", "label": "Name", "type": "text"},
+      {"path": "components.starter.actor", "label": "Actor", "type": "text"},
+      {"path": "components.starter.duration", "label": "Duration", "type": "number"},
+      {"path": "components.starter.poses", "label": "Poses", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.messages",
+        "label": "Messages",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "behavior.limits.durationMs",
+        "label": "Behavior / Limits / Duration ms",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.limits.poses",
+        "label": "Behavior / Limits / Poses",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.limits.clip",
+        "label": "Behavior / Limits / Clip",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.limits.binding",
+        "label": "Behavior / Limits / Binding",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.limits.asset",
+        "label": "Behavior / Limits / Asset",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.starter.anchors",
+        "label": "Components / Starter / Anchors",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.starter.clips",
+        "label": "Components / Starter / Clips",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.starter.bindings",
+        "label": "Components / Starter / Bindings",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationReaverAttack",
+    "label": "Presentation · Reaver attack",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/reaverAttack.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Reaver attack"}],
+    "fields": [
+      {"type": "heading", "label": "Vars", "path": "vars"},
+      {"path": "vars.frameMs", "label": "Frame (ms)", "type": "number"},
+      {"type": "heading", "label": "Components / Attack", "path": "components.attack"},
+      {"path": "components.attack.facing", "label": "Facing", "type": "text"},
+      {"path": "components.attack.frameRoot", "label": "Frame root", "type": "text"},
+      {"path": "components.attack.frameExtension", "label": "Frame extension", "type": "text"},
+      {"path": "components.attack.frameMs", "label": "Frame (ms)", "type": "text"},
+      {"path": "components.attack.impactFrameIndex", "label": "Impact frame index", "type": "number"},
+      {"type": "heading", "label": "Motion", "path": "motion"},
+      {"path": "motion.normalLungeMs", "label": "Normal lunge (ms)", "type": "number"},
+      {"path": "motion.minimumSpeedScale", "label": "Minimum speed scale", "type": "number"},
+      {
+        "path": "components.attack.runs",
+        "label": "Components / Attack / Runs",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.attack.anchor",
+        "label": "Components / Attack / Anchor",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationSaves",
+    "label": "Presentation · Saves",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/saves.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Saves"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.discardOnNewBuild", "label": "Discard on new build", "type": "boolean"},
+      {"path": "behavior.epoch", "label": "Epoch", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneScreenLayouts",
+    "label": "Presentation · Screen defaults",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/screenLayouts.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Screen defaults"}],
+    "fields": [
+      {
+        "path": "behavior.runtime.defaultBreakpoint",
+        "label": "Default breakpoint",
+        "type": "select",
+        "from": {"file": "content/config/ui/presentation/screenLayouts.json", "path": "positioning.breakpoints"}
+      },
+      {"path": "behavior.runtime.defaultScreenId", "label": "Default screen", "type": "text"},
+      {
+        "path": "positioning",
+        "label": "Positioning",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.runtime.patchOps",
+        "label": "Behavior / Runtime / Patch ops",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.runtime.patchTargets",
+        "label": "Behavior / Runtime / Patch targets",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.runtime.historyActions",
+        "label": "Behavior / Runtime / History actions",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.runtime.geometryDescriptors",
+        "label": "Behavior / Runtime / Geometry descriptors",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationSettingsUndo",
+    "label": "Presentation · Settings undo",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/settingsUndo.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Settings undo"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.windowMs", "label": "Window (ms)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationStartupGate",
+    "label": "Presentation · Startup gate",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/startupGate.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Startup gate"}],
+    "fields": [
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.prompts",
+        "label": "Prompts",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Motion / Entrance", "path": "motion.entrance"},
+      {"path": "motion.entrance.lightUpMs", "label": "Light up (ms)", "type": "number"},
+      {"path": "motion.entrance.fadeMs", "label": "Fade (ms)", "type": "number"},
+      {"path": "motion.entrance.holdDefault", "label": "Hold default", "type": "text"},
+      {
+        "path": "motion.entrance.holdDurations",
+        "label": "Hold durations",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "skipKeys": ["0.3s", "0.5s"]
+      },
+      {"type": "heading", "label": "Motion / Particles", "path": "motion.particles"},
+      {"path": "motion.particles.defaultCount", "label": "Default count", "type": "number"},
+      {"path": "motion.particles.maxCount", "label": "Max count", "type": "number"},
+      {
+        "path": "motion.particles.leftPct",
+        "label": "Left %",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "motion.particles.durationMs",
+        "label": "Duration (ms)",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "motion.particles.idPrefix", "label": "Id prefix", "type": "text"},
+      {"type": "heading", "label": "Behavior / Art loading", "path": "behavior.artLoading"},
+      {"path": "behavior.artLoading.criticalWaitMs", "label": "Critical wait (ms)", "type": "number"},
+      {"path": "behavior.artLoading.retryWaitMs", "label": "Retry wait (ms)", "type": "number"},
+      {
+        "path": "components.artLoading",
+        "label": "Components / Art loading",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "motion.particles.delayMs",
+        "label": "Motion / Particles / Delay ms",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "motion.particles.sizePx",
+        "label": "Motion / Particles / Size px",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.artLoading.phaseLines",
+        "label": "Behavior / Art loading / Phase lines",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationTooltipHelp",
+    "label": "Presentation · Tooltip help",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/tooltipHelp.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Tooltip help"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior / Help", "path": "behavior.help"},
+      {"path": "behavior.help.focusMs", "label": "Focus (ms)", "type": "number"},
+      {"path": "behavior.help.holdMs", "label": "Hold (ms)", "type": "number"},
+      {"path": "behavior.help.doubleTapMs", "label": "Double tap (ms)", "type": "number"},
+      {"path": "behavior.help.fadeMs", "label": "Fade (ms)", "type": "number"},
+      {"path": "behavior.help.stepMs", "label": "Step (ms)", "type": "number"},
+      {
+        "path": "behavior.help.textLengths",
+        "label": "Text lengths",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {
+        "path": "behavior.help.delays",
+        "label": "Behavior / Help / Delays",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.help.settings",
+        "label": "Behavior / Help / Settings",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.help.combatTargets",
+        "label": "Behavior / Help / Combat targets",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "behavior.help.messages",
+        "label": "Behavior / Help / Messages",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tunePresentationTooltipPlacement",
+    "label": "Presentation · Tooltip placement",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/tooltipPlacement.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Tooltip placement"}],
+    "fields": [
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {
+        "path": "behavior.defaults",
+        "label": "Defaults",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior / Limits", "path": "behavior.limits"},
+      {"path": "behavior.limits.maxBandPct", "label": "Max band %", "type": "number"},
+      {"path": "behavior.limits.edgeEpsilonPx", "label": "Edge epsilon (px)", "type": "number"}
+    ]
+  },
+  {
+    "id": "tunePresentationUiContent",
+    "label": "Presentation · UI content",
+    "group": "Presentation",
+    "file": "content/config/ui/presentation/uiContent.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "UI content"}],
+    "fields": [
+      {"type": "heading", "label": "Components / Node types", "path": "components.nodeTypes"},
+      {
+        "path": "components.nodeTypes.monster",
+        "label": "Monster",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.fight",
+        "label": "Fight",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.elite",
+        "label": "Elite",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.boss",
+        "label": "Boss",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.shrine",
+        "label": "Shrine",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.merchant",
+        "label": "Merchant",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.treasure",
+        "label": "Treasure",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.event",
+        "label": "Event",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.nodeTypes.unknown",
+        "label": "Unknown",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components", "path": "components"},
+      {
+        "path": "components.nodeTint",
+        "label": "Node tint",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.actNames",
+        "label": "Act names",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "components.tierNumerals", "label": "Tier numerals", "type": "list", "itemType": "text"},
+      {
+        "path": "components.intentIcons",
+        "label": "Intent icons",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Components / Intent badges", "path": "components.intentBadges"},
+      {
+        "path": "components.intentBadges.unknown",
+        "label": "Unknown",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.intentBadges.staggered",
+        "label": "Staggered",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.intentBadges.attack",
+        "label": "Attack",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.intentBadges.buff",
+        "label": "Buff",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {
+        "path": "components.intentBadges.debuff",
+        "label": "Debuff",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"type": "heading", "label": "Behavior", "path": "behavior"},
+      {"path": "behavior.bands", "label": "Bands", "type": "list", "itemType": "text"},
+      {"path": "behavior.menuActs", "label": "Menu acts", "type": "list", "itemType": "text"},
+      {
+        "path": "behavior.armamentKindLabels",
+        "label": "Armament kind labels",
+        "type": "map",
+        "valueType": "text",
+        "fixedKeys": true
+      },
+      {"path": "behavior.parchmentExt", "label": "Parchment ext", "type": "text"},
+      {"path": "behavior.percentScale", "label": "Percent scale", "type": "number"},
+      {"type": "heading", "label": "Behavior / Lock copy", "path": "behavior.lockCopy"},
+      {"path": "behavior.lockCopy.unearned", "label": "Unearned", "type": "text"},
+      {"path": "behavior.lockCopy.unfound", "label": "Unfound", "type": "text"},
+      {
+        "path": "components.padButtons",
+        "label": "Components / Pad buttons",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.menuTabs",
+        "label": "Components / Menu tabs",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.quickMenuRows",
+        "label": "Components / Quick menu rows",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.intentBadges.block",
+        "label": "Components / Intent badges / Block",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.copy",
+        "label": "Components / Copy",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      },
+      {
+        "path": "components.worldStyles",
+        "label": "Components / World styles",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  }
+]

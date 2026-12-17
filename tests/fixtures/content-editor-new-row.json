@@ -1,0 +1,64 @@
+{
+  "$note": "The New row of a joined section: names made from ids, key parts picked from another section's records, and the optional Name box.",
+  "titles": {
+    "names": "a name is made from an id by spacing and capitalising its words",
+    "row": "the New row picks a key part that names another section, defaults it, and passes a typed name"
+  },
+  "names": {
+    "ashGreatSword": "Ash Great Sword",
+    "qa.joinedSheet": "Qa Joined Sheet",
+    "iron_shield-2": "Iron Shield 2",
+    "plain": "Plain",
+    "": ""
+  },
+  "keyParts": [
+    {
+      "name": "classId",
+      "source": "classes",
+      "defaultFrom": {
+        "records": "projectClasses"
+      }
+    },
+    "id"
+  ],
+  "choices": [
+    {
+      "value": "reaver",
+      "label": "reaver"
+    },
+    {
+      "value": "mine",
+      "label": "mine"
+    }
+  ],
+  "defaultPart": "mine",
+  "typedName": "Ash Sword",
+  "typedId": "ashSword",
+  "templateId": "armourBase",
+  "tags": {
+    "div": "div",
+    "select": "select",
+    "input": "input"
+  },
+  "ui": {
+    "classes": {},
+    "text": {
+      "templates": {
+        "newButton": "+ New",
+        "newTitle": "",
+        "pickerLabel": "Template",
+        "idPlaceholder": "New id",
+        "namePlaceholder": "Name (optional)",
+        "nameTitle": "",
+        "create": "Create",
+        "createTitle": "",
+        "cancel": "Cancel"
+      }
+    }
+  },
+  "idPart": "id",
+  "rowCounts": {
+    "selects": 2,
+    "inputs": 2
+  }
+}

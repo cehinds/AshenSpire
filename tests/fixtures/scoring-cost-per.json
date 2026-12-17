@@ -1,0 +1,81 @@
+{
+  "$note": "Cases for tests/scoring-cost-per.test.mjs: a cost weighs points per N units, and any weight row may be switched off with enabled false.",
+  "face": {
+    "sp": 3,
+    "mp": 1,
+    "action": 2,
+    "dmg": 0,
+    "blk": 0
+  },
+  "perCases": [
+    {
+      "cost": "sp",
+      "part": "SP",
+      "per": 2,
+      "weight": -4,
+      "expectedPart": -6
+    },
+    {
+      "cost": "mp",
+      "part": "MP",
+      "per": 3,
+      "weight": -9,
+      "expectedPart": -3
+    },
+    {
+      "cost": "action",
+      "part": "ACTION",
+      "per": 4,
+      "weight": -2,
+      "expectedPart": -1
+    }
+  ],
+  "fractionCase": {
+    "cost": "sp",
+    "part": "SP",
+    "per": 2,
+    "weight": -5,
+    "sp": 1,
+    "expectedPart": -2.5
+  },
+  "switchCases": [
+    {
+      "section": "costs",
+      "key": "sp",
+      "part": "SP"
+    },
+    {
+      "section": "costs",
+      "key": "action",
+      "part": "ACTION"
+    },
+    {
+      "section": "effects",
+      "key": "damage",
+      "part": "damage",
+      "face": {
+        "sp": 0,
+        "dmg": 9
+      }
+    },
+    {
+      "section": "statuses",
+      "key": "strength",
+      "part": "strength",
+      "face": {
+        "sp": 0,
+        "statuses": [
+          [
+            "strength",
+            2,
+            "self"
+          ]
+        ]
+      }
+    }
+  ],
+  "actionRow": {
+    "weight": -2,
+    "per": 1
+  }
+}

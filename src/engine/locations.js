@@ -37,7 +37,7 @@ const OWNER_KEY = 'player';
  */
 export function locationCarrier(registries, locationId) {
   const authored = locationTags(registries, locationId);
-  if (!authored.length) throw new Error(`Location '${locationId}' carries no tags — add its rows to content/source/tagging.csv (family location)`);
+  if (!authored.length) throw new Error(`Location '${locationId}' carries no tags — add its rows to games/ashenspire/content/tagging.csv (family location)`);
   const tagIds = locationRestTags(registries, authored);
   return { kind: 'location', id: locationId, instanceId: locationId, ownerKey: OWNER_KEY, tagIds };
 }

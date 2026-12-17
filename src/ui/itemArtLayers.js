@@ -1,3 +1,4 @@
+import { UiPaint } from './uiPaint.js';
 // src/ui/itemArtLayers.js — DOM/HTML renderer for layered weapon, armour, and relic art.
 //
 // Parallels src/ui/cardArtLayers.js: composites tinted atmospheric glow, approved cutout PNGs
@@ -6,7 +7,7 @@
 import { cardCutoutUrl } from './layeredCardArt.js';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const safeColor = (v) => (/^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? String(v) : '#c9a227');
+const safeColor = (v) => (/^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? String(v) : UiPaint.itemArtLayers.safeColor);
 
 const ITEM_MOTIFS = Object.freeze({
   flame: '<path d="M16 78c4-11 1-20 8-30-1 8 4 11 4 19 0 5-3 9-7 12m62-6c-4-11-1-20-8-30 1 8-4 11-4 19 0 5 3 9 7 12"/>',

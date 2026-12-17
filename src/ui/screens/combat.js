@@ -1,3 +1,5 @@
+import { UiPaint } from '../uiPaint.js';
+import roadEvents from './combatRoadEvents.json' with { type: 'json' };
 import { SetFaceCostCombat, ReleaseFaceCostCombat } from '../../model/faceCosts.js';
 import { engravedIcon } from '../components/engravedIcon.js';
 import { enemyIntentRead } from '../models/EnemyIntentReadModel.js';
@@ -6,15 +8,29 @@ import { rangeHitLabel, canChooseRangeRoute } from '../models/CombatRangeActionM
 import { TargetQuote } from '../models/TargetQuoteModel.js';
 import { acFor } from '../models/acBadge.js';
 import { PoiseBarRemaining, PoiseNearBreak, PoiseLeft, PoiseBonusView, HealthWardView } from '../models/CombatHealthModel.js';
-import { fixCoreEnabled, fixCoreProtectionDescription, FixCoreHitRollOff, FixCoreCounterStacks, EffectiveWardHp } from '../../model/fixCoreMechanics.js';
+import {
+  fixCoreEnabled,
+  fixCoreProtectionDescription,
+  FixCoreHitRollOff,
+  FixCoreCounterStacks,
+  FixCoreStackPoolPoints,
+  WARD_STATUS_ID,
+} from '../../model/fixCoreMechanics.js';
 import { poiseHelpText } from '../poiseHelp.js';
-import { ApplyCombatBeat, CaptureCombatDisplay, PlayCostEvents, RequoteHeldHand } from '../models/CombatPlaybackModel.js';
+import {
+  ApplyCombatBeat,
+  CaptureCombatDisplay,
+  CarryPaidReceipts,
+  PlayCostEvents,
+  RequoteHeldHand,
+} from '../models/CombatPlaybackModel.js';
 import { PendingCombatTargetPlan, ResolveTargetHudAction } from '../models/CombatTargetingModel.js';
 import { combatActionIdentity } from '../models/CombatActionIdentityModel.js';
 import { combatStatusPresentationRegistries } from '../models/CombatStatusPresentationModel.js';
 import { combatProfileFor } from '../../model/combatCardProfile.js';
 import { chooseReaction, chooseCardPlay, AUTOMATION_DEFAULTS, reactionAnswer, resolveCombatAutomation, recordManualReaction, manualReactionPicks } from '../../model/autoCombatPolicy.js';
-import { targetHudMatchup, TARGET_HUD_AURA } from '../models/TargetHudModel.js';
+import { targetHudMatchup, TARGET_HUD_AURA, IntentReadable } from '../models/TargetHudModel.js';
+import { TriangleHudMatchup } from '../models/TriangleMatchupModel.js';
 import { mountCombatTargetHud } from '../components/combatTargetHud.js';
 import { IsCurrentCombatMount, ObserveCombatMount } from '../components/combatMount.js';
 import { CreateCombatPlayback } from '../components/combatPlayback.js';
@@ -22,13 +38,23 @@ import { projectCombatIntent as projectIntentUncached } from '../models/CombatIn
 import { flushDeferredIntentClears } from '../models/CombatIntentProjectionModel.js';
 import { ProjectPlannedFollowUpDamage } from '../models/CombatIntentProjectionModel.js';
 import { combatIntentPresentation, SameStanceNumbers } from '../models/CombatIntentModel.js';
-import { createFollowMemo, CreateFollowUpReduction, PromoteFollowUpRow } from '../models/IntentFollowUpModel.js';
+import {
+  createFollowMemo,
+  CreateFollowUpReduction,
+  PlannedFollowUpLooks,
+  PromoteFollowUpRow,
+} from '../models/IntentFollowUpModel.js';
 import { SnapshotIntentShift, AnimateIntentShift } from '../components/intentShift.js';
 import { stackedEnemyReactionIntent } from '../models/ReactionIncomingModel.js';
 import { formationOccupancy } from '../../model/formationOccupancy.js';
+import {
+  FormationGridOptionEnabled,
+  ReactionToggleEnabled,
+} from '../../model/combatToolOptions.js';
 import { combatRangeRanks, applyRangeRankEvent, rangeRanksFromSnapshot, rangeRankSnapshot, StageRangeRanks } from '../models/CombatRangeRankModel.js';
 import { projectEnemyBurdenHand } from '../models/EnemyBurdenModel.js';
 import { hasCardChoice, zoneCandidates } from '../../engine/cardZones.js';
+import { GlowsForCard, HandGlowLook } from '../../engine/handGlow.js';
 import { foundationStandin } from '../components/foundationStandin.js';
 import { gameModule } from '../../model/gameProfile.js';
 import { previewEnemyAction } from '../../engine/enemyActionPreview.js';
@@ -68,6 +94,7 @@ import { createToast } from '../components/toast.js';
 // Renders strictly from combat state; animates from dispatch events. Every
 // number displayed comes from previewCard / previewIntent — no math here.
 
+import { RegisterCombatScreen, UnregisterCombatScreen } from '../../engine/dispatchObserver.js';
 import { dispatch as engineDispatch, previewCard as enginePreviewCard, previewIntent, getEntity, cardChoicePlan, previewCardHit } from '../../engine/combat.js';
 import { createPreviewMemo, fightPrewarmJobs } from '../models/PreviewMemoModel.js';
 import { decorateCombatRoundsScreen } from '../components/combatRoundsScreen.js';
@@ -79,6 +106,7 @@ import { combatToolsModel, COMBAT_LOG_DEFAULT_SIZE } from '../models/CombatTools
 import { mountCombatTools, closeCombatFullLog } from '../components/combatTools.js';
 import { createReactionNote, latestReactionNote } from '../components/reactionNote.js';
 import { projectEnemyKnowledge } from '../../model/enemyKnowledgeView.js';
+import { WithPredictionWords } from '../models/PredictionLookModel.js';
 import { knowledgePredictionModel } from '../../engine/enemyKnowledge.js';
 import { openCardChoiceModal } from '../components/cardChoiceModal.js';
 import { AutoCardChoice } from '../../model/cardChoices.js';
@@ -87,12 +115,13 @@ import { openDiscardChoiceModal } from '../components/discardChoiceModal.js';
 import { openReactionChoiceModal, committedReactionStack, reactionStackEntryName, stackedCardIds } from '../components/reactionChoiceModal.js';
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 import { resolveCard } from '../../model/registries.js';
+import { ActiveAttributeIds, AttributeShortLabel } from '../../model/attributeCatalog.js';
 import { runHandRules } from '../../model/handRules.js';
 import { runClassIdentity } from '../../model/classCard.js';
 import { CharacterDisplayName } from '../../model/characterName.js';
 import { characterLevel } from '../../model/levelup.js';
 import { cardKind } from '../../model/tree.js';
-import { openPileModal, openSpentPileModal } from '../components/piles.js';
+import { DRAW_PILE_MODAL_KIND, openPileModal, openSpentPileModal } from '../components/piles.js';
 import { resolveActionAnimation } from '../../model/actionAnimation.js';
 import { enemyMoveCards } from '../../model/enemyMoveCards.js';
 import { EnemyDefinitionOf, EnemyMoveOf, EnemyEventMoveOf } from '../../model/enemyMoveSet.js';
@@ -157,7 +186,7 @@ import { resourceBarPlan, resourceDomains } from '../../model/resources.js';
 import { combatVitals } from '../models/StaminaOrbModel.js';
 import { beatArmer } from '../../framework/optionDecision.js';
 import { mountRelicRail } from '../components/relicRail.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { weaknessTraitRows } from '../../model/enemyWeaknessRules.js';
 import { StanceWeaknessChip, weaknessChips } from '../components/weaknessChips.js';
 import { StanceWeaknessFor } from '../../model/stanceWeakness.js';
@@ -198,10 +227,32 @@ import { controlGate, recoveryControls } from '../../engine/combatStatusControl.
 import { proposalCardPlan } from '../../engine/proposalStatusRuntime.js';
 import { ashenBlightBarHtml, openAshenBlightMilestone } from '../components/ashenBlight.js';
 import { NonlethalHpRefusal } from '../../model/cardHpCost.js';
+import { PoiseEnabled } from '../../model/simpleCombatFlags.js';
 
 // The upcast prompt after choosing a target is off (owner, 2026-11-20: the Ask to upcast setting was
 // dropped; Core 2 never offered it). Turning it on is this one edit.
 const ASK_TO_UPCAST_AFTER_TARGET = false;
+const POISE_RESOURCE = 'poise';
+const POISE_LABEL = 'Poise';
+
+// The inspector's Poise row (Poise left); none while stagger.poise is off.
+function inspectorPoiseRows(
+  combat,
+  view,
+  entity,
+)
+{
+  if (!PoiseEnabled(combat))
+  {
+    return [];
+  }
+  return [
+    {
+      label: POISE_LABEL,
+      ...PoiseLeft(view, entity),
+    },
+  ];
+}
 // The event types that move the displayed hand between beats — the same four
 // applyBeatToDisp() reads. Kept beside that switch's contract, not typed twice.
 const HAND_BEAT_EVENTS = new Set(['cardDrawn', 'cardPlayed', 'cardDiscarded', 'cardExhausted']);
@@ -231,6 +282,38 @@ export function cardHotkeyAction(key, { targeting = false, handSize = 0, livingE
 const expansionControlsHtml = new WeakMap();
 const topbarWrites = new WeakMap();
 
+export const ROW_SEPARATOR = ' · ';
+const MINUS_SIGN = '−';
+
+function bonusText(bonus)
+{
+  if (!bonus)
+  {
+    return '';
+  }
+  const sign = bonus > 0
+    ? '+'
+    : MINUS_SIGN;
+  return `${sign}${Math.abs(bonus)}`;
+}
+
+function attributeRow(entity, registries, id)
+{
+  const own = entity.ownAttributes?.[id] ?? entity.attributes[id] ?? 0;
+  const bonus = entity.ownAttributes
+    ? entity.attributeBonuses?.[id] || 0
+    : 0;
+  return `${AttributeShortLabel(id, registries)} ${own}${bonusText(bonus)}`;
+}
+
+/** One line of an enemy's own attribute points, then its signed gear and relic bonus. */
+export function EnemyAttributeSummary(entity, registries)
+{
+  return ActiveAttributeIds(registries)
+    .map((id) => attributeRow(entity, registries, id))
+    .join(ROW_SEPARATOR);
+}
+
 export function mountCombat(app, { registries, run, combat, meta, onEnd, showTutorial, onTutorialDone, onSettings, onSettingsChange, onMenu, onSave, onQuit, onLoad, onQuitWithoutSave, onArmoury, onEditDeck = null, enemyAppearance = {}, quickControls = {}, readSettings = () => meta.settings || {}, opening = false }) {
   // One preview per (card, target, ranks) until the fight next changes: see
   // PreviewMemoModel. The fight changes only through dispatch and the Classic
@@ -248,7 +331,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     return figure;
   };
   const profilePlayerSprite = (customization, classId, armourId, presentation) => profileArt(
-    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, presentation), { enemy: false });
+    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, { ...presentation, equippedArmourId: armourId }), { enemy: false });
   const profileEnemySprite = (definition, entity) => profileArt(
     () => enemySprite(definition, entity), { enemy: true, width: registries.balance.ui.spriteTiers[definition.size || 'medium'].w, height: registries.balance.ui.spriteTiers[definition.size || 'medium'].h });
   // Weakness discovery (SPEC 5.3): a card preview uses every weakness the play will use, so its number is true, but it never names one the
@@ -355,6 +438,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const combatToolsState = { open: false, size: COMBAT_LOG_DEFAULT_SIZE, followLatest: true };
   const combatTools = mountCombatTools(combatEl, { state: combatToolsState,
     readSettings,
+    gridOption: FormationGridOptionEnabled(run),
+    reactionToggle: ReactionToggleEnabled(run),
     onGridToggle: enabled => onSettingsChange?.({ 'gameConfig.presentation.showFormationGrid': enabled }),
     readAuto: () => resolveCombatAutomation(readSettings()).enabled,
     onAutoToggle: async enabled => {
@@ -422,10 +507,16 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const barrierVisuals = new Map();
   const recipientVisualState = CreateRecipientEffectState();
   let appliedVisualEvents = new Set();
-  function applyVisualEvents(events) {
+  function applyVisualEvents(events, sourceEvents = events) {
     for (const event of events) {
       if (appliedVisualEvents.has(event)) continue;
       appliedVisualEvents.add(event);
+      // A damaging play already has a recipient effect at contact. A generic
+      // cast on the target during wind-up makes it look like an early hit.
+      if (event.type !== roadEvents.cardPlayedEvent || !sourceEvents.some(e => e.type === roadEvents.damageDealtEvent))
+      {
+          combat.registries?.roadBeat?.(event);
+      }
       heldStances.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldKinds.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldCards.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
@@ -447,12 +538,19 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       return kind && stageFor(fxCtx.anchorFor(event.sourceId))?.poses?.includes(kind);
     });
   }
+  function receiptPose(event)
+  {
+    const fallback = selectedWeaponReactionFor(event, selectedProfile());
+    if (event.targetId !== combat.player.id) return fallback;
+    const stage = stageFor(fxCtx.anchorFor(event.targetId));
+    return stage?.reactionForHit ? stage.reactionForHit(event, fallback) : fallback;
+  }
   const fxCtx = {
     layer: $('.fx-layer'),
     figureAnimations: figureAnimationsEnabled(run),
     reactionForReceipt: event => {
       if (fxCtx.figureAnimations === false) return null;
-      const kind = selectedWeaponReactionFor(event, selectedProfile());
+      const kind = receiptPose(event);
       if (playbackCounterOrigins.has(event) && ['fully-defended','evade'].includes(kind)) return null;
       const stage = kind && stageFor(fxCtx.anchorFor(event.targetId));
       // dispatch(endTurn) resolves the whole enemy batch before its receipts are
@@ -472,7 +570,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       };
     },
     reactionTimingForReceipt: (event,speed) => {
-      const kind=selectedWeaponReactionFor(event,selectedProfile());
+      const kind=receiptPose(event);
       if(!kind || playbackCounterOrigins.has(event))return speed.reactionMs;
       const stage=stageFor(fxCtx.anchorFor(event.targetId));
       return stage?.reactionPoses?.includes(kind) ? stage.reactionTiming?.(kind,speed)?.totalMs || speed.reactionMs : speed.reactionMs;
@@ -586,60 +684,172 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     },
   };
 
-  function playFamilyAnimation(actorEl, stage, plan, speed, enemyAttack = false) {
-    const tempo = Number.isFinite(plan.tempo) ? Math.min(2, Math.max(0.25, plan.tempo)) : 1;
-    const reach = Number.isFinite(plan.reach) ? Math.min(2, Math.max(0.25, plan.reach)) : 1;
-    const direction = actorEl.closest('.enemy') ? -1 : 1;
-    // Per-enemy tempo (actionAnimations.json) still scales the swing: the lunge and the frame hold stretch with it,
-    // and the hold never drops under the pace floor (COMBAT_TIMING.frameHoldMinMs). Only enemy stages: the player's
-    // authored clips ignore the card tempo, and their declared timing must equal the clip that plays.
-    const tempoSpeed = tempo === 1 || !stage?.enemy ? speed : { ...speed, lungeMs: (Number(speed.lungeMs) || 0) * tempo,
-      minFrameMs: Math.max(COMBAT_TIMING.frameHoldMinMs, (Number(speed.minFrameMs) || 0) * tempo) };
-    const authoredTiming = stage?.actionTiming?.(plan.pose, tempoSpeed);
-    const totalMs = plan.family === 'neutral' ? 0 : authoredTiming?.totalMs ?? Math.round(speed.lungeMs * tempo);
-    const target = plan.targetId && fxCtx.anchorFor(plan.targetId);
-    const effectTargets=combatEffectTargetIds(plan.spriteEffect,plan.effectEvents,combat.player.id).map(id=>fxCtx.anchorFor(id)).filter(Boolean).map(anchor=>anchorLocalBox(fxCtx.layer,anchor));
-    const authoredTargets=presentationTargetIds(plan.effectEvents,combat.player.id,plan.spriteEffect?.bindingContext.objectId).map(id=>fxCtx.anchorFor(id)).filter(Boolean).map(anchor=>anchorLocalBox(fxCtx.layer,anchor));
-    const cancelEffect=playCombatEffectPlan(fxCtx.layer,anchorLocalBox(fxCtx.layer,actorEl),plan.spriteEffect,{targets:effectTargets,authoredTargets,duration:Math.max(180,totalMs),size:180,actor:actorEl,localBox:anchorLocalBox,recipientEffects:!plan.effectEvents?.some(event=>Array.isArray(event.recipientEffects))});
-    const actionClass = ['slash', 'thrust', 'strike', 'projectile'].includes(plan.family) ? 'act-attack' : 'act-move';
-    const overrides = {
-      'animation-duration': totalMs + 'ms',
-      '--enemy-attack-duration': totalMs + 'ms',
-      '--action-travel': `${direction * 26 * reach}px`,
-      '--action-recoil': `${-direction * 12 * reach}px`,
-      // Tilt does not grow past reach 1: at reach 2 a sweep swung 48 degrees.
-      '--action-tilt': `${direction * 12 * Math.min(reach, 1)}deg`,
-      '--action-windup-tilt': `${-direction * 8 * Math.min(reach, 1)}deg`,
-      '--action-lift': `${-8 * reach}px`,
-    };
-    const original = Object.keys(overrides).map((name) => [name, actorEl.style.getPropertyValue(name), actorEl.style.getPropertyPriority(name)]);
-    let contactCue=null;
-    if (totalMs && fxCtx.figureAnimations !== false) {
-      // A class that is not on needs no flush to restart its animation.
-      if (actorEl.classList.contains(actionClass)) {
-        actorEl.classList.remove(actionClass);
-        void actorEl.offsetWidth;
-      }
-      for (const [name, value] of Object.entries(overrides)) actorEl.style.setProperty(name, value);
-      if (!stage?.ownsMotion) actorEl.classList.add(actionClass);
-      // A damaging spell still needs its enemy attack drawing; its motion
-      // family remains a cast rather than being changed into a melee lunge.
-      if (enemyAttack) actorEl.classList.add('enemy-attack-pose');
-      if (plan.pose) {stage?.play(plan.pose, totalMs, plan.aura);contactCue=stage?.contactCue?.();}
+    function playFamilyAnimation(actorEl, stage, plan, speed, enemyAttack = false)
+    {
+        const tempo = Number.isFinite(plan.tempo) ? Math.min(2, Math.max(0.25, plan.tempo)) : 1;
+        const reach = Number.isFinite(plan.reach) ? Math.min(2, Math.max(0.25, plan.reach)) : 1;
+        const direction = actorEl.closest('.enemy') ? -1 : 1;
+        // Per-enemy tempo (actionAnimations.json) still scales the swing: the lunge and the frame hold stretch with it,
+        // and the hold never drops under the pace floor (COMBAT_TIMING.frameHoldMinMs). Only enemy stages: the player's
+        // authored clips ignore the card tempo, and their declared timing must equal the clip that plays.
+        const tempoSpeed = tempo === 1 || !stage?.enemy
+            ? speed
+            : {
+                ...speed,
+                lungeMs: (Number(speed.lungeMs) || 0) * tempo,
+                minFrameMs: Math.max(
+                    COMBAT_TIMING.frameHoldMinMs,
+                    (Number(speed.minFrameMs) || 0) * tempo,
+                ),
+            };
+        let authoredTiming = stage?.actionTiming?.(plan.pose, tempoSpeed);
+        let totalMs = plan.family === 'neutral'
+            ? 0
+            : authoredTiming?.totalMs ?? Math.round(speed.lungeMs * tempo);
+        const animateFigures = fxCtx.figureAnimations !== false;
+        const reservation = totalMs && plan.pose && animateFigures
+            ? stage?.reserveAction?.(plan.pose, tempoSpeed)
+            : null;
+        if (reservation?.timing)
+        {
+            authoredTiming = reservation.timing;
+            totalMs = authoredTiming.totalMs;
+        }
+        try
+        {
+            const target = plan.targetId && fxCtx.anchorFor(plan.targetId);
+            const effectTargets = combatEffectTargetIds(
+                plan.spriteEffect,
+                plan.effectEvents,
+                combat.player.id,
+            ).map(id => fxCtx.anchorFor(id)).filter(Boolean).map(anchor =>
+                anchorLocalBox(fxCtx.layer, anchor)
+            );
+            const authoredTargets = presentationTargetIds(
+                plan.effectEvents,
+                combat.player.id,
+                plan.spriteEffect?.bindingContext.objectId,
+            ).map(id => fxCtx.anchorFor(id)).filter(Boolean).map(anchor =>
+                anchorLocalBox(fxCtx.layer, anchor)
+            );
+            const cancelEffect = playCombatEffectPlan(
+                fxCtx.layer,
+                anchorLocalBox(fxCtx.layer, actorEl),
+                plan.spriteEffect,
+                {
+                    targets: effectTargets,
+                    authoredTargets,
+                    duration: Math.max(180, totalMs),
+                    size: 180,
+                    actor: actorEl,
+                    localBox: anchorLocalBox,
+                    recipientEffects: !plan.effectEvents?.some(event =>
+                        Array.isArray(event.recipientEffects)
+                    ),
+                },
+            );
+            const actionClass = ['slash', 'thrust', 'strike', 'projectile'].includes(plan.family)
+                ? 'act-attack'
+                : 'act-move';
+            const duration = totalMs + 'ms';
+            const overrides = {
+                'animation-duration': duration,
+                '--enemy-attack-duration': duration,
+                '--action-travel': `${direction * 26 * reach}px`,
+                '--action-recoil': `${-direction * 12 * reach}px`,
+                // Tilt does not grow past reach 1: at reach 2 a sweep swung 48 degrees.
+                '--action-tilt': `${direction * 12 * Math.min(reach, 1)}deg`,
+                '--action-windup-tilt': `${-direction * 8 * Math.min(reach, 1)}deg`,
+                '--action-lift': `${-8 * reach}px`,
+            };
+            const original = Object.keys(overrides).map((
+                name,
+            ) => [name, actorEl.style.getPropertyValue(name), actorEl.style.getPropertyPriority(name)]);
+            const enemyAttackPose = 'enemy-attack-pose';
+            let contactCue = null;
+            if (totalMs && animateFigures)
+            {
+                // A class that is not on needs no flush to restart its animation.
+                if (actorEl.classList.contains(actionClass))
+                {
+                    actorEl.classList.remove(actionClass);
+                    void actorEl.offsetWidth;
+                }
+                for (const [name, value] of Object.entries(overrides))
+                {
+                    actorEl.style.setProperty(name, value);
+                }
+                if (!stage?.ownsMotion)
+                {
+                    actorEl.classList.add(actionClass);
+                }
+                // A damaging spell still needs its enemy attack drawing; its motion
+                // family remains a cast rather than being changed into a melee lunge.
+                if (enemyAttack)
+                {
+                    actorEl.classList.add(enemyAttackPose);
+                }
+                if (plan.pose)
+                {
+                    if (reservation)
+                    {
+                        reservation.play(totalMs, plan.aura);
+                    }
+                    else
+                    {
+                        stage?.play(plan.pose, totalMs, plan.aura);
+                    }
+                    contactCue = stage?.contactCue?.();
+                }
+            }
+            return {
+                totalMs,
+                contact: contactCue?.contact,
+                remainingMs: contactCue?.remainingMs,
+                impactMs: authoredTiming?.impactMs
+                    ?? Math.round(totalMs * COMBAT_TIMING.windupFraction),
+                hold: (ms) =>
+                {
+                    if (animateFigures)
+                    {
+                        stage?.hold?.(ms);
+                    }
+                },
+                cancel: () =>
+                {
+                    reservation?.cancel();
+                    if (!animateFigures)
+                    {
+                        cancelEffect();
+                        stage?.settle();
+                        return;
+                    }
+                    actorEl.classList.remove(actionClass);
+                    if (enemyAttack)
+                    {
+                        actorEl.classList.remove(enemyAttackPose);
+                    }
+                    for (const [name, value, priority] of original)
+                    {
+                        if (value)
+                        {
+                            actorEl.style.setProperty(name, value, priority);
+                        }
+                        else
+                        {
+                            actorEl.style.removeProperty(name);
+                        }
+                    }
+                    cancelEffect();
+                    stage?.settle();
+                },
+            };
+        }
+        finally
+        {
+            reservation?.cancel();
+        }
     }
-    return { totalMs, contact:contactCue?.contact, remainingMs:contactCue?.remainingMs, impactMs: authoredTiming?.impactMs ?? Math.round(totalMs * COMBAT_TIMING.windupFraction), hold: (ms) => { if (fxCtx.figureAnimations !== false) stage?.hold?.(ms); }, cancel: () => {
-      if (fxCtx.figureAnimations === false) { cancelEffect(); return; }
-      actorEl.classList.remove(actionClass);
-      if (enemyAttack) actorEl.classList.remove('enemy-attack-pose');
-      for (const [name, value, priority] of original) {
-        if (value) actorEl.style.setProperty(name, value, priority);
-        else actorEl.style.removeProperty(name);
-      }
-      cancelEffect();
-      stage?.settle();
-    } };
-  }
-
   let selected = null; // card instanceId in click-targeting mode
   const upcastRanksByCard = new Map();
   const rangeRoutesByCard = new Map();
@@ -745,6 +955,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   // entries off the paced snapshot, and wireCardInput as the play wiring.
   // wireCardInput is a hoisted declaration below; cards with no preview
   // (stale playback snapshot on a combat-ending play) render inert.
+  // A card that would continue a highlighted trigger glows while it can be paid for.
+  const syncHandGlow = (el, entry) => {
+    const look = HandGlowLook(registries);
+    const def = entry.preview?.resolvedDefinition;
+    const glows = !!def && entry.affordable !== false && GlowsForCard(combat, combat.player, def);
+    el.classList.toggle(look.className, glows);
+    if (glows) el.style.setProperty(look.colorVar, look.color);
+  };
   const cardRelive = new WeakMap(); // hand card element -> the function that hands its wiring the entry's new values
   const handStrip = mountHand($('.hand'), {
     inspectHold: false,
@@ -757,12 +975,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     liveWiring: true,
     wireCard: (el, entry) => {
       if (!entry.preview) return null;
+      syncHandGlow(el, entry);
       const release = wireCardInput(el, entry.inst, entry.preview, entry.affordable);
       wireUpcastControl(el, entry.inst, entry.preview);
       return release;
     },
     updateCard: (el, entry) => {
       cardRelive.get(el)?.(entry);
+      syncHandGlow(el, entry);
       // The upcast toggle was built disabled if the card arrived mid-playback; the kept card re-reads the lock.
       const upcast = el.querySelector?.('.card-upcast');
       if (upcast) upcast.disabled = busy || enemyPlayback || !!combat.result;
@@ -1052,16 +1272,25 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     const armed = def ? kindForCard(def) : null;
     const profile = armed ?? held ?? RESTING_PLAYER_ACTION;
     const maneuver = profile.maneuver || 'prepare';
+    // Under the stance triangle the glyph shows the armed card's stance, else the held row's.
+    const stance = { card: def, held: held && dv(combat.player)?.combatStance, subject: combat };
     const previous = player.querySelector('.player-action-intent');
     // The glyph node is built once and kept (owner, 2026-11-06): a new maneuver only switches which of its drawn
     // glyphs shows, so nothing is removed, re-created or refitted for it.
-    // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark), from the display state so it moves with the paced beats.
-    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player)));
-    if (previous) { setPlayerActionManeuver(previous, profile); SetPlayerFlux(previous, fluxView); SetPlayerAdvanced(previous, combat.player?.advanced > 0); return; }
+    // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark),
+    // from the display state so it moves with the paced beats.
+    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player), combat));
+    if (previous)
+    {
+      setPlayerActionManeuver(previous, profile, stance);
+      SetPlayerFlux(previous, fluxView);
+      SetPlayerAdvanced(previous, combat.player?.advanced > 0);
+      return;
+    }
     const action = playerActionIntent(profile, () => {
       if (selfArm) playCard(selfArm, null);
       else selectCombatant('player');
-    });
+    }, stance);
     if (action) {
       SetPlayerFlux(action, fluxView);
       SetPlayerAdvanced(action, combat.player?.advanced > 0);
@@ -1169,7 +1398,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         resources: inspectorResources([
           { label: 'HP', value: v.hp, max: entity.maxHp },
           { label: 'MP', value: v.mana, max: entity.maxMana },
-          { label: 'Poise', ...PoiseLeft(v, entity) },
+          ...inspectorPoiseRows(
+            combat,
+            v,
+            entity,
+          ),
           ...(entity.wardMeter ? [{ label: 'Ward', value: v.wardMeter?.value || 0, max: v.wardMeter?.max || entity.wardMeter.max }] : []),
           // Poise / Ward guards (the Dodge Roll): absorb impact until your next turn.
           ...(entity.poiseGuard > 0 ? [{ label: t('combat.protection.poiseGuard'), tipId: 'poiseGuard', value: entity.poiseGuard }] : []),
@@ -1213,7 +1446,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       role: 'enemy',
       deckInspection,
       ...(learning ? { learning, perception: combat.skills?.perception?.level || 0,
-        prediction: knowledgePredictionModel(combat, entity),
+        prediction: WithPredictionWords(knowledgePredictionModel(combat, entity), registries),
         onPredict: (actionSerial, maneuver) => {
           dispatch(combat, { type: 'predictIntent', enemyInstanceId: entity.id, actionSerial, maneuver });
           return { accepted: true, prediction: maneuver };
@@ -1223,13 +1456,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       resources: inspectorResources([
         { label: 'HP', value: v.hp, max: entity.maxHp },
         ...(Number.isFinite(entity.maxStamina) ? [{ label: 'SP', value: v.fixCoreStaminaRemaining ?? v.stamina ?? entity.stamina ?? 0, max: entity.maxStamina }] : []),
-        { label: 'Poise', ...PoiseLeft(v, entity) },
+        ...inspectorPoiseRows(
+          combat,
+          v,
+          entity,
+        ),
         // Own points (the level budget, SPEC §17) first, then the signed gear and relic bonus when it is not zero.
         ...(entity.attributes && typeof entity.attributes === 'object' ? [{ id: 'attributes', label: t('combat.inspector.attributes'), always: true,
-          value: ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].map((id) => {
-            const own = entity.ownAttributes?.[id] ?? entity.attributes[id] ?? 0, bonus = entity.ownAttributes ? entity.attributeBonuses?.[id] || 0 : 0;
-            return `${t(`combat.attr.short.${id}`)} ${own}${bonus ? `${bonus > 0 ? '+' : '\u2212'}${Math.abs(bonus)}` : ''}`;
-          }).join(' · ') }] : []),
+          value: EnemyAttributeSummary(entity, registries) }] : []),
         ...(entity.wardMeter ? [{ label: 'Ward', value: v.wardMeter?.value || 0, max: v.wardMeter?.max || entity.wardMeter.max }] : []),
         ...(combat.breakMeterVersion === 1 && entity.ratings ? [{ label: t('combat.rating.ward'), value: ratingValue(combat, entity, 'ward') }] : []),
         ...combatStatRows(v, entity, 'enemy'),
@@ -1418,8 +1652,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ? { hidden: true, label: t('gameProfile.combat.unreadIntent') }
         : disp?.ents[entity.id]?.intentPreview || projectCombatIntent(combat, entity.id) : null;
       const matchupActive = role === 'enemy' && !!activeDef;
-      const matchup = matchupActive ? targetHudMatchup(action, intent, gameModule(run, 'stances')) : 'neutral';
-      const auraColor = role === 'player' ? '#87caff' : TARGET_HUD_AURA[matchup];
+      // A hidden or unread intent keeps the aura neutral, so card picks cannot reveal its stance.
+      const triangleMatchup = matchupActive && IntentReadable(intent)
+        ? TriangleHudMatchup(combat, activeDef, entity)
+        : null;
+      const stancesModule = gameModule(run, 'stances');
+      const matchup = triangleMatchup?.matchup
+        ?? (matchupActive ? targetHudMatchup(action, intent, stancesModule) : 'neutral');
+      const auraColor = role === 'player' ? UiPaint.combat.playerAura : TARGET_HUD_AURA[matchup];
       return { id: entity.id, role, matchup, matchupActive, auraColor, inspect: opener => openCombatantDoor(combatantSubject(role, entity), opener), name: role === 'enemy' ? registries.enemies.get(entity.enemyId).name : run.customization?.name || runClassIdentity(registries, run).name,
         intent, action: role === 'player' ? action : null, key: JSON.stringify([dv(entity), intent, role === 'player' && action, matchup, matchupActive]),
         statusKey: JSON.stringify(statusRows(entity)),
@@ -1728,7 +1968,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     const blightHtml = ashenBlightBarHtml({ ...p, ...pv }, { compact: true });
     write(blightHud, 'blight', blightHtml, () => { blightHud.innerHTML = blightHtml; });
     // THE MAIN HUD BAR STACK — HP, MP, SP, vertically. Which rows appear is
-    // content/resources.js's business, not this screen's. Player Poise belongs
+    // games/ashenspire/content/settings/advanced-ui.json#balanceHudBars's business, not this screen's. Player Poise belongs
     // only on the combat character card's model surface; it is deliberately
     // absent from this shared map/combat top HUD.
     const host = $('.topbar .resbars-host');
@@ -1743,7 +1983,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     // WGH6: the same relic tile renderer the rooms use (components/relicRail.js);
     // a HUD whose relic layer is off has no rail and draws none.
     const rail = $('.topbar .relics');
-    if (rail) write(rail, 'relics', JSON.stringify(p.relicIds || []), () => mountRelicRail(rail, registries, p.relicIds));
+    if (rail) write(rail, 'relics', JSON.stringify([p.relicIds || [], p.classId || null]), () => mountRelicRail(rail, registries, p.relicIds, p.classId));
     // Combat potions live in the bottom menu; the shared map HUD is unchanged.
     // Quick Access no longer carries a charge-flask tray — Crimson and Azure
     // moved into the potion belt — so the tray is looked up optionally rather
@@ -1919,14 +2159,18 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   function poiseTip(kind, entity = null) {
     return (bar) => {
       if (bar.id === 'hp') {
-        const wardHp = EffectiveWardHp(combat, entity || combat.player);
+        const wardHp = FixCoreStackPoolPoints(
+          combat,
+          entity || combat.player,
+          WARD_STATUS_ID,
+        );
         return wardHp > 0
-          ? `${esc(helpText('hp'))}<br>${esc(tFull('combat.protection.hpWardAria', { hp: (entity || combat.player).hp, maxHp: (entity || combat.player).maxHp, ward: wardHp }))}`
+          ? `${esc(helpText('hp'))}<br>${esc(UiFullText('combat.protection.hpWardAria', { hp: (entity || combat.player).hp, maxHp: (entity || combat.player).maxHp, ward: wardHp }))}`
           : esc(helpText('hp'));
       }
       if (bar.id === 'block') return esc(helpText(bar.id));
-      if (['precision', 'evasion', 'critChance'].includes(bar.id)) return esc(tFull(`combat.stat.${bar.id}`));
-      if (bar.id === 'poiseGuard' || bar.id === 'wardGuard') return esc(tFull(`combat.protection.${bar.id}`));
+      if (['precision', 'evasion', 'critChance'].includes(bar.id)) return esc(UiFullText(`combat.stat.${bar.id}`));
+      if (bar.id === 'poiseGuard' || bar.id === 'wardGuard') return esc(UiFullText(`combat.protection.${bar.id}`));
       if (['mana', 'stamina'].includes(bar.id)) return esc(helpText(bar.id));
       if (bar.id !== 'poise') return '';
       if (kind === 'player') {
@@ -2057,21 +2301,58 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     battlefieldStage.placeHitBadges();
   }
 
+  function emptyPoiseTrough()
+  {
+    const row = registries.resources.get(POISE_RESOURCE);
+    return {
+      id: POISE_RESOURCE,
+      name: row.name,
+      glyph: row.glyph || '',
+      tint: row.tint,
+      weight: row.weight,
+      band: row.band || null,
+      cur: 0,
+      max: 0,
+      pct: 0,
+      lengthPct: 100,
+      domain: 0,
+      labelMax: 0,
+    };
+  }
+
+  // The Poise bar sits under HP as Poise left, an empty trough at 0/0.
+  // With stagger.poise off there is no Poise, so no bar at all.
+  function withPoiseBar(plan)
+  {
+    if (!PoiseEnabled(combat))
+    {
+      return plan.filter((bar) => bar.id !== POISE_RESOURCE);
+    }
+    if (!plan.some((bar) => bar.id === POISE_RESOURCE))
+    {
+      plan.push(emptyPoiseTrough());
+    }
+    return plan.map((bar) => bar.id === POISE_RESOURCE
+      ? PoiseBarRemaining(bar)
+      : bar);
+  }
+
   // Everything the meter strip is drawn from, as plain data (the stage keys the strip by `key`).
   function meterInputs(entity) {
     const v = dv(entity);
     const procPlan = entity.kind === 'enemy' ? procDisplayPlan(entity) : null;
     const stackHidden = new Set(procPlan ? procPlan.hidden : []);
     const expanded = combat.combatExpansionVersion === 2;
-    const plan = resourceBarPlan(registries, 'model', v, entity, resDomains).filter((bar) => !stackHidden.has(bar.id) && (!expanded || bar.id === 'hp' || bar.id === 'poise'));
-    // Owner 2026-11-07 (backlog #11): the Poise bar is always drawn under HP, an empty trough at 0/0 (AC stays undrawn).
-    if (!plan.some((bar) => bar.id === 'poise')) {
-      const row = registries.resources.get('poise');
-      plan.push({ id: 'poise', name: row.name, glyph: row.glyph || '', tint: row.tint, weight: row.weight, band: row.band || null, cur: 0, max: 0, pct: 0, lengthPct: 100, domain: 0, labelMax: 0 });
-    }
-    // Owner 2026-11-12: the bar under HP shows Poise left (full when untouched, draining as the meter fills); cur/max stay the meter's own.
-    const poiseAt = plan.findIndex((bar) => bar.id === 'poise');
-    plan[poiseAt] = PoiseBarRemaining(plan[poiseAt]);
+    const shownBar = (bar) => !stackHidden.has(bar.id)
+      && (!expanded || bar.id === 'hp' || bar.id === POISE_RESOURCE);
+    const fullPlan = resourceBarPlan(
+      registries,
+      'model',
+      v,
+      entity,
+      resDomains,
+    );
+    const plan = withPoiseBar(fullPlan.filter(shownBar));
     const hp = {
       hud: { ...protectionPresentation(v), evasion: combat.combatExpansionVersion === 2 ? (v.statuses?.evade?.stacks || 0) : null, precision: combat.combatExpansionVersion === 2 ? (v.statuses?.precision?.stacks || 0) : null,
         ac: acFor(combat, entity),
@@ -2081,8 +2362,12 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       precisionHelp: fixCoreEnabled(combat) ? registries.statuses.get('precision', entity)?.tooltip : undefined,
       poiseHelp: poiseHelpText(combat, v),
       broken: !!v.broken, // Wave 3: re-render the Poise bar and the fighter when Broken starts or ends
-      wardHp: EffectiveWardHp(combat, v),
-      wardHelp: fixCoreProtectionDescription(combat, v, 'ward') || tFull('combat.protection.ward'),
+      wardHp: FixCoreStackPoolPoints(
+        combat,
+        v,
+        WARD_STATUS_ID,
+      ),
+      wardHelp: fixCoreProtectionDescription(combat, v, 'ward') || UiFullText('combat.protection.ward'),
     };
     const arcane = procPlan && !stackHidden.has('arcaneExposure') ? arcaneExposureReceipt(registries, v, disp ? disp.arcaneEvents : recentArcaneEvents) : null;
     const procs = procPlan && !expanded ? procPlan.bars.map((sid) => ({ sid, value: v.statuses[sid].meter.value, max: v.statuses[sid].meter.max, resisted: hasResistAgainst(entity, sid) })) : [];
@@ -2108,7 +2393,9 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       if (bar.id === 'hp') {
         markUiComponent(el, UI.healthStatusBar, entity.kind);
         const poiseEl = bars.querySelector('.as-meter[data-res="poise"]');
-        const next = el.nextSibling === poiseEl ? poiseEl.nextSibling : el.nextSibling;
+        const next = poiseEl && el.nextSibling === poiseEl
+          ? poiseEl.nextSibling
+          : el.nextSibling;
         const { hud, evadeHelp, precisionHelp, poiseHelp, wardHelp } = hp;
         // The Poise bar joins the HP row: bars stacked, then one badge row. The status tray is seated in that badge row by combatantFrame.js.
         const row = combatHealthRow(el, hud, { tooltips, blockHelp: helpText('block'), evadeHelp, precisionHelp, poiseHelp, wardHelp, persistent: true,
@@ -2398,7 +2685,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     if (!multiActionOn(combat)) return null;
     const intent = previewMemo.memo(`intent:${enemy.id}`, () => previewIntent(combat, enemy.id));
     const actions = previewMemo.memo(`plan:${enemy.id}`, () => enemyPlanActions(combat, enemy));
-    const symbols = followUpSymbols(actions, perceptionLevel(combat), readStage(intent));
+    const symbols = PlannedFollowUpLooks(
+      followUpSymbols(actions, perceptionLevel(combat), readStage(intent)),
+      {
+        combat,
+        enemy,
+        actions,
+      },
+    );
     if (!symbols.some(symbol => symbol.kind === 'action')) return symbols;
     // Owner, 2026-11-14: follow-ups of the head's own stance show their own number too (the HP each costs after the ones before it).
     const head = combatIntentPresentation(projectCombatIntent(combat, enemy.id)).parts[0];
@@ -3655,26 +3949,62 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     });
   }
 
-  function afterDispatch(events) {
+  // The decorators copy every receipt, so a cost paid at commit must stay marked paid on its copy.
+  function decoratePlaybackEvents(rawEvents)
+  {
+    let events = rawEvents;
+    try
+    {
+      events = decorateCombatEffects(events, registries, barrierVisuals);
+    }
+    catch (error)
+    {
+      console.warn('[combat] effect decoration failed:', error && error.message);
+    }
+    try
+    {
+      events = decorateRecipients(events);
+    }
+    catch (error)
+    {
+      console.warn('[combat] recipient effect decoration failed:', error && error.message);
+    }
+    CarryPaidReceipts(paidAtCommit, rawEvents, events);
+    return events;
+  }
+
+  function decorateRecipients(events)
+  {
+    return DecorateRecipientEffects(events, {
+      state: recipientVisualState,
+      resolveStatus: id => registries.statuses.get(id),
+      // Solo enemy action queues explicitly aim at combat.player. Co-op
+      // needs a seat on the receipt; never guess a different ally's target.
+      resolveTelegraphTargets: event => event.targetId
+        ? [event.targetId]
+        : combat.players instanceof Map
+          ? []
+          : [combat.player.id],
+      resolveCard: event =>
+      {
+        const held = disp?.hand.find(card => card.instanceId === event.cardInstanceId);
+        const instance = event.cardInstance || held
+          || findInst(event.cardInstanceId) || { cardId: event.cardId };
+        return resolvePlayedCombatCard(combat, event, instance);
+      },
+      resolveEnemyMove: event => EnemyEventMoveOf(registries, {
+        enemies: combat.enemies,
+        instanceId: event.sourceId,
+        enemyId: event.enemyId,
+        moveId: event.moveId,
+      }),
+    });
+  }
+
+  function afterDispatch(rawEvents) {
     if (!isCurrentMount()) return;
     // Each step before playTimeline is guarded: busy is already true and only the timeline's finish releases it.
-    try { events = decorateCombatEffects(events, registries, barrierVisuals); } catch (e) { console.warn('[combat] effect decoration failed:', e && e.message); }
-    try {
-      events = DecorateRecipientEffects(events, {
-        state: recipientVisualState,
-        resolveStatus: id => registries.statuses.get(id),
-        // Solo enemy action queues explicitly aim at combat.player. Co-op
-        // needs a seat on the receipt; never guess a different ally's target.
-        resolveTelegraphTargets: event => event.targetId ? [event.targetId]
-          : combat.players instanceof Map ? [] : [combat.player.id],
-        resolveCard: event => {
-          const instance = event.cardInstance || disp?.hand.find(card => card.instanceId === event.cardInstanceId)
-            || findInst(event.cardInstanceId) || { cardId: event.cardId };
-          return resolvePlayedCombatCard(combat, event, instance);
-        },
-        resolveEnemyMove: event => EnemyEventMoveOf(registries, { enemies: combat.enemies, instanceId: event.sourceId, enemyId: event.enemyId, moveId: event.moveId }),
-      });
-    } catch (e) { console.warn('[combat] recipient effect decoration failed:', e && e.message); }
+    const events = decoratePlaybackEvents(rawEvents);
     playbackEvents = events;
     try { playbackCounterOrigins = selectedCounterOrigins(events); } catch (e) { playbackCounterOrigins = new Set(); console.warn('[combat] counter origins failed:', e && e.message); }
     // Capture definitions while disp still holds consumed Powers and equipment
@@ -3772,7 +4102,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         // onBeatApplied's applyVisualEvents skip what this already led, and setStance repeats the same pose, so no flicker.
         onStanceLead: beat => {
           if (beat.actorId !== 'player') return;
-          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'));
+          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'), beat.events);
           stageFor($('.combatant.player .sprite'))?.setStance?.(playerStance(null));
         },
         // A committed engagement step changes the strips on its own beat, inside the group's timeline (see fx.js onEngagement).
@@ -4136,7 +4466,15 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   });
   endTurnBeat.refresh();
 
-  const showDraw = () => openPileModal(registries, 'Draw pile', combat.piles.draw, { shuffleForDisplay: true, rules: combat });
+  const showDraw = () => openPileModal(
+    registries,
+    'Draw pile',
+    combat.piles.draw,
+    {
+      kind: DRAW_PILE_MODAL_KIND,
+      rules: combat,
+    },
+  );
   const showSpent = () => openSpentPileModal(registries, combat.piles, $('.pile.spent'), { rules: combat });
 
   $('.pile.draw').addEventListener('click', showDraw);
@@ -4240,7 +4578,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     for (const node of combatEl.querySelectorAll('#combat-armoury, .combat-deck-edit')) {
       node.setAttribute('aria-disabled', String(locked));
       node.classList.toggle('edit-locked', locked);
-      node.title = locked ? tFull('combat.editLocked') : '';
+      node.title = locked ? UiFullText('combat.editLocked') : '';
       if (locked) node.dataset.editLocked = 'true'; else delete node.dataset.editLocked;
     }
   }
@@ -4296,7 +4634,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       handRules: combat.handRules || runHandRules(registries, run, readSettings()),
       destination,
       inCombat: true,
-      onEditDeck: onEditDeck ? () => { if (!busy && !enemyPlayback && !combat.pendingReaction && !hasCardChoice(combat)) onEditDeck({ inCombat: true, note: tFull('combat.deckEdit.deferred') }); } : null,
+      onEditDeck: onEditDeck ? () => { if (!busy && !enemyPlayback && !combat.pendingReaction && !hasCardChoice(combat)) onEditDeck({ inCombat: true, note: UiFullText('combat.deckEdit.deferred') }); } : null,
       onSwap: (slotId, setIndex) => {
         let out;
         try {
@@ -4327,11 +4665,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   // Owner 2026-10-18: Core has no combat Deck button (deck editing is outside combat only); the D key and quick-nav stay inert.
   if (onEditDeck && !noncombatEditing(run)) {
     const deck = document.createElement('button'); deck.className = 'subtle combat-deck-edit'; deck.textContent = t('deckEditor.open');
-    deck.setAttribute('aria-description', tFull('combat.deckEdit.deferred'));
+    deck.setAttribute('aria-description', UiFullText('combat.deckEdit.deferred'));
     deck.addEventListener('click', () => {
       if (editLocked() || busy || enemyPlayback || combat.pendingReaction || hasCardChoice(combat)) return;
       selected = selfArm = null; selectedFlask = null; clearSelection(); syncCardSelection();
-      onEditDeck({ inCombat: true, note: tFull('combat.deckEdit.deferred') });
+      onEditDeck({ inCombat: true, note: UiFullText('combat.deckEdit.deferred') });
     });
     combatEl.querySelector('.combat-tools')?.append(deck);
   }
@@ -4339,6 +4677,27 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
 
   syncEditLock();
   render();
+  // A debugger may run a command this screen did not start; these are the steps of its own path.
+  RegisterCombatScreen(combat, {
+    Mounted: () => isCurrentMount(),
+    Ready: () => !busy && !enemyPlayback && !combat.result,
+    Prepare: (intent) => {
+      const endsTurn = intent.type === 'endTurn';
+      disp = takeSnapshot({ enemyPhase: endsTurn });
+      if (endsTurn) { heldTurnHand = [...disp.hand]; enemyPlayback = true; }
+    },
+    Settle: (events) => { setBusy(true); afterDispatch(events); },
+    Abort: () => { heldTurnHand = null; enemyPlayback = false; disp = null; render(); },
+    // A debugger changed a value or a definition under the fight: draw it again as it stands.
+    Refresh: () => {
+      if (busy || enemyPlayback) return;
+      // a changed definition is not in the state key
+      previewMemo.invalidate();
+      handRenderKey = null;
+      handPreviewCache = { stateKey: null, cards: new Map() };
+      render();
+    },
+  });
   showPendingDiscard();
 
   formationMovement = wireFormationMovement($('.field'), {
@@ -4358,6 +4717,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   });
 
   function releaseCombatMount() {
+    UnregisterCombatScreen(combat);
     ReleaseFaceCostCombat(combat);
     if (autoCombatTimer !== null) clearTimeout(autoCombatTimer);
     autoCombatTimer = null;

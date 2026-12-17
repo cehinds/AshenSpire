@@ -1,0 +1,26 @@
+{
+  "$note": "The Weights tab panel, read by studio/weightsPanel.js: its element ids, and the bindings Wire() adds in order (each idPath is a path to an id in ids).",
+  "ids": {
+    "$note": "The Weights tab's search box, category filter, card container and description gaps line in index.html.",
+    "search": "weights-search",
+    "groupFilter": "weights-group-filter",
+    "container": "weights-container",
+    "descriptionGaps": "weights-desc-gaps"
+  },
+  "weightsView": "weights",
+  "scoringNotePrefix": "$",
+  "tagFeature": "tag",
+  "gapsTextGroup": "weightsTab.descriptionGaps",
+  "bindings": [
+    {
+      "idPath": "search",
+      "event": "input",
+      "action": "render"
+    },
+    {
+      "idPath": "groupFilter",
+      "event": "change",
+      "action": "render"
+    }
+  ]
+}

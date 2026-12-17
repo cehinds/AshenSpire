@@ -1,0 +1,60 @@
+{
+    "tiers": {
+        "1": {
+            "enabled": false,
+            "classic": {
+                "floors": 12,
+                "columns": 7,
+                "pathCount": 6,
+                "entries": 1
+            },
+            "routes": {
+                "branchColumns": 4,
+                "minimumThreatFloor": 3,
+                "maxBranches": 3,
+                "shopShare": 0.15
+            }
+        },
+        "2": {
+            "enabled": false,
+            "classic": {
+                "floors": 12,
+                "columns": 7,
+                "pathCount": 6,
+                "entries": 1
+            },
+            "routes": {
+                "branchColumns": 4,
+                "minimumThreatFloor": 3,
+                "maxBranches": 3,
+                "shopShare": 0.15
+            }
+        },
+        "3": {
+            "enabled": false,
+            "classic": {
+                "floors": 12,
+                "columns": 7,
+                "pathCount": 6,
+                "entries": 1
+            },
+            "routes": {
+                "branchColumns": 4,
+                "minimumThreatFloor": 3,
+                "maxBranches": 3,
+                "shopShare": 0.15
+            }
+        }
+    },
+    "defaultBranching": {
+        "remergePercent": 18,
+        "forkPercent": 40,
+        "narrowPercent": 25,
+        "openingBranchWidthPercent": 50,
+        "forwardPercent": 50
+    },
+    "$note": {
+        "tiers": "Enable individual tiers to override that tier only. Classic changes procedural maps. Routes changes configured maps and preserves all other route settings.",
+        "defaultBranching": "Fallback branch probabilities. Explicit route values take priority."
+    }
+}

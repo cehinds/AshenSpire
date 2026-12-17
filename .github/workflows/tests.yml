@@ -1,6 +1,5 @@
-# .github/workflows/tests.yml — every test in the repository, on every push to
-# `test` and `release`; core and discovery shards also on every PR into dev and every
-# push to dev.
+# .github/workflows/tests.yml — ten critical cases on PRs and pushes to dev;
+# core and the discovered shards on every push to review.
 #
 # WHY THIS FILE EXISTS. ci.yml holds the whole suite but was dispatch-only
 # from 2026-08-01 (cost: a 3-OS matrix, macOS at 10x). dev-preview.yml runs on
@@ -12,12 +11,12 @@
 # 2026-10-11 (owner): a pull request into `dev` is gated by fast checks only
 # (about five minutes or less), and the heavy suites run on push to `test` and
 # `release` in ci.yml, which now holds every job that was once also here.
-#   pull_request into dev    — `core` and the eight `discovered` shards, which
+#   pull_request into dev    — `core` only (owner, 2026-11-27: heavier tests left dev).
+#   push to dev              — `core`, so the merged tree is read at once.
+#   push to review           — `core` and the eight `discovered` shards, which
 #                              leave out SLOW_DISCOVERED (--no-slow).
-#   push to dev              — the same as a pull request, so the merged tree
-#                              is read at once: two PRs each green alone can
-#                              break together.
-#   workflow_dispatch        — the same jobs, on any ref.
+#   alternative/**/dev lines — `core` and the discovered shards, as before.
+#   workflow_dispatch        — core everywhere; shards except on feature/chore/fix refs.
 # Pushes to `test` and `release` do not run this file any more. ci.yml's
 # test-stage jobs retain all checks through exhaustive partitions:
 #   tests.yml core                 -> ci.yml test
@@ -28,7 +27,7 @@
 #   tests.yml parse-gate           -> ci.yml parse-gate (same command)
 # So the deleted jobs ran nowhere that ci.yml does not run at test.
 #
-# SLOW_DISCOVERED (tests/run-node-lanes.mjs) names the four discovered files
+# runner.lanes.slow (tests/registry.json) names the discovered files
 # that spawn full simulation runs. They were over half of all discovered-test
 # time, and balance-doc alone held one shard at 8m19s (run 38028766946, a
 # 9m31s wall on a PR into dev). The PR lane leaves them out; ci.yml's
@@ -71,10 +70,15 @@ name: tests
 
 on:
   pull_request:
-    branches: [dev, 'alternative/**/dev'] # fast core + discovered shards (--no-slow)
+    branches: [dev, 'alternative/**/dev'] # core only into dev; discovered shards on alternative lines
   push:
-    branches: [dev, 'alternative/**/dev'] # core + discovered shards on dev; see the header
+    branches: [dev, review, 'alternative/**/dev'] # core on dev; core + discovered shards on review
   workflow_dispatch:
+    inputs:
+      as_push:
+        description: Run as a push to this branch would (the merge bot's dispatch after a merge)
+        type: boolean
+        default: false
 
 concurrency:
   group: tests-${{ github.ref_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -93,6 +97,7 @@ permissions:
 # what the art checks read, as the assets/ tree was before step 13.
 # ASHEN_ART_SOURCE=cache is the default behaviour now, kept as a name.
 env:
+  DEV_CRITICAL: ${{ (github.base_ref || github.ref_name) == 'dev' }}
   ASHEN_ART_SOURCE: cache
   ART_PACKS: all
 
@@ -123,19 +128,28 @@ jobs:
         run: |
           npm ci --prefix tools/code-quality --ignore-scripts --no-audit --no-fund
           npm run code:check
-          npm --prefix tools/code-quality run selftest
+      - name: Run the ten critical dev tests
+        if: env.DEV_CRITICAL == 'true'
+        run: npm run test:dev
+
+      - name: Check the quality tools themselves
+        if: env.DEV_CRITICAL != 'true'
+        run: npm --prefix tools/code-quality run selftest
       # The runner's own python3 moved to 3.14 (2026-10-25), for which Pillow 11.1.0
       # ships no wheel and the source build lacks jpeg headers. Pin the encoder's Python.
       - uses: actions/setup-python@v5
+        if: env.DEV_CRITICAL != 'true'
         with:
           python-version: '3.12'
       - name: Install card artwork encoder for conversion tests
+        if: env.DEV_CRITICAL != 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/card-art-python"
           "$RUNNER_TEMP/card-art-python/bin/python" -m pip install Pillow==11.1.0
           echo "$RUNNER_TEMP/card-art-python/bin" >> "$GITHUB_PATH"
       # The art packs, before anything builds, serves or tests this checkout (step 12).
       - uses: ./.github/actions/fetch-art
+        if: env.DEV_CRITICAL != 'true'
         env:
           # THE TOKEN RULE IS DEFENCE IN DEPTH, NOT A SECURITY BOUNDARY. The art
           # repository is public, so ART_REPO_TOKEN only raises the API rate limit.
@@ -150,7 +164,24 @@ jobs:
           packs: ${{ env.ART_PACKS }}
 
       - name: Engine suite and each tool's verdict on the tree
+        if: env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tests/run-node.mjs --no-selftests --no-discovered
+
+      # Each game switch whose value differs between environments replays the parity runs on
+      # every value and fails when the hashes differ; with none differing it exits at once.
+      - name: Switch parity for every switch that differs between environments
+        if: always() && env.DEV_CRITICAL != 'true'
+        run: node tools/verdict.mjs -- node tools/mg/recordParity.mjs --env-matrix
+
+      # docs/reference/COMMANDS.md is generated from the command registries (tools/commands-doc.mjs).
+      - name: The command reference matches the command registries
+        if: always() && env.DEV_CRITICAL != 'true'
+        run: node tools/verdict.mjs -- node tools/commands-doc.mjs --check
+
+      # engine/commands (the command bus) stays at full line coverage: node fails below 100%.
+      - name: The command bus keeps full line coverage
+        if: always() && env.DEV_CRITICAL != 'true'
+        run: npm run test:commands
 
       - name: CHANGELOG receipts run newest first and name builds that exist (no browser)
         if: always() # independent of the step above; a red there must not hide this
@@ -161,23 +192,68 @@ jobs:
           # main the order is strict: a promoted receipt must already name its build.
           pending=""
           case "$GITHUB_EVENT_NAME:$GITHUB_REF_NAME" in
-            pull_request:*|push:dev|push:alternative/dev|push:alternative/*/dev) pending="--pending auto" ;;
+            pull_request:*|push:dev|push:alternative/dev|push:alternative/*/dev|workflow_dispatch:dev|workflow_dispatch:alternative/dev|workflow_dispatch:alternative/*/dev) pending="--pending auto" ;;
           esac
           node tools/verdict.mjs -- node tools/about-changelog.mjs --check-order $pending
 
       - name: The ordering check still catches its own known-bads
-        if: always()
+        if: always() && env.DEV_CRITICAL != 'true'
         run: node tools/verdict.mjs -- node tools/about-changelog.mjs --check-order --selftest
+
+  # The shard lists live in tests/registry.json (runner.shards); this job reads them.
+  plan:
+    name: discovered shard plan
+    if: >-
+      github.ref_name == 'review'
+      || contains(github.base_ref || github.ref_name, 'alternative/')
+      || (github.event_name == 'workflow_dispatch'
+        && github.ref_name != 'dev'
+        && !inputs.as_push
+        && !startsWith(github.ref_name, 'feature/')
+        && !startsWith(github.ref_name, 'chore/')
+        && !startsWith(github.ref_name, 'fix/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      discovered: ${{ steps.discovered.outputs.discovered }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/
+            /tests/registry.json
+            /tests/helpers/test-registry.mjs
+            /tests/helpers/test-registry-file.mjs
+            /tests/helpers/test-shards.mjs
+            /tools/test-matrix.mjs
+
+      - uses: ./.github/actions/setup-node
+      - name: Discovered shards from the test registry
+        id: discovered
+        run: node tools/test-matrix.mjs tests-discovered --github-output discovered
 
   discovered:
     name: discovered tests (${{ matrix.shard }})
+    # Owner 2026-11-27: the heavy shards moved from dev to review; alternative lines keep them.
+    # A dispatch on a PR branch (pr-restamp) is a dev PR, so it stays core-only; so does the merge
+    # bot's as_push dispatch, which stands in for a push to dev.
+    if: >-
+      github.ref_name == 'review'
+      || contains(github.base_ref || github.ref_name, 'alternative/')
+      || (github.event_name == 'workflow_dispatch'
+        && github.ref_name != 'dev'
+        && !inputs.as_push
+        && !startsWith(github.ref_name, 'feature/')
+        && !startsWith(github.ref_name, 'chore/')
+        && !startsWith(github.ref_name, 'fix/'))
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        # The old 4/6 group and its 10/12 subgroup hit the subprocess limit.
-        shard: ['0/6', '1/6', '2/6', '3/6', '4/12', '10/24', '22/24', '5/6']
+      matrix: ${{ fromJSON(needs.plan.outputs.discovered) }}
     steps:
       - uses: actions/checkout@v5
         with:

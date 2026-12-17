@@ -1,0 +1,802 @@
+{
+  "$note": "Everything the owner builds in Studio, authored as recipes: Grit, the three stance matchups, Blight and the Great sword. A carrier holds only {recipe: id} rows; the recipes hold the triggers.",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "profile": "core",
+  "stanceCarrier": {
+    "combatProfile": {
+      "camp": "physical",
+      "range": "melee"
+    }
+  },
+  "statusEvent": "statusApplied",
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.matchup.attack",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.grit",
+      "name": "fixture.grit",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "fixture.grit",
+      "tags": [
+        "classification.skill",
+        "trait:power"
+      ],
+      "damageSchool": "physical",
+      "triggers": [
+        {
+          "recipe": "recipe.gritChainBlock"
+        }
+      ]
+    },
+    {
+      "id": "fixture.smash",
+      "name": "fixture.smash",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "fixture.smash",
+      "tags": [
+        "classification.skill",
+        "maneuver:smash"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.sweep",
+      "name": "fixture.sweep",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "fixture.sweep",
+      "tags": [
+        "classification.skill",
+        "maneuver:sweep"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.weakenCard",
+      "name": "fixture.weakenCard",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "skill",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "recipe",
+          "id": "recipe.weakenAttacker"
+        }
+      ],
+      "textTemplate": "fixture.weakenCard",
+      "tags": [
+        "classification.skill"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe.breakGuard",
+      "name": "Smash breaks a Defend guard",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "stance:guard",
+                "of": "target"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "broken"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "vulnerable",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.attackChain",
+      "name": "Attack after Attack",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "target"
+              },
+              {
+                "p": "chain",
+                "family": "maneuver:",
+                "atLeast": 1
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "smash",
+                "of": "target"
+              },
+              {
+                "p": "chain",
+                "family": "maneuver:",
+                "atLeast": 2
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.heldGuard",
+      "name": "Weaken on held guard",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventTargetIsOwner"
+              },
+              {
+                "p": "inStance",
+                "stance": "stance:guard",
+                "of": "owner"
+              },
+              {
+                "p": "inStance",
+                "stance": "attack",
+                "of": "attacker"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "held"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "attacker",
+              "status": "weak",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.smashBonus",
+      "name": "Great sword smash bonus",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "cardTagIs",
+                "tag": "camp:physical"
+              },
+              {
+                "p": "cardTagIs",
+                "tag": "maneuver:smash"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.twoHanded",
+      "name": "Two handed",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "might",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.blight",
+      "name": "Blight",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "pool.stamina",
+              "amount": -1
+            },
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "might",
+              "amount": 1
+            },
+            {
+              "op": "modifier",
+              "modifies": "attribute",
+              "attribute": "agility",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.gritChainBlock",
+      "name": "Grit chain block",
+      "kind": "trigger",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "chain",
+            "family": "maneuver:",
+            "value": "smash",
+            "atLeast": 1
+          },
+          "highlight": true,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe.weakenAttacker",
+      "name": "Weaken the attacker",
+      "kind": "effects",
+      "do": [
+        {
+          "op": "applyStatus",
+          "status": "weak",
+          "stacks": 1,
+          "target": "enemy"
+        }
+      ]
+    }
+  ],
+  "relics": [
+    {
+      "id": "fixture.relic.smashVsDefend",
+      "name": "fixture.relic.smashVsDefend",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.smashVsDefend",
+      "triggers": [
+        {
+          "recipe": "recipe.breakGuard"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.attackVsSmash",
+      "name": "fixture.relic.attackVsSmash",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.attackVsSmash",
+      "triggers": [
+        {
+          "recipe": "recipe.attackChain"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.defendVsAttack",
+      "name": "fixture.relic.defendVsAttack",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.defendVsAttack",
+      "triggers": [
+        {
+          "recipe": "recipe.heldGuard"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.smashBonus",
+      "name": "fixture.relic.smashBonus",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.smashBonus",
+      "triggers": [
+        {
+          "recipe": "recipe.smashBonus"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.twoHanded",
+      "name": "fixture.relic.twoHanded",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.twoHanded",
+      "triggers": [
+        {
+          "recipe": "recipe.twoHanded"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.curse",
+      "name": "fixture.relic.curse",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.curse",
+      "triggers": [
+        {
+          "recipe": "recipe.blight"
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.greatSword",
+      "name": "fixture.relic.greatSword",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.greatSword",
+      "triggers": [
+        {
+          "recipe": "recipe.smashBonus"
+        },
+        {
+          "recipe": "recipe.twoHanded"
+        }
+      ]
+    }
+  ],
+  "smashId": "fixture.guard.strike",
+  "attackId": "fixture.matchup.attack",
+  "matchups": {
+    "brokenCase": {
+      "relics": [
+        "fixture.relic.smashVsDefend"
+      ],
+      "enemyStance": "stance:guard",
+      "enemyBlock": 3,
+      "status": "vulnerable",
+      "stacks": 1
+    },
+    "heldCase": {
+      "relics": [
+        "fixture.relic.smashVsDefend"
+      ],
+      "enemyStance": "stance:guard",
+      "enemyBlock": 30,
+      "status": "vulnerable",
+      "stacks": 0
+    },
+    "wrongStanceCase": {
+      "relics": [
+        "fixture.relic.smashVsDefend"
+      ],
+      "enemyStance": "attack",
+      "enemyBlock": 3,
+      "status": "vulnerable",
+      "stacks": 0
+    },
+    "successive": {
+      "relics": [
+        "fixture.relic.attackVsSmash"
+      ],
+      "enemyStance": "smash",
+      "extraPerPlay": [
+        0,
+        1,
+        2
+      ]
+    },
+    "successiveElsewhere": {
+      "relics": [
+        "fixture.relic.attackVsSmash"
+      ],
+      "enemyStance": "stance:guard",
+      "extraPerPlay": [
+        0,
+        0,
+        0
+      ]
+    },
+    "heldHit": {
+      "relics": [
+        "fixture.relic.defendVsAttack"
+      ],
+      "playerStance": "stance:guard",
+      "enemyStance": "attack",
+      "playerBlock": 500,
+      "status": "weak",
+      "stacks": 1,
+      "turns": 2
+    }
+  },
+  "damageCases": [
+    {
+      "name": "a martial smash card deals 1 more with the bonus relic",
+      "relics": [
+        "fixture.relic.smashBonus"
+      ],
+      "extra": 1
+    },
+    {
+      "name": "no relic changes nothing",
+      "relics": [],
+      "extra": 0
+    }
+  ],
+  "attributeCases": [
+    {
+      "name": "Two handed adds 2 Might",
+      "relics": [
+        "fixture.relic.twoHanded"
+      ],
+      "changes": {
+        "might": 2
+      }
+    },
+    {
+      "name": "the curse adds 1 Might and 1 Agility",
+      "relics": [
+        "fixture.relic.curse"
+      ],
+      "changes": {
+        "might": 1,
+        "agility": 1
+      }
+    }
+  ],
+  "staminaCase": {
+    "relics": [
+      "fixture.relic.curse"
+    ],
+    "change": -1
+  },
+  "strikeId": "fixture.guard.strike",
+  "swordCases": {
+    "damage": {
+      "name": "a Great sword carrying two recipes adds 1 smash damage",
+      "relics": [
+        "fixture.relic.greatSword"
+      ],
+      "extra": 1
+    },
+    "might": {
+      "name": "the same Great sword adds 2 Might",
+      "relics": [
+        "fixture.relic.greatSword"
+      ],
+      "changes": {
+        "might": 2
+      }
+    }
+  },
+  "grit": {
+    "powerId": "fixture.grit",
+    "smashId": "fixture.smash",
+    "sweepId": "fixture.sweep",
+    "scenarios": [
+      {
+        "name": "Grit: the second smash in a row gives 1 Block",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash",
+          "fixture.smash"
+        ],
+        "lastGain": 1
+      },
+      {
+        "name": "Grit: the first smash gives nothing",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash"
+        ],
+        "lastGain": 0
+      },
+      {
+        "name": "Grit: each further smash gives 1 Block again",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash",
+          "fixture.smash",
+          "fixture.smash"
+        ],
+        "lastGain": 1
+      },
+      {
+        "name": "Grit: another stance breaks the chain",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash",
+          "fixture.sweep",
+          "fixture.smash"
+        ],
+        "lastGain": 0
+      },
+      {
+        "name": "Grit: the chain resets at the next turn",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash",
+          "endTurn",
+          "fixture.smash"
+        ],
+        "lastGain": 0
+      },
+      {
+        "name": "Grit: a new chain builds again after the reset",
+        "steps": [
+          "fixture.grit",
+          "fixture.smash",
+          "endTurn",
+          "fixture.smash",
+          "fixture.smash"
+        ],
+        "lastGain": 1
+      }
+    ]
+  },
+  "effectsRecipe": {
+    "cardId": "fixture.weakenCard",
+    "status": "weak",
+    "stacks": 1
+  },
+  "sharing": {
+    "$note": "Editing one recipe changes every carrier that uses it.",
+    "recipeId": "recipe.smashBonus",
+    "users": [
+      "fixture.relic.smashBonus",
+      "fixture.relic.greatSword"
+    ],
+    "editedAmount": 4
+  },
+  "refusals": {
+    "unknown": {
+      "relicId": "fixture.relic.dangling",
+      "recipe": "recipe.nobody",
+      "message": "recipe.nobody"
+    },
+    "wrongKind": {
+      "relicId": "fixture.relic.wrongKind",
+      "recipe": "recipe.weakenAttacker",
+      "message": "recipe.weakenAttacker"
+    },
+    "cycle": {
+      "cardId": "fixture.cycle",
+      "recipes": [
+        {
+          "id": "recipe.loopA",
+          "name": "Loop A",
+          "kind": "effects",
+          "do": [
+            {
+              "op": "recipe",
+              "id": "recipe.loopB"
+            }
+          ]
+        },
+        {
+          "id": "recipe.loopB",
+          "name": "Loop B",
+          "kind": "effects",
+          "do": [
+            {
+              "op": "recipe",
+              "id": "recipe.loopA"
+            }
+          ]
+        }
+      ],
+      "message": "recipe.loopA"
+    }
+  },
+  "titles": {
+    "endTurn": "endTurn",
+    "matchupBreak": "recipe matchup, Smash against Defend, guard",
+    "successive": "recipe matchup, each successive Attack adds the authored steps",
+    "held": "recipe matchup, a held guard weakens the attacker",
+    "recipe": "recipe:",
+    "blightName": "Blight",
+    "blightSp": "recipe: Blight lowers max SP by 1",
+    "effects": "an effect recipe expands inside a card and applies its status",
+    "refused": "a recipe is refused by name when it is",
+    "play": "play",
+    "separator": " "
+  }
+}

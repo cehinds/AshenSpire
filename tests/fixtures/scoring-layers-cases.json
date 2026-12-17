@@ -1,0 +1,150 @@
+{
+  "$comment": "Cases for tests/scoring-layers.test.mjs: scoring layers switched off from Score Studio.",
+  "rarityProbe": {
+    "raw": 30,
+    "rarities": [
+      "common",
+      "uncommon",
+      "rare",
+      "boss"
+    ]
+  },
+  "rankProbeCombatPowers": [
+    0,
+    1,
+    20,
+    21,
+    55,
+    95,
+    400
+  ],
+  "rankOffMaxRank": 1,
+  "wildcard": {
+    "table": {
+      "group": {
+        "$comment": "metadata is never patched",
+        "alpha": {
+          "weight": 3,
+          "label": "Alpha"
+        },
+        "beta": {
+          "label": "Beta"
+        },
+        "gamma": {
+          "weight": 7,
+          "nested": {
+            "weight": 2
+          }
+        },
+        "$meta": {
+          "weight": 9
+        }
+      },
+      "list": {
+        "steps": [
+          4,
+          8,
+          16
+        ]
+      },
+      "layers": {
+        "group": {
+          "enabled": false,
+          "whenOff": {
+            "group.*.weight": 0,
+            "group.*.missing": 0,
+            "absent.path": 0,
+            "group.alpha.label.deep": 0,
+            "list.steps.*": 0
+          }
+        },
+        "untouched": {
+          "enabled": true,
+          "whenOff": {
+            "group.*.label": 1
+          }
+        }
+      }
+    },
+    "expected": {
+      "group": {
+        "$comment": "metadata is never patched",
+        "alpha": {
+          "weight": 0,
+          "label": "Alpha"
+        },
+        "beta": {
+          "label": "Beta"
+        },
+        "gamma": {
+          "weight": 0,
+          "nested": {
+            "weight": 2
+          }
+        },
+        "$meta": {
+          "weight": 9
+        }
+      },
+      "list": {
+        "steps": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "invalidLayers": [
+    {
+      "layers": 3,
+      "error": "layers must be an object when present."
+    },
+    {
+      "layers": {
+        "rank": "off"
+      },
+      "error": "layers.rank must be an object."
+    },
+    {
+      "layers": {
+        "rank": {
+          "enabled": "no",
+          "whenOff": {}
+        }
+      },
+      "error": "layers.rank.enabled must be true or false."
+    },
+    {
+      "layers": {
+        "rank": {
+          "enabled": false
+        }
+      },
+      "error": "layers.rank.whenOff must be an object."
+    },
+    {
+      "layers": {
+        "rank": {
+          "enabled": false,
+          "whenOff": {
+            "rank.maxRank": "one"
+          }
+        }
+      },
+      "error": "layers.rank.whenOff[\"rank.maxRank\"] must be a finite number."
+    }
+  ],
+  "validLayers": [
+    {
+      "$comment": "only metadata"
+    },
+    {
+      "rank": {
+        "whenOff": {
+          "rank.maxRank": 1
+        }
+      }
+    }
+  ]
+}

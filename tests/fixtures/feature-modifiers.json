@@ -1,0 +1,37 @@
+{
+  "$note": "Data for tests/feature-modifiers.test.mjs: the family, the run numbers it varies and its placeholders.",
+  "family": "modifiers",
+  "portable": "portable",
+  "coreExpansionVersion": 2,
+  "sharedDecayAmount": 2,
+  "customMultiplier": 0.6,
+  "extraStacks": 2,
+  "firstTurn": 1,
+  "decayFadingStatuses": [
+    "weak",
+    "vulnerable",
+    "frail",
+    "fireVulnerable"
+  ],
+  "coreWordingStatuses": [
+    "weak",
+    "vulnerable"
+  ],
+  "valuePlaceholder": {
+    "before": 1,
+    "picked": {
+      "$feature": "strength",
+      "value": "values.damagePerStack"
+    },
+    "after": 2
+  },
+  "missingValuePlaceholder": {
+    "$feature": "strength",
+    "value": "values.noSuchValue"
+  },
+  "turnStartHolder": {
+    "id": "owner",
+    "kind": "player",
+    "alive": true
+  }
+}

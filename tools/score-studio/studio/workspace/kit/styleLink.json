@@ -1,0 +1,6 @@
+{
+  "$note": "How a kit stylesheet link is made and found (styleLink.js).",
+  "tag": "link",
+  "rel": "stylesheet",
+  "hrefSelector": "{tag}[href=\"{href}\"]"
+}

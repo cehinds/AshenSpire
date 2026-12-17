@@ -1,0 +1,11 @@
+{
+  "$note": "The Fight setups row of File > Import / export: the hidden controls it clicks and the file it writes.",
+  "importId": "input-fightsetups-load-json",
+  "downloadId": "btn-fightsetups-export-json",
+  "saveId": "btn-fightsetups-save-game",
+  "schema": "ashenspire.studio.fightSetups.v1",
+  "documentName": "Score Studio Fight setups",
+  "fileName": "fightSetups.json",
+  "mime": "application/json",
+  "indent": 2
+}

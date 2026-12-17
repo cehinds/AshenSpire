@@ -1,0 +1,16 @@
+{
+  "$note": "Configuration for Code view editor tools: shortcuts, find, wrap, bookmarks and formatting.",
+  "keys": {
+    "wrap": "z",
+    "find": "f",
+    "goToLine": "g",
+    "bookmark": "k"
+  },
+  "hitClass": "code-hit",
+  "unitPx": "px",
+  "zero": 0,
+  "one": 1,
+  "minusOne": -1,
+  "scrollPaddingLines": 2,
+  "empty": ""
+}

@@ -1,0 +1,57 @@
+{
+  "request": "On a phone-width window the Score Studio workspace shows the Gallery first with the docks stacked below it.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "phone workspace",
+      "url": "/tools/score-studio/index.html?layout=mockup",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "wait": {
+            "ms": 3000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The workspace frame is present",
+          "selector": "#frame[data-workspace-ready]"
+        },
+        {
+          "kind": "count",
+          "label": "The gallery has card-shaped tiles",
+          "selector": "#grid .tile.card-shape",
+          "min": 2
+        },
+        {
+          "kind": "visible",
+          "label": "The Inspector is stacked below the gallery",
+          "selector": "#zone-right"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // src/model/classTree.js — the class tree rows, the class XP award and the core
-// tag checks. The tree is content/source/classTree.csv (class, node, tier); a
+// tag checks. The tree is games/ashenspire/content/classTree.csv (class, node, tier); a
 // node is a property tag held in `run.coreTags`. The draft that used to offer
 // nodes as a class levelled (classDraftPool, pickClassNode, tierOpensAt) is
 // retired: Core grants class power through the Core 2 level policy, and a

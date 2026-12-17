@@ -1,0 +1,60 @@
+{
+  "$note": "Card options menu and JSON dialog config, read by studio/cardJsonDialog.js: ids, selectors, classes, attributes, tags, formatting, and StudioText groups.",
+  "studioFlagPrefix": "_",
+  "views": {
+    "decks": "decks",
+    "design": "design"
+  },
+  "deckSelectSelector": "#deck-edit-name",
+  "buttonIds": {
+    "duplicate": "btn-duplicate-card",
+    "delete": "btn-delete-card",
+    "reset": "btn-reset-card"
+  },
+  "autoTextToggleId": "toggle-auto-text",
+  "jsonIndent": 2,
+  "jsonFileExtension": ".json",
+  "dialog": {
+    "id": "card-json-dialog",
+    "className": "card-json-dialog",
+    "titleId": "card-json-title",
+    "tag": "dialog",
+    "labelledByAttribute": "aria-labelledby",
+    "lineBreak": "\n      ",
+    "selectors": {
+      "title": "#card-json-title",
+      "text": "#card-json-text",
+      "error": "#card-json-error",
+      "copy": "[data-json-copy]",
+      "close": "[data-json-close]",
+      "apply": "[data-json-apply]"
+    },
+    "partIds": {
+      "text": "card-json-text",
+      "error": "card-json-error"
+    },
+    "partClasses": {
+      "note": "studio-muted",
+      "error": "card-json-error",
+      "actions": "card-json-actions"
+    },
+    "attributes": {
+      "copy": "data-json-copy",
+      "close": "data-json-close",
+      "apply": "data-json-apply"
+    },
+    "buttonClass": "s-btn",
+    "primaryButtonClass": "s-btn s-btn-primary"
+  },
+  "types": {
+    "object": "object",
+    "string": "string"
+  },
+  "textGroups": {
+    "menu": "editorDock.cardMenu",
+    "json": "editorDock.cardJson",
+    "deckFields": "editorDock.deckFields",
+    "pane": "editorDock.pane",
+    "modal": "editorDock.modal"
+  }
+}

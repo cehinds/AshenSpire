@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.enemies",
+  "title": "AshenSpire enemies settings",
+  "type": "object",
+  "required": [
+    "balanceBossTiers",
+    "balanceSeatTiers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceBossTiers": {
+      "type": "object"
+    },
+    "balanceSeatTiers": {
+      "type": "object"
+    }
+  }
+}

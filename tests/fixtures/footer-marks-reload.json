@@ -1,0 +1,22 @@
+{
+  "$note": "A project's saved drafts of the mark files, as Studio holds them after a reload. For tests/footer-marks-reload.test.mjs.",
+  "files": {
+    "sigils": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+    "nodes": "games/ashenspire/content/nodes.csv",
+    "text": "games/ashenspire/content/settings/cards.json#balanceCardText"
+  },
+  "gearShape": "<path d=\"M14 2h4l.8 3.6\"/>",
+  "markId": "skill",
+  "tagId": "trait:power",
+  "nodesText": "id,parentId,label,railSigil,footerSigil\ntrait:power,trait,Power,power,power\n",
+  "foldTagId": "trait:chain",
+  "foldRailSigils": {
+    "any": "chain-any"
+  },
+  "footerSettings": {
+    "tagMarkPlacement": "after"
+  },
+  "expectedFooterSigil": "power",
+  "expectedRailSigil": "power",
+  "title": "saved Sigils, Tags and wording drafts apply when the project loads"
+}

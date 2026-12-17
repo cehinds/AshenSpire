@@ -1,0 +1,103 @@
+{
+    "grid": {
+        "id": "grid",
+        "version": 1,
+        "label": "Board",
+        "description": "Lay out a rectangular field of cells using the engine grid.",
+        "requires": [],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "width",
+                "label": "Columns",
+                "type": "integer",
+                "min": 3,
+                "max": 7,
+                "default": 5
+            },
+            {
+                "id": "height",
+                "label": "Rows",
+                "type": "integer",
+                "min": 3,
+                "max": 7,
+                "default": 5
+            }
+        ]
+    },
+    "garden": {
+        "id": "garden",
+        "version": 1,
+        "label": "Lantern Garden",
+        "description": "Light every lantern by switching groups of neighboring cells.",
+        "requires": [
+            {
+                "id": "grid",
+                "version": 1
+            }
+        ],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "title",
+                "label": "Puzzle title",
+                "type": "text",
+                "default": "Lantern Garden",
+                "min": 1,
+                "max": 50
+            },
+            {
+                "id": "seed",
+                "label": "Puzzle seed",
+                "type": "integer",
+                "min": 1,
+                "max": 999999,
+                "default": 83,
+                "help": "Reuse a seed and the same settings to repeat a board."
+            },
+            {
+                "id": "scramble",
+                "label": "Starting switches",
+                "type": "integer",
+                "min": 1,
+                "max": 8,
+                "default": 5,
+                "help": "Scramble a solved board with this many switches. Shorter solutions may exist."
+            },
+            {
+                "id": "glow",
+                "label": "Lantern light",
+                "type": "color",
+                "default": "#ffb653"
+            },
+            {
+                "id": "hints",
+                "label": "Allow hints",
+                "type": "boolean",
+                "default": true
+            }
+        ]
+    },
+    "diagonals": {
+        "id": "diagonals",
+        "version": 1,
+        "label": "Diagonal paths",
+        "description": "Connect lanterns across corners to change the puzzle.",
+        "requires": [
+            {
+                "id": "garden",
+                "version": 1
+            }
+        ],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "includeEdges",
+                "type": "boolean",
+                "label": "Keep horizontal and vertical paths",
+                "default": false,
+                "help": "Turn on to connect all eight neighbors."
+            }
+        ]
+    }
+}

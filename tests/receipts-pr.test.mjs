@@ -81,41 +81,25 @@ function cli(args, env) {
   });
 }
 
-test('--check --pr: this repository\'s CHANGELOG decides the pull request head', () => {
+test('--check --pr: a receipt in CHANGELOG.md is not a fragment, and no receipt fails', () =>
+{
   const md = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
-  const box = JSON.parse(readFileSync(join(ROOT, 'buildordinal.json'), 'utf8'));
-  const stamped = (want) => [...md.matchAll(/\/pull\/(\d+)\), `([^`]+)`/g)].find(([, , s]) => want(s))?.[1];
-  const onBox = stamped((s) => s === `${box.release}.${box.ordinal}`);
-  // Automatic variant rebuilds can advance the box without creating a PR.
-  // Actual PR runs still require a matching receipt; receipts.yml also checks
-  // that the match belongs to that exact PR, not merely the same build number.
-  if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
-    assert.ok(onBox, `no receipt in CHANGELOG.md is stamped with the committed box ${box.release}.${box.ordinal}`);
-  }
-  if (onBox) {
-    const green = cli(['--check', '--pr', onBox]);
-    assert.equal(green.status, 0, green.stdout + green.stderr);
-  }
-  // A receipted pull request stamped with another build of this release passes
-  // with a note (build-stamp re-points it after merge); another release fails.
-  const offBox = stamped((s) => s !== `${box.release}.${box.ordinal}`);
-  assert.ok(offBox, 'the repository must retain an older receipt to exercise the re-point note');
-  const behind = cli(['--check', '--pr', offBox]);
-  const sameRelease = [...md.matchAll(/\/pull\/(\d+)\), `([^`]+)`/g)].find(([, n]) => n === offBox)[2].startsWith(`${box.release}.`);
-  if (sameRelease) {
-    assert.equal(behind.status, 0, behind.stdout + behind.stderr);
-    assert.match(behind.stdout, new RegExp(`NOTE  #${offBox}'s receipt is stamped`));
-    // The closing line must be one verdict.mjs recognises (it rejects a trailing "(1 note)" as SILENCE).
-    const door = spawnSync(process.execPath, [join(ROOT, 'tools', 'verdict.mjs'), '--', process.execPath, TOOL, '--check', '--pr', offBox], {
-      cwd: ROOT, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_PATH: '', GITHUB_REF: '' },
-    });
-    assert.equal(door.status, 0, door.stdout + door.stderr);
-  } else {
-    assert.equal(behind.status, 1, behind.stdout + behind.stderr);
-  }
-  const red = cli(['--check', '--pr', '999999']);
+  const receipted = /\/pull\/(\d+)\), `/.exec(md)?.[1];
+  assert.ok(receipted, 'CHANGELOG.md must hold a stamped receipt');
+  const legacy = cli([
+    '--check',
+    '--pr',
+    receipted,
+  ]);
+  assert.equal(legacy.status, 1, legacy.stdout + legacy.stderr);
+  assert.match(legacy.stdout, new RegExp(`#${receipted}'s receipt is in CHANGELOG\\.md`));
+  const red = cli([
+    '--check',
+    '--pr',
+    '999999',
+  ]);
   assert.equal(red.status, 1, red.stdout + red.stderr);
-  assert.match(red.stdout, /#999999/);
+  assert.match(red.stdout, /#999999 carries no receipt fragment/);
 });
 
 test('--check --pr auto reads the event payload, and exits 2 when there is none', () => {

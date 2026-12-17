@@ -104,7 +104,9 @@ test('screens wire the freed actions with a commit and no review', () => {
     ['src/ui/screens/rest.js', 'shrineRest'],
     ['src/ui/components/combatActionRow.js', 'useFlask'], ['src/ui/screens/combat.js', 'endTurn']]) {
     const src = read(file);
-    const call = src.match(new RegExp(`arm\\([^\\n]*'${actionId}',\\s*\\{[\\s\\S]*?\\}\\)\\)?[;,]`))?.[0] || '';
+    // Layout-free: the receiver and arguments may sit on one line or one per line.
+    const armCall = new RegExp(`arm\\(\\s*[^\\n,]*,\\s*'${actionId}',\\s*\\{[\\s\\S]*?\\}\\s*,?\\s*\\)\\)?[;,]`);
+    const call = src.match(armCall)?.[0] || '';
     assert.ok(call, `${file} arms ${actionId}`);
     assert.doesNotMatch(call, /question:|confirmLabel:|detailHtml:|\.\.\.restReview|\.\.\.review/, `${file}: ${actionId} has no review wording`);
   }
@@ -123,7 +125,7 @@ test('the smith and card-upgrade choosers review on a tap and never commit on a 
 
 // ---- leaving a reward unclaimed asks once, in the shared modal ----------------------------------------
 test('leaving rewards unclaimed asks once with the specific line; nothing unclaimed goes straight on', () => {
-  const strings = read('content/source/uiStrings.csv');
+  const strings = read('games/ashenspire/content/uiStrings.csv');
   assert.match(strings, /^reward\.leave\.question,,Leave without taking a reward\?,,$/m);
   assert.match(strings, /^reward\.leave\.confirm,,Leave it,/m);
   assert.match(strings, /^reward\.leave\.take,,Take a reward,/m);

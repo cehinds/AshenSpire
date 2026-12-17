@@ -15,7 +15,7 @@ property of the TARGET's Poise pool, not of the card.
 
 - `engine/mechanics/defense.poiseProtection/mechanic.json` (`multiplier` default 0.75) and `service.json` (modifier
   `active-poise-mitigation`: phase `damage.mitigation`, applies when `$owner.persistentPoise.value > 0`, `select.damageKind = physical`).
-  Selected for every combatant by `defaultTags` `defense:poiseProtection` (`content/source/fixCoreMechanics.json:16`).
+  Selected for every combatant by `defaultTags` `defense:poiseProtection` (`games/ashenspire/content/fixCoreMechanics.json:16`).
 - `src/model/fixCoreMechanics.js:308` `protectionReceipt`: the damage the modifier prevents is what the pool loses (`reduced`).
 - Called for every physical hit at `src/engine/gameProfileCombat.js:434` (`normalPoise = protectionReceipt(...)`), and at `:385-395` for the Ward routing path.
   Preview and live both go through `profileDamageReceiptCore`, so the quote equals the play.
@@ -44,7 +44,7 @@ plus the two smash faces Smash and Sundering Art, and the weapon art Twin Fang (
 
 ## What a data-only change can and cannot do
 
-- Data only (no code): `protectionParameters["defense.poiseProtection"].multiplier = 1` in `content/source/fixCoreMechanics.json` (`:171`, read by
+- Data only (no code): `protectionParameters["defense.poiseProtection"].multiplier = 1` in `games/ashenspire/content/fixCoreMechanics.json` (`:171`, read by
   `fixCoreMechanics.js:13,391`). Measured effect: every plain physical hit drops to Poise 0 (Strike 2 -> 0, the 1s -> 0). Smash and spell faces do not move.
   Side effects, because the rule is target-side and has no carrier: the player's own Poise pool stops absorbing 25% of enemy physical hits, and
   enemy pools stop absorbing 25% of the player's hits (damage taken rises by a third while Poise holds). That is a whole-game rebalance, not a card change.

@@ -1,0 +1,82 @@
+{
+  "title": "a calibrated player reset updates the selected native polygon in the same task and cancels stale geometry frames",
+  "stageFile": "src/ui/components/battlefieldStage.js",
+  "hudFile": "src/ui/components/combatTargetHud.js",
+  "stageStart": "  const onPlayerGeometry=()=>{",
+  "stageEnd": "  const onVisualRefresh =",
+  "scheduleStart": "  function scheduleGeometry()",
+  "scheduleEnd": "  // Owner (2026-11-06)",
+  "geometryStart": "  function geometry() {",
+  "geometryEnd": "  function pointer(event) {",
+  "listenerStart": "  field.addEventListener('battlefieldgeometrychange'",
+  "lineEnd": "\n",
+  "initialRaf": 1,
+  "initialLayoutRaf": 2,
+  "serial": 2,
+  "fieldBox": {
+    "left": 0,
+    "top": 0,
+    "width": 400,
+    "height": 500
+  },
+  "oldPolygon": [
+    [
+      10,
+      100
+    ],
+    [
+      30,
+      100
+    ],
+    [
+      40,
+      120
+    ],
+    [
+      0,
+      120
+    ]
+  ],
+  "newPolygon": [
+    [
+      110,
+      100
+    ],
+    [
+      130,
+      100
+    ],
+    [
+      140,
+      120
+    ],
+    [
+      100,
+      120
+    ]
+  ],
+  "expectedOldPoints": "10,100 30,100 40,120 0,120",
+  "expectedNewPoints": "110,100 130,100 140,120 100,120",
+  "id": "player",
+  "role": "player",
+  "cellWidth": "100",
+  "epoch": "before",
+  "newEpoch": "after",
+  "zero": 0,
+  "one": 1,
+  "event": "battlefieldgeometrychange",
+  "shape": "polygon",
+  "namespace": "http://www.w3.org/2000/svg",
+  "formFactor": "phone",
+  "placementStatus": "old",
+  "nativeViewWidth": 400,
+  "nativeViewHeight": 500,
+  "gap": 0,
+  "fit": 1,
+  "tint": "blue",
+  "opacity": 0.5,
+  "encoding": "utf8",
+  "pointsAttribute": "points",
+  "atomicMessage": "marker must be aligned before any queued animation frame",
+  "returnBindings": "\n({reset:onPlayerGeometry,geometry})"
+}

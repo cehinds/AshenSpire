@@ -1,0 +1,5 @@
+{
+  "$note": "How a record's name is made from its id when the New row's Name box is left empty: the id is cut at lower-to-upper case changes and at these separators, and each word starts with a capital.",
+  "boundary": "(?<=[a-z0-9])(?=[A-Z])|[._\\-\\s:]+",
+  "joiner": " "
+}

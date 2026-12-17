@@ -1,0 +1,191 @@
+.sd-settings.creation-root {
+    display: grid;
+    grid-template-columns: minmax(145px, 23%) minmax(0, 1fr);
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    container-type: inline-size;
+}
+.creation-rail {
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 6px;
+    min-width: 0;
+}
+.creation-body,
+.creation-links {
+    overflow: auto;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+}
+.creation-links {
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+}
+.creation-root .creation-links .ctl {
+    justify-content: flex-start;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 26px;
+    padding-inline: 7px;
+}
+.creation-current {
+    background: color-mix(in srgb, var(--accent) 22%, var(--panel));
+    border-color: var(--accent);
+}
+.creation-body {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    container-type: inline-size;
+}
+.creation-heading {
+    margin: 0;
+    font-size: 16px;
+    color: var(--fg);
+    letter-spacing: normal;
+}
+.creation-line,
+.creation-field {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+.creation-body .author-field {
+    display: grid;
+    grid-template-columns: minmax(90px, 20%) minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    flex: 1 1 180px;
+}
+.creation-body .author-field :is(input, select) {
+    min-width: 0;
+    width: 100%;
+}
+.creation-lane:empty,
+.creation-body .author-status:empty {
+    display: none;
+}
+.creation-body .author-status:not(:empty) {
+    border-left: 2px solid var(--accent);
+    padding: 3px 7px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+}
+.creation-body .author-status.has-error {
+    border-color: var(--red, #db8269);
+}
+.creation-caption,
+.creation-muted {
+    color: var(--muted);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.creation-links .creation-caption {
+    font-weight: 600;
+    padding: 6px 6px 0;
+}
+.creation-grid,
+.creation-detail,
+.creation-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 7px;
+    min-width: 0;
+}
+.creation-field {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 5px;
+}
+.creation-field > .creation-caption {
+    flex: 0 1 24%;
+}
+.creation-field > :nth-child(2) {
+    flex: 1 1 115px;
+    min-width: 0;
+}
+.creation-field .ctl {
+    max-width: 100%;
+}
+.creation-pill {
+    color: color-mix(in srgb, var(--accent) 58%, var(--fg));
+    font-size: 11px;
+    max-width: 45%;
+    overflow-wrap: anywhere;
+}
+.creation-summary {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: 11.5px var(--mono);
+}
+.creation-detail {
+    padding: 7px 9px;
+    background: color-mix(in srgb, var(--bg) 30%, var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 5px;
+}
+.creation-detail summary {
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 600;
+}
+.creation-json {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 170px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--fg);
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: 12px/1.5 var(--mono);
+}
+.creation-body > button,
+.creation-detail > button {
+    justify-self: start;
+}
+@container (max-width: 410px) {
+    .creation-body .author-field {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+    }
+    .creation-field > .creation-caption {
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 620px) {
+    .sd-settings.creation-root {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .creation-rail {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+    .creation-links {
+        display: flex;
+        overflow-x: auto;
+        flex-basis: auto;
+        align-items: center;
+    }
+    .creation-links > * {
+        flex: none;
+    }
+    .creation-root .creation-links .ctl {
+        width: auto;
+        min-height: 33px;
+    }
+}

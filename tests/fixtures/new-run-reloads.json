@@ -1,0 +1,7 @@
+{
+  "$note": "tests/new-run-reloads.test.mjs: a fresh run of every startable class on this profile saves into this slot with this seed, then loads back.",
+  "title": "every class a new run can start as loads back from its save",
+  "profileId": "default",
+  "slot": 1,
+  "seed": 611
+}

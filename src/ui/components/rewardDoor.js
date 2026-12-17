@@ -1,3 +1,4 @@
+import { CardMounts, TagCardView } from './cardViews.js';
 import { el as buildElement, modalHead } from '../kit/index.js';
 import { t as translate } from '../strings.js';
 import { ModalModelFor } from '../models/ModalModel.js';
@@ -49,6 +50,7 @@ function buildDoorContent({
         },
         body,
     );
+    TagCardView(bodyElement, CardMounts.reward);
     return [
         head,
         bodyElement,

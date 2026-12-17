@@ -31,8 +31,6 @@
   /* Modal shell: a ceiling on the title and a tighter inset. */
   .modal { --modal-inset: var(--density-pad); }
   .modal-head-id h2 { font-size: min(1.8rem, var(--density-title)); }
-  .modal-head { padding-block: calc(var(--density-pad) * 0.7); }
-  .modal-foot { padding-block: calc(var(--density-pad) * 0.7); }
   .modal-foot-actions, .choice-door > .modal-foot > .modal-foot-actions { margin-left: auto; width: auto; flex: 0 0 auto; }
   :root .modal-foot > .modal-foot-actions.modal-btnrow, :root .modal-foot > .modal-foot-actions.modal-btnrow[data-size] { display: flex; justify-content: flex-end; width: auto; }
   .modal-foot-actions .modal-btnrow { display: flex; justify-content: flex-end; gap: 0.6rem; width: auto; }

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { simpleCardArt } from '../src/ui/cardArtComposition.js';
 import { layeredCardArtCatalog as catalog } from '../src/content/layeredCardArt.generated.js';
+import effectComponents from '../src/content/cardEffectComponents.json' with { type: 'json' };
+import rogueTrail from '../games/ashenspire/content/rogueTrail.json' with { type: 'json' };
 import { cardArtLayersHtml } from '../src/ui/cardArtLayers.js';
 import { cardCutoutAssets, withCardCutouts } from '../tools/card-cutout-assets.mjs';
 import { renderCard } from '../src/ui/components/card.js';
@@ -21,7 +23,11 @@ test('approved PNGs are packaged byte-for-byte and generated JSON agrees with ru
   assert.deepEqual(catalog, json);
   const assets = cardCutoutAssets(root);
   const reviewed = JSON.parse(readFileSync(new URL('../asset-data/card-art/reviewed-assets.json', import.meta.url)));
-  assert.equal(assets.length, 44 + Object.keys(reviewed.assets).length);
+  const expectedCount = Object.keys(json.assets).length
+    + Object.keys(reviewed.assets).length
+    + Object.keys(rogueTrail.art.catalog).length
+    + Object.keys(effectComponents.assets).length;
+  assert.equal(assets.length, expectedCount);
   const manifest = withCardCutouts({schema:2,assets:{}}, root);
   for (const asset of assets) {
     assert.equal(asset.bytes.toString('hex', 0, 8), '89504e470d0a1a0a');

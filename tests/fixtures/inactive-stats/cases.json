@@ -1,0 +1,19 @@
+{
+  "$note": "Only the stats listed as active stay on; every other stat row is switched off.",
+  "activeStats": [
+    "hp",
+    "mana",
+    "stamina",
+    "handSize"
+  ],
+  "classId": "reaver",
+  "seed": 31,
+  "flag": "enabled",
+  "names": {
+    "run": "with only the active stats on, the run still gets its pools, turn stamina and draw",
+    "shown": "with only the active stats on, the stat sheet lists only the active stats",
+    "back": "switching a stat back on lists it again and keeps its saved numbers"
+  },
+  "switchedBack": "draw",
+  "switchable": "base"
+}

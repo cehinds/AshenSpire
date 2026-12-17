@@ -51,7 +51,7 @@ async function inspect({ moving = false, imageMotion = false, duplicate = false,
 test('every figure style holds still without a shared idle clock; bounded action CSS remains',async()=>{
   assert.doesNotMatch(css,/@keyframes sprite-idle|animation:\s*sprite-idle/);
   assert.match(css,/\.enemy \.sprite\.act-attack \{ animation: lunge-left/);
-  assert.match(css,/\.sprite\.hitflash > :first-child \{ animation: hitflash/);
+  assert.match(css,/\.sprite\.hitflash > :first-child \{\s*animation:\s*hitflash/);
   const assets=readFileSync(new URL('../src/ui/assets.js',import.meta.url),'utf8');
   assert.doesNotMatch(assets,/holdIdlePhase|IDLE_ANIMATION/);
   const result=await inspect();assert.equal(result.verdicts.length,1);

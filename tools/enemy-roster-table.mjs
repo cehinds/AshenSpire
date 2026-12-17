@@ -9,13 +9,14 @@
 //                                                    lowest level; HP is before the global x0.7 setting; SP and MP are the
 //                                                    per-turn Stamina and the Mana pool)
 //   Act(s)                                           the seats of the encounters that field the enemy
-//                                                    (content/source/{weald,marches,reach}Encounters.json)
+//                                                    (games/ashenspire/content/{weald,marches,reach}Encounters.json)
 //   Trait                                            the enemy sheet: relic (name: text), firstCard opener, boss phases
 //   Cards                                            games/ashenspire/packs/core/enemyCards.json via the sheet deck + reserve
 //   Weak to                                          the sheet's behaviour.weaknesses
 import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReadResolvedContent } from './lib/content-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CORE = join(ROOT, 'games/ashenspire/packs/core');
@@ -40,7 +41,7 @@ const esc = s => String(s).replace(/\|/g, '\\|');
 
 export function loadAll() {
   const encounters = Object.entries(SEAT_FILE).flatMap(([seat, file]) =>
-    json(join(ROOT, 'content/source', file)).map(e => ({ ...e, fileSeat: seat })));
+    json(join(ROOT, 'games/ashenspire/content', file)).map(e => ({ ...e, fileSeat: seat })));
   return {
     derived: new Map(json(join(ROOT, 'games/ashenspire/derived/characters.json')).map(c => [c.id, c])),
     cards: new Map(json(join(CORE, 'enemyCards.json')).map(c => [c.id, c])),
@@ -49,7 +50,8 @@ export function loadAll() {
   };
 }
 
-const sheetOf = id => json(join(CORE, 'enemies', `${id}.json`));
+// Sheets read as the build reads them, so a templated enemy shows its inherited stats.
+const sheetOf = id => ReadResolvedContent(join(CORE, 'enemies', `${id}.json`));
 
 // "Deal {damage} damage and {poiseDamage} Poise damage." -> "Deal 16 damage and 8 Poise damage."
 function cardEffect(card) {

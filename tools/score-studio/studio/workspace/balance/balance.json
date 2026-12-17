@@ -1,0 +1,639 @@
+{
+    "$note": "Weights map to numeric fields in the applied scoring model. A sign of -1 displays stored discounts as their signed contribution. Per-unit and power controls appear only where the scorer reads them.",
+    "ratioCheck": {
+        "pattern": "([a-z][a-z0-9_]*)\\s+weight\\s*=\\s*([0-9]+(?:\\.[0-9]+)?)\\s*[x×*]\\s*([a-z][a-z0-9_]*)\\s+weight",
+        "flags": "i",
+        "warning": "Check scoring note",
+        "actual": "Active weights",
+        "spacer": " · "
+    },
+    "sections": [
+        {
+            "label": "Costs",
+            "path": [
+                "costs"
+            ],
+            "field": "weight",
+            "enabled": "enabled",
+            "per": true,
+            "power": true
+        },
+        {
+            "label": "Effects",
+            "path": [
+                "effects"
+            ],
+            "field": "weight",
+            "enabled": "enabled",
+            "per": true,
+            "power": true
+        },
+        {
+            "label": "Statuses",
+            "path": [
+                "statuses"
+            ],
+            "field": "weight",
+            "enabled": "enabled",
+            "power": true
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "model"
+            ],
+            "keys": [
+                "R"
+            ],
+            "labels": {
+                "R": "Rounds of status decay"
+            },
+            "integer": true,
+            "min": 1,
+            "max": 100,
+            "note": "The scorer adds diminishing stacks once per round. Also caps per-turn item triggers."
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "model"
+            ],
+            "keys": [
+                "D",
+                "I"
+            ],
+            "labels": {
+                "D": "Damage per round",
+                "I": "Incoming damage per round"
+            },
+            "min": 0,
+            "note": "Burn and Shock use outgoing damage. Shock and Chill use incoming damage."
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "model"
+            ],
+            "keys": [
+                "ENEMIES"
+            ],
+            "labels": {
+                "ENEMIES": "Targets for area effects"
+            },
+            "integer": true,
+            "min": 1,
+            "max": 100,
+            "note": "Multiplies damage, poise and effects from cards targeting an area."
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "cardModel"
+            ],
+            "keys": [
+                "tickDamageTakenPerStack"
+            ],
+            "labels": {
+                "tickDamageTakenPerStack": "Damage taken per stack"
+            },
+            "min": 0,
+            "note": "Burn, Shock and Chill scale by the tick factor and the damage assumptions."
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "cardModel"
+            ],
+            "keys": [
+                "copyDivisor",
+                "chillStacksPerStamina"
+            ],
+            "labels": {
+                "copyDivisor": "Copy divisor",
+                "chillStacksPerStamina": "Chill stacks per stamina"
+            },
+            "min": 0.001,
+            "note": "Copies use positive power divided by the divisor. Chill adds stacks divided by stacks per stamina."
+        },
+        {
+            "label": "Scoring assumptions",
+            "path": [
+                "rank"
+            ],
+            "keys": [
+                "width"
+            ],
+            "labels": {
+                "width": "Combat power per rank"
+            },
+            "integer": true,
+            "min": 1,
+            "note": "Rank is combat power divided by this width, rounded up and capped."
+        },
+        {
+            "label": "Rarity",
+            "path": [
+                "rarity",
+                "discount"
+            ],
+            "sign": -1
+        },
+        {
+            "label": "Item rarity",
+            "path": [
+                "items",
+                "rarityDiscount"
+            ],
+            "sign": -1,
+            "exclude": [
+                "rarity",
+                "discount"
+            ]
+        },
+        {
+            "label": "Categories",
+            "path": [
+                "categories"
+            ],
+            "field": "weight",
+            "enabled": "surchargeEnabled"
+        },
+        {
+            "label": "Tags",
+            "path": [
+                "tags"
+            ],
+            "field": "weight",
+            "enabled": "surchargeEnabled"
+        },
+        {
+            "label": "Gear",
+            "path": [
+                "items",
+                "gearFields"
+            ],
+            "field": "weight"
+        },
+        {
+            "label": "Item plays",
+            "path": [
+                "items",
+                "plays"
+            ]
+        },
+        {
+            "label": "Item selectors",
+            "path": [
+                "items",
+                "selectorFactors"
+            ]
+        },
+        {
+            "label": "Poise",
+            "path": [
+                "items"
+            ],
+            "field": "perPoint"
+        },
+        {
+            "label": "Counts",
+            "path": [],
+            "keys": [
+                "effectCount",
+                "drawbackCount"
+            ],
+            "field": "weight",
+            "enabled": "surchargeEnabled"
+        },
+        {
+            "label": "Utility",
+            "path": [
+                "cardModel",
+                "utility"
+            ]
+        },
+        {
+            "label": "Range",
+            "path": [
+                "items",
+                "range"
+            ]
+        },
+        {
+            "label": "Keywords",
+            "path": [
+                "keywords"
+            ],
+            "field": "flat",
+            "enabled": "surchargeEnabled"
+        },
+        {
+            "label": "Keyword multipliers",
+            "path": [
+                "keywords"
+            ],
+            "field": "multiplier",
+            "enabled": "surchargeEnabled"
+        },
+        {
+            "label": "Tag multipliers",
+            "path": [
+                "tags"
+            ],
+            "field": "pMultiplier",
+            "enabled": "surchargeEnabled"
+        }
+    ],
+    "views": {
+        "weights": "Spreadsheet",
+        "impact": "Compare",
+        "distribution": "Distribution",
+        "outliers": "Outliers",
+        "classes": "Classes",
+        "simulation": "Simulation",
+        "history": "History",
+        "profiles": "Profiles"
+    },
+    "operations": {
+        "set": "Set to",
+        "add": "Add",
+        "multiply": "Multiply by"
+    },
+    "metrics": {
+        "edits": "Pending edits",
+        "cards": "Cards affected",
+        "items": "Items affected",
+        "ranks": "Rank shifts"
+    },
+    "columns": {
+        "sheet": [
+            "Weight",
+            "Current",
+            "Proposed",
+            "Change",
+            "Per",
+            "Formula",
+            "Active"
+        ],
+        "compare": [
+            "Object",
+            "Class / type",
+            "Current",
+            "Proposed",
+            "Change",
+            "Rank"
+        ],
+        "outlier": [
+            "Object",
+            "Class / type",
+            "Current",
+            "Proposed",
+            "Change",
+            "Rank",
+            "Z-score"
+        ],
+        "parts": [
+            "Score part",
+            "Current",
+            "Proposed",
+            "Change"
+        ],
+        "classes": [
+            "Class / type",
+            "Objects",
+            "Mean CP",
+            "Proposed",
+            "Change",
+            "Affected",
+            "Rank shifts"
+        ],
+        "history": [
+            "Undo point",
+            "Scoring changes",
+            ""
+        ],
+        "profiles": [
+            "Saved profile",
+            "Weights",
+            ""
+        ],
+        "simulation": [
+            "Draw report",
+            "Current",
+            "Proposed",
+            "Change"
+        ],
+        "runs": [
+            "Metric",
+            "Saved current",
+            "Saved proposed",
+            "Live proposed",
+            "Δ vs saved"
+        ],
+        "params": [
+            "Weight",
+            "Current",
+            "Proposed"
+        ]
+    },
+    "words": {
+        "cards": "Card",
+        "items": "Item",
+        "all": "All",
+        "unassigned": "Unassigned",
+        "search": "Filter by name or ID",
+        "section": "Group",
+        "sort": "Order",
+        "class": "Class or type",
+        "changed": "Changed only",
+        "allVisible": "Select visible weights",
+        "select": "Select",
+        "selection": "selected",
+        "edit": "Edit selected",
+        "undo": "Undo edit",
+        "redo": "Redo edit",
+        "undoLive": "Undo applied batch",
+        "redoLive": "Redo applied batch",
+        "apply": "Apply all",
+        "discard": "Discard pending",
+        "empty": "No matches. Clear a filter or try another group.",
+        "none": "No changes",
+        "invalid": "Enter a finite number. Per-unit values must be positive.",
+        "badProfile": "This profile has missing or incompatible weights.",
+        "noStorage": "Could not read saved profiles in this browser.",
+        "missing": "Choose a unique profile name.",
+        "confirmDelete": "Delete this saved profile?",
+        "delete": "Delete",
+        "load": "Stage",
+        "profileName": "Profile name",
+        "save": "Save profile",
+        "saved": "Profile saved on this device.",
+        "profiles": "Save the proposed values and formulas as a reusable profile in this browser. Staging a profile keeps other Studio settings intact.",
+        "applied": "Applied to Studio as one undo step. Save your project to persist it.",
+        "staged": "Review the affected objects before applying. Pending changes are shared with Weights.",
+        "unchanged": "Applied values are shown. Edit a proposed weight to preview its global impact.",
+        "discount": "Signed CP adjustment. A negative number lowers combat power.",
+        "formula": "Flat uses weight × units ÷ per. Power also multiplies by positive score. Negative values subtract.",
+        "flat": "Flat",
+        "power": "× Power",
+        "signed": "Signed",
+        "off": "—",
+        "selectRow": "Select an object to see its score parts.",
+        "rounding": "Rounding / override",
+        "rarity": "Rarity / adjustment",
+        "total": "Combat power",
+        "history": "Scoring changes from Studio undo history, newest first. Staging restores only the balance fields from that point.",
+        "previous": "Back",
+        "baseline": "Project baseline",
+        "current": "Current",
+        "proposed": "Proposed",
+        "rank": "Rank",
+        "distrib": "Objects grouped by combat power. Both bars use the same count scale.",
+        "outlier": "Proposed CP outliers measured in standard deviations from the selected pool mean.",
+        "grouped": "Cards by class and equipment by type. CP is combat power after rarity and overrides.",
+        "noOutlier": "No values reach this threshold.",
+        "threshold": "Threshold (σ)",
+        "sim": "Draw distinct cards uniformly from the selected class pool. Each hand uses the same cards for both scores. The best affordable subset maximizes CP within the SP and MP budgets. This measures score potential, not combat wins.",
+        "simulate": "Run draws",
+        "hand": "Hand size",
+        "sp": "SP",
+        "mp": "MP",
+        "trials": "Draws",
+        "seed": "Seed",
+        "noDraw": "Choose enough cards for a hand and use whole numbers within the limits.",
+        "cardsOnly": "Cards only",
+        "drawMean": "Mean playable CP",
+        "drawLow": "Lowest playable CP",
+        "drawHigh": "Highest playable CP",
+        "drawZero": "Hands with no positive play",
+        "affected": "Affected objects",
+        "allObjects": "All objects",
+        "pending": "Pending changes outside this sheet also apply.",
+        "stale": "The proposal changed elsewhere. Review the refreshed totals before applying.",
+        "badScore": "Scoring returned an invalid result.",
+        "changedCount": "changes",
+        "revert": "Stage previous",
+        "category": "Class",
+        "storage": "Storage is unavailable. Your proposed weights are safe.",
+        "replace": "Stage all matching weights from this profile?",
+        "confirmDiscard": "Discard every pending weight edit, including edits from Weights?",
+        "error": "Could not calculate the proposal.",
+        "rate": "CP",
+        "stageBaseline": "Stage baseline",
+        "noHistory": "No scoring changes in this session.",
+        "noProfiles": "Save your first profile above.",
+        "totalObjects": "objects",
+        "affectedOnly": "Show affected objects",
+        "times": "×",
+        "external": "Other staged fields",
+        "weight": "Weight",
+        "basis": "Raw score",
+        "global": "Global impact",
+        "changedMore": "parts changed",
+        "simulateTitle": "Run the same draws under both scoring models.",
+        "confirmLoad": "Replace matching proposed weights with this version?",
+        "operation": "Bulk action",
+        "amount": "Amount",
+        "appliedHint": "Apply all includes pending edits from Weights.",
+        "clear": "Clear selection",
+        "staleProfile": "Save this profile under a new name.",
+        "newProfile": "New profile",
+        "review": "Review",
+        "changedWeights": "Changed weights",
+        "rule": "Scoring rule",
+        "thresholdRange": "Choose a positive outlier threshold within the displayed limits.",
+        "close": "Cancel",
+        "result": "Result",
+        "weightPer": "Units per weight",
+        "pendingTotal": "All pending settings",
+        "active": "Active",
+        "formulaName": "Formula",
+        "range": "Value is outside the allowed range. Check the field limits and whole-number requirements.",
+        "historyTitle": "Saved draws",
+        "saveRun": "Save run",
+        "runName": "Run name",
+        "removeRun": "Remove run",
+        "savedRun": "Run saved in this browser.",
+        "emptyRuns": "No saved runs in this browser.",
+        "unnamed": "Enter a unique run name.",
+        "compareRun": "Compare with",
+        "rerun": "Use saved inputs",
+        "mismatch": "The inputs or card pool differ. Use the saved inputs for a like-for-like comparison.",
+        "poolChanged": "The card pool has changed in this project.",
+        "samePool": "Same card IDs, draw order, budgets and seed.",
+        "profileTime": "Planner time",
+        "meanTitle": "Mean per hand",
+        "candidates": "Subsets checked",
+        "missingRun": "This saved report is invalid. Existing data was left intact.",
+        "drawHint": "Damage, block, poise and draw are face values of the selected cards. Trials ignore enemy turns, effects that restore resources, and the results of additional draws.",
+        "savedOn": "Saved",
+        "runCompare": "Comparison",
+        "deleteRun": "Remove this saved run?",
+        "runInput": "Update invalid inputs before saving a report.",
+        "simHelp": "Adjust global formula inputs in Spreadsheet → Scoring assumptions.",
+        "candidate": "CP",
+        "elapsed": "Time",
+        "model": "Formula input",
+        "noPending": "No scoring edits",
+        "millis": "ms",
+        "activeCards": "cards in pool",
+        "sourceFilter": "Filter",
+        "details": "Report details",
+        "invalidScore": "Choose a valid number within the field limits.",
+        "swipe": "Scroll sideways for formula and active controls.",
+        "shifts": "Hands with different picks",
+        "estimated": "Projection",
+        "runDetails": "Saved settings",
+        "runsDisabled": "The saved run list could not be opened.",
+        "selectSaved": "Select a saved run"
+    },
+    "classes": {
+        "shell": "balance-shell",
+        "header": "balance-header",
+        "tabs": "balance-tabs",
+        "metrics": "balance-metrics",
+        "metric": "balance-metric",
+        "body": "balance-body",
+        "panel": "balance-panel",
+        "toolbar": "balance-toolbar",
+        "scroll": "balance-scroll",
+        "table": "balance-table",
+        "number": "balance-number",
+        "check": "balance-check",
+        "positive": "balance-positive",
+        "negative": "balance-negative",
+        "muted": "balance-muted",
+        "active": "balance-active",
+        "split": "balance-split",
+        "detail": "balance-detail",
+        "link": "balance-link",
+        "note": "balance-note",
+        "bar": "balance-bar",
+        "barRow": "balance-barRow",
+        "legend": "balance-legend",
+        "proposed": "balance-proposed",
+        "current": "balance-current",
+        "name": "balance-name",
+        "status": "balance-status",
+        "group": "balance-group",
+        "stack": "balance-stack",
+        "change": "balance-change",
+        "empty": "balance-empty",
+        "warning": "balance-warning",
+        "selected": "balance-selected",
+        "chart": "balance-chart",
+        "field": "balance-field",
+        "bulk": "balance-bulk",
+        "sim": "balance-simulation",
+        "run": "balance-run",
+        "mobile": "balance-mobile"
+    },
+    "format": {
+        "arrow": " → ",
+        "sep": " · ",
+        "plus": "+",
+        "space": " ",
+        "decimal": 2,
+        "percent": "%",
+        "join": ".",
+        "step": "any",
+        "line": "\n",
+        "zero": "—",
+        "dash": " – ",
+        "pointer": " / ",
+        "ratio": 100,
+        "interval": " to <"
+    },
+    "analysis": {
+        "threshold": 2,
+        "minThreshold": 0.1,
+        "maxThreshold": 10,
+        "bins": 10,
+        "initialValue": 1
+    },
+    "draws": {
+        "hand": {
+            "value": 5,
+            "min": 1,
+            "max": 8
+        },
+        "sp": {
+            "value": 3,
+            "min": 0,
+            "max": 50
+        },
+        "mp": {
+            "value": 3,
+            "min": 0,
+            "max": 50
+        },
+        "trials": {
+            "value": 250,
+            "min": 1,
+            "max": 2000
+        },
+        "seed": {
+            "value": 42,
+            "min": 0,
+            "max": 2147483647
+        }
+    },
+    "profileKey": "ashen.scoreStudio.balance.profiles.v1",
+    "order": {
+        "change": "Largest shift",
+        "cp": "Highest CP",
+        "name": "Name"
+    },
+    "types": {
+        "card": "card",
+        "item": "item",
+        "aria": "aria-pressed"
+    },
+    "fields": {
+        "weight": "weight",
+        "enabled": "enabled",
+        "power": "multiplier",
+        "per": "per"
+    },
+    "select": {
+        "card": "cards",
+        "item": "items"
+    },
+    "signDisplay": "exceptZero",
+    "keys": {
+        "value": "value"
+    },
+    "series": [
+        "current",
+        "proposed"
+    ],
+    "scroll": ".balance-scroll",
+    "performance": {
+        "storage": "ashen.scoreStudio.balance.runs.v1",
+        "duration": "ms",
+        "statNames": {
+            "drawCards": "Cards played",
+            "drawSP": "SP spent",
+            "drawMP": "MP spent",
+            "drawDamage": "Face damage",
+            "drawBlock": "Face block",
+            "drawExtra": "Draw icons",
+            "drawPoise": "Face poise"
+        },
+        "keys": {
+            "drawCards": "count",
+            "drawSP": "sp",
+            "drawMP": "mp",
+            "drawDamage": "dmg",
+            "drawBlock": "blk",
+            "drawExtra": "draw",
+            "drawPoise": "poise"
+        },
+        "profileLabel": "Scoring assumptions",
+        "previous": "Saved proposal",
+        "latest": "Live proposal",
+        "changesTitle": "Changes at capture",
+        "current": "Saved current",
+        "results": "Saved metrics"
+    }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.effects",
+  "title": "AshenSpire effects settings",
+  "type": "object",
+  "required": [
+    "balanceArcaneExposure",
+    "balanceExposure",
+    "balanceCombatRules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balanceArcaneExposure": {
+      "type": "object"
+    },
+    "balanceExposure": {
+      "type": "object"
+    },
+    "balanceCombatRules": {
+      "type": "object"
+    }
+  }
+}

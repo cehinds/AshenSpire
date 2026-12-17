@@ -1,6 +1,6 @@
 // src/content/propertyRules.js — the property rules table, indexed by tag.
 //
-// A property tag (a node under the `property` root of content/source/nodes.csv)
+// A property tag (a node under the `property` root of games/ashenspire/content/nodes.csv)
 // is the one kind of tag that CONFERS behaviour, and what it confers is exactly
 // one row of this table (docs/proposal-progression-and-property-system.md §3).
 // Both generated inputs are VIEWS of the tree, derived by tools/content-build.mjs:

@@ -31,6 +31,7 @@ import { attuneSigil, unattuneSigil, legendarySigilIds, sigilDropPool, rollSigil
 import { pendingRewardCheckpoint } from './helpers/pending-reward-checkpoint.mjs';
 import { withKitDom } from './helpers/dom.mjs';
 import { mountEquipment } from '../src/ui/screens/equipment.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
 const registriesWith = (settings) => createRegistries(configuredContentBundle(contentBundle, settings));
@@ -402,12 +403,11 @@ test('the reward menu: a sigil row follows the relic row, and taking it adds the
 test('schema 19: the bump, the appended corpus entry, and a schema-18 save loads with attunedSigils [] and its sigils untouched', () => {
   // #1479 (the dealt-deck rule) bumped once more; this entry and its migration stay.
   assert.ok(RUN_SCHEMA_VERSION >= 19);
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
-  const v19 = JSON.parse(corpus.versions['19'].bytes);
+  const v19 = JSON.parse(SaveFixtureBytes('19'));
   assert.equal(v19.schemaVersion, 19);
   assert.deepEqual(v19.attunedSigils, []);
   assert.deepEqual(validateRunShape(v19), []);
-  const v18 = JSON.parse(corpus.versions['18'].bytes);
+  const v18 = JSON.parse(SaveFixtureBytes('18'));
   assert.equal(v18.schemaVersion, 18, 'the schema-18 entry is untouched');
   assert.equal('attunedSigils' in v18, false);
   // §14's last schema, carrying a legendary it owns.

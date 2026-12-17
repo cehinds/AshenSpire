@@ -2,8 +2,8 @@
 // tools/mechanics-generate.mjs — one mechanic folder per behaviour tag and per status.
 //
 // Contract: docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md. Reads the tag tree
-// (content/source/nodes.csv), the node variables and bindings, and the status
-// definitions (authored rows in content/source/statuses.json, expansion rows derived in
+// (games/ashenspire/content/nodes.csv), the node variables and bindings, and the status
+// definitions (authored rows in games/ashenspire/content/statuses.json, expansion rows derived in
 // src/content/combatStatusRules.js, joined by the src/content/statuses.js shim), and writes
 // engine/mechanics/<slug>/. A status's legacy.file is always its JavaScript home (the shim, or
 // the reader that runs it); legacy.source names the authored data file or the derived rules
@@ -15,12 +15,26 @@
 // Rules: a folder whose mechanic.json says "authored": true is never touched;
 // service.json and cases.json are never overwritten once present; everything
 // else is regenerated from the sources, so a re-run changes nothing.
+// A feature folder (games/ashenspire/content/features/) is rewritten whole every run, cases and service
+// included, and deleted when its feature is removed.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  rmSync,
+} from 'node:fs';
+import { LoadFeatureCatalog } from './lib/featureSources.mjs';
+import { PlanFeatureFolders, IsFeatureManifest } from './lib/featureMechanicFolders.mjs';
 import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CANONICAL_MECHANIC_DELEGATES, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { CANONICAL_MECHANIC_DELEGATES, SPLIT_OWNER_SETTINGS, createMechanicReader } from './lib/mechanics-readers.mjs';
+import { SplitOwner } from './lib/splitOwners.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'engine/mechanics');
@@ -32,7 +46,10 @@ const CLASSIFICATION_ATTACH = {
 };
 const ATTACH_TO_MODEL = { card: 'card', status: 'entity', character: 'entity', entity: 'entity', gear: 'entity', relic: 'run', run: 'run', combat: 'combat', map: 'run', none: 'none' };
 
-const read = path => normalizeLfText(readFileSync(join(ROOT, path), 'utf8'));
+const TEXT_ENCODING = 'utf8';
+const MANIFEST_FILE = 'mechanic.json';
+const read = path => normalizeLfText(readFileSync(join(ROOT, path), TEXT_ENCODING));
+const readManifest = path => JSON.parse(readFileSync(path, TEXT_ENCODING));
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const ascii = text => String(text ?? '')
   .replace(/[‒-―−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, 'x').replace(/…/g, '...')
@@ -72,6 +89,16 @@ const sources = ['src/engine', 'src/model'].flatMap(listJs).filter(file => !NOT_
 // each implementation at its validated wrapper's source position, so extraction
 // cannot let a later same-file reader or an earlier model file steal ownership.
 const findReader = createMechanicReader(sources, CANONICAL_MECHANIC_DELEGATES);
+// A reader that only moved into a split part keeps the committed owner when splitOwners.keep is on.
+const splitOwnerSettings = {
+  keep: SPLIT_OWNER_SETTINGS.keep,
+  splitFrom: JSON.parse(read(SPLIT_OWNER_SETTINGS.splitFromConfig)).splitFrom,
+};
+const committedOwner = slug => {
+  const path = join(OUT, slug, MANIFEST_FILE);
+  return existsSync(path) ? readManifest(path).legacy : undefined;
+};
+const ownerFor = (tag, found) => SplitOwner(found, committedOwner(slugOf(tag)), splitOwnerSettings);
 const esc = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const quotedPatterns = name => [new RegExp(`['"\`]${esc(name)}['"\`]`)];
 
@@ -80,16 +107,16 @@ const titleCase = text => text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[
 const slugOf = tag => tag.replace(/:/g, '_');
 
 // ---- sources -----------------------------------------------------------------
-const nodes = parseCsv('content/source/nodes.csv');
-const variables = parseCsv('content/source/nodeVariables.csv');
-const bindings = parseCsv('content/source/variableBindings.csv').filter(row => row.scope === 'default');
+const nodes = parseCsv('games/ashenspire/content/nodes.csv');
+const variables = parseCsv('games/ashenspire/content/nodeVariables.csv');
+const bindings = parseCsv('games/ashenspire/content/variableBindings.csv').filter(row => row.scope === 'default');
 const { statuses } = await import(pathToFileURL(join(ROOT, 'src/content/statuses.js')));
-const authoredStatusIds = new Set(JSON.parse(read('content/source/statuses.json')).map(row => row.id));
+const authoredStatusIds = new Set(JSON.parse(read('games/ashenspire/content/statuses.json')).map(row => row.id));
 const { balance } = await import(pathToFileURL(join(ROOT, 'src/content/balance.js')));
 const balanceAt = path => path.split('.').reduce((v, k) => (v == null ? v : v[k]), balance);
 
-const moduleTexts = readdirSync(join(ROOT, 'engine/modules')).sort().filter(id => existsSync(join(ROOT, 'engine/modules', id, 'module.json'))).map(id => ({
-  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, 'engine/modules', id, f)) ? read(`engine/modules/${id}/${f}`) : '').join('\n'),
+const moduleTexts = ModuleFolders(ROOT).map(({ id, path: folder }) => ({
+  id, text: ['guide.md', 'defaults.json', 'module.json'].map(f => existsSync(join(ROOT, folder, f)) ? read(`${folder}/${f}`) : '').join('\n'),
 }));
 function modulesFor(tag, statusId) {
   const loose = new RegExp(`(?<![A-Za-z0-9_:.-])${esc(tag)}(?![A-Za-z0-9_:-]|\\.[A-Za-z0-9])`);
@@ -122,13 +149,13 @@ function describe(entry) {
   let portability, legacy;
   if (status) {
     portability = 'legacy';
-    const reader = findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]);
-    legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'content/source/statuses.json' : 'src/content/combatStatusRules.js' };
+    const reader = ownerFor(tag, findReader([...quotedPatterns(status.id), new RegExp(`\\bstatuses\\??\\.${esc(status.id)}\\b`)]));
+    legacy = reader || { file: 'src/content/statuses.js', source: authoredStatusIds.has(status.id) ? 'games/ashenspire/content/statuses.json' : 'src/content/combatStatusRules.js' };
   } else if (family === 'classification' || family === 'fx' || /visual identity|presentation only/i.test(node.blurb)) {
     portability = 'data';
   } else {
     const bare = tag.split(/[:.]/).pop();
-    const reader = findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare)));
+    const reader = ownerFor(tag, findReader(quotedPatterns(tag)) || (BARE_FALLBACK_SKIP.has(family) ? null : findReader(quotedPatterns(bare))));
     if (reader) { portability = 'legacy'; legacy = reader; } else portability = 'data';
   }
 
@@ -166,27 +193,64 @@ function describe(entry) {
 // ---- plan the writes ---------------------------------------------------------
 const writes = new Map(); // absolute path -> content
 const seen = new Map();
+// A feature file (games/ashenspire/content/features/) owns its folder outright: every file is regenerated
+// from it, and a folder whose feature is gone is deleted.
+const featureFolders = PlanFeatureFolders(LoadFeatureCatalog(join(ROOT, 'games/ashenspire/content')));
+const featureSlugs = new Set(featureFolders.map(folder => folder.slug));
+for (const folder of featureFolders) {
+  seen.set(folder.slug, `feature:${folder.featureId}`);
+  for (const [name, content] of Object.entries(folder.files))
+  {
+    writes.set(join(OUT, folder.slug, name), content);
+  }
+}
+function featureFolderGone(name)
+{
+  const manifestPath = join(OUT, name, MANIFEST_FILE);
+  if (featureSlugs.has(name) || !existsSync(manifestPath))
+  {
+    return false;
+  }
+  return IsFeatureManifest(readManifest(manifestPath));
+}
+const removalCandidates = existsSync(OUT)
+  ? readdirSync(OUT).filter(featureFolderGone)
+  : [];
 for (const entry of planned) {
   const slug = slugOf(entry.tag);
+  if (featureSlugs.has(slug)) continue;
   if (seen.has(slug)) throw new Error(`slug collision: ${entry.tag} and ${seen.get(slug)}`);
   seen.set(slug, entry.tag);
   const dir = join(OUT, slug);
-  const manifestPath = join(dir, 'mechanic.json');
-  if (existsSync(manifestPath) && JSON.parse(readFileSync(manifestPath, 'utf8')).authored === true) continue;
+  const manifestPath = join(dir, MANIFEST_FILE);
+  if (existsSync(manifestPath) && readManifest(manifestPath).authored === true) continue;
   const built = describe(entry);
-  const always = { 'mechanic.json': json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
+  const always = { [MANIFEST_FILE]: json(built.manifest), 'model.schema.json': json(built.model), 'interface.json': json(built.iface), 'guide.md': built.guide };
   const once = { 'service.json': json(built.service), 'cases.json': json(built.cases) };
   for (const [name, content] of Object.entries(always)) writes.set(join(dir, name), content);
   for (const [name, content] of Object.entries(once)) if (!existsSync(join(dir, name))) writes.set(join(dir, name), content);
 }
 
+// A folder planned again this run (a status row of the same id) is kept, not deleted.
+const removals = removalCandidates.filter(name => !seen.has(name));
+
 // ---- index: every folder, including hand-authored ones -------------------------
 function manifestOf(slug) {
-  const planPath = join(OUT, slug, 'mechanic.json');
-  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : JSON.parse(readFileSync(planPath, 'utf8'));
+  const planPath = join(OUT, slug, MANIFEST_FILE);
+  return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : readManifest(planPath);
 }
 const folders = new Set([...seen.keys()]);
-if (existsSync(OUT)) for (const name of readdirSync(OUT)) if (existsSync(join(OUT, name, 'mechanic.json'))) folders.add(name);
+if (existsSync(OUT))
+{
+  for (const name of readdirSync(OUT))
+  {
+    const kept = existsSync(join(OUT, name, MANIFEST_FILE)) && !removals.includes(name);
+    if (kept)
+    {
+      folders.add(name);
+    }
+  }
+}
 const statusIds = new Set(statuses.map(s => s.id));
 const index = {
   format: 'ashen.mechanics-index@1',
@@ -200,15 +264,19 @@ writes.set(join(OUT, 'index.json'), json(index));
 
 // ---- apply ---------------------------------------------------------------------
 const check = process.argv.includes('--check');
-const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, 'utf8'), content));
+const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, TEXT_ENCODING), content));
 if (check) {
-  if (changed.length) {
-    console.error(`mechanics-generate --check: ${changed.length} file(s) would change`);
+  if (changed.length || removals.length) {
+    const changes = `${changed.length} file(s) would change`;
+    const summary = `${changes}, ${removals.length} folder(s) would be deleted`;
+    console.error(`mechanics-generate --check: ${summary}`);
     for (const [path] of changed.slice(0, 20)) console.error(`  ${relative(ROOT, path)}`);
+    for (const name of removals) console.error(`  engine/mechanics/${name}/ (its feature is gone)`);
     process.exit(1);
   }
 } else {
   for (const [path, content] of changed) { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, content); }
+  for (const name of removals) rmSync(join(OUT, name), { recursive: true, force: true });
 }
 const counts = {};
 for (const m of index.mechanics) counts[m.portability] = (counts[m.portability] || 0) + 1;

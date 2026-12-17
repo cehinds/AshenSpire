@@ -1,0 +1,30 @@
+{
+  "$note": "Stale project drafts read over the game's file as it is now. For tests/stale-draft-load.test.mjs.",
+  "names": {
+    "gainedKey": "a stale JSON draft shows the shipped value for a key it lacks",
+    "draftWins": "a value the draft holds beats the shipped value",
+    "deletedStays": "a key the project deleted from its base stays deleted",
+    "editSaved": "an edit to a fixed entry the draft lacked is created and saved",
+    "ensuredEntry": "a missing entry is created before its field is set",
+    "overlayKeeps": "the overlay build keeps the shipped key a stale draft lacks",
+    "csvLoad": "a stale CSV draft gains the shipped column with the shipped row values",
+    "csvSave": "saving a stale CSV draft after an edit writes the full header",
+    "csvOverlay": "the overlay build text for a stale CSV draft has the shipped column"
+  },
+  "jsonPath": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
+  "draftOnlyKeys": ["types", "$note"],
+  "gainedKey": "flagDefaults",
+  "gainedField": "playable",
+  "draftValue": { "types": { "marker": 1 } },
+  "sectionId": "cardTypeDefaults",
+  "csvPath": "games/ashenspire/content/nodes.csv",
+  "csvGameText": "id,label,railSigil\nA,Alpha,true\nB,Beta,\n",
+  "csvDraftText": "id,label\nA,Alpha\nC,Gamma\n",
+  "csvGainedColumn": "railSigil",
+  "csvExpectedLoad": [["A", "Alpha", "true"], ["C", "Gamma", ""]],
+  "csvEditedRow": ["C", "Gamma", "true"],
+  "csvExpectedSaved": "id,label,railSigil\nA,Alpha,true\nC,Gamma,true\n",
+  "tempPrefix": "stale-draft-load-",
+  "projectId": "stale-draft-load",
+  "rootStep": ".."
+}

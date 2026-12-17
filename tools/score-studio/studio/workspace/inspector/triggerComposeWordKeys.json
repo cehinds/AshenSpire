@@ -1,0 +1,8 @@
+{
+  "$note": "The keys of the compose words (workspaceInspector.json triggers.compose) the nested blocks read.",
+  "conditionTip": "conditionTip",
+  "overTip": "overTip",
+  "addEffect": "addEffect",
+  "addEffectTip": "addEffectTip",
+  "empty": "empty"
+}

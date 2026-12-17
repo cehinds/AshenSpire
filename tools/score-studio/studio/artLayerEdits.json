@@ -1,0 +1,144 @@
+{
+  "$note": "Art & Layers edits, read by studio/artLayerEdits.js: the layer + Add Layer makes for cards or items (id and zIndex are filled in: idPrefix plus a time stamp, and one above the top layer), where Save Layers to Repo posts each target's layers, and the Download JSON file names. bindings are wired in order; an idPath is field.<fieldIds key> or artTab.preview (the Design preview picker).",
+  "fieldIds": {
+    "$note": "+ Add Layer, the asset search, the layer list, Save Layers to Repo and Download JSON.",
+    "addLayer": "btn-add-layer",
+    "assetSearch": "asset-search",
+    "layersList": "art-layers-list",
+    "save": "btn-save-art",
+    "download": "btn-download-art"
+  },
+  "bindings": [
+    {
+      "selectorAll": "[data-art-target]",
+      "event": "click",
+      "action": "showTarget",
+      "optional": true
+    },
+    {
+      "idPath": "field.addLayer",
+      "event": "click",
+      "action": "addLayer"
+    },
+    {
+      "idPath": "artTab.preview",
+      "event": "change",
+      "action": "pickPreview"
+    },
+    {
+      "idPath": "field.assetSearch",
+      "event": "input",
+      "action": "renderArtTab"
+    },
+    {
+      "idPath": "field.layersList",
+      "event": "click",
+      "action": "layerListClick"
+    },
+    {
+      "idPath": "field.layersList",
+      "event": "focusin",
+      "action": "startLayerEdit"
+    },
+    {
+      "idPath": "field.layersList",
+      "event": "input",
+      "action": "layerInput"
+    },
+    {
+      "idPath": "field.layersList",
+      "event": "change",
+      "action": "finishLayerEdit"
+    },
+    {
+      "idPath": "field.save",
+      "event": "click",
+      "action": "save"
+    },
+    {
+      "idPath": "field.download",
+      "event": "click",
+      "action": "download"
+    }
+  ],
+  "targets": {
+    "cards": {
+      "$note": "Card art layers: a stacked default-match effect layer.",
+      "idPrefix": "layer-",
+      "newLayer": {
+        "id": null,
+        "name": "New Layer",
+        "matchKind": "default",
+        "matchValue": "",
+        "mode": "stack",
+        "assetId": "Z.effect.5",
+        "zIndex": null,
+        "x": 50,
+        "y": 50,
+        "scale": 80,
+        "opacity": 60,
+        "blendMode": "screen",
+        "enabled": true
+      },
+      "saveEndpoint": "/__studio/art-layers",
+      "bodyField": "artLayers",
+      "downloadName": "cardArtLayers.json",
+      "savedToastKey": "artTab.layerEdits.savedCards"
+    },
+    "items": {
+      "$note": "Item art layers: a glow under every weapon, armour and relic with the Poise trait.",
+      "idPrefix": "item-layer-",
+      "newLayer": {
+        "id": null,
+        "name": "New Item Layer",
+        "enabled": true,
+        "entityKinds": [
+          "weapon",
+          "armour",
+          "relic"
+        ],
+        "matchKind": "trait",
+        "matchValue": "statPoise",
+        "assetId": "cue.unbreakable.glow",
+        "motif": "",
+        "color": "#c9a227",
+        "glow": "#c9a227",
+        "mode": "under",
+        "blendMode": "screen",
+        "x": 50,
+        "y": 50,
+        "scale": 100,
+        "opacity": 60,
+        "zIndex": null
+      },
+      "saveEndpoint": "/__studio/item-art-layers",
+      "bodyField": "itemArtLayers",
+      "downloadName": "itemArtLayers.json",
+      "savedToastKey": "artTab.layerEdits.savedItems"
+    }
+  },
+  "downloadUrlLifetimeMs": 1000,
+  "layerCardSelector": ".layer-card",
+  "listLayerCardsSelector": "#art-layers-list .layer-card",
+  "selectedClass": "is-selected",
+  "idRadix": 36,
+  "jsonType": "application/json",
+  "postMethod": "POST",
+  "contentTypeHeader": "Content-Type",
+  "jsonIndent": 2,
+  "saveFailedToastKey": "artTab.layerEdits.saveFailed",
+  "linkTag": "a",
+  "noScroll": {
+    "preventScroll": true
+  },
+  "stateFields": {
+    "cards": {
+      "layers": "artLayers",
+      "repo": "repoArtLayers"
+    },
+    "items": {
+      "layers": "itemArtLayers",
+      "repo": "repoItemArtLayers"
+    }
+  }
+}

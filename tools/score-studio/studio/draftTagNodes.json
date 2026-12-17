@@ -1,0 +1,12 @@
+{
+  "$note": "Where the tag tree's draft lives (the file the Game rules Tags section edits) and the columns the pickers read from a row. A row with no parent is a root, not a tag.",
+  "pathEnd": "/content/nodes.csv",
+  "columns": {
+    "id": "id",
+    "parent": "parentId",
+    "label": "label",
+    "color": "color",
+    "glyph": "glyph",
+    "blurb": "blurb"
+  }
+}

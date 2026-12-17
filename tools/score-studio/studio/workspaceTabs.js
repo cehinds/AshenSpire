@@ -1,0 +1,184 @@
+// The workspace tabs: Cards, Items, Weights, Art, Effects, Sandbox and Game content, the gallery
+// content-type selectors and the embedded Effects timing editor. Wire() adds their listeners.
+import { state, StudioUi } from './studioState.js';
+import { SaveWorkingContext } from './cardGallery.js';
+import {
+    RememberGalleryScroll,
+    RestoreGalleryScroll,
+} from './galleryView.js';
+import { RenderArtTab } from './artTab.js';
+import { RenderWeights } from './weightsPanel.js';
+import { OpenGameRules } from './gameRulesHost.js';
+import { MountPlayInTab, PLAY_VIEW_ID } from './playView.js';
+import {
+    GalleryKind,
+    Galleries,
+} from '../workingContext.js';
+import { BindControls } from './kit/controlBinder.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import tabTable from './workspaceTabs.json' with { type: 'json' };
+
+const TAB_SELECTOR = tabTable.selectors.tab;
+const ACTIVE_TAB_SELECTOR = tabTable.selectors.activeTab;
+const PANEL_SELECTOR = tabTable.selectors.panel;
+const CONTENT_TYPE_SELECTOR = tabTable.selectors.contentType;
+const ACTIVE_CLASS = tabTable.classes.active;
+const PANEL_ID_PREFIX = tabTable.prefixes.panelId;
+const GALLERY_TYPE_ID_PREFIX = tabTable.prefixes.galleryTypeId;
+const EFFECTS_FRAME_ID = tabTable.effectsFrameId;
+const SRC_ATTRIBUTE = tabTable.attributes.src;
+const ARIA_SELECTED = tabTable.attributes.ariaSelected;
+const HIDDEN_VISIBILITY = tabTable.hiddenVisibility;
+const EDITOR_PANEL = tabTable.editorPanel;
+const Tab = Object.freeze(tabTable.tabs);
+const PaneView = Object.freeze(tabTable.paneViews);
+
+// Weights, Art and Game content each open as a view of the customization pane.
+const PANE_VIEW_OF_TAB = Object.freeze({
+    [Tab.art]: PaneView.design,
+    [Tab.weights]: PaneView.weights,
+    [Tab.content]: PaneView.rules,
+});
+
+function tabButton(tab)
+{
+    return document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab }));
+}
+
+function effectsFrame()
+{
+    return document.getElementById(EFFECTS_FRAME_ID);
+}
+
+// Keep one embedded editor so unsaved values survive changing workspaces.
+function pauseEffects()
+{
+    effectsFrame().contentWindow?.recipientRuntimePreview?.pause();
+}
+
+// Weights and Art are views of the customization pane beside the active gallery.
+function showPaneView(tab)
+{
+    tabButton(StudioUi.activeGallery).click();
+    StudioUi.cardEditorDockUi?.setView?.(PANE_VIEW_OF_TAB[tab]);
+    // Import and saved-settings flows land here; on narrow screens the pane must be shown too.
+    StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
+    if (tab === Tab.art)
+    {
+        RenderArtTab();
+    }
+    else if (tab === Tab.content)
+    {
+        OpenGameRules();
+    }
+    else
+    {
+        RenderWeights();
+    }
+}
+
+function markActiveTab(button, tab)
+{
+    document.querySelectorAll(TAB_SELECTOR).forEach(other =>
+    {
+        other.classList.toggle(ACTIVE_CLASS, other === button);
+        other.setAttribute(ARIA_SELECTED, String(other === button));
+    });
+    document.querySelectorAll(PANEL_SELECTOR).forEach(panel =>
+    {
+        panel.classList.toggle(ACTIVE_CLASS, panel.id === `${PANEL_ID_PREFIX}${tab}`);
+    });
+}
+
+function showGalleryTab(tab, previousTab)
+{
+    StudioUi.activeGallery = tab;
+    for (const selector of document.querySelectorAll(CONTENT_TYPE_SELECTOR))
+    {
+        selector.value = tab;
+    }
+    state.artTarget = tab;
+    StudioUi.cardEditorDockUi?.setContext?.(tab);
+    RenderArtTab();
+    StudioUi.deckListPanelUi?.refresh();
+    StudioUi.deckWorkspaceUi?.refresh();
+    StudioUi.galleryToolbarUi?.refresh();
+    StudioUi.cardSaveButtonUi?.refresh();
+    if (previousTab !== tab)
+    {
+        RestoreGalleryScroll(tab);
+    }
+    SaveWorkingContext();
+}
+
+function showEffectsOrPause(tab)
+{
+    const frame = effectsFrame();
+    if (tab !== Tab.effects)
+    {
+        pauseEffects();
+        return;
+    }
+    if (!frame.hasAttribute(SRC_ATTRIBUTE))
+    {
+        frame.src = frame.dataset.src;
+    }
+}
+
+function openTab(button)
+{
+    const tab = button.dataset.tab;
+    if (PANE_VIEW_OF_TAB[tab])
+    {
+        showPaneView(tab);
+        return;
+    }
+    const previousTab = document.querySelector(ACTIVE_TAB_SELECTOR)?.dataset.tab;
+    if (Galleries.includes(previousTab) && previousTab !== tab)
+    {
+        RememberGalleryScroll(previousTab);
+    }
+    markActiveTab(button, tab);
+    if (tab === GalleryKind.Cards || tab === GalleryKind.Items)
+    {
+        showGalleryTab(tab, previousTab);
+    }
+    if (tab === PLAY_VIEW_ID || tab === Tab.sandbox)
+    {
+        MountPlayInTab();
+    }
+    if (tab === Tab.art)
+    {
+        RenderArtTab();
+    }
+    showEffectsOrPause(tab);
+}
+
+function showSelectedContentType(selector)
+{
+    const context = selector.value;
+    tabButton(context)?.click();
+    document.getElementById(`${GALLERY_TYPE_ID_PREFIX}${context}`)?.focus({ preventScroll: true });
+}
+
+/** Pauses Effects timing when hidden, then wires every tab and content-type selector. */
+export function Wire()
+{
+    const actions = {
+        pauseEffects,
+        pauseWhenHidden: () =>
+        {
+            if (document.visibilityState === HIDDEN_VISIBILITY)
+            {
+                pauseEffects();
+            }
+        },
+        openTab: event => openTab(event.currentTarget),
+        showContentType: event => showSelectedContentType(event.currentTarget),
+    };
+    BindControls(
+        tabTable.bindings,
+        actions,
+        { ids: tabTable },
+    );
+}

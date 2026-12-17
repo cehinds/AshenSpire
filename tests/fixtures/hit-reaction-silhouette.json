@@ -1,0 +1,35 @@
+{
+  "$note": "Flash blocks for tests/hit-reaction-silhouette.test.mjs: a solid-colour tint with no filter, and one with a filter of its own.",
+  "solid": {
+    "kind": "flash",
+    "color": "#ff8800",
+    "opacity": 0.5,
+    "filter": "",
+    "to": 0.3
+  },
+  "filtered": {
+    "kind": "flash",
+    "color": "#ff8800",
+    "opacity": 1,
+    "filter": "grayscale(1)",
+    "to": 0.45
+  },
+  "expectedFragments": [
+    "feFlood",
+    "#ff8800",
+    "flood-opacity=\"0.5\"",
+    "SourceAlpha"
+  ],
+  "dataUriPrefix": "url(\"data:image/svg+xml,",
+  "tintVar": "--hit-tint-filter",
+  "tintEndVar": "--hit-tint-end",
+  "emptyTintEnd": "0",
+  "titles": {
+    "solid": "an empty filter paints the colour as a solid silhouette",
+    "own": "a filter of the block's own wins and nothing at all gives none",
+    "duration": "a colour-only flash keeps its tint duration on a picture figure"
+  },
+  "noColor": {
+    "color": ""
+  }
+}

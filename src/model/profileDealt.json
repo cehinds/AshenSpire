@@ -1,0 +1,8 @@
+{
+  "$note": "Which Draw, Opening hand and Hand size stat each part of what a fight deals moves.",
+  "rows": [
+    ["draw", "turn"],
+    ["openingHand", "opening"],
+    ["handSize", "capacity"]
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$note": "Gallery loading state DOM ids, classes, ARIA attributes, shot-mode ratios and StudioText keys read by studio/loadingUi.js.",
+  "artLoadingShot": "art-loading",
+  "shotSettledShare": 0.4,
+  "shotLoadingTiles": 4,
+  "galleries": {
+    "cards": "cards",
+    "items": "items"
+  },
+  "titleKeys": {
+    "cards": "cardsTab.loading.title",
+    "items": "itemsTab.loading.title"
+  },
+  "selectors": {
+    "cardTile": ".studio-card-tile",
+    "image": "img"
+  },
+  "classes": {
+    "artLoading": "is-art-loading",
+    "error": "is-error"
+  },
+  "aria": {
+    "busy": "aria-busy",
+    "trueValue": "true",
+    "falseValue": "false"
+  },
+  "galleryIdSuffix": {
+    "panel": "-loading",
+    "title": "-loading-title",
+    "detail": "-loading-detail",
+    "grid": "-grid"
+  },
+  "artLoadingBarId": {
+    "bar": "cards-art-loading",
+    "text": "cards-art-loading-text",
+    "fill": "cards-art-loading-fill"
+  },
+  "imageSettledEvents": [
+    "load",
+    "error"
+  ],
+  "percentUnit": "%"
+}

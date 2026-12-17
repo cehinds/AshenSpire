@@ -1,0 +1,14 @@
+{
+  "$note": "In-place tag weight editor configuration (studio/tagWeightEdit.js).",
+  "selector": "[data-tag-weight]",
+  "inputTag": "input",
+  "inputType": "number",
+  "inputClass": "tag-weight-input",
+  "inputSelector": ".tag-weight-input",
+  "step": "any",
+  "weightsContainerId": "weights-container",
+  "defaultWeight": 0,
+  "chipClass": "tag-weight-edit",
+  "chipTipKey": "editorDock.featureRows.tagWeightTip",
+  "chipTemplate": "<span class=\"{className}\" data-tag-weight=\"{tag}\" title=\"{tip}\">{chip}</span>"
+}

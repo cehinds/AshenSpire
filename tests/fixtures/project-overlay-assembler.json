@@ -1,0 +1,83 @@
+{
+  "$note": "Names, ids and edits for tests/project-overlay-assembler.test.mjs.",
+  "names": {
+    "applied": "a stance draft and a card change land in the overlay copy and nowhere else",
+    "failed": "a failed build leaves the old overlay in place",
+    "refused": "bad drafts, bad ids and bad payloads are refused",
+    "swapped": "a second build replaces the first overlay",
+    "lists": "decks, loadouts and classes replace their keys in the copy",
+    "sheets": "the character-sheets step runs only when a class file is drafted",
+    "studioDrafts": "the files Create tag and the settings drafts reach the copy, keyed ones into their key",
+    "concurrent": "builds of one project run one at a time"
+  },
+  "tempPrefix": "overlay-assembler-",
+  "encoding": "utf8",
+  "rootStep": "..",
+  "projectId": "sample-project",
+  "stanceDraft": {
+    "path": "{gameRoot}/content/stances.json",
+    "find": "Gorefire Stance",
+    "replace": "Gorefire Stance Edited"
+  },
+  "newFileDraft": "{gameRoot}/content/projectNotes.json",
+  "draftsRefused": [
+    "{gameRoot}/content/../../engine/kernel/kernel.json",
+    "src/model/textTemplate.js",
+    "{gameRoot}/readme.md",
+    "{gameRoot}/modules/not-a-module/new.json",
+    "../outside.json"
+  ],
+  "cardPath": "{gameRoot}/packs/core/cards.json",
+  "cardNameSuffix": " (project)",
+  "lists": {
+    "customDecks": [
+      {
+        "id": "deck_sample",
+        "name": "Sample",
+        "cardIds": []
+      }
+    ],
+    "loadouts": [],
+    "customClasses": []
+  },
+  "listFiles": {
+    "customDecks": "{gameRoot}/content/studioDecks.json",
+    "loadouts": "{gameRoot}/content/studioLoadouts.json"
+  },
+  "badIds": [
+    "Not A Project",
+    "default",
+    ""
+  ],
+  "badPayloads": [
+    null,
+    "text",
+    []
+  ],
+  "sheetsTool": "tools/character-sheets.mjs",
+  "classDraft": "{gameRoot}/content/classes.json",
+  "stepFailure": "step failed on purpose",
+  "marker": "marker.txt",
+  "emptyJson": "{}",
+  "hashName": "sha256",
+  "hashEncoding": "base64",
+  "studioDrafts": {
+    "bundle": {
+      "path": "{gameRoot}/bundles/core/bundle.json",
+      "marker": "projectDraftMarker"
+    },
+    "keyed": {
+      "file": "{gameRoot}/content/settings/cards.json",
+      "keys": [
+        "balanceCardTypes",
+        "balanceCustomTags"
+      ],
+      "value": [
+        "projectDraftMarker"
+      ]
+    }
+  },
+  "keySeparator": "#",
+  "overlapDelayMs": 40,
+  "concurrentBuilds": 3
+}

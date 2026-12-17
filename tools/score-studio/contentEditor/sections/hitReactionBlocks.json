@@ -1,0 +1,19 @@
+{
+  "id": "hitReactionBlocks",
+  "label": "Hit reaction blocks",
+  "file": "content/config/ui/presentation/hitReactionBlocks.json",
+  "keyField": "label",
+  "labelField": "label",
+  "fixedEntries": true,
+  "entries": [
+    {
+      "path": "components.defaults",
+      "label": "Reaction defaults",
+      "fieldSet": "hitBlockDefaults"
+    },
+    {
+      "each": "components.kinds",
+      "fieldSet": "hitBlockKind"
+    }
+  ]
+}

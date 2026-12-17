@@ -21,7 +21,8 @@ export function intentIcon(id) {
   node.setAttribute('focusable', 'false');
   const action = id === 'cast' ? 'spell' : id === 'buff' ? 'power' : id;
   if (ACTION_SIGILS[action]?.solid) node.setAttribute('data-solid', 'true');
-  node.innerHTML = INTENT_ICON_SHAPES[id] || '';
+  // A triangle stance's mark is an action sigil id (defense, skill) the intent set may not name.
+  node.innerHTML = INTENT_ICON_SHAPES[id] || ACTION_SIGILS[id]?.shape || '';
   return node;
 }
 

@@ -1,0 +1,114 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "ashen.script@1",
+    "title": "Headless script",
+    "description": "Steps the headless host (engine/host/headless.mjs) runs against one game: commands, input actions, clock ticks and state checks.",
+    "type": "object",
+    "required": [
+        "game",
+        "steps"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "game": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The game folder under games/."
+        },
+        "seed": {
+            "type": "integer",
+            "description": "The run seed; the --seed flag overrides it."
+        },
+        "buildHash": {
+            "type": "string",
+            "description": "The game build the steps were recorded on (replay, MG-F7.3)."
+        },
+        "finalHash": {
+            "type": "string",
+            "description": "The state hash the steps end on; a replay compares it."
+        },
+        "steps": {
+            "type": "array",
+            "items": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "command"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "A command id from the game's registry."
+                            },
+                            "params": {
+                                "type": "object",
+                                "description": "The command's params; an empty object when left out."
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "action"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "action": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "An input action id from the game's input map."
+                            },
+                            "params": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "tick"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Fixed clock steps to advance."
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "expect"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "expect": {
+                                "type": "object",
+                                "required": [
+                                    "path",
+                                    "equals"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                    "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A dotted path into the host state."
+                                    },
+                                    "equals": {
+                                        "description": "The JSON value the path must hold."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

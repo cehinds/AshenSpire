@@ -1,0 +1,32 @@
+{
+    "src/ui/models/SettingsRowsModel.js#SETTINGS_ROWS": [
+        "games/ashenspire/ui/settings/rows.json"
+    ],
+    "src/ui/screens/settings.js#CATEGORY_ORDER": [
+        "games/ashenspire/ui/settings/groups.json"
+    ],
+    "src/ui/screens/settings.js#ADVANCED_GROUPS": [
+        "games/ashenspire/ui/settings/groups.json"
+    ],
+    "src/ui/models/AdvancedSettingsGroups.js#filing": [
+        "games/ashenspire/ui/settings/groups.json"
+    ],
+    "src/ui/models/SettingsCapabilitiesModel.js#settingsRowAvailable": [
+        "games/ashenspire/ui/settings/availability.json"
+    ],
+    "src/model/settingsSync.js#DEVICE_KEYS": [
+        "games/ashenspire/ui/settings/deviceKeys.json"
+    ],
+    "src/ui/screens/title.js#menu": [
+        "games/ashenspire/ui/settings/titleMenu.json"
+    ],
+    "src/ui/components/overlay.js#PANELS": [
+        "games/ashenspire/ui/settings/runMenu.json"
+    ],
+    "src/ui/models/MenuModels.js#footer": [
+        "games/ashenspire/ui/settings/runMenu.json"
+    ],
+    "src/ui/models/CombatantInspectorSections.js#INSPECTOR_SECTION_ORDER": [
+        "games/ashenspire/ui/settings/inspector.json"
+    ]
+}

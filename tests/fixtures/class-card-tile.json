@@ -1,0 +1,29 @@
+{
+  "$note": "The class card tile wears the card's art and explains the card on hover (tests/class-card-tile.test.mjs).",
+  "titles": {
+    "art": "the class card tile shows the card's art",
+    "none": "a class without a passive class card has no tile"
+  },
+  "classId": "fixtureClass",
+  "classRow": {
+    "specialCardPassive": "vigor"
+  },
+  "plainClassRow": {},
+  "card": {
+    "id": "vigor",
+    "name": "Fixture Vigor",
+    "type": "attack",
+    "icon": "skill",
+    "tags": [
+      "camp:physical",
+      "maneuver:attack"
+    ],
+    "textTemplate": "While held: +1 Constitution."
+  },
+  "expected": {
+    "tileClass": "class-card",
+    "imageSelector": "img",
+    "labelAttribute": "aria-label",
+    "label": "Class card: Fixture Vigor"
+  }
+}

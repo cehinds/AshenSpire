@@ -1,0 +1,228 @@
+{
+    "$note": "Writes a seeded integer and advances the draw cursor. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "random",
+    "cases": [
+        {
+            "name": "draws from the seed",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": 1,
+                "max": 6
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "roll": 4
+                        }
+                    },
+                    "rng": {
+                        "seed": 1,
+                        "cursor": 1
+                    }
+                }
+            }
+        },
+        {
+            "name": "draws on from the cursor",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "rng": {
+                    "seed": 7,
+                    "cursor": 2
+                }
+            },
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": 1,
+                "max": 6
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "roll": 6
+                        }
+                    },
+                    "rng": {
+                        "seed": 7,
+                        "cursor": 3
+                    }
+                }
+            }
+        },
+        {
+            "name": "returns the bound when min equals max",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": 5,
+                "max": 5
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "roll": 5
+                        }
+                    },
+                    "rng": {
+                        "cursor": 1
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses min above max",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": 6,
+                "max": 1
+            },
+            "expect": {
+                "error": "min 6 is above max"
+            }
+        },
+        {
+            "name": "refuses a range too wide for a finite result",
+            "state": {},
+            "step": {
+                "op": "random",
+                "path": "globals.board.roll",
+                "min": -1e+308,
+                "max": 1e+308
+            },
+            "expect": {
+                "error": "not a finite number"
+            }
+        }
+    ]
+}

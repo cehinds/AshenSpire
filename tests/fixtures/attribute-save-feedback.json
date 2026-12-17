@@ -1,0 +1,17 @@
+{
+  "$note": "The save toast texts and tones the Studio uses, and the names of the tests that check them.",
+  "toastTexts": [
+    "attributes.toasts.saved",
+    "attributes.toasts.saveFailed",
+    "attributes.toasts.saveInvalid",
+    "attributes.toasts.saveRebuildFailed"
+  ],
+  "tones": [
+    "warning",
+    "success"
+  ],
+  "names": {
+    "texts": "every save toast has a text",
+    "tones": "every tone the Studio names is one the toast stack draws"
+  }
+}

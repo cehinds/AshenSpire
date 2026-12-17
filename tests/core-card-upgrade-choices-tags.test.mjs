@@ -2,12 +2,31 @@
 // the save / snapshot validators.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { registries, profile } from './helpers/fixcore-combat-rules.mjs';
 import { createRunState, validateRunShape } from '../src/model/state.js';
 import { projectGameCard } from '../src/model/gameProfile.js';
 import { combatProfileFor, combatCardRange } from '../src/model/combatCardProfile.js';
 import { upgradeBasic } from '../src/model/cardUpgradeLimits.js';
 import { upgradeSignature, applyUpgradeSteps } from '../src/model/cardUpgrade.js';
+
+const ELEMENT_STRIKE = JSON.parse(
+  readFileSync(new URL('./fixtures/mechanics/element-step-strike.json', import.meta.url), 'utf8'),
+);
+const DAMAGE_OP = 'damage';
+
+// The roll's base Strike, with the fixture's damage so an element packet fits the upgrade guard.
+function ElementReadyStrike()
+{
+  const strike = registries.cards.get(ELEMENT_STRIKE.cardId);
+  const effects = strike.effects.map(effect =>
+  {
+    return effect.op === DAMAGE_OP
+      ? { ...effect, amount: ELEMENT_STRIKE.damage }
+      : effect;
+  });
+  return { ...strike, effects };
+}
 
 const subject = { gameProfile: profile };
 const face = (cardId, steps) => projectGameCard(subject, { instanceId: 'i', cardId, upgraded: true, upgradeSteps: steps });
@@ -101,7 +120,7 @@ test('an element step carries the exposure an authored card of that school build
   const element = [];
   for (let n = 0; n < 200; n += 1) {
     const instance = { instanceId: `e${n}`, cardId: 'core.strike', rank: 2 };
-    for (const step of nextUpgradeOptions({ ...run, seed: n }, instance, registries.cards.get('core.strike'), registries, 20, { everyFamily: true })) if (step.damageSchool) element.push(step);
+    for (const step of nextUpgradeOptions({ ...run, seed: n }, instance, ElementReadyStrike(), registries, 20, { everyFamily: true })) if (step.damageSchool) element.push(step);
   }
   assert.ok(element.length > 0 && element.every((s) => s.exposureBuildupPerHit === floor), 'every element step names the floor');
   const stepped = face('core.strike', [element[0]]);
@@ -135,7 +154,7 @@ test('an element-stepped Strike with a slashing weapon adds a fire packet to its
   // The step the generator really writes for fire.
   let step = null;
   for (let n = 0; n < 400 && !step; n += 1) {
-    step = nextUpgradeOptions({ seed: n, level: { level: 5 }, gameProfile: profile }, { instanceId: `f${n}`, cardId: 'core.strike', rank: 2 }, registries.cards.get('core.strike'), registries, 20, { everyFamily: true }).find((s) => s.damageSchool === 'fire');
+    step = nextUpgradeOptions({ seed: n, level: { level: 5 }, gameProfile: profile }, { instanceId: `f${n}`, cardId: 'core.strike', rank: 2 }, ElementReadyStrike(), registries, 20, { everyFamily: true }).find((s) => s.damageSchool === 'fire');
   }
   assert.ok(step, 'a fire element step is rolled');
   // Owner, 2026-11-19: the element ADDS a packet; the step stores its size, and the card's magic share is packet / total (a step saved before packets, `magicShare: 1`, still plays whole).

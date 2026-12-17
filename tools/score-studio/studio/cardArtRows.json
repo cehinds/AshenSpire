@@ -1,0 +1,214 @@
+{
+  "$note": "The Art layers section of a card's Properties, read by studio/cardArtRows.js: element ids, classes, selectors, the words' keys and the bindings Wire() adds. Layer ids, asset kinds and which layers can hide come from games/ashenspire/content/settings/art.json#balanceCardArt.",
+  "ids": {
+    "section": "card-art-layers-section",
+    "list": "card-art-layers-list",
+    "reset": "btn-reset-card-art",
+    "changeArt": "btn-change-art",
+    "preview": "inspector-card-preview",
+    "previewWrap": "inspector-preview-wrap",
+    "menu": "card-art-context-menu"
+  },
+  "classes": {
+    "row": "card-art-row",
+    "grip": "card-art-grip",
+    "thumb": "card-art-thumb",
+    "asset": "card-art-asset",
+    "visible": "card-art-visible",
+    "label": "card-art-label",
+    "dragging": "is-dragging",
+    "dropTarget": "is-drop-target",
+    "menu": "card-art-menu",
+    "menuItem": "card-art-menu-item",
+    "empty": "studio-muted"
+  },
+  "selectors": {
+    "previewWrap": ".inspector-preview-wrap",
+    "assetSelect": ".card-art-asset",
+    "grip": ".card-art-grip"
+  },
+  "dataKeys": {
+    "layer": "artLayer"
+  },
+  "mouseButtonSecondary": 2,
+  "text": {
+    "empty": "cardArt.empty",
+    "defaultOption": "cardArt.defaultOption",
+    "gripTip": "cardArt.gripTip",
+    "gripFixedTip": "cardArt.gripFixedTip",
+    "visibleTip": "cardArt.visibleTip",
+    "lockedTip": "cardArt.lockedTip",
+    "layerName": "cardArt.layerNames."
+  },
+  "proceduralLabelRules": [
+    {
+      "prefix": "element-cue",
+      "textKey": "cardArt.proceduralNames.elementCue",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-chevrons",
+      "textKey": "cardArt.proceduralNames.modifierChevrons",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-aura",
+      "textKey": "cardArt.proceduralNames.modifierAura",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-object",
+      "textKey": "cardArt.proceduralNames.modifierObject",
+      "assetKind": "object"
+    },
+    {
+      "prefix": "status-",
+      "suffix": "-glow",
+      "textKey": "cardArt.proceduralNames.statusGlow",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "status-",
+      "suffix": "-mark",
+      "textKey": "cardArt.proceduralNames.statusMark",
+      "assetKind": "object"
+    }
+  ],
+  "strings": {
+    "idPrefix": "#",
+    "layerAttribute": "[data-art-layer=\"",
+    "attributeEnd": "\"]",
+    "dragData": "text/plain",
+    "nearest": "nearest",
+    "changeArtText": "cardArt.changeArt",
+    "optionJoin": " — ",
+    "pixel": "px",
+    "percent": "%",
+    "gripGlyph": "⠿"
+  },
+  "types": {
+    "string": "string",
+    "number": "number",
+    "object": "object"
+  },
+  "transformFields": [
+    { "key": "rotation", "neutral": 0, "precision": 1 },
+    { "key": "scale", "neutral": 1, "precision": 100 },
+    { "key": "scaleX", "neutral": 1, "precision": 100 },
+    { "key": "scaleY", "neutral": 1, "precision": 100 },
+    { "key": "x", "neutral": 0, "precision": 100 },
+    { "key": "y", "neutral": 0, "precision": 100 },
+    { "key": "hue", "neutral": 0, "precision": 1 },
+    { "key": "saturate", "neutral": 100, "precision": 1 },
+    { "key": "brightness", "neutral": 100, "precision": 1 },
+    { "key": "contrast", "neutral": 100, "precision": 1 },
+    { "key": "glowRadius", "neutral": 0, "precision": 1 }
+  ],
+  "steps": {
+    "up": -1,
+    "down": 1
+  },
+  "editOptions": {
+    "autoName": false,
+    "autoText": false
+  },
+  "transforms": {
+    "fullOpacity": 1,
+    "fullScale": 1,
+    "defaultPercent": 100,
+    "zero": 0,
+    "roundPrecision": 100,
+    "opacityEpsilon": 0.005,
+    "defaultBlendMode": "normal",
+    "defaultGlowColor": "#88daff",
+    "defaultGlowRadius": 0,
+    "fallbackBox": {
+      "leftPct": 50,
+      "topPct": 50,
+      "widthPct": 80,
+      "heightPct": 80
+    }
+  },
+  "customLayer": {
+    "idPrefix": "custom-",
+    "defaultAssetFallback": "O.object.0",
+    "duplicateOffsetStep": 4,
+    "liveEditBurstKey": "artLayerTransform"
+  },
+  "sources": {
+    "custom": "custom",
+    "override": "override",
+    "tag": "tag",
+    "status": "status",
+    "default": "default"
+  },
+  "statusPrefixes": [
+    "status-",
+    "modifier-"
+  ],
+  "tint": {
+    "noneValue": "none",
+    "campPresets": [
+      "magic",
+      "physical"
+    ]
+  },
+  "frameComponents": {
+    "idPrefix": "component:",
+    "liveEditBurstKey": "cardComponentTransform",
+    "labelTextPrefix": "workspaceInspector.studio.art.studio.frameComponents.",
+    "subLabelKey": "workspaceInspector.studio.art.studio.frameComponentKind",
+    "subItemLabelKey": "workspaceInspector.studio.art.studio.subComponentKind",
+    "sourceTextPrefix": "workspaceInspector.studio.art.sources.",
+    "sourceTipPrefix": "workspaceInspector.studio.art.sourceTips.",
+    "alignValues": ["flex-start", "center", "flex-end", "space-between"],
+    "groupIdPrefix": "group-",
+    "minGroupSize": 2,
+    "defaultGroupNameKey": "workspaceInspector.studio.art.studio.defaultGroupName",
+    "entries": [
+      { "id": "title", "labelKey": "title" },
+      { "id": "rules", "labelKey": "rules" },
+      { "id": "panel", "labelKey": "panel", "supportsArt": true },
+      { "id": "tags", "labelKey": "tags", "hasChildren": true },
+      { "id": "tags.action", "labelKey": "tagsAction", "parent": "tags", "isSubComponent": true },
+      { "id": "tags.tradition", "labelKey": "tagsTradition", "parent": "tags", "isSubComponent": true },
+      { "id": "tags.label", "labelKey": "tagsLabel", "parent": "tags", "isSubComponent": true },
+      { "id": "flag", "labelKey": "flag", "supportsArt": true, "hasChildren": true },
+      { "id": "stamina-icon", "labelKey": "staminaGem", "parent": "flag", "supportsArt": true },
+      { "id": "stamina-value", "labelKey": "staminaCost", "parent": "flag" },
+      { "id": "mana-icon", "labelKey": "manaGem", "parent": "flag", "requiresMana": true, "supportsArt": true },
+      { "id": "mana-value", "labelKey": "manaCost", "parent": "flag", "requiresMana": true }
+    ]
+  },
+  "customSource": {
+    "prefixes": ["https://", "http://", "data:image/", "/"],
+    "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"],
+    "slash": "/",
+    "dataPrefix": "data:image/",
+    "pastedLabelKey": "workspaceInspector.studio.art.studio.pastedImage",
+    "queryChars": ["?", "#"]
+  },
+  "noText": "",
+  "bindings": [
+    {
+      "$note": "Document listeners, in order: Change art, Reset and closing the menu on a click elsewhere; the preview's right-click menu; Escape closes the menu.",
+      "global": "document",
+      "event": "click",
+      "action": "documentClick"
+    },
+    {
+      "global": "document",
+      "event": "contextmenu",
+      "action": "previewMenu"
+    },
+    {
+      "global": "document",
+      "event": "keydown",
+      "key": "Escape",
+      "action": "closeMenu"
+    }
+  ]
+}

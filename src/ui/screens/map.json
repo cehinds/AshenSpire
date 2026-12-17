@@ -1,0 +1,10 @@
+{
+  "monsterType": "monster",
+  "normalTier": "normal",
+  "percentSuffix": "% ",
+  "oddsSeparator": " · ",
+  "bellRoadTheme": "bell-road",
+  "actTitleSelector": ".map-act-title",
+  "autoHeight": "auto",
+  "pxUnit": "px"
+}

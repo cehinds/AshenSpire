@@ -1,0 +1,187 @@
+{
+    "$note": "The bus's built-in commands (engine/commands/systemCommands.js): every bus has them, so a host, Studio or an agent can find out what it may call and read state.",
+    "format": "ashen.commands@2",
+    "defs": {
+        "commandSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "scope": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "description": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "agentSafe": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "scope",
+                "description",
+                "agentSafe"
+            ],
+            "additionalProperties": false
+        },
+        "querySummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "params": {
+                    "type": "object"
+                },
+                "returns": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "params"
+            ],
+            "additionalProperties": false
+        },
+        "statePath": {
+            "anyOf": [
+                {
+                    "type": "string",
+                    "minLength": 1
+                },
+                {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            ]
+        }
+    },
+    "commands": {
+        "system.listCommands": {
+            "scope": "system",
+            "handler": "system.listCommands",
+            "description": "Lists every command on the bus with its scope, description and whether an agent may run it.",
+            "params": {
+                "type": "object",
+                "additionalProperties": false
+            },
+            "result": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/defs/commandSummary"
+                }
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {}
+                }
+            ]
+        },
+        "system.describe": {
+            "scope": "system",
+            "handler": "system.describe",
+            "description": "Returns one command's full ashen.commands@2 entry, or null for an unknown id.",
+            "params": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+            },
+            "result": {
+                "anyOf": [
+                    {
+                        "type": "object"
+                    },
+                    {
+                        "const": null
+                    }
+                ]
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {
+                        "id": "system.listCommands"
+                    }
+                }
+            ]
+        },
+        "system.listQueries": {
+            "scope": "system",
+            "handler": "system.listQueries",
+            "description": "Lists every module query the host gave the bus, with its params.",
+            "params": {
+                "type": "object",
+                "additionalProperties": false
+            },
+            "result": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/defs/querySummary"
+                }
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {}
+                }
+            ]
+        },
+        "system.getState": {
+            "scope": "system",
+            "handler": "system.getState",
+            "description": "Returns a copy of the value at a dotted state path, or null when the path is missing.",
+            "params": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "$ref": "#/defs/statePath"
+                    }
+                },
+                "required": [
+                    "path"
+                ],
+                "additionalProperties": false
+            },
+            "result": {},
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {
+                        "path": "globals.grid"
+                    }
+                },
+                {
+                    "params": {
+                        "path": [
+                            "entities",
+                            "player"
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

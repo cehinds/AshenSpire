@@ -1,4 +1,4 @@
-// src/content/classes.js — authored in content/source/classes.json; content-build
+// src/content/classes.js — authored in games/ashenspire/content/classes.json; content-build
 // compiles it to src/content/generated/classes.js. Edit the JSON, not this file.
 import { classes } from './generated/classes.js';
 export { classes };

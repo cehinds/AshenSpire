@@ -1,0 +1,112 @@
+{
+  "$note": "Each case lists only the rows an author changes and the hand rules the reader then gives. The stock case lists no rows.",
+  "core": "ashen.core@2.0.0",
+  "cases": [
+    {
+      "name": "no rows is the stock hand: refill, discard overdraw, shuffle everything every round",
+      "rows": {},
+      "expected": {
+        "drawMode": "fill",
+        "overdraw": "discard",
+        "openingHand": null,
+        "mulligan": null,
+        "retain": false,
+        "retainCap": null,
+        "shuffleHand": false,
+        "reshuffle": true,
+        "roundShuffle": true
+      }
+    },
+    {
+      "name": "draw a set amount on, refill off, draws an uncapped amount",
+      "rows": {
+        "drawAmount": {
+          "active": true
+        },
+        "refillHand": {
+          "active": false
+        }
+      },
+      "expected": {
+        "drawMode": "uncapped"
+      }
+    },
+    {
+      "name": "draw a set amount and refill together is the amount capped at the room",
+      "rows": {
+        "drawAmount": {
+          "active": true
+        }
+      },
+      "expected": {
+        "drawMode": "fixed"
+      }
+    },
+    {
+      "name": "refill off and amount off still refills",
+      "rows": {
+        "refillHand": {
+          "active": false
+        }
+      },
+      "expected": {
+        "drawMode": "fill"
+      }
+    },
+    {
+      "name": "a counted row reads its own count only while active",
+      "rows": {
+        "openingHand": {
+          "active": true,
+          "count": 6
+        },
+        "retainCap": {
+          "active": true
+        }
+      },
+      "expected": {
+        "openingHand": 6,
+        "retainCap": 2,
+        "mulligan": null
+      }
+    },
+    {
+      "name": "retain the hand, shuffle it back, reshuffle only when empty",
+      "rows": {
+        "retainHand": {
+          "active": true
+        },
+        "shuffleHandBack": {
+          "active": true
+        },
+        "reshuffleEveryRound": {
+          "active": false
+        },
+        "overdrawDiscards": {
+          "active": false
+        }
+      },
+      "expected": {
+        "retain": true,
+        "shuffleHand": true,
+        "roundShuffle": false,
+        "reshuffle": true,
+        "overdraw": "skip"
+      }
+    }
+  ],
+  "names": {
+    "noProfile": "a fight with no game profile has no profile hand rules",
+    "pinned": "a profile pinned before the list reads the stock rules",
+    "packMatchesDefaults": "the stock pack's hand rule rows say what the module defaults say"
+  },
+  "pinnedExpected": {
+    "drawMode": "fill",
+    "roundShuffle": true
+  },
+  "unprofiled": {},
+  "moduleId": "cards",
+  "listKey": "handRules",
+  "formatVersion": 1,
+  "stockProfile": "core"
+}

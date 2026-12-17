@@ -1,0 +1,32 @@
+{
+  "$note": "Cases for tests/content-editor-hand-rules.test.mjs: the Hand and draw rules Game rules section over the Core pack's handRules file.",
+  "titles": {
+    "entries": "Hand and draw rules lists the rows that are on and leaves the off rows to the Add control",
+    "list": "the list editor offers the off hand rules, and turning one on or off flips only its flag",
+    "edit": "editing a counted hand rule changes only its count",
+    "words": "a chip and an Add option carry the row's label and note, not its id"
+  },
+  "sectionId": "handRules",
+  "kind": "handRules",
+  "file": "games/ashenspire/packs/core/handRules.json",
+  "flag": "active",
+  "activeKeys": [
+    "refillHand",
+    "overdrawDiscards",
+    "reshuffleWhenEmpty",
+    "reshuffleEveryRound"
+  ],
+  "addable": "retainHand",
+  "removed": "refillHand",
+  "edit": {
+    "entry": "openingHand",
+    "path": "count",
+    "value": 5
+  },
+  "repoRoot": "../",
+  "words": {
+    "id": "retainHand",
+    "label": "Keep the hand at end of turn",
+    "noteStart": "The whole hand stays"
+  }
+}

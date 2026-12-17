@@ -1,0 +1,12 @@
+{
+  "$note": "The Promote… dialog's markup (studio/deployPromoteDialog.js): tags, classes and the checkbox field name. Words live in studioText/deployLists.json under promote.",
+  "classes": {
+    "row": "promote-row",
+    "summary": "promote-summary",
+    "meta": "studio-muted promote-meta",
+    "entries": "promote-entries"
+  },
+  "fields": {
+    "list": "list"
+  }
+}

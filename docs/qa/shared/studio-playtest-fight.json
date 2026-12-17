@@ -1,0 +1,26 @@
+[
+  {
+    "wait": {
+      "ms": 1500
+    }
+  },
+  {
+    "$include": "studio-open-menu-window.json"
+  },
+  {
+    "click": ".menu .mi:has-text(\"Playtesting\")"
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  },
+  {
+    "click": "button:text-is(\"Start in a fight\")"
+  },
+  {
+    "wait": {
+      "ms": 12000
+    }
+  }
+]

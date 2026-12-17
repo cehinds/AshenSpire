@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { live, baseRegistries } from './helpers/fixcore-combat-rules.mjs';
+import { live, baseRegistries, carrierRegistries } from './helpers/fixcore-combat-rules.mjs';
 import { dispatch } from '../src/engine/combat.js';
 import { captureEnemyIntent } from '../src/engine/enemyIntentReceipt.js';
 import { combatIntentPresentation } from '../src/ui/models/CombatIntentModel.js';
@@ -11,7 +11,7 @@ import { createRng } from '../src/engine/rng.js';
 import { expandedEnemyMove, enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
 
 function fixture() {
-  const combat = live(), enemy = combat.enemies[0];
+  const combat = live({ reactions: true }), enemy = combat.enemies[0];
   // The shared contact fixture selects Slash; its raw receipt must carry the
   // same complete authored identity rather than the native one-SP guard head.
   const move = expandedEnemyMove(enemy, combat.registries.enemies.get(enemy.enemyId).moves.slash, 'slash', combat);
@@ -24,10 +24,13 @@ function fixture() {
   return { combat, enemy };
 }
 
-// Owner, 2026-11-14 (supersedes 2026-11-03): the intent shows the HP the player will lose (6, 8 and 8 here: Slash's 5 halved by the Core
-// base-damage scale to 3, + AR 8 = 11 a hit; Block 3 and Poise 8 are spent hit by hit), the same as damageDealt.hpLoss, and refreshes as the player's Block, Poise and Counter grants change.
+// The intent shows the HP the player will lose (Slash's 5 at 1:1 plus AR 8, with Block 3 and Poise 8 spent
+// hit by hit), the same as damageDealt.hpLoss, and refreshes as Block, Poise and Counter grants change.
+const CONTACT_HP_LOSS = Object.freeze([7, 9, 12]);
+const CONTACT_TOTAL = CONTACT_HP_LOSS.reduce((sum, hp) => sum + hp, 0);
 test('committed full-action and each contact carry the HP lost, hit by hit', () => {
   const { combat, enemy } = fixture(); primeAccuracyRolls(combat, { count: 3 });
+  const startHp = combat.player.hp;
   // ccb452a3f63: this archived receipt spent passive Poise on repeated contacts.
   combat.fixCoreRules.poise = { drain: 'prevented' };
   combat.fixCoreRules.ward = { enabled: false };
@@ -36,11 +39,11 @@ test('committed full-action and each contact carry the HP lost, hit by hit', () 
   const revealed = combat.eventLog.slice(start).find(e => e.type === 'enemyActorTurnStarted');
   assert.ok(revealed.intentPreview);
   assert.equal(revealed.intent.damage, 5, 'raw compatibility intent stays authored');
-  assert.deepEqual(revealed.intentPreview.hitDamages, [6, 8, 8]);
-  assert.equal(revealed.intentPreview.totalDamage, 22);
+  assert.deepEqual(revealed.intentPreview.hitDamages, CONTACT_HP_LOSS);
+  assert.equal(revealed.intentPreview.totalDamage, CONTACT_TOTAL);
   const shown = combatIntentPresentation(revealed.intentPreview);
-  assert.equal(shown.parts[0].value, '6+8+8');
-  assert.match(shown.parts[0].summary, /Total.*22 damage/);
+  assert.equal(shown.parts[0].value, CONTACT_HP_LOSS.join('+'));
+  assert.match(shown.parts[0].summary, new RegExp(`Total.*${CONTACT_TOTAL} damage`));
   for (let hit = 0; hit < 3; hit++) {
     const before = combat.eventLog.length;
     dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null });
@@ -48,7 +51,7 @@ test('committed full-action and each contact carry the HP lost, hit by hit', () 
     const begun = events.find(e => ['enemyMoveStarted', 'combatHitStarted'].includes(e.type));
     const damage = events.find(e => e.type === 'damageDealt' && e.sourceId === enemy.id);
     assert.equal(begun.intentPreview.damage, damage.hpLoss, 'the contact shows the HP it costs');
-    assert.equal(damage.hpLoss, [6, 8, 8][hit], 'Block and Poise cut the early hits');
+    assert.equal(damage.hpLoss, CONTACT_HP_LOSS[hit], 'Block and Poise cut the early hits');
     assert.equal(begun.intentPreview.hits, 1);
     assert.equal(begun.intentPreview.contactIndex, hit);
     assert.equal(begun.intentPreview.contactCount, 3);
@@ -57,7 +60,7 @@ test('committed full-action and each contact carry the HP lost, hit by hit', () 
     assert.equal(combatIntentPresentation(begun.intentPreview).parts[0].value, projected.label);
     assert.match(combatIntentPresentation(begun.intentPreview).parts[0].summary, new RegExp(`Hit ${hit + 1}/3`));
   }
-  assert.equal(combat.player.hp, 78);
+  assert.equal(startHp - combat.player.hp, CONTACT_TOTAL);
 });
 
 test('a freshly paid Counter refreshes only the imminent contact after its defensive grants', () => {
@@ -101,8 +104,9 @@ test('long varying attacks use a bounded per-hit range and retain an explicitly 
 });
 
 test('revealing one actor never projects another unread enemy or its future choices', () => {
-  const run = createRunState({ registries: baseRegistries, classId: 'reaver', seed: 511 });
-  const combat = createRunCombat({ registries: baseRegistries, run, rng: createRng(511), enemyIds: ['wanderingSoldier', 'blightHound'] });
+  const run = createRunState({ registries: carrierRegistries, classId: 'reaver', seed: 511 });
+  const combat = createRunCombat({ registries: carrierRegistries, run, rng: createRng(511), enemyIds: ['blightHound', 'wanderingSoldier'] });
+  // The Hound bites first and opens the window; the Soldier's turn is still unread.
   combat.piles.hand = [{ cardId: 'core.counter', instanceId: 'counter' }];
   const waiting = combat.enemies[1], before = JSON.stringify(waiting.intent);
   dispatch(combat, { type: 'endTurn' });

@@ -33,13 +33,16 @@ import { isPoolDeckMode } from '../model/cardRemoval.js';
 import { staminaAtCombatStart, staminaDeficitAtCombatStart, manaAtCombatEnd, manaDeficitAtCombatEnd } from '../framework/resources.js';
 import { settleFightConsumables, tickCompanions } from '../model/consumables.js';
 import { resolveEnemyLevel } from '../model/levels.js';
+import { levelsConfig } from '../content/generated/levelsConfig.js';
 import { stampSkillBonuses } from '../model/skills.js';
 import { openKnowledgeEncounter } from '../model/enemyKnowledgeRun.js';
 import { emptyEnemyKnowledge, mergeEnemyKnowledge } from '../model/enemyKnowledgeProfile.js';
 import { limitEnemyIds } from '../model/combatLimits.js';
 import { reconcileCombatKnowledge } from './enemyKnowledge.js';
 import { RestoreLiveStats } from './liveStats.js';
+import { FeedPoolDeltas } from '../model/derivedStatFeeds.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
+import { ResolveRuntimeProgressionScale } from '../model/enemyCR.js';
 
 // Owner, 2026-11-20 (characters.enemyLevelScaling, SPEC §17): a Core enemy's level and floor step for this fight from the
 // run's act, its floor within the act and the enemy's tier. null when the profile has no table (an older snapshot) or no row.
@@ -121,6 +124,7 @@ export function runCombatPlayer(run) {
     sideboardedEquipmentCardIds: (run.sideboard || []).map((card) => card.instanceId),
     // A dealt deck's fight keeps the dealt deck's rule at its swap door.
     ...(isPoolDeckMode(run) ? { poolDeck: true } : {}),
+    ...(run.startingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
     equipmentPoolDeficits,
     itemUpgradeLevels: run.itemUpgradeLevels,
     itemMounts: run.itemMounts,
@@ -151,9 +155,18 @@ export function runCombatPlayer(run) {
  * equipment's own are added here. `player` overrides single player fields
  * (the screenshot door's Poise override).
  */
+// An encounter that opts out of scaling fights its enemies as their sheets state them.
+const UNSCALED_FIGHT = Object.freeze({
+  hpMult: levelsConfig.defaultHpMult,
+  damageMult: levelsConfig.defaultDamageMult,
+  levelOverride: null,
+  enemies: null,
+});
+
 export function createRunCombat({
   registries, rng, run, enemyIds: requestedEnemyIds, encounter = null, settings = {},
   hpMult = 1, enemyDamageMult = 1, enemyStatuses = [], playerStatuses = [], player = {},
+  beforeFirstIntents = null, afterFirstIntents = null, afterOpeningTurn = null,
   enemyKnowledgeProfile = emptyEnemyKnowledge(),
 }) {
   const enemyIds = limitEnemyIds(requestedEnemyIds); // owner, 2026-11-03: at most 3 enemies per fight
@@ -163,6 +176,43 @@ export function createRunCombat({
   const knowledgeRun = run.enemyKnowledgeState ? { ...run, enemyKnowledgeState: structuredClone(run.enemyKnowledgeState) } : null;
   if (knowledgeRun) openKnowledgeEncounter(knowledgeRun, run.mapNodeId || 'combat', encounter?.id || enemyIds.join(','), enemyIds, enemyKnowledgeProfile);
   const configuredRatings = configuredCombat(run) ? gameProfileRatingReceipt(registries, run) : null;
+  const enemiesMap = new Map((registries?.enemies?.all?.() || []).map(def => [def.id, def]));
+  const syntheticEncounter = encounter || { id: enemyIds.join(','), enemies: enemyIds, pool: 'normal' };
+  const scaled = syntheticEncounter[levelsConfig.scalingKey] !== false;
+  const progScale = !scaled
+    ? UNSCALED_FIGHT
+    : ResolveRuntimeProgressionScale(
+      registries?.balance?.levels,
+      syntheticEncounter,
+      enemiesMap,
+      {
+        act: Number.isSafeInteger(run.actNumber) && run.actNumber > 0 ? run.actNumber : 1,
+        floor: Number.isSafeInteger(run.floor) && run.floor > 0 ? run.floor : 1,
+        pool: syntheticEncounter.pool || 'normal',
+      },
+    );
+  const effectiveEnemyIds = Array.isArray(progScale.enemies)
+    && progScale.enemies.length > levelsConfig.zero
+    ? progScale.enemies
+    : enemyIds;
+  const baseLevels = enemyLevelsForFight(
+    registries,
+    run,
+    effectiveEnemyIds,
+    encounter,
+  );
+  const resolvedLevels = baseLevels.map(
+    levelValue => (
+      progScale.levelOverride !== null
+        ? progScale.levelOverride
+        : levelValue
+    ),
+  );
+  // A fight that opts out of scaling ignores the seat tier multipliers its caller passes too.
+  const callerHpMult = scaled ? hpMult : levelsConfig.defaultHpMult;
+  const callerDamageMult = scaled ? enemyDamageMult : levelsConfig.defaultDamageMult;
+  const effectiveHpMult = callerHpMult * progScale.hpMult;
+  const effectiveDamageMult = callerDamageMult * progScale.damageMult;
   const combat = createCombat({
     ...(knowledgeRun ? { knowledge: { rules: run.enemyKnowledgeRules, encounter: knowledgeRun.enemyKnowledgeState.currentEncounter,
       bankable: knowledgeRun.enemyKnowledgeState.bankable, profiles: { player: mergeEnemyKnowledge(knowledgeRun.enemyKnowledgeState.pending, enemyKnowledgeProfile) } } } : {}),
@@ -172,7 +222,12 @@ export function createRunCombat({
     reactionRulesVersion: run.reactionRulesVersion || null,
     reactionRules: run.reactionRules,
     combatExpansionRules: run.combatExpansionRules,
-    combatKey: `${run.seed}/${run.actNumber}/${run.floor}/${run.mapNodeId || enemyIds.join(',')}`,
+    combatKey: [
+      run.seed,
+      run.actNumber,
+      run.floor,
+      run.mapNodeId || effectiveEnemyIds.join(','),
+    ].join('/'),
     // ONE ROW FORMAT, READ FROM THE RUN (ruleset 7). The rating rows and the
     // three hand rows are this run's own — its snapshot's (its class's opening
     // hand among them), or for a run born before ruleset 7 the retired homes it
@@ -190,13 +245,17 @@ export function createRunCombat({
         itemProps: { ...ItemPropertySummary(run), ...GearItemProps(GearSummary(registries, run.loadout, run.class, run)) }, // W25 step 6 and the 2026-11-18 gear vocabulary: what the gear and relics set for this fight
         baseEvasionBonus: configuredRatings.baseEvasionBonus, basePrecisionBonus: configuredRatings.basePrecisionBonus } : {}),
       ...player },
-    enemyIds,
+    enemyIds: effectiveEnemyIds,
     enemyRows: encounter?.rows || [],
-    enemyLevels: enemyLevelsForFight(registries, run, enemyIds, encounter),
-    enemyLevelSteps: EnemyLevelStepsForFight(run, enemyIds),
-    hpMult,
-    enemyDamageMult,
+    enemyLevels: scaled ? resolvedLevels : [],
+    enemyLevelSteps: scaled ? EnemyLevelStepsForFight(run, effectiveEnemyIds) : [],
+    hpMult: effectiveHpMult,
+    enemyScaling: scaled,
+    enemyDamageMult: effectiveDamageMult,
     enemyStatuses,
+    beforeFirstIntents,
+    afterFirstIntents,
+    afterOpeningTurn,
     // WHICH SWAP PRICE THIS FIGHT IS UNDER (A8). Read once, here, at the same
     // point the other per-fight rules are decided — Settings → Advanced changes
     // it for the NEXT fight, which is what the row's note promises, and is why
@@ -217,12 +276,14 @@ export function runCombatEnd(run, combat) {
   RestoreLiveStats(combat); // a fight that ended another way still hands the run its fight-start maxima (idempotent)
   if(combat.proposalRewards && !combat.proposalRewards.settled) {run.cinders=(run.cinders || 0)+Math.max(0,combat.proposalRewards.cinders || 0);combat.proposalRewards.settled=true;}
   reconcileCombatKnowledge(run, combat);
+  // A custom stat's pool feed lasts one fight: the run keeps the maxima without it.
+  const fed = FeedPoolDeltas(combat, combat.player);
   // Headless callers can finish without taking a combat checkpoint. Persist
   // Core's current equipment grants here too, without copying live piles.
   if (run.gameProfile?.foundation?.mode === 'configured' && gameModule(run, 'cards')?.mode === 'configured') {
     run.loadout = structuredClone(combat.loadout);
-    run.drawPerTurn = combat.player.drawPerTurn;
-    run.energyMax = combat.player.energyMax;
+    run.drawPerTurn = combat.player.drawPerTurn - fed.draw;
+    run.energyMax = combat.player.energyMax - fed.stamina;
     reconcileGrantedCards(combat.registries, run);
   }
   if (combat.combatExpansionVersion === 2) {
@@ -232,10 +293,12 @@ export function runCombatEnd(run, combat) {
   run.flasks = combat.player.flasks; // drunk flasks stay drunk
   run.flaskCharges = combat.player.flaskCharges ? { ...combat.player.flaskCharges } : run.flaskCharges;
   for (const field of ['hp', 'mana', 'stamina']) {
-    run[field] = field === 'stamina' ? Math.min(combat.player.stamina, combat.player.maxStamina) : combat.player[field];
-    if (field === 'mana') run.mana = manaAtCombatEnd({ currentMana: combat.player.mana, maxMana: combat.player.maxMana });
     const maxField = `max${field[0].toUpperCase()}${field.slice(1)}`;
-    run[maxField] = combat.player[maxField];
+    const unfedMax = combat.player[maxField] - fed[field];
+    const held = (amount) => (fed[field] ? Math.min(amount, unfedMax) : amount);
+    run[field] = field === 'stamina' ? Math.min(combat.player.stamina, unfedMax) : held(combat.player[field]);
+    if (field === 'mana') run.mana = manaAtCombatEnd({ currentMana: held(combat.player.mana), maxMana: unfedMax });
+    run[maxField] = unfedMax;
   }
   if (combat.equipmentChanged && run.loadout) {
     const mods = runMods(combat.registries, run.loadout, run.class, run);

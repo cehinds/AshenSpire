@@ -1,0 +1,2185 @@
+{
+  "$note": "Score Studio modules in boot wiring order; every module under studio/ is listed here.",
+  "modules": [
+    {
+      "id": "kitDom",
+      "path": "./kit/dom.js",
+      "enabled": true,
+      "$note": "The shared DOM kit: ById, MaybeById, Query, QueryAll, On, Delegate, Fill, SetHidden, and the DomEvent and KeyName names. No listeners of its own."
+    },
+    {
+      "id": "kitStudioConfig",
+      "path": "./kit/studioConfig.js",
+      "enabled": true,
+      "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, DomIds and DomSelectors (config/dom.json), and StudioSettings (config/studioSettings.json). No listeners."
+    },
+    {
+      "id": "kitStorage",
+      "path": "./kit/storage.js",
+      "enabled": true,
+      "$note": "Every localStorage key by name from config/storage.json: StorageKeys.<name>, and StorageKey(name) for a name held in data. An unknown name throws. No listeners."
+    },
+    {
+      "id": "kitText",
+      "path": "./kit/text.js",
+      "enabled": true,
+      "$note": "The shared StudioText toolkit: TextGroup(prefix) replaces per-module key tables, Notify(keyOrEntry, tokens, options) toasts a StudioText line, and CountText picks none/one/many forms. No listeners."
+    },
+    {
+      "id": "kitOptionList",
+      "path": "./kit/optionList.js",
+      "enabled": true,
+      "$note": "The shared select/optgroup builder: CreateOption, CreateOptionGroup, AppendOptionGroups, FillSelect and FillGroupedSelect. No listeners."
+    },
+    {
+      "id": "kitFeatures",
+      "path": "./kit/features.js",
+      "enabled": true,
+      "$note": "Shared feature kinds and prefix:id encoding (effect:/status:/kw:/tag:) read from studio/config/features.json. No listeners."
+    },
+    {
+      "id": "kitNumberField",
+      "path": "./kit/numberField.js",
+      "enabled": true,
+      "$note": "ParseNumberField and ReadNumberFields: parses, rounds and clamps typed number inputs from JSON rules such as studioSettings.overrides. No listeners."
+    },
+    {
+      "id": "kitEntityEditor",
+      "path": "./kit/entityEditor.js",
+      "enabled": true,
+      "$note": "Generic EntityEditor base class (Selected, Edit, EditLive, Insert, Remove, ReadOverride, ApplyOverride) extended by CardEditor and ItemEditor. No listeners."
+    },
+    {
+      "id": "statusLabels",
+      "path": "./statusLabels.js",
+      "enabled": true,
+      "$note": "One shared reader for status names, keyword names and feature values (such as barrier poisePerStack) from statuses.json, keywords.json and features/*.json. No listeners."
+    },
+    {
+      "id": "scoringRules",
+      "path": "./scoringRules.js",
+      "enabled": true,
+      "$note": "Reads every scoring-rule number (area enemies, status rounds, max rank, hybrid share, tolerance, max stacks/amount, tag and item defaults) directly from scoring.json. No listeners."
+    },
+    {
+      "id": "contentIds",
+      "path": "./contentIds.js",
+      "enabled": true,
+      "$note": "Shared content ids (classes, enemies, statuses, keywords, default reference class/spell class/enemy) read directly from the engine's registries. No listeners."
+    },
+    {
+      "id": "kitControlBinder",
+      "path": "./kit/controlBinder.js",
+      "enabled": true,
+      "$note": "BindControls(bindings, actions, options): the one loop that wires a module's JSON bindings table to its actions, in table order, and returns unbind. No listeners of its own."
+    },
+    {
+      "id": "kitLazyRender",
+      "path": "./kit/lazyRender.js",
+      "enabled": true,
+      "$note": "CreateLazyRenderer(observerFactory): draws a node's content once when it scrolls into view, through one shared observer. No listeners of its own."
+    },
+    {
+      "id": "kitCoalescedRender",
+      "path": "./kit/coalescedRender.js",
+      "enabled": true,
+      "$note": "CreateCoalescedRender(draw): many Request calls draw once, Run draws now, and a request during a draw is ignored. No listeners."
+    },
+    {
+      "id": "kitContextMenu",
+      "path": "./kit/contextMenu.js",
+      "enabled": true,
+      "$note": "The shared context menu: right-click and touch long-press open it, Escape and an outside press close it without reaching a dialog, arrows move, submenus nest. Listens only where Attach is called."
+    },
+    {
+      "id": "kitContextMenuRegistry",
+      "path": "./kit/contextMenuRegistry.js",
+      "enabled": true,
+      "$note": "Turns the context-menu registry JSON into menu items and finds the target under a press. Pure, no listeners."
+    },
+    {
+      "id": "kitTileActions",
+      "path": "./kit/tileActions.js",
+      "enabled": true,
+      "$note": "The shared gallery tile actions: the hover checkbox, the three-dot button, and one action menu per tile kind from tileActions.json, with SetTileActionHandler to register what each action does. Listens only on the tiles it decorates and where AttachTileContextMenu is called."
+    },
+    {
+      "id": "kitHoverTooltip",
+      "path": "./kit/hoverTooltip.js",
+      "enabled": true,
+      "$note": "Reusable JSON-configurable floating hover tooltip (delay, side flip, field order, width/gap) for Score Studio modals and dropdowns. Listeners are on bound nodes."
+    },
+    {
+      "id": "kitPointerDrag",
+      "path": "./kit/pointerDrag.js",
+      "enabled": true,
+      "$note": "One pointer drag for the dock kit: start threshold, move, drop, and Escape or a cancelled pointer to put things back. Listeners last for one drag."
+    },
+    {
+      "id": "menuHideWhenDock",
+      "path": "./menuHideWhenDock.js",
+      "enabled": true,
+      "$note": "Marks the menu element built for an entry the dock workspace replaces. No DOM listeners."
+    },
+    {
+      "id": "features",
+      "path": "./features/features.js",
+      "enabled": true,
+      "$note": "The Studio's features as data: which are on, and which are dock panes and Properties views. No DOM, no listeners."
+    },
+    {
+      "id": "featureRegistry",
+      "path": "./features/featureRegistry.js",
+      "enabled": true,
+      "$note": "The features that are on, from features.json with the module flags and Settings applied. No DOM, no listeners."
+    },
+    {
+      "id": "featureViews",
+      "path": "./features/featureViews.js",
+      "enabled": true,
+      "$note": "The Properties views the registry gives right now: id, label and element selector. No DOM, no listeners."
+    },
+    {
+      "id": "statusBar",
+      "path": "./status/statusBar.js",
+      "enabled": true,
+      "$note": "The status bar's element: items from its feature entry, each refreshed by its own events."
+    },
+    {
+      "id": "zoomStatus",
+      "path": "./status/zoomStatus.js",
+      "enabled": true,
+      "$note": "Status item: the gallery zoom percent."
+    },
+    {
+      "id": "problemsStatus",
+      "path": "./status/problemsStatus.js",
+      "enabled": true,
+      "$note": "Status item: how many card and deck-rule problems Studio flags."
+    },
+    {
+      "id": "layoutStatus",
+      "path": "./status/layoutStatus.js",
+      "enabled": true,
+      "$note": "Status item: the window layout's name."
+    },
+    {
+      "id": "draftStatus",
+      "path": "./status/draftStatus.js",
+      "enabled": true,
+      "$note": "Status item: the draft status words."
+    },
+    {
+      "id": "branchStatus",
+      "path": "./status/branchStatus.js",
+      "enabled": true,
+      "$note": "Status item: the current Git branch, as the topbar's branch button shows it."
+    },
+    {
+      "id": "historyList",
+      "path": "./history/historyList.js",
+      "enabled": true,
+      "$note": "The History pane's list of entries."
+    },
+    {
+      "id": "historyTimeline",
+      "path": "./history/historyTimeline.js",
+      "enabled": true,
+      "$note": "The History pane's timeline model: the stacks as one list of states named by what changed."
+    },
+    {
+      "id": "historyStacks",
+      "path": "./history/historyStacks.js",
+      "enabled": true,
+      "$note": "The undo and redo stacks for a jump through history: restore the target once, keep the skipped states."
+    },
+    {
+      "id": "historyView",
+      "path": "./history/historyView.js",
+      "enabled": true,
+      "$note": "The History pane's content: draws the timeline on history events, guards a press on a stale list."
+    },
+    {
+      "id": "historyPane",
+      "path": "./history/historyPane.js",
+      "enabled": true,
+      "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
+    },
+    {
+      "id": "newBranchFlow",
+      "path": "./git/newBranchFlow.js",
+      "enabled": true,
+      "$note": "The New branch flow both branch menus share: Studio's name modal, the server's create route, a toast."
+    },
+    {
+      "id": "branchFilter",
+      "path": "./git/branchFilter.js",
+      "enabled": true,
+      "$note": "Which branch names the Manage branches search keeps: every typed word in the name, any case."
+    },
+    {
+      "id": "featureDeploy",
+      "path": "./git/featureDeploy.js",
+      "enabled": true,
+      "$note": "Run for the Feature branch target: offers New branch off a feature branch, then asks the server to commit Studio's saved files and push."
+    },
+    {
+      "id": "branchSwitchStudio",
+      "path": "./git/branchSwitchStudio.js",
+      "enabled": true,
+      "$note": "The branch switch with Studio's modal, Save, git route and draft."
+    },
+    {
+      "id": "choiceModal",
+      "path": "./git/choiceModal.js",
+      "enabled": true,
+      "$note": "A modal that asks one question and resolves the button pressed."
+    },
+    {
+      "id": "saveKeptEdits",
+      "path": "./git/saveKeptEdits.js",
+      "enabled": true,
+      "$note": "Which Save results put the edits on disk, so a branch switch may go on. No DOM, no listeners."
+    },
+    {
+      "id": "branchState",
+      "path": "./git/branchState.js",
+      "enabled": true,
+      "$note": "The branch the topbar menu last read, for the status bar."
+    },
+    {
+      "id": "branchSwitch",
+      "path": "./git/branchSwitch.js",
+      "enabled": true,
+      "$note": "A branch switch, asked and checked first."
+    },
+    {
+      "id": "gitList",
+      "path": "./git/gitList.js",
+      "enabled": true,
+      "$note": "The Git pane's list of branches and buttons."
+    },
+    {
+      "id": "gitRefresher",
+      "path": "./git/gitRefresher.js",
+      "enabled": true,
+      "$note": "When the Git pane reads the server: only while shown or asked, one request at a time."
+    },
+    {
+      "id": "gitPane",
+      "path": "./git/gitPane.js",
+      "enabled": true,
+      "$note": "The Git pane: branches, switch and fetch over the local server's git routes. Registers the factory the git feature names."
+    },
+    {
+      "id": "studioModuleRegistry",
+      "path": "./studioModuleRegistry.js",
+      "enabled": true,
+      "$note": "The imported modules by manifest id; a feature's Create(context) is looked up here."
+    },
+    {
+      "id": "featureContext",
+      "path": "./features/featureContext.js",
+      "enabled": true,
+      "$note": "What a feature module's Create(context) is given: its entry, the page, text and change events."
+    },
+    {
+      "id": "studioEvents",
+      "path": "./studioEvents.js",
+      "enabled": true,
+      "$note": "What Studio announces when something changes: history, content, draft, zoom, layout. Status items and the History pane listen instead of polling."
+    },
+    {
+      "id": "featureStorage",
+      "path": "./features/featureStorage.js",
+      "enabled": true,
+      "$note": "Keeps the features switched off in Settings between sessions and starts the registry at boot."
+    },
+    {
+      "id": "kitVsMenu",
+      "path": "./kit/vsMenu.js",
+      "enabled": true,
+      "$note": "The Visual-Studio-style dropdown: open and close, one open at a time, Escape, outside press and arrow keys. Listens on its own triggers and the document."
+    },
+    {
+      "id": "kitVsMenuParts",
+      "path": "./kit/vsMenuParts.js",
+      "enabled": true,
+      "$note": "Render helpers for VsMenu entries: heading, item, separator and check row. No listeners of its own."
+    },
+    {
+      "id": "kitSearchableDropdown",
+      "path": "./kit/searchableDropdown.js",
+      "enabled": true,
+      "$note": "Reusable searchable dropdown (single or multi-select) with JSON-configured checkboxes, Select all, chips, and floating hover tooltips. Listeners are on its own nodes."
+    },
+    {
+      "id": "state",
+      "path": "./studioState.js",
+      "enabled": true,
+      "$note": "Shared state: the edited content (state) and the reassignable page handles (StudioUi). No listeners."
+    },
+    {
+      "id": "core",
+      "path": "./studioCore.js",
+      "enabled": true,
+      "$note": "The game registries the studio scores against, its card overrides, and the shared helpers (Clone, EscapeHtml, SafeNum, Capitalise). No listeners."
+    },
+    {
+      "id": "toast",
+      "path": "./toast.js",
+      "enabled": true,
+      "$note": "The toast stack from toast.json: Toast(message, options) with tone, inline action, close button, pause on hover and a visible cap, and ClearToasts. No listeners until a toast shows."
+    },
+    {
+      "id": "menus",
+      "path": "./menus.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The menus' behaviour: open, close, keyboard walking and the selection command states. Wire() adds every menu's listeners and the outside click and focus that close them."
+    },
+    {
+      "id": "galleryControls",
+      "path": "./galleryControls.js",
+      "enabled": true,
+      "$note": "The Cards and Items gallery Rebalance split button and deck list field, from galleryControls.json. No Wire(); its buttons carry their own listeners and menuBuilder builds it."
+    },
+    {
+      "id": "galleryClasses",
+      "path": "./galleryClasses.js",
+      "enabled": true,
+      "$note": "The classes the gallery toolbar offers: the game class registry then the custom classes, and a class id's name. Pure reads, no listeners."
+    },
+    {
+      "id": "galleryToolbarConfig",
+      "path": "./galleryToolbarConfig.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's config: its JSON with the type picker's choices read from the kind registry. Pure, no listeners."
+    },
+    {
+      "id": "galleryToolbarModel",
+      "path": "./galleryToolbarModel.js",
+      "enabled": true,
+      "$note": "What the toolbar's class, kind and sort choices do to a list of rows, and the custom order moves. Pure, no listeners."
+    },
+    {
+      "id": "gallerySelection",
+      "path": "./gallerySelection.js",
+      "enabled": true,
+      "$note": "One selection per tile kind for the toolbar and the tile checkboxes: cards use the card selection, items, decks and loadouts keep sets. No listeners of its own."
+    },
+    {
+      "id": "galleryFilterMenu",
+      "path": "./galleryFilterMenu.js",
+      "enabled": true,
+      "$note": "The Filter button and its sort, kind and Clear all popover, built when it opens. Listens on the button and closes on an outside press."
+    },
+    {
+      "id": "listsGallery",
+      "path": "./listsGallery.js",
+      "enabled": true,
+      "$note": "The Decks and Loadouts tiles shown in the gallery grid instead of cards or equipment. No Wire(); the toolbar drives it."
+    },
+    {
+      "id": "tileDragDrop",
+      "path": "./tileDragDrop.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Drag a tile to reorder it, drop cards on a deck or equipment on a loadout, or drop a list on a list for the Add or Replace choice. Wired at boot with document-level drag listeners."
+    },
+    {
+      "id": "tileActionHandlers",
+      "path": "./tileActionHandlers.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "What each tile menu action and each drop does to the Studio: edit, duplicate, copy and export JSON, delete, add to a list, reorder and merge. Wired at boot."
+    },
+    {
+      "id": "tileActionShared",
+      "path": "./tileActionShared.js",
+      "enabled": true,
+      "$note": "The words, undo toast and record lookups the tile actions share. No listeners."
+    },
+    {
+      "id": "tileRecordActions",
+      "path": "./tileRecordActions.js",
+      "enabled": true,
+      "$note": "The tile actions on one record: edit, duplicate and delete. No listeners."
+    },
+    {
+      "id": "tileListActions",
+      "path": "./tileListActions.js",
+      "enabled": true,
+      "$note": "The tile actions on lists: add to a list, drops, merges and reorder. No listeners."
+    },
+    {
+      "id": "tileJsonActions",
+      "path": "./tileJsonActions.js",
+      "enabled": true,
+      "$note": "The tile actions that copy or export a record as JSON. No listeners."
+    },
+    {
+      "id": "galleryToolbar",
+      "path": "./galleryToolbar.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
+    },
+    {
+      "id": "gallerySearchShare",
+      "path": "./gallerySearchShare.js",
+      "enabled": true,
+      "$note": "The All view's search also feeds the Items search and redraws the Items grid."
+    },
+    {
+      "id": "galleryToolbarPickers",
+      "path": "./galleryToolbarPickers.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's pickers, layout variables and kind options."
+    },
+    {
+      "id": "galleryToolbarFilter",
+      "path": "./galleryToolbarFilter.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's filter model and content re-render."
+    },
+    {
+      "id": "galleryToolbarSelection",
+      "path": "./galleryToolbarSelection.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's Select all box and batch bar."
+    },
+    {
+      "id": "galleryRowFront",
+      "path": "./galleryRowFront.js",
+      "enabled": true,
+      "$note": "Picks which gallery row B follows: the active Studio tab, the last one touched, then the first shown. Pure; no Wire()."
+    },
+    {
+      "id": "galleryAllSync",
+      "path": "./galleryAllSync.js",
+      "enabled": true,
+      "$note": "Which galleries a shared toolbar change on the All view redraws or resets: Cards and Items. Pure; no Wire()."
+    },
+    {
+      "id": "galleryToolbarParts",
+      "path": "./galleryToolbarParts.js",
+      "enabled": true,
+      "$note": "The toolbar's spacer, undo and redo group, shown-count text and tools slot. No Wire(); the toolbar builds them."
+    },
+    {
+      "id": "galleryContentKinds",
+      "path": "./galleryContentKinds.js",
+      "enabled": true,
+      "$note": "Which tile kinds and tiles a gallery shows for its content choice, All included. No Wire()."
+    },
+    {
+      "id": "gallerySections",
+      "path": "./gallerySections.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The grouped gallery: Loadouts, Decks, Cards and Equipment sections with New tiles. Wire() makes it follow every gallery redraw."
+    },
+    {
+      "id": "galleryTile",
+      "path": "./galleryTile.js",
+      "enabled": true,
+      "$note": "The mockup gallery tile: kind chip, name, subtitle and art or preview. No Wire()."
+    },
+    {
+      "id": "galleryViewMode",
+      "path": "./galleryViewMode.js",
+      "enabled": true,
+      "$note": "The toggle between compact tiles and full card faces, kept as a body class. No Wire()."
+    },
+    {
+      "id": "menuBuilder",
+      "path": "./menuBuilder.js",
+      "enabled": true,
+      "$note": "Fills the menu bar from menuCommands.json and runs each command's action, File > Save among them. No Wire(); boot builds the menus before any module is wired."
+    },
+    {
+      "id": "nameSetsUi",
+      "path": "./nameSetsUi.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Rename all, Save, Save as and Load names, and Restore names. Wire() adds their listeners and wires Generate cards in its place."
+    },
+    {
+      "id": "poolGenerator",
+      "path": "./poolGenerator.js",
+      "enabled": true,
+      "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
+    },
+    {
+      "id": "tagStanceBoardModel",
+      "path": "./tagStanceBoardModel.js",
+      "enabled": true,
+      "$note": "Pure state operations for the Generate card pool Tag -> Stance customization board."
+    },
+    {
+      "id": "tagStanceBoard",
+      "path": "./tagStanceBoard.js",
+      "enabled": true,
+      "$note": "Interactive drag-and-drop Tag -> Stance customization board with right-click menus, filters, and JSON save."
+    },
+    {
+      "id": "costRulesSync",
+      "path": "./costRulesSync.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Syncs Weights cost switches (enabled, per) from Game rules › Costs saves."
+    },
+    {
+      "id": "scoringFileEvent",
+      "path": "./scoringFileEvent.js",
+      "enabled": true,
+      "$note": "Shared scoring file path and save event raised by Game rules."
+    },
+    {
+      "id": "draft",
+      "path": "./draft.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
+    },
+    {
+      "id": "draftScope",
+      "path": "./draftScope.js",
+      "enabled": true,
+      "$note": "The draft key's scope: a Studio under a Pages channel folder keeps its own draft, the site-root Studio the bare key. No listeners of its own."
+    },
+    {
+      "id": "shortcuts",
+      "path": "./shortcuts.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Keyboard shortcuts from shortcuts.json: Escape, Ctrl+S, Undo and Redo, and IsTextEntry. Wire() adds the one document keydown listener."
+    },
+    {
+      "id": "filterPanel",
+      "path": "./filterPanel.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The gallery filters from filterPanel.json: the filter count badges, resets, the Cards filters dialog and the rank badge toggle. Wire() adds the toggle's, the dialog's, its button's and Reset's listeners."
+    },
+    {
+      "id": "sections",
+      "path": "./sections.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
+    },
+    {
+      "id": "sectionPins",
+      "path": "./sectionPins.js",
+      "enabled": true,
+      "$note": "The pin on each Properties section head, from sectionPins.json: a pinned section stays open when sections are collapsed. sections.js wires it."
+    },
+    {
+      "id": "sectionOrderModel",
+      "path": "./sectionOrderModel.js",
+      "enabled": true,
+      "$note": "The order of a container's sections: which it holds, the saved and default order, and placing them. No listeners."
+    },
+    {
+      "id": "sectionDrag",
+      "path": "./sectionDrag.js",
+      "enabled": true,
+      "$note": "Section headers that drag to reorder, the Alt+arrow keys, and a drop outside the container that asks the dock for a pane. Listeners on the headers and containers."
+    },
+    {
+      "id": "sectionResizer",
+      "path": "./sectionResizer.js",
+      "enabled": true,
+      "$note": "The line under a Properties section: drag to resize with a snap back to fitting, double-click to fit. Listeners on its own lines."
+    },
+    {
+      "id": "sectionOrder",
+      "path": "./sectionOrder.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Keeps the order of the Properties, Art and Sandbox sections, from sectionOrder.json. Wire() adds the draggable headers and restores the stored order."
+    },
+    {
+      "id": "inspectorSheet",
+      "path": "./inspectorSheet.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The narrow-screen inspector sheet: open over the gallery, and Back to the card it came from. Wire() adds Back's listener."
+    },
+    {
+      "id": "artBanner",
+      "path": "./artBanner.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card art missing banner from artBanner.json: CheckCardArt after boot, and Wire() adds its Dismiss and Art packs buttons."
+    },
+    {
+      "id": "workspaceTabs",
+      "path": "./workspaceTabs.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The workspace tabs, the gallery content-type selectors and the embedded Effects timing editor. Wire() pauses Effects when the page hides and adds every tab and selector listener."
+    },
+    {
+      "id": "loadingUi",
+      "path": "./loadingUi.js",
+      "enabled": true,
+      "$note": "The gallery loading states and the card-art loading bar. No listeners beyond the art images it tracks."
+    },
+    {
+      "id": "cardModel",
+      "path": "./cardModel.js",
+      "enabled": true,
+      "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
+    },
+    {
+      "id": "chargedCosts",
+      "path": "./chargedCosts.js",
+      "enabled": true,
+      "$note": "The SP and MP a fight charges for a card, priced in its class's reference fight, and the cost pins SP and MP edits write. No listeners."
+    },
+    {
+      "id": "featureText",
+      "path": "./featureText.js",
+      "enabled": true,
+      "$note": "What a status, keyword, tag, effect or cost does in play and how it scores, the info buttons, the Add feature description and EFFECT_SCORE_KEYS. No listeners of its own; cardFeatureEdits wires the info buttons."
+    },
+    {
+      "id": "naming",
+      "path": "./naming.js",
+      "enabled": true,
+      "$note": "Auto-name: each card's convention name, the name hint, and Auto-name for the selected cards. No listeners."
+    },
+    {
+      "id": "cardText",
+      "path": "./cardText.js",
+      "enabled": true,
+      "$note": "Card text and face numbers: the edited card as the game projects it, stale {tokens}, Add feature clauses and the amount box's printed number. No listeners."
+    },
+    {
+      "id": "cardFace",
+      "path": "./cardFace.js",
+      "enabled": true,
+      "$note": "A card face as the studio draws it: the game face under its live id, the custom art layers and the rank badge. No listeners."
+    },
+    {
+      "id": "cardFaceBuild",
+      "path": "./cardFaceBuild.js",
+      "enabled": true,
+      "$note": "The card face Studio draws for a card, built without mounting it, and the words that face prints. No listeners."
+    },
+    {
+      "id": "faceRulesText",
+      "path": "./faceRulesText.js",
+      "enabled": true,
+      "$note": "Reads the plain words of a card face's rules box out of its markup, from faceRulesText.json. No listeners."
+    },
+    {
+      "id": "cardTextView",
+      "path": "./cardTextView.js",
+      "enabled": true,
+      "$note": "Shows the Card text box and the face-print line as the face prints the card. No listeners."
+    },
+    {
+      "id": "cardGallery",
+      "path": "./cardGallery.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. Wire() adds the search box, the filter selects and the grid or single view toggle."
+    },
+    {
+      "id": "cardGalleryTiles",
+      "path": "./cardGalleryTiles.js",
+      "enabled": true,
+      "$note": "The Cards gallery's tiles: caption, rank shift marks, in-place update."
+    },
+    {
+      "id": "cardGalleryFilters",
+      "path": "./cardGalleryFilters.js",
+      "enabled": true,
+      "$note": "The Cards gallery's filters: reading the controls and which cards pass."
+    },
+    {
+      "id": "galleryActive",
+      "path": "./galleryActive.js",
+      "enabled": true,
+      "$note": "The active card or item of a gallery: the selection setters, the marked tile and the scroll reveal."
+    },
+    {
+      "id": "cardCommands",
+      "path": "./cardCommands.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "New, Duplicate, Reset and Delete card from cardCommands.json, and the Blank and template cards the New picker makes. Wire() adds the four buttons' listeners."
+    },
+    {
+      "id": "cardInspectorEdits",
+      "path": "./cardInspectorEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card inspector's name, text, preview and inspector sizes, basics, schools, target and costs; the stored inspector width range from cardInspectorEdits.json. Wire() adds their listeners."
+    },
+    {
+      "id": "cardFeatureEdits",
+      "path": "./cardFeatureEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card inspector's Add feature list, search and quick-add chips, the active feature rows, the scoring override and Test selected card in simulator; new feature defaults from cardInspectorEdits.json. Wire() adds their listeners."
+    },
+    {
+      "id": "galleryView",
+      "path": "./galleryView.js",
+      "enabled": true,
+      "$note": "Gallery chrome: rank, type, class and rarity choices, the gallery tabs, each gallery's remembered scroll and the art redraw. No listeners."
+    },
+    {
+      "id": "views",
+      "path": "./views.js",
+      "enabled": true,
+      "$note": "SyncAllViews: rebuilds every view after the content changes as a whole. No listeners."
+    },
+    {
+      "id": "inspector",
+      "path": "./inspector.js",
+      "enabled": true,
+      "$note": "The card inspector: Card Basics, the scoring override and the Active Features rows. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
+    },
+    {
+      "id": "addFeatureList",
+      "path": "./addFeatureList.js",
+      "enabled": true,
+      "$note": "The inspector's Add Feature list and search: every effect, status, keyword and tag a card can take. No listeners; cardFeatureEdits wires the list and search."
+    },
+    {
+      "id": "addFeatureSearch",
+      "path": "./addFeatureSearch.js",
+      "enabled": true,
+      "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
+    },
+    {
+      "id": "quickChips",
+      "path": "./quickChips.js",
+      "enabled": true,
+      "$note": "Which features the quick-add chips show: the most recent first, then the defaults. Pure helpers, no listeners."
+    },
+    {
+      "id": "tagWeightEdit",
+      "path": "./tagWeightEdit.js",
+      "enabled": true,
+      "$note": "Edits a tag weight in place from its Active features row, staged like a Weights edit. No listeners."
+    },
+    {
+      "id": "stanceTags",
+      "path": "./stanceTags.js",
+      "enabled": true,
+      "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
+      "id": "gameContentExport",
+      "path": "./gameContentExport.js",
+      "enabled": true,
+      "$note": "Writes the drafted Game rules files with the game files: through the editor server, else one download. No listeners."
+    },
+    {
+      "id": "gameRulesHost",
+      "path": "./gameRulesHost.js",
+      "enabled": true,
+      "$note": "Opens the Game rules view over the workspace: without the editor server the files it edits live in the workspace draft and the open project. No listeners."
+    },
+    {
+      "id": "inspectorScore",
+      "path": "./inspectorScore.js",
+      "enabled": true,
+      "$note": "Inspector score chips: each feature row's and cost's share of the raw score, the banner's rank, rarity and CP against the in-game card, and the live rescore. No listeners."
+    },
+    {
+      "id": "scoreBreakdown",
+      "path": "./scoreBreakdown.js",
+      "enabled": true,
+      "$note": "The Score Breakdown: card property scores, score parts, the CP formula, the Math table and the Card Basics weight chips. No listeners."
+    },
+    {
+      "id": "scorePartsSplit",
+      "path": "./scorePartsSplit.js",
+      "enabled": true,
+      "$note": "Lifts an all-enemies card's multiplier out of its score parts into a part of its own, from scorePartsSplit.json. No listeners."
+    },
+    {
+      "id": "triggerWords",
+      "path": "./triggerWords.js",
+      "enabled": true,
+      "$note": "The words a card trigger reads in and the sentences its triggers add to the card text, from studioText/cardTriggers.json. No listeners."
+    },
+    {
+      "id": "effectText",
+      "path": "./effectText.js",
+      "enabled": true,
+      "$note": "Card text written from the card's effects, for Write from effects and Auto text. No listeners."
+    },
+    {
+      "id": "cardJsonDialog",
+      "path": "./cardJsonDialog.js",
+      "enabled": true,
+      "$note": "The card options menu and the View or edit JSON dialog: shape checks, a scoring dry run, and an apply that is one Undo step and rolls back on failure. No listeners beyond the dialog's own."
+    },
+    {
+      "id": "cardEdit",
+      "path": "./cardEdit.js",
+      "enabled": true,
+      "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
+    },
+    {
+      "id": "deckCardEdits",
+      "path": "./deckCardEdits.js",
+      "enabled": true,
+      "$note": "Edits to the cards checked in the Decks pane: Cost -1 and +1 and Set rarity, one Undo step each. No listeners."
+    },
+    {
+      "id": "featureDefaults",
+      "path": "./featureDefaults.js",
+      "enabled": true,
+      "$note": "What a new effect starts with, from cardInspectorEdits.json. No listeners."
+    },
+    {
+      "id": "upgradeEdit",
+      "path": "./upgradeEdit.js",
+      "enabled": true,
+      "$note": "Edits to a card's own upgrade block, written as the game merges it. No listeners."
+    },
+    {
+      "id": "upgradeBlock",
+      "path": "./upgradeBlock.js",
+      "enabled": true,
+      "$note": "A card's own upgrade block, and keeping an edited one through a subclass refresh. No imports, no listeners."
+    },
+    {
+      "id": "upgradeAutoText",
+      "path": "./upgradeAutoText.js",
+      "enabled": true,
+      "$note": "The upgraded card text kept written from its upgraded effects (Auto), and the number edit that keeps it so. No listeners."
+    },
+    {
+      "id": "upgradePreview",
+      "path": "./upgradePreview.js",
+      "enabled": true,
+      "$note": "Whether the inspector card preview shows the card upgraded. No listeners."
+    },
+    {
+      "id": "upgradeRows",
+      "path": "./upgradeRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "upgradeSection",
+      "path": "./upgradeSection.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Card upgrade section: the upgrade block's costs, keywords, added effects, text and preview. Wire() adds its listeners."
+    },
+    {
+      "id": "cardSaveButton",
+      "path": "./cardSaveButton.js",
+      "enabled": true,
+      "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
+    },
+    {
+      "id": "paneActionModel",
+      "path": "./paneActionModel.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the rows and menu items drawn from paneActions.json and the facts. Pure, no listeners."
+    },
+    {
+      "id": "paneActionFacts",
+      "path": "./paneActionFacts.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the facts its enabled rules read (unsaved, deck membership, templates). Pure, no listeners."
+    },
+    {
+      "id": "paneActionStrip",
+      "path": "./paneActionStrip.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: draws the icon buttons and their menus. Listeners live on the strip it is given."
+    },
+    {
+      "id": "paneActionHandlers",
+      "path": "./paneActionHandlers.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
+    },
+    {
+      "id": "contextMenuHandlers",
+      "path": "./contextMenuHandlers.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Right-click menus: finds the target under a press from contextMenuTargets.json, gathers its facts and runs the choice through the pane strip's command functions. Wire() attaches the shared menu to the page."
+    },
+    {
+      "id": "cardTileHover",
+      "path": "./cardTileHover.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Edit, Duplicate and Delete icon column on a gallery card tile, added on first hover and run through the pane strip's command functions. Wire() listens on the cards grid."
+    },
+    {
+      "id": "featureWeightKeys",
+      "path": "./featureWeightKeys.js",
+      "enabled": true,
+      "$note": "The Weights row key a card's effect, status, keyword or tag is scored by. Pure, no listeners."
+    },
+    {
+      "id": "fieldWeightEdit",
+      "path": "./fieldWeightEdit.js",
+      "enabled": true,
+      "$note": "Reads and stages one weight by its Weights row key through the same staged edit the Weights rows make. No listeners."
+    },
+    {
+      "id": "fieldWeightPopover",
+      "path": "./fieldWeightPopover.js",
+      "enabled": true,
+      "$note": "The small weight editor a field's right-click menu opens: the number, the multiply switch and Apply. Listeners live only while it is open."
+    },
+    {
+      "id": "fieldReset",
+      "path": "./fieldReset.js",
+      "enabled": true,
+      "$note": "Reset to default for one card field: copies the field's keys and tags back from the game's card. Pure, no listeners."
+    },
+    {
+      "id": "cardFieldFacts",
+      "path": "./cardFieldFacts.js",
+      "enabled": true,
+      "$note": "What a card field's right-click menu reads when it opens: weight key, option list and whether a reset would change anything. No listeners."
+    },
+    {
+      "id": "fieldMenuNavigation",
+      "path": "./fieldMenuNavigation.js",
+      "enabled": true,
+      "$note": "Where a field menu's Open in rows go: the pane's Weights view, the naming group in Weights and the Game rules view. No listeners."
+    },
+    {
+      "id": "fieldListDialog",
+      "path": "./fieldListDialog.js",
+      "enabled": true,
+      "$note": "The Edit list modal: a field's options read from its control, with a button that opens the Game rules view. No listeners until opened."
+    },
+    {
+      "id": "weightUsage",
+      "path": "./weightUsage.js",
+      "enabled": true,
+      "$note": "Which scoring weights no card or item uses, and the ids the game names that have no weight. Pure, no listeners."
+    },
+    {
+      "id": "weightUsageUi",
+      "path": "./weightUsageUi.js",
+      "enabled": true,
+      "$note": "The Weights view's remove button, used-by hover and Add weight row. Listeners are on the controls it draws."
+    },
+    {
+      "id": "paneNameDialog",
+      "path": "./paneNameDialog.js",
+      "enabled": true,
+      "$note": "The Save as name modal: asks one name and resolves it, or null when cancelled. No listeners beyond its own dialog."
+    },
+    {
+      "id": "cardIconsModel",
+      "path": "./cardIconsModel.js",
+      "enabled": true,
+      "$note": "The Card icons view's edit rules: a template's working copy, the moves and edits that change it, and how it goes back into the config file. No listeners."
+    },
+    {
+      "id": "cardIconsCatalog",
+      "path": "./cardIconsCatalog.js",
+      "enabled": true,
+      "$note": "The rail tags the game's cards carry and the icon each shows by default. No listeners."
+    },
+    {
+      "id": "cardIconsStore",
+      "path": "./cardIconsStore.js",
+      "enabled": true,
+      "$note": "Reads and writes the card icon rail config through the Game content API. No listeners."
+    },
+    {
+      "id": "cardIconsParts",
+      "path": "./cardIconsParts.js",
+      "enabled": true,
+      "$note": "Small page parts for the Card icons view: elements, a settings row, drag and drop. No listeners."
+    },
+    {
+      "id": "cardIconsPreview",
+      "path": "./cardIconsPreview.js",
+      "enabled": true,
+      "$note": "The Card icons view's preview strip: real cards drawn by the Studio card renderer. No listeners."
+    },
+    {
+      "id": "cardIconsGroups",
+      "path": "./cardIconsGroups.js",
+      "enabled": true,
+      "$note": "The Card icons view's Groups section: group order, caps and tag patterns. Its own drag and click listeners."
+    },
+    {
+      "id": "cardIconsIcons",
+      "path": "./cardIconsIcons.js",
+      "enabled": true,
+      "$note": "The Card icons view's Icons section: one row per icon with its tags and overrides. Its own listeners."
+    },
+    {
+      "id": "cardIconsView",
+      "path": "./cardIconsView.js",
+      "enabled": true,
+      "$note": "The Card icons view of the customization pane: templates, settings, save. studioUis creates it and the dock mounts it."
+    },
+    {
+      "id": "packCardSave",
+      "path": "./packCardSave.js",
+      "enabled": true,
+      "$note": "What File > Save writes into the game's card file: each pack card's changed keys against the last saved cards. No listeners."
+    },
+    {
+      "id": "weightRowKit",
+      "path": "./weightRowKit.js",
+      "enabled": true,
+      "$note": "Shared parts of the Weights row data: the steps, the surcharge switch and the scoring-note check. No listeners."
+    },
+    {
+      "id": "tagWeightRows",
+      "path": "./tagWeightRows.js",
+      "enabled": true,
+      "$note": "The Weights rows for weighted tags, upgrade tags, equipment and gear traits. No listeners."
+    },
+    {
+      "id": "weightRows",
+      "path": "./weightRows.js",
+      "enabled": true,
+      "$note": "The Weights rows as data: every scoring weight grouped, with its repo value, step and setters, and COUNT_RULE_FALLBACKS. No listeners."
+    },
+    {
+      "id": "weightStaging",
+      "path": "./weightStaging.js",
+      "enabled": true,
+      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; scoringControls wires the toolbar."
+    },
+    {
+      "id": "weightRowHtml",
+      "path": "./weightRowHtml.js",
+      "enabled": true,
+      "$note": "One weight row's markup: label, sentence, number box and the per, multiply, surcharge and reset controls. No listeners."
+    },
+    {
+      "id": "weightRow",
+      "path": "./weightRow.js",
+      "enabled": true,
+      "$note": "One weight row's behaviour: the worked example, the staged and modified marks, staged edits and twin rows kept in sync. No listeners beyond each row's own."
+    },
+    {
+      "id": "namingLimitGroup",
+      "path": "./namingLimitGroup.js",
+      "enabled": true,
+      "$note": "The Weights tab's Naming group: the card name length limit and keep order, staged like other weight edits. No listeners beyond the group's own."
+    },
+    {
+      "id": "namingPoolsGroup",
+      "path": "./namingPoolsGroup.js",
+      "enabled": true,
+      "$note": "The Weights tab's Name words group: each naming table as rows of a tag and its word pool chips, staged like other weight edits. No listeners beyond the group's own."
+    },
+    {
+      "id": "weightSettings",
+      "path": "./weightSettings.js",
+      "enabled": true,
+      "$note": "The Weights tab categories and saved defaults as plain data: create, rename, delete, move rows, a row's category and default. No listeners."
+    },
+    {
+      "id": "weightBulk",
+      "path": "./weightBulk.js",
+      "enabled": true,
+      "$note": "The Weights menu bulk actions on a list of rows: reset to default, set to 0, shown values, the Export file and Import. No listeners."
+    },
+    {
+      "id": "weightSettingsState",
+      "path": "./weightSettingsState.js",
+      "enabled": true,
+      "$note": "The Weights tab settings in the page: the starting categories, storing and restoring them, and the weights save file's read and apply. No listeners."
+    },
+    {
+      "id": "weightCategoryCards",
+      "path": "./weightCategoryCards.js",
+      "enabled": true,
+      "$note": "The Weights tab category cards: the rows the category filter and search leave, one card per category, and the filter's category options. No listeners; weightsPanel calls it."
+    },
+    {
+      "id": "weightPrompt",
+      "path": "./weightPrompt.js",
+      "enabled": true,
+      "$note": "The Weights menu ask modal: a category list, a name field, or both, with Cancel and confirm. No listeners of its own."
+    },
+    {
+      "id": "turnedOffWeights",
+      "path": "./turnedOffWeights.js",
+      "enabled": true,
+      "$note": "The notice under the Weights tab cards naming costs turned off in Game rules › Costs, with an Open Costs link. No boot listeners; weightsPanel calls it."
+    },
+    {
+      "id": "weightsPanel",
+      "path": "./weightsPanel.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Weights tab: one card per category of weight rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and category filter."
+    },
+    {
+      "id": "weightBulkActions",
+      "path": "./weightBulkActions.js",
+      "enabled": true,
+      "$note": "What each Weights menu item does: staged bulk value changes, Export and Import, categories and scoring layer switches. No listeners; weightBulkMenu wires it."
+    },
+    {
+      "id": "weightBulkMenu",
+      "path": "./weightBulkMenu.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Weights menu: its items with the counts they act on and one checkbox per scoring layer. Wire() binds the menu from weightBulkMenu.json."
+    },
+    {
+      "id": "cardWeightRows",
+      "path": "./cardWeightRows.js",
+      "enabled": true,
+      "$note": "The weight rows a card is most edited by, shown beside the card in the Weights view. No listeners beyond each row's own."
+    },
+    {
+      "id": "rebalancePreview",
+      "path": "./rebalancePreview.js",
+      "enabled": true,
+      "$note": "The rebalance preview: before and after faces for a staged candidate scored apart from the live cards, the commit hook that drops stale rank pins, and the status-effect choices. No listeners."
+    },
+    {
+      "id": "itemsGallery",
+      "path": "./itemsGallery.js",
+      "enabled": true,
+      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, and the item card face. No listeners beyond each tile's own; itemEdits wires the item controls."
+    },
+    {
+      "id": "itemInspector",
+      "path": "./itemInspector.js",
+      "enabled": true,
+      "$note": "The item inspector: score, convention name, type controls, base and editable traits, the override and the breakdown. No listeners; itemEdits wires the item controls."
+    },
+    {
+      "id": "itemEdits",
+      "path": "./itemEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Items filters dialog, search and selects, and every item inspector edit: names, rarity, type, poise, range, traits and the scoring override; fallbacks from itemEdits.json. Wire() adds their listeners."
+    },
+    {
+      "id": "artLayers",
+      "path": "./artLayers.js",
+      "enabled": true,
+      "$note": "Card and item art layers: the card layers that apply to a card, the active layer list, one edit from a layer control, and the Design view's layer rows beside the card. No listeners beyond those rows' own."
+    },
+    {
+      "id": "artTab",
+      "path": "./artTab.js",
+      "enabled": true,
+      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; artLayerEdits wires the layer controls."
+    },
+    {
+      "id": "artLayerEdits",
+      "path": "./artLayerEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Art & Layers edits for cards or items: the Design target, + Add Layer (new layers from artLayerEdits.json), the preview picker, asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners."
+    },
+    {
+      "id": "cardArtRows",
+      "path": "./cardArtRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Art layers section in a card's Properties (rows from cardArtRows.json), Change art on the card preview and its right-click menu. Wire() adds their listeners."
+    },
+    {
+      "id": "sandbox",
+      "path": "./sandbox.js",
+      "enabled": true,
+      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; sandboxControls wires the sandbox controls."
+    },
+    {
+      "id": "sandboxControls",
+      "path": "./sandboxControls.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Combat Sandbox controls from sandboxControls.json: the A/B weight slots (LoadAbSlots at boot), Apply, Refill, Reset, the class and enemy pickers and End turn. Wire() adds their listeners."
+    },
+    {
+      "id": "history",
+      "path": "./history.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
+    },
+    {
+      "id": "scoringRanks",
+      "path": "./scoringRanks.js",
+      "enabled": true,
+      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; scoringControls wires the ranks dialog."
+    },
+    {
+      "id": "scoringPersistence",
+      "path": "./scoringPersistence.js",
+      "enabled": true,
+      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; scoringControls wires the toolbar and dialogs."
+    },
+    {
+      "id": "scoringControls",
+      "path": "./scoringControls.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The scoring toolbar and More menu controls from scoringControls.json: auto-save, the repo path, Revert, Export, Download, Import and the Weights toolbar. Wire() binds each, in order."
+    },
+    {
+      "id": "studioEnv",
+      "path": "./studioEnv.js",
+      "enabled": true,
+      "$note": "Where the studio runs and what the browser keeps: isLocalServer, the narrow layout, and JSON in localStorage. No listeners."
+    },
+    {
+      "id": "contextFields",
+      "path": "./contextFields.js",
+      "enabled": true,
+      "$note": "The fields beside the card in the pane's Weights, Design and Deck lists views. No listeners beyond each deck list's own."
+    },
+    {
+      "id": "draftRestore",
+      "path": "./draftRestore.js",
+      "enabled": true,
+      "$note": "Restores the local draft over the game content and the Studio's saved files, and merges saved or drafted cards by id. No listeners."
+    },
+    {
+      "id": "studioUis",
+      "path": "./studioUis.js",
+      "enabled": true,
+      "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
+    },
+    {
+      "id": "featureBlocks",
+      "path": "./featureBlocks.js",
+      "enabled": true,
+      "$note": "Audited engine warning checks for Active features rows (EngineBlocks, FeatureWarningHtml), read from featureBlocks.json. No listeners."
+    },
+    {
+      "id": "cardTypeMigrationModel",
+      "path": "./cardTypeMigrationModel.js",
+      "enabled": true,
+      "$note": "Pure tag filtering, footer preview, and Card Type update helpers for cardTypeMigration.js."
+    },
+    {
+      "id": "cardTypeMigration",
+      "path": "./cardTypeMigration.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Set Card Type by tag modal for bulk footer/Card Type migration."
+    },
+    {
+      "id": "contentRefactorModel",
+      "path": "./contentRefactorModel.js",
+      "enabled": true,
+      "$note": "Pure bulk refactor helpers for remapping attributes/statuses and stripping disabled ops/tags from JSON plans."
+    },
+    {
+      "id": "contentRefactor",
+      "path": "./contentRefactor.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Refactor content modal for JSON-driven bulk migrations with live preview and Undo."
+    },
+    {
+      "id": "contentGeneratorModel",
+      "path": "./contentGeneratorModel.js",
+      "enabled": true,
+      "$note": "Pure deterministic procedural generators for decks, loadouts, classes, enemies, custom tags, and typed equipment."
+    },
+    {
+      "id": "contentGeneratorForm",
+      "path": "./contentGeneratorForm.js",
+      "enabled": true,
+      "$note": "Per-tab form controls and criteria reader for Tools > Generate content."
+    },
+    {
+      "id": "contentGenerator",
+      "path": "./contentGenerator.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Generate content modal for decks, loadouts, classes, enemies, custom tags, weapons, armors, and relics."
+    },
+    {
+      "id": "featureAuditModel",
+      "path": "./featureAuditModel.js",
+      "enabled": true,
+      "$note": "Pure Score Studio adapter over src/model/featureReconciler.js for audit, strip, quarantine, delete, and ranked replacement."
+    },
+    {
+      "id": "featureAudit",
+      "path": "./featureAudit.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Feature & rules audit modal, live preview banner, non-operational triage, and smart replace picker."
+    },
+    {
+      "id": "cardAppearancesModel",
+      "path": "./cardAppearancesModel.js",
+      "enabled": true,
+      "$note": "Pure queries and edits for per-card appearances in custom decks, starterDeck.json, and cardPools.json."
+    },
+    {
+      "id": "cardAppearances",
+      "path": "./cardAppearances.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Renders and edits the card inspector's Where it appears section."
+    },
+    {
+      "id": "playView",
+      "path": "./playView.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Local game build test view and pane: lazy iframe load, reload and desktop/mobile viewport toggle."
+    },
+    {
+      "id": "playFit",
+      "path": "./playFit.js",
+      "enabled": true,
+      "$note": "Fit math for the Playtest pane: the game's design size per preset and the even scale and centring that fit it to a pane."
+    },
+    {
+      "id": "playFitView",
+      "path": "./playFitView.js",
+      "enabled": true,
+      "$note": "Keeps the Playtest game scaled to its stage: measures it on resize and when the preset changes."
+    },
+    {
+      "id": "playFight",
+      "path": "./playFight.js",
+      "enabled": true,
+      "$note": "The game address that opens in a fight with the deployed deck, and the class it uses."
+    },
+    {
+      "id": "playFightView",
+      "path": "./playFightView.js",
+      "enabled": true,
+      "$note": "The Start in a fight button and the remembered Start in a fight on reload choice."
+    },
+    {
+      "id": "cardContextMenu",
+      "path": "./cardContextMenu.js",
+      "enabled": false,
+      "$note": "Superseded by contextMenuHandlers unified tile and field context menu."
+    },
+    {
+      "id": "quickActions",
+      "path": "./quickActions.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Topbar quick action bar, clickable weight chips and Delete card shortcut."
+    },
+    {
+      "id": "publishUi",
+      "path": "./publishUi.js",
+      "enabled": true,
+      "$note": "File > Publish… modal (PublishUi): previews Studio save changes grouped by kind, posts to /studio/publish for a chore/StudioPublish-* PR into dev, and displays the PR link and review-to-test note. No listeners."
+    },
+    {
+      "id": "deployClient",
+      "path": "./deployClient.js",
+      "enabled": true,
+      "$note": "The one client for the local server's deploy and git routes: reads the route table at runtime, answers { ok, unavailable, error, data } and never throws. No listeners."
+    },
+    {
+      "id": "deployStatus",
+      "path": "./deployStatus.js",
+      "enabled": true,
+      "$note": "The shared local-deploy status (active or stock, list count, merge strategy) with change listeners; refreshed from the server. No listeners of its own."
+    },
+    {
+      "id": "deployText",
+      "path": "./deployText.js",
+      "enabled": true,
+      "$note": "Reads a Deployable Lists word from studioText by its path under the deployLists area. Pure."
+    },
+    {
+      "id": "deployNotify",
+      "path": "./deployNotify.js",
+      "enabled": true,
+      "$note": "The toast forms the deploy controls share: success, info, and an error that stays and offers Retry. No listeners."
+    },
+    {
+      "id": "deployNavigation",
+      "path": "./deployNavigation.js",
+      "enabled": true,
+      "$note": "Where the deploy controls send the user: the reloaded Play view and the File > Publish dialog. No listeners."
+    },
+    {
+      "id": "deployPaneRegistry",
+      "path": "./deployPaneRegistry.js",
+      "enabled": true,
+      "$note": "The hand-off that lets the topbar reveal the Deploy & Lists pane without importing it. No listeners."
+    },
+    {
+      "id": "deckItemMigrationApply",
+      "path": "./deckItemMigrationApply.js",
+      "enabled": true,
+      "$note": "Moves old decks' item keys into loadouts for a restored draft, a saved decks file, an imported bundle and a deck file. No listeners."
+    },
+    {
+      "id": "gitBranchDialogs",
+      "path": "./gitBranchDialogs.js",
+      "enabled": true,
+      "$note": "The New branch and Manage branches modals. Listens only inside the dialogs it opens."
+    },
+    {
+      "id": "gitBranchMenu",
+      "path": "./gitBranchMenu.js",
+      "enabled": true,
+      "$note": "The topbar Git branch split control; git runs only through the server routes. Listens on its own buttons."
+    },
+    {
+      "id": "runTargetMenu",
+      "path": "./runTargetMenu.js",
+      "enabled": true,
+      "$note": "The topbar Run split control: build target, feature flags and Configure Deploy Lists. Listens on its own buttons."
+    },
+    {
+      "id": "statusPill",
+      "path": "./statusPill.js",
+      "enabled": true,
+      "$note": "The topbar live status pill (Stock build or Local deploy: N lists). Listens on its own button."
+    },
+    {
+      "id": "publishButton",
+      "path": "./publishButton.js",
+      "enabled": true,
+      "$note": "The topbar Publish button; it opens the File > Publish dialog."
+    },
+    {
+      "id": "deployTopbar",
+      "path": "./deployTopbar.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Builds the branch menu, Run menu and status pill into the topbar (Run in the centre; Publish, branch and status at the right) and refreshes them from the server."
+    },
+    {
+      "id": "deployManifest",
+      "path": "./deployManifest.js",
+      "enabled": true,
+      "$note": "The local deploy manifest as plain data with pure updates (toggle, move, mode, strategy) and the body the server takes. No DOM, no storage."
+    },
+    {
+      "id": "deployManifestStore",
+      "path": "./deployManifestStore.js",
+      "enabled": true,
+      "$note": "Keeps the local deploy manifest in this browser until it is deployed and announces every change. No listeners of its own."
+    },
+    {
+      "id": "deployListsSource",
+      "path": "./deployListsSource.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's window onto decks (Studio state) and loadouts (loadoutStore.js): list, find, rename, remove an entry, clone, export and save. Listens only through loadoutStore."
+    },
+    {
+      "id": "deployPromoteDialog",
+      "path": "./deployPromoteDialog.js",
+      "enabled": true,
+      "$note": "The Promote… modal: deployed lists as foldable rows with checkboxes; resolves the checked ids. Listens only inside the dialog."
+    },
+    {
+      "id": "deployPromoteFlow",
+      "path": "./deployPromoteFlow.js",
+      "enabled": true,
+      "$note": "Redeploys the confirmed lists, then promotes them, so the repo gets what the modal showed. No DOM."
+    },
+    {
+      "id": "deployPaneActions",
+      "path": "./deployPaneActions.js",
+      "enabled": true,
+      "$note": "What the Deploy & Lists pane's buttons do: Deploy & Play, Reset, Promote, Save, Save as, Export and the deploy toggle. No listeners of its own."
+    },
+    {
+      "id": "deployPopover",
+      "path": "./deployPopover.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's floating menu, opened under a button so no row clips it. Listens on the document only while open."
+    },
+    {
+      "id": "deployRowMenus",
+      "path": "./deployRowMenus.js",
+      "enabled": true,
+      "$note": "The entries of a Deploy & Lists row's mode picker and ⋮ menu. No listeners of its own."
+    },
+    {
+      "id": "deployPaneHead",
+      "path": "./deployPaneHead.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists head: the Deploy N & Play split button and its Reset, Promote and merge menu. Listens on its buttons."
+    },
+    {
+      "id": "deployPaneFilter",
+      "path": "./deployPaneFilter.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists Filter button: kinds shown and Only deployed. Listens on its button."
+    },
+    {
+      "id": "deployRunTarget",
+      "path": "./deployRunTarget.js",
+      "enabled": true,
+      "$note": "The run target word for the Deploy & Lists summary line, and a signal when the topbar changes it. No DOM."
+    },
+    {
+      "id": "deployPaneRows",
+      "path": "./deployPaneRows.js",
+      "enabled": true,
+      "$note": "Renders one dense list row of the Deploy & Lists pane: checkbox, kind badge, name, class and count, mode picker and ⋮, with the open row's chips and file. Listeners are on the nodes it builds."
+    },
+    {
+      "id": "deployPane",
+      "path": "./deployPane.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's content: the deploy head, search and Filter, rows and the summary line. Listens on its own nodes and the deploy stores."
+    },
+    {
+      "id": "deployPaneMount",
+      "path": "./deployPaneMount.js",
+      "enabled": true,
+      "$note": "Mounts the Deploy & Lists pane in the dock kit, registers how the topbar reveals it and the gallery's Deploy tile action. Called from studioUis.js."
+    },
+    {
+      "id": "workspaceDeployFooter",
+      "path": "./workspace/deploy/deployFooter.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane as a whole: the body (tools, rows, summary footer; the mockup's",
+      "wiredByBoot": true
+    },
+    {
+      "id": "workspaceInspectorInstall",
+      "path": "./workspace/inspector/inspectorInstall.js",
+      "enabled": true,
+      "$note": "Puts the inspector in the dock: when the panels draw the D pane and the card sections, this",
+      "wiredByBoot": true
+    },
+    {
+      "id": "workspaceBoot",
+      "path": "./workspace/workspaceBoot.js",
+      "enabled": true,
+      "$note": "Boots the workspace page (the mockup frame) when the page has it; marks it ready after saved work loads."
+    },
+    {
+      "id": "newFromSection",
+      "path": "./newFromSection.js",
+      "enabled": true,
+      "$note": "Opens a Game rules section at its New row; loads the editor on first use so menus and gallery tiles stay light."
+    },
+    {
+      "id": "projectOverlayClient",
+      "path": "./projectOverlayClient.js",
+      "enabled": true,
+      "$note": "The client for the project overlay route: sends the open project's snapshot fields and switches the overlay off."
+    },
+    {
+      "id": "projectOverlayRun",
+      "path": "./projectOverlayRun.js",
+      "enabled": true,
+      "$note": "Builds the open project's overlay and reports a failure; Run, Playtest Rebuild and Keep live changes go through it."
+    },
+    {
+      "id": "projectWriteGuard",
+      "path": "./projectWriteGuard.js",
+      "enabled": true,
+      "$note": "Answers whether an edit may write the game's own files in a project other than the default one."
+    },
+    {
+      "id": "runTargetActions",
+      "path": "./runTargetActions.js",
+      "enabled": true,
+      "$note": "What Run does for each run target action, shared by every Run control."
+    },
+    {
+      "id": "tagChipsControl",
+      "path": "./tagChipsControl.js",
+      "enabled": true,
+      "$note": "Draws a string-list field marked kind tags as inspector tag chips with the shared tag picker and its Create tag row."
+    },
+    {
+      "id": "fightSetupActions",
+      "path": "./fightSetupActions.js",
+      "enabled": true,
+      "$note": "What the Fight setups section buttons do: play the setup in the Playtest pane or save it as a game encounter. Registered with the Game rules editor."
+    },
+    {
+      "id": "fightSetupCode",
+      "path": "./fightSetupCode.js",
+      "enabled": true,
+      "$note": "A Fight setup as JSON in the Code view: opening it there, and its edits applied back to the form."
+    },
+    {
+      "id": "fightSetupImportExport",
+      "path": "./fightSetupImportExport.js",
+      "enabled": true,
+      "$note": "File > Import / export for Fight setups: download them as JSON, import a file of them and write them into the game."
+    },
+    {
+      "id": "fightSetupStore",
+      "path": "./fightSetupStore.js",
+      "enabled": true,
+      "$note": "The saved Fight setups as the Game rules editor holds them; the section buttons and the Code view read and write them here."
+    },
+    {
+      "id": "playSetup",
+      "path": "./playSetup.js",
+      "enabled": true,
+      "$note": "A Fight setup played in the Playtest frame: the address that carries it, the setups the chooser lists and the one chosen."
+    },
+    {
+      "id": "playSetupChooser",
+      "path": "./playSetupChooser.js",
+      "enabled": true,
+      "$note": "The Playtest toolbar fight chooser: the default fight or one of the saved Fight setups."
+    },
+    {
+      "id": "studioRecordSources",
+      "path": "./studioRecordSources.js",
+      "enabled": true,
+      "$note": "The Studio records the Game rules option sources may list."
+    },
+    {
+      "id": "kitRuleBuilder",
+      "path": "./kit/ruleBuilder.js",
+      "enabled": true,
+      "$note": "Composable WHEN -> IF -> LIMIT / ODDS -> DO rule builder shared by Attributes and Rewards editors."
+    },
+    {
+      "id": "attributesStudio",
+      "path": "./attributesStudio.js",
+      "enabled": true,
+      "$note": "Dynamic Attribute, Stat Formula & Retroactive Migration Studio panel (Milestone 1)."
+    },
+    {
+      "id": "rewardsStudio",
+      "path": "./rewardsStudio.js",
+      "enabled": true,
+      "$note": "Visual Rewards, Composable Rules, Loot Tables & 100-Fight Simulator Studio panel (Milestone 2)."
+    },
+    {
+      "id": "progressionStudio",
+      "path": "./progressionStudio.js",
+      "enabled": true,
+      "$note": "Enemy Progression, Challenge Rating (CR) Auto-Balancer & Boss Protection Studio panel (Milestone 3)."
+    },
+    {
+      "id": "uiLayoutStudio",
+      "path": "./uiLayoutStudio.js",
+      "enabled": true,
+      "$note": "Three-way synced Visual + Programmatic + JSON UI Layout Studio panel (Milestone 4)."
+    },
+    {
+      "id": "activeTags",
+      "path": "./activeTags.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeAmountField",
+      "path": "./attributeAmountField.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeBulkEdit",
+      "path": "./attributeBulkEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCalcControls",
+      "path": "./attributeCalcControls.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCodeChecks",
+      "path": "./attributeCodeChecks.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeCodeSections",
+      "path": "./attributeCodeSections.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeEditorForm",
+      "path": "./attributeEditorForm.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaMenus",
+      "path": "./attributeFormulaMenus.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaOrder",
+      "path": "./attributeFormulaOrder.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaRows",
+      "path": "./attributeFormulaRows.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeFormulaView",
+      "path": "./attributeFormulaView.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeGovernedStats",
+      "path": "./attributeGovernedStats.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListActions",
+      "path": "./attributeListActions.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListModel",
+      "path": "./attributeListModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeListView",
+      "path": "./attributeListView.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeMigrationReorder",
+      "path": "./attributeMigrationReorder.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeMigrationSources",
+      "path": "./attributeMigrationSources.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRefreshModel",
+      "path": "./attributeRefreshModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleNodeEdit",
+      "path": "./attributeRuleNodeEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTemplates",
+      "path": "./attributeRuleTemplates.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTextLine",
+      "path": "./attributeRuleTextLine.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeRuleTools",
+      "path": "./attributeRuleTools.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveModel",
+      "path": "./attributeSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveProblems",
+      "path": "./attributeSaveProblems.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveReply",
+      "path": "./attributeSaveReply.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSaveUi",
+      "path": "./attributeSaveUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSectionMenus",
+      "path": "./attributeSectionMenus.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSectionUi",
+      "path": "./attributeSectionUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeSense",
+      "path": "./attributeSense.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatDialog",
+      "path": "./attributeStatDialog.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatEdit",
+      "path": "./attributeStatEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatPresentation",
+      "path": "./attributeStatPresentation.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatReferences",
+      "path": "./attributeStatReferences.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeStatSwitches",
+      "path": "./attributeStatSwitches.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTransfer",
+      "path": "./attributeTransfer.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTransferUi",
+      "path": "./attributeTransferUi.js",
+      "enabled": true
+    },
+    {
+      "id": "attributeTriggerFields",
+      "path": "./attributeTriggerFields.js",
+      "enabled": true
+    },
+    {
+      "id": "calcEditHandlers",
+      "path": "./calcEditHandlers.js",
+      "enabled": true
+    },
+    {
+      "id": "calcEditModel",
+      "path": "./calcEditModel.js",
+      "enabled": true
+    },
+    {
+      "id": "calcInlineEdit",
+      "path": "./calcInlineEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "cardCategoryForm",
+      "path": "./cardCategoryForm.js",
+      "enabled": true
+    },
+    {
+      "id": "cardComponentRows",
+      "path": "./cardComponentRows.js",
+      "enabled": true
+    },
+    {
+      "id": "cardTextBoxApply",
+      "path": "./cardTextBoxApply.js",
+      "enabled": true
+    },
+    {
+      "id": "cardTextBoxSync",
+      "path": "./cardTextBoxSync.js",
+      "enabled": true
+    },
+    {
+      "id": "cardViewsSync",
+      "path": "./cardViewsSync.js",
+      "enabled": true
+    },
+    {
+      "id": "cardWordingFiles",
+      "path": "./cardWordingFiles.js",
+      "enabled": true
+    },
+    {
+      "id": "cardWordingSync",
+      "path": "./cardWordingSync.js",
+      "enabled": true
+    },
+    {
+      "id": "contentEdits",
+      "path": "./contentEdits.js",
+      "enabled": true
+    },
+    {
+      "id": "contentUndo",
+      "path": "./contentUndo.js",
+      "enabled": true
+    },
+    {
+      "id": "derivedRulesetStamp",
+      "path": "./derivedRulesetStamp.js",
+      "enabled": true
+    },
+    {
+      "id": "draftAliases",
+      "path": "./draftAliases.js",
+      "enabled": true
+    },
+    {
+      "id": "draftedRecords",
+      "path": "./draftedRecords.js",
+      "enabled": true
+    },
+    {
+      "id": "draftTagNodes",
+      "path": "./draftTagNodes.js",
+      "enabled": true
+    },
+    {
+      "id": "dynamicChoices",
+      "path": "./dynamicChoices.js",
+      "enabled": true
+    },
+    {
+      "id": "faceContextMenu",
+      "path": "./faceContextMenu.js",
+      "enabled": true
+    },
+    {
+      "id": "faceHandles",
+      "path": "./faceHandles.js",
+      "enabled": true
+    },
+    {
+      "id": "faceMoveable",
+      "path": "./faceMoveable.js",
+      "enabled": true
+    },
+    {
+      "id": "faceSelection",
+      "path": "./faceSelection.js",
+      "enabled": true
+    },
+    {
+      "id": "faceSelecto",
+      "path": "./faceSelecto.js",
+      "enabled": true
+    },
+    {
+      "id": "fitFreeze",
+      "path": "./fitFreeze.js",
+      "enabled": true
+    },
+    {
+      "id": "flowOrderList",
+      "path": "./flowOrderList.js",
+      "enabled": true
+    },
+    {
+      "id": "footerMarksSync",
+      "path": "./footerMarksSync.js",
+      "enabled": true
+    },
+    {
+      "id": "galleryReload",
+      "path": "./galleryReload.js",
+      "enabled": true
+    },
+    {
+      "id": "gameContentAppliers",
+      "path": "./gameContentAppliers.js",
+      "enabled": true
+    },
+    {
+      "id": "gameSource",
+      "path": "./gameSource.js",
+      "enabled": true
+    },
+    {
+      "id": "hitReactionActions",
+      "path": "./hitReactionActions.js",
+      "enabled": true
+    },
+    {
+      "id": "imageGate",
+      "path": "./imageGate.js",
+      "enabled": true
+    },
+    {
+      "id": "liveCardTypes",
+      "path": "./liveCardTypes.js",
+      "enabled": true
+    },
+    {
+      "id": "markConfigAdapters",
+      "path": "./markConfigAdapters.js",
+      "enabled": true
+    },
+    {
+      "id": "overlayNodes",
+      "path": "./overlayNodes.js",
+      "enabled": true
+    },
+    {
+      "id": "partFrameApi",
+      "path": "./partFrameApi.js",
+      "enabled": true
+    },
+    {
+      "id": "partPanel",
+      "path": "./partPanel.js",
+      "enabled": true
+    },
+    {
+      "id": "pinToggles",
+      "path": "./pinToggles.js",
+      "enabled": true
+    },
+    {
+      "id": "projectAttributeSense",
+      "path": "./projectAttributeSense.js",
+      "enabled": true
+    },
+    {
+      "id": "projectContentPaths",
+      "path": "./projectContentPaths.js",
+      "enabled": true
+    },
+    {
+      "id": "projectItemPreview",
+      "path": "./projectItemPreview.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnClasses",
+      "path": "./projectOwnClasses.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnedItems",
+      "path": "./projectOwnedItems.js",
+      "enabled": true
+    },
+    {
+      "id": "projectOwnedItemsApply",
+      "path": "./projectOwnedItemsApply.js",
+      "enabled": true
+    },
+    {
+      "id": "recipeEdits",
+      "path": "./recipeEdits.js",
+      "enabled": false
+    },
+    {
+      "id": "removedRecords",
+      "path": "./removedRecords.js",
+      "enabled": true
+    },
+    {
+      "id": "ruleLinks",
+      "path": "./ruleLinks.js",
+      "enabled": true
+    },
+    {
+      "id": "ruleSaveModel",
+      "path": "./ruleSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "scoreCategories",
+      "path": "./scoreCategories.js",
+      "enabled": true
+    },
+    {
+      "id": "sectionSaveModel",
+      "path": "./sectionSaveModel.js",
+      "enabled": true
+    },
+    {
+      "id": "selectionModes",
+      "path": "./selectionModes.js",
+      "enabled": true
+    },
+    {
+      "id": "tagListModel",
+      "path": "./tagListModel.js",
+      "enabled": true
+    },
+    {
+      "id": "textRuleSource",
+      "path": "./textRuleSource.js",
+      "enabled": true
+    },
+    {
+      "id": "textSelection",
+      "path": "./textSelection.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerAmountFormula",
+      "path": "./triggerAmountFormula.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerAmountPreview",
+      "path": "./triggerAmountPreview.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerOptionLists",
+      "path": "./triggerOptionLists.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleModel",
+      "path": "./triggerRuleModel.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleNodeEdit",
+      "path": "./triggerRuleNodeEdit.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleTemplateFile",
+      "path": "./triggerRuleTemplateFile.js",
+      "enabled": false
+    },
+    {
+      "id": "triggerRuleTemplateModel",
+      "path": "./triggerRuleTemplateModel.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerRuleTree",
+      "path": "./triggerRuleTree.js",
+      "enabled": true
+    },
+    {
+      "id": "triggerVocabSchema",
+      "path": "./triggerVocabSchema.js",
+      "enabled": true
+    },
+    {
+      "id": "vendorLoader",
+      "path": "./vendorLoader.js",
+      "enabled": true
+    },
+    {
+      "id": "boot",
+      "path": "./boot.js",
+      "enabled": true,
+      "$note": "Boots the studio: content, menus, wiring the wiredByBoot modules, tool UIs, then saved work and the draft; texts and web mode from boot.json. studio.js calls BootStudio()."
+    }
+  ]
+}

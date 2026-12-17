@@ -1,7 +1,7 @@
 // src/model/armouryLayout.js — the data contract for the Armoury shell.
 //
 // This module is deliberately pure. Content authors tune the proportions and
-// order in content/source/armouryUi.json; the UI reads this normalized shape
+// order in games/ashenspire/content/armouryUi.json; the UI reads this normalized shape
 // and never embeds a second set of layout numbers.
 //
 // The FALLBACK defaults those authored values override now live in
@@ -9,7 +9,7 @@
 //
 // TWO TREES, AND THE RULE BETWEEN THEM. Those defaults, and the validator
 // limits beside them, belong to the ENGINE: they apply to any content bundle,
-// including one that authors nothing. content/source/armouryUi.json belongs to
+// including one that authors nothing. games/ashenspire/content/armouryUi.json belongs to
 // THIS BUNDLE, and it is kept COMPLETE rather than sparse (engine test 72 holds
 // that line) so a bundle reads as the whole contract, not a patch over defaults.
 //

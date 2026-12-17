@@ -8,9 +8,10 @@ import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries, projectGameCard } from '../src/model/gameProfile.js';
 import { cardPlayCosts, dispatch } from '../src/engine/combat.js';
 import { w25Fight } from './helpers/w25-rules-contract.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const source = read('games/ashenspire/packs/core/cards.json');
+const source = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const variants = read('games/ashenspire/packs/core/resourceVariants.json');
 const author = read('games/ashenspire/game.json');
 const marked = source.filter(card => card.tags.includes('cost.manaOnly'));

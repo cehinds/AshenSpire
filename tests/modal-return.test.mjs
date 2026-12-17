@@ -51,7 +51,7 @@ test('Blacksmith card list: confirm lands back on a refreshed list, Back exits f
     const realSet = globalThis.setTimeout; const timers = [];
     globalThis.setTimeout = (fn) => { timers.push(fn); return 0; };
     const drain = () => { while (timers.length) timers.shift()(); };
-    const run = createRunState({ registries, classId: 'reaver', seed: 3 }); run.smithingStones = 3;
+    const run = createRunState({ registries, classId: 'rogue', seed: 3, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } }); run.smithingStones = 3;
     const host = dom.document.createElement('main'); dom.document.body.append(host);
     const strike = run.deck.find((c) => c.cardId === 'core.strike');
     let opens = 0, backs = 0, confirmed = null;
@@ -92,7 +92,7 @@ test('the row refocused by the return is marked quiet (no tooltip); a plain focu
   const microtasks = []; const realQ = globalThis.queueMicrotask;
   await withKitDom((dom) => {
     resetModalParents(); resetModalState();
-    const run = createRunState({ registries, classId: 'reaver', seed: 3 }); run.smithingStones = 3;
+    const run = createRunState({ registries, classId: 'rogue', seed: 3, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } }); run.smithingStones = 3;
     const host = dom.document.createElement('main'); dom.document.body.append(host);
     const strike = run.deck.find((c) => c.cardId === 'core.strike');
     globalThis.queueMicrotask = (fn) => microtasks.push(fn);
@@ -116,7 +116,7 @@ test('a refused confirm (false or a throw) does not reopen the list over the ref
       const realSet = globalThis.setTimeout; const timers = [];
       globalThis.setTimeout = (fn) => { timers.push(fn); return 0; };
       try {
-        const run = createRunState({ registries, classId: 'reaver', seed: 3 }); run.smithingStones = 3;
+        const run = createRunState({ registries, classId: 'rogue', seed: 3, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } }); run.smithingStones = 3;
         const host = dom.document.createElement('main'); dom.document.body.append(host);
         const strike = run.deck.find((c) => c.cardId === 'core.strike');
         let door;

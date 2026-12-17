@@ -1,0 +1,12 @@
+{
+  "titles": {
+    "saved": "the saved texts are the baseline each content sync reports, by file path",
+    "swap": "a render runs under the saved texts and the draft texts are applied after it",
+    "throws": "the draft texts are applied again when the render throws"
+  },
+  "path": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "savedText": "{\"fontScale\":1}",
+  "draftText": "{\"fontScale\":2}",
+  "failure": "render failed",
+  "rendered": "drawn"
+}

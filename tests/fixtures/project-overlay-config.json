@@ -1,0 +1,18 @@
+{
+  "$note": "Names and commands for tests/project-overlay-config.test.mjs.",
+  "names": {
+    "kinds": "the overlay's removal kinds are the start options' record kinds",
+    "paths": "every path the overlay registry names exists once expanded",
+    "tokens": "the registry names no game and expands its tokens for a game",
+    "guard": "the separation guard passes with the registry in place"
+  },
+  "guardArgs": [
+    "tools/separation-guard.mjs",
+    "--check"
+  ],
+  "otherGameId": "samplegame",
+  "encoding": "utf8",
+  "tokenPattern": "\\{(gameRoot|game)\\}",
+  "leadingSlash": "/",
+  "rootStep": ".."
+}

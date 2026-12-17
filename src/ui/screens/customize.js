@@ -65,10 +65,10 @@ import {
 import {
   creationCategories, creationFlowCategories, creationHasSpells, creationAbilitySelection, creationStep, creationFooterPlan, creationRailItems, creationAttributeColumns, creationCssProperties, creationFitsChoices, creationClassPreview,
 } from '../models/CreationWorkspaceModel.js';
-// The fold's own sentence is a row in content/source/uiStrings.csv, which is
+// The fold's own sentence is a row in games/ashenspire/content/uiStrings.csv, which is
 // where #991 put the words this game says. This screen still carries plenty of
 // copy in code — the baseline counts it — but a NEW sentence does not join it.
-import { t, tTip } from '../strings.js';
+import { t, UiTooltipTitle } from '../strings.js';
 import { clearSelection } from '../components/cardSelection.js';
 import { focusCreationClassPreview, openCreationStatDetail, openCreationRelicDetail } from '../components/creationPreviewDetails.js';
 import { placeAnchored, placeGap, viewportLocalBox, anchorLocalBox, VIEWPORT_ORIGIN } from '../fx.js';
@@ -81,6 +81,7 @@ import { UnlimitedAdeptTraining } from '../../model/deckCopyLimit.js';
 import { ApplyStartingDeckChoice, StartingPoolCounts, StartingPoolIds } from '../../model/startingDeckChoice.js';
 import { OpenStartingCardsChooser } from '../components/startingCardsChooser.js';
 import { profileClassChoiceIds } from '../models/ProfileClassChoiceModel.js';
+import { IsClassDisabled } from '../../model/gameProfileRun.js';
 import { IsPopoverOpen } from '../popoverPolyfill.js';
 import { ColorMix } from '../colorMixCompat.js';
 import { ActivateOnKey, MarkSelected } from '../selection.js';
@@ -1014,9 +1015,12 @@ export function mountCustomize(app, {
     classBox.dataset.view = state.classChoiceView;
     // Plan phase 5c: a class card the profile has not earned is listed locked,
     // with its unlock's hint; every shipped class is free until a row gates it.
-    const allClasses = fixedCreation ? fixedClasses.map(row => registries.classes.get(row.id)) : registries.classes.all();
+    const rawClasses = fixedCreation ? fixedClasses.map(row => registries.classes.get(row.id)) : registries.classes.all();
+    const disabledIds = fixedCreation ? fixedClasses.filter(row => IsClassDisabled(gameProfile, row.id)).map(row => row.id) : [];
+    const disabledSet = new Set(disabledIds);
+    const allClasses = rawClasses.filter(cls => cls && !disabledSet.has(cls.id));
     const visibleClasses = fixedCreation && profileClassUnlocks
-      ? profileClassChoiceIds(allClasses.map(cls => cls.id), gameContent(gameProfile, 'classUnlocks'), eligibleClass)
+      ? profileClassChoiceIds(allClasses.map(cls => cls.id), gameContent(gameProfile, 'classUnlocks'), eligibleClass, disabledIds)
         .map(id => allClasses.find(cls => cls.id === id)).filter(Boolean)
       : allClasses;
     const cards = visibleClasses.map((cls) => classChoiceCard(cls, {
@@ -1101,7 +1105,8 @@ export function mountCustomize(app, {
       choose.setAttribute('aria-label', t('creation.abilities.chooseLabel', { name: card.name }));
       const capReason = () => (!state.startingAbilityIds.includes(card.id) && section.count > 1
         && section.elementIds?.includes(card.id) && elementCapReached())
-        ? tTip('creation.abilities.elementCap', { max: section.maxElementPicks }) : null;
+        ? UiTooltipTitle('creation.abilities.elementCap', { max: section.maxElementPicks })
+        : null;
       capRefreshers.set(card.id, refusesWhen(choose, capReason, ''));
       const select = () => {
         const picked = state.startingAbilityIds.includes(card.id);

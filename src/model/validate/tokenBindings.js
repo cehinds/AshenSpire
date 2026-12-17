@@ -161,6 +161,9 @@ export function computeTokenBindings(effects) {
     if (eff.op === 'damage' && eff.hits != null) {
       push('hits', i, 'hits', eff.op, typeof eff.hits === 'number');
     }
+    // Smash's flat break (owner, 2026-11-20): `{breakBlock}` / `{breakPoise}` read the damage effect's own fields, unscaled.
+    if (eff.op === 'damage' && eff.breakBlock != null) push('breakBlock', i, 'breakBlock', eff.op, typeof eff.breakBlock === 'number');
+    if (eff.op === 'damage' && eff.breakPoise != null) push('breakPoise', i, 'breakPoise', eff.op, typeof eff.breakPoise === 'number');
   });
   return out;
 }
@@ -177,6 +180,28 @@ export function cardTokenEffects(card) {
   const effects = card && Array.isArray(card.effects) ? card.effects : [];
   const hook = card && Array.isArray(card.onTurnEndInHand) ? card.onTurnEndInHand : [];
   return hook.length ? [...effects, ...hook] : effects;
+}
+
+/**
+ * cardTextEffects(card) → the play effects, then the effects inside the card's triggers, so a
+ * typed `{block}` in a card whose Block sits in a trigger binds to it. Trigger effects come last,
+ * so no play effect's token moves.
+ */
+export function cardTextEffects(card) {
+  const triggers = card && Array.isArray(card.triggers) ? card.triggers : [];
+  const inTriggers = triggers.flatMap((trigger) => (Array.isArray(trigger?.do) ? trigger.do : []));
+  return [...cardTokenEffects(card), ...inTriggers];
+}
+
+/**
+ * cardTriggerBindings(card) → the bindings of the trigger effects alone, numbered after the play
+ * effects. They are never required in a text (a literal trigger number may stay literal).
+ */
+export function cardTriggerBindings(card) {
+  const playCount = cardTokenEffects(card).length;
+  return computeTokenBindings(cardTextEffects(card))
+    .filter((binding) => binding.index >= playCount)
+    .map((binding) => ({ ...binding, literal: false }));
 }
 
 export function extractTemplateTokens(template) {

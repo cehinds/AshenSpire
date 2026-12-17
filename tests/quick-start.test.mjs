@@ -1,3 +1,5 @@
+import { TitleMenuEntries } from '../src/ui/screens/title.js';
+import menuConfig from '../games/ashenspire/ui/settings/titleMenu.json' with { type: 'json' };
 // tests/quick-start.test.mjs — the Title's Quick start (docs/FINISH.md §6).
 //
 // The input count itself needs a browser: tools/quick-start-inputs.mjs walks
@@ -18,7 +20,7 @@ import { seedFromString } from '../src/engine/rng.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REG = createRegistries(contentBundle);
-const authored = JSON.parse(readFileSync(new URL('../content/source/characterCreation.json', import.meta.url), 'utf8')).quickStart;
+const authored = JSON.parse(readFileSync(new URL('../games/ashenspire/content/characterCreation.json', import.meta.url), 'utf8')).quickStart;
 
 test('the shipped quick start row is valid and reads as authored', () => {
   assert.deepEqual(characterCreationProblems(REG).filter((p) => p.includes('quickStart')), []);
@@ -55,8 +57,9 @@ test('the quick start config begins a real run with a dealt deck', () => {
 
 test('the default Title offers New Game while preserving the internal quick-start helper', () => {
   const title = readFileSync(`${ROOT}src/ui/screens/title.js`, 'utf8');
-  assert.match(title, /entry\('New Game', 'new'/);
-  assert.doesNotMatch(title, /entry\([^\n]*'quick-start'/);
+  const entries = TitleMenuEntries(false);
+  assert.ok(entries.some(row => /^new$/.test(row.attrs.dataset.titleAction) && /^New Game$/.test(row.label)));
+  assert.ok(!entries.some(row => /^quick-start$/.test(row.attrs.dataset.titleAction)));
   assert.match(title, /action === 'quick-start'\) onQuickStart\?\.\(\)/);
   const main = readFileSync(`${ROOT}src/main.js`, 'utf8');
   assert.match(main, /onQuickStart: \(\) => \{[\s\S]{0,400}startRunInSlot\(\{ \.\.\.quickStartRunConfig\(registries\), seedString: randomSeedString\(\) \}/);
@@ -68,9 +71,7 @@ test('the Title focus priority reaches New Game when legacy Quick Start is absen
   // The browser check is tools/quick-start-inputs.mjs ("a fresh profile's Title
   // focuses Quick start"); this pins the priority list it relies on.
   const title = readFileSync(`${ROOT}src/ui/screens/title.js`, 'utf8');
-  const list = title.match(/const TITLE_DEFAULT_FOCUS = \[([^\]]*)\]/);
-  assert.ok(list, 'title.js names its default-focus priority list');
-  const order = [...list[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const order = menuConfig.focusOrder;
   assert.deepEqual(order.slice(0, 3), ['.slot-continue', '.slot-quick', '.slot-new']);
   assert.match(title, /TITLE_DEFAULT_FOCUS\.map\(\(s\) => app\?\.querySelector\(s\)\)\.find\(Boolean\)/);
 });

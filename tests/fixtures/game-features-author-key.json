@@ -1,0 +1,6 @@
+{
+    "$note": "A game file that carries the feature switches resolves: features is a flow key, not an unknown author property.",
+    "featuresKey": "features",
+    "featuresValue": {},
+    "testName": "an author game with a features key resolves like the game without it"
+}

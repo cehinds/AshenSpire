@@ -1,0 +1,18 @@
+{
+    "manifestVersion": 1,
+    "id": "transform",
+    "version": "1.0.0",
+    "runtimeABI": "ashen.runtime@1",
+    "defaults": "defaults.json",
+    "settingsSchema": "settings.schema.json",
+    "implementation": {
+        "kind": "portable",
+        "portable": true
+    },
+    "guide": "guide.md",
+    "components": [
+        "transform",
+        "body"
+    ],
+    "componentsSchema": "components.schema.json"
+}

@@ -1,0 +1,42 @@
+{
+  "$note": "The explorer keeps its rows: a hidden explorer is not redrawn, and an open one patches the changed row in place.",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "startPath": "tools/score-studio/",
+  "bootWaitMs": 12000,
+  "settleMs": 600,
+  "bodySelector": "#explorer-view",
+  "listSelector": "#explorer-view .x-list",
+  "fileRowSelector": ".x-file",
+  "pathAttribute": "data-path",
+  "changedClass": "changed",
+  "classSeparator": " ",
+  "classAttribute": "class",
+  "pathToken": "{path}",
+  "rowTemplate": "[data-path=\"{path}\"]",
+  "nestedTemplate": "{parent} {child}",
+  "childListType": "childList",
+  "flyout": {
+    "zone": "left",
+    "tab": "U",
+    "module": "/tools/score-studio/studio/workspace/panels/panelsEdge.js"
+  },
+  "messages": {
+    "hidden": "a hidden explorer saw {count} child-list changes on an edit",
+    "noChange": "the edit did not mark {path} as changed",
+    "replaced": "an open explorer replaced {count} rows on an edit",
+    "summary": "explorer: 0 child-list changes while hidden; the open edit changed only row {path}"
+  },
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "draftModule": "/tools/score-studio/studio/workspace/code/codeState.js",
+  "draftText": "edited"
+}

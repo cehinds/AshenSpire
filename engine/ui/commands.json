@@ -1,300 +1,1423 @@
 {
-  "format": "ashen.commands@1",
+  "$note": "Commands the game UI can raise (ashen.commands@2). Every UI event names one; tools/ui-validate.mjs checks them. Each params schema is closed to the payload its handler receives.",
+  "format": "ashen.commands@2",
+  "defs": {
+    "saveSlot": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cardInstanceRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "$ref": "#/defs/identifier"
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": false
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "equipSlotRef": {
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "$ref": "#/defs/identifier"
+        },
+        "setIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "slotId",
+        "setIndex"
+      ],
+      "additionalProperties": false
+    }
+  },
   "commands": {
     "app.quit": {
-      "kind": "app",
+      "scope": "host",
       "handler": "src/ui/screens/title.js#mountTitle.onQuit",
-      "description": "Quit the application (title, combat and map pass onQuit)."
+      "description": "Quit the application (title, combat and map pass onQuit).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "armoury.close": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/equipment.js#mountEquipment",
-      "description": "Close the armoury."
+      "description": "Close the armoury.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "armoury.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/map.js#mountMap.onArmoury",
-      "description": "Open the armoury from the HUD (combat and map pass onArmoury)."
+      "description": "Open the armoury from the HUD (combat and map pass onArmoury).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "view": "grid"
+          }
+        }
+      ]
     },
     "card.select": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/cardSelection.js#lightCard",
-      "description": "Select (light) a card face."
+      "description": "Select (light) a card face.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "id": "card-1"
+          }
+        }
+      ]
     },
     "choice.pick": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/choiceBody.js#mountChoiceBody",
-      "description": "Pick one option of a choice body."
+      "description": "Pick one option of a choice body.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "combat.armCard": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/hand.js#mountHand",
-      "description": "Arm a hand card (tap) so a target can be chosen."
+      "description": "Arm a hand card (tap) so a target can be chosen.",
+      "params": {
+        "$ref": "#/defs/cardInstanceRef"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "instanceId": "card-1"
+          }
+        }
+      ]
     },
     "combat.endTurn": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/combat.js#mountCombat",
-      "description": "End the player turn and resolve the enemy batch."
+      "description": "End the player turn and resolve the enemy batch.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "combat.playCard": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/combat.js#mountCombat",
-      "description": "Play the armed or dragged hand card onto its target."
+      "description": "Play the armed or dragged hand card onto its target.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          },
+          "upcastRanks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "instanceId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "instanceId": "card-1",
+            "targetId": "enemy-1"
+          }
+        }
+      ]
     },
     "combat.selectTarget": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/combat.js#mountCombat",
-      "description": "Choose the combatant a card or intent applies to."
+      "description": "Choose the combatant a card or intent applies to.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy-1"
+          }
+        }
+      ]
     },
     "deck.cancel": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onCancel",
-      "description": "Leave deck editing without keeping changes."
+      "description": "Leave deck editing without keeping changes.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "deck.done": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onDone",
-      "description": "Finish deck editing and keep the changes."
+      "description": "Finish deck editing and keep the changes.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "deck.moveCard": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
-      "description": "Move a card between the deck and the collection."
+      "description": "Move a card between the deck and the collection.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "source": "collection",
+            "key": "card-1"
+          }
+        }
+      ]
     },
     "deck.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/rest.js#mountRest.deckEditor",
-      "description": "Open the deck editor from the rest site."
+      "description": "Open the deck editor from the rest site.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "deck.selectCard": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor",
-      "description": "Select a card row in the deck editor."
+      "description": "Select a card row in the deck editor.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "deck",
+              "collection"
+            ]
+          },
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "source",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "source": "deck",
+            "key": "card-1"
+          }
+        }
+      ]
     },
     "dialogue.advance": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
-      "description": "Advance to the next dialogue line."
+      "description": "Advance to the next dialogue line.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "dialogue.leave": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/dialogue.js#mountDialogue.onDone",
-      "description": "Leave the dialogue."
+      "description": "Leave the dialogue.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "dialogue.respond": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/dialogue.js#mountDialogue",
-      "description": "Choose a dialogue response."
+      "description": "Choose a dialogue response.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "choiceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "choiceId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "choiceId": "choice-1"
+          }
+        }
+      ]
     },
     "gear.equip": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/equipment.js#mountEquipment",
-      "description": "Equip a piece of gear."
+      "description": "Equip a piece of gear.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "$ref": "#/defs/identifier"
+          },
+          "setIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pieceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "slotId",
+          "setIndex",
+          "pieceId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0,
+            "pieceId": "sword"
+          }
+        }
+      ]
     },
     "gear.unequip": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/equipment.js#mountEquipment",
-      "description": "Unequip a piece of gear."
+      "description": "Unequip a piece of gear.",
+      "params": {
+        "$ref": "#/defs/equipSlotRef"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "slotId": "weapon",
+            "setIndex": 0
+          }
+        }
+      ]
     },
     "hand.reorder": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/hand.js#mountHand.reorderAt",
-      "description": "Reorder a hand card by drag."
+      "description": "Reorder a hand card by drag.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          },
+          "clientX": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "instanceId",
+          "clientX"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "instanceId": "card-1",
+            "clientX": 120
+          }
+        }
+      ]
     },
     "history.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/gameover.js#mountGameOver.onHistory",
-      "description": "Open the run history (title, defeat and victory pass onHistory)."
+      "description": "Open the run history (title, defeat and victory pass onHistory).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "inspect.close": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
-      "description": "Close the inspection overlay opened by inspect.open."
+      "description": "Close the inspection overlay opened by inspect.open.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "inspect.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/cardInspection.js#openCardInspection",
-      "description": "Open the inspection sheet for a card, combatant, intent, status or meter."
+      "description": "Open the inspection sheet for a card, combatant, intent, status or meter.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "card",
+              "combatant",
+              "intent",
+              "status",
+              "meter"
+            ]
+          },
+          "id": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "kind": "card",
+            "id": "card-1"
+          }
+        }
+      ]
     },
     "map.pan": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
-      "description": "Pan the route map camera."
+      "description": "Pan the route map camera.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "map.pickNode": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/map.js#mountMap.onPick",
-      "description": "Confirm travel to the selected map node."
+      "description": "Confirm travel to the selected map node.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "nodeId": "node-1"
+          }
+        }
+      ]
     },
     "map.selectNode": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/mapboard.js#mountMapBoard",
-      "description": "Select a node on the route map."
+      "description": "Select a node on the route map.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "nodeId": "node-1"
+          }
+        }
+      ]
     },
     "menu.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/map.js#mountMap.onMenu",
-      "description": "Open the run menu from the HUD (combat and map pass onMenu)."
+      "description": "Open the run menu from the HUD (combat and map pass onMenu).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "tab": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "tab": "settings"
+          }
+        }
+      ]
     },
     "nav.back": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/customize.js#mountCustomize.onBack",
-      "description": "Go back one step from character creation."
+      "description": "Go back one step from character creation.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "nav.selectCategory": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/kit/categoryNav.js#categoryNav",
-      "description": "Switch the active category or tab."
+      "description": "Switch the active category or tab.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "categoryId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "categoryId": "cards"
+          }
+        }
+      ]
     },
     "nav.title": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/gameover.js#mountGameOver.onTitle",
-      "description": "Return to the title screen."
+      "description": "Return to the title screen.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "nav.to": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/deckEditor.js#mountDeckEditor.onNavigate",
-      "description": "Navigate from the deck editor to another screen."
+      "description": "Navigate from the deck editor to another screen.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "destination": "character"
+          }
+        }
+      ]
     },
     "offline.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onOffline",
-      "description": "Open the offline play options."
+      "description": "Open the offline play options.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "profile.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onProfile",
-      "description": "Open the player profile."
+      "description": "Open the player profile.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "progression.levelUp": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/rest.js#mountRest.onLevelUp",
-      "description": "Apply a level-up at the rest site."
+      "description": "Apply a level-up at the rest site.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "progression.reallocate": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/rest.js#mountRest.onReallocate",
-      "description": "Reallocate stat points at the rest site."
+      "description": "Reallocate stat points at the rest site.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "prologue.advance": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/prologue.js#mountPrologue",
-      "description": "Advance the prologue to the next scene."
+      "description": "Advance the prologue to the next scene.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "prologue.finish": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/prologue.js#mountPrologue",
-      "description": "Finish the prologue."
+      "description": "Finish the prologue.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "completed",
+              "skipped",
+              "preview"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "reason": "completed"
+          }
+        }
+      ]
     },
     "rest.done": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/rest.js#mountRest.onDone",
-      "description": "Leave the rest site."
+      "description": "Leave the rest site.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "message": "Rested: +5 HP."
+          }
+        }
+      ]
     },
     "rest.heal": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/rest.js#mountRest",
-      "description": "Rest at a camp to heal."
+      "description": "Rest at a camp to heal.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "reward.allocateStat": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/reward.js#MountRewards.onAllocateStat",
-      "description": "Spend a stat point from the reward screen."
+      "description": "Spend a stat point from the reward screen.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "attributeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "attributeId": "strength"
+          }
+        }
+      ]
     },
     "reward.claim": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/reward.js#MountRewards",
-      "description": "Claim the chosen reward offer."
+      "description": "Claim the chosen reward offer.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instanceId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "index": 0
+          }
+        }
+      ]
     },
     "reward.done": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/reward.js#MountRewards.onDone",
-      "description": "Finish the reward screen."
+      "description": "Finish the reward screen.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "reward.skip": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/reward.js#MountRewards",
-      "description": "Skip a reward offer."
+      "description": "Skip a reward offer.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "key": "offer-1"
+          }
+        }
+      ]
     },
     "run.continue": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onContinue",
-      "description": "Continue a saved run."
+      "description": "Continue a saved run.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "slot": 1
+          }
+        }
+      ]
     },
     "run.new": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onNew",
-      "description": "Begin a new run."
+      "description": "Begin a new run.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "slot": 1
+          }
+        }
+      ]
     },
     "run.quickStart": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onQuickStart",
-      "description": "Begin a run with the default character."
+      "description": "Begin a run with the default character.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "run.retry": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/gameover.js#mountGameOver.onRetry",
-      "description": "Retry after defeat."
+      "description": "Retry after defeat.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "run.start": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/customize.js#mountCustomize.onStart",
-      "description": "Start a run from character creation."
+      "description": "Start a run from character creation.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "$ref": "#/defs/identifier"
+          },
+          "seedString": {
+            "type": "string"
+          },
+          "gameProfile": {
+            "$ref": "#/defs/identifier"
+          },
+          "customization": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "glyph": {
+                "type": "string"
+              },
+              "tint": {
+                "type": "string"
+              },
+              "spriteStyle": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "startingKitId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingHands": {
+            "type": "object"
+          },
+          "startingAbilityIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/defs/identifier"
+            }
+          },
+          "startingArmourId": {
+            "$ref": "#/defs/identifier"
+          },
+          "startingRelicId": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributeMode": {
+            "$ref": "#/defs/identifier"
+          },
+          "attributes": {
+            "type": "object"
+          },
+          "deckEdit": {
+            "type": "object"
+          },
+          "startingCards": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "classId",
+          "seedString"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "classId": "fighter",
+            "seedString": "seed"
+          }
+        }
+      ]
     },
     "run.usePotion": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/runPotions.js#openRunPotions.onAction",
-      "description": "Use a potion from the run HUD tray outside combat."
+      "description": "Use a potion from the run HUD tray outside combat.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "$ref": "#/defs/identifier"
+          }
+        },
+        "required": [
+          "actionId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "actionId": "drink"
+          }
+        }
+      ]
     },
     "save.delete": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onDelete",
-      "description": "Delete a save slot."
+      "description": "Delete a save slot.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/defs/saveSlot"
+          },
+          "from": {
+            "enum": [
+              "load",
+              "new"
+            ]
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {
+            "slot": 2,
+            "from": "load"
+          }
+        }
+      ]
     },
     "save.write": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/map.js#mountMap.onSave",
-      "description": "Save the run (combat and map pass onSave)."
+      "description": "Save the run (combat and map pass onSave).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "settings.open": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/title.js#mountTitle.onSettings",
-      "description": "Open settings (title, creation and prologue pass onSettings)."
+      "description": "Open settings (title, creation and prologue pass onSettings).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "shop.buy": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onTake",
-      "description": "Buy a shop offer."
+      "description": "Buy a shop offer.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "index": 0
+          }
+        }
+      ]
     },
     "shop.leave": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/shop.js#mountConfiguredShop.onLeave",
-      "description": "Leave the shop."
+      "description": "Leave the shop.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "smith.leave": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith.onLeave",
-      "description": "Leave the blacksmith."
+      "description": "Leave the blacksmith.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "smith.upgrade": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/screens/blacksmith.js#mountBlacksmith",
-      "description": "Upgrade a card at the blacksmith."
+      "description": "Upgrade a card at the blacksmith.",
+      "params": {
+        "$ref": "#/defs/cardInstanceRef"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "instanceId": "card-1"
+          }
+        }
+      ]
     },
     "tooltip.hide": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/tooltip.js#hideTooltip",
-      "description": "Dismiss the visible tooltip."
+      "description": "Dismiss the visible tooltip.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "tray.activate": {
-      "kind": "app",
+      "scope": "game",
       "handler": "src/ui/components/iconTray.js#trayIcon",
-      "description": "Activate an icon in a tray."
+      "description": "Activate an icon in a tray.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     },
     "ui.press": {
-      "kind": "app",
+      "scope": "game",
       "handler": "unresolved",
-      "description": "Press of a choice or footer button; ButtonSizeModel only sizes buttons, each screen wires its own press."
+      "description": "Press of a choice or footer button; ButtonSizeModel only sizes buttons, each screen wires its own press.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,35 @@
+{
+    "$note": "The text part hand handles: where the text rules live, the fields a drag writes, and the limits. Scale writes sizePt, snapped to the size step and a vertical move writes offsetYCqw on the rule that governs the section; with only global governing, a rule for that section and card type is made, as the + Rule for button does.",
+    "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+    "section": "cardTextBox",
+    "rootPath": "",
+    "rulesKey": "textRules",
+    "rulesListKey": "rules",
+    "fields": {
+        "size": "sizePt",
+        "scale": "sizeScale",
+        "offsetY": "offsetYCqw"
+    },
+    "faceSelector": ".illustrated-card-face",
+    "cardTypeKey": "cardType",
+    "blank": "",
+    "dragSwitch": "textLineDrag",
+    "ptPerPx": 0.75,
+    "textPartKind": "text",
+    "boxPartId": "rules",
+    "reset": {
+        "position": "position",
+        "size": "size"
+    },
+    "styleFields": [
+        "sizePt",
+        "sizeScale",
+        "offsetYCqw",
+        "fontFamily",
+        "fontWeight",
+        "italic",
+        "caps",
+        "letterSpacingEm",
+        "colorToken"
+    ]
+}

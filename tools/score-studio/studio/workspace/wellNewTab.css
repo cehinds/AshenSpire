@@ -1,0 +1,34 @@
+/* Edge-style '+' new tab button right beside the tabs in each well tab strip. */
+.well-new-tab {
+  align-self: center;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  margin-left: 4px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.well-new-tab:hover,
+.well-new-tab.is-open {
+  background: var(--raised);
+  color: var(--fg);
+}
+.well-new-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.well-new-tab-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+}

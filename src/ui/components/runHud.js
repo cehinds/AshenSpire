@@ -39,7 +39,7 @@ import { settingOn } from '../screens/settings.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
 import { mountRelicRail } from './relicRail.js';
 import { observeIconTray, setIconTrayItems, trayIcon } from './iconTray.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { armouryHasNew, markArmourySeen } from '../../model/armouryRules.js';
 
 export const RUN_HUD_ARMOURY_ID = 'open-armoury';
@@ -145,7 +145,7 @@ export function wireRunHud(app, {
   // plan builder, model/resources.js `resourceBarPlan(…, 'main', …)`, which is
   // the identical call combat.js and coop.js make. So:
   //
-  //   · WHICH rows appear is content/resources.js's business, not a screen's.
+  //   · WHICH rows appear is games/ashenspire/content/settings/advanced-ui.json#balanceHudBars's business, not a screen's.
   //     HP, then Mana, then Stamina — no room gets its own list and none can
   //     drift from combat's.
   //   · TROUGH LENGTH is `scale(max)/scale(reference)` against the SAME
@@ -163,7 +163,7 @@ export function wireRunHud(app, {
   }
 
   // WGH6: the relics, through the one tile renderer combat uses too.
-  mountRelicRail(hud.querySelector('.hud-relics'), registries, run.relics);
+  mountRelicRail(hud.querySelector('.hud-relics'), registries, run.relics, run.class);
 
   // POTION ICONS — only where the band has a potion tray, which no place has
   // by default: `wireframeUi.hud.potions.roomRail` is off since 2026-09-14

@@ -1,0 +1,133 @@
+{
+  "$note": "Cases for the rule text line: which rules the sentence can edit in full, and how a parsed sentence merges into a rule.",
+  "attribute": {
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT"
+  },
+  "editable": {
+    "id": "r1",
+    "name": "Plain",
+    "enabled": true,
+    "when": "cardPlayed",
+    "if": {
+      "all": [
+        {
+          "cardType": "spell"
+        },
+        {
+          "cardTag": "fire"
+        }
+      ]
+    },
+    "limits": [
+      {
+        "per": "turn",
+        "max": 1
+      }
+    ],
+    "odds": [
+      {
+        "pct": 50
+      }
+    ],
+    "do": [
+      {
+        "op": "block",
+        "target": "self",
+        "scaleByAttribute": true,
+        "scale": 1,
+        "flat": 0
+      }
+    ]
+  },
+  "readOnlyCases": [
+    {
+      "name": "an engine formula spec on an action gets a read-only line",
+      "patch": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "op": "linear",
+              "base": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown field",
+      "patch": {
+        "colour": "red"
+      }
+    }
+  ],
+  "merge": {
+    "rule": {
+      "id": "r1",
+      "name": "Keep",
+      "enabled": false,
+      "text": "note",
+      "when": "a",
+      "limit": {
+        "perTurn": 1
+      },
+      "odds": 40,
+      "do": []
+    },
+    "parsed": {
+      "when": "b",
+      "do": [
+        {
+          "op": "block"
+        }
+      ]
+    },
+    "expected": {
+      "id": "r1",
+      "name": "Keep",
+      "enabled": false,
+      "text": "note",
+      "when": "b",
+      "do": [
+        {
+          "op": "block"
+        }
+      ]
+    }
+  },
+  "harmlessCases": [
+    {
+      "name": "a stat-row formula on an action is written in the sentence",
+      "patch": {
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "odds of 100",
+      "patch": {
+        "odds": [
+          {
+            "pct": 100
+          }
+        ]
+      }
+    }
+  ],
+  "titles": {
+    "plain": "a plain rule is editable as text",
+    "readOnly": "read-only",
+    "harmless": "still editable",
+    "merge": "a parsed sentence keeps id, name, enabled and text and replaces every clause",
+    "join": ": "
+  }
+}

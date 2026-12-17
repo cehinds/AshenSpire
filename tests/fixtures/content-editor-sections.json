@@ -1,0 +1,150 @@
+{
+  "$note": "Cases for tests/content-editor-sections.browser.mjs: each opens one Game content section, edits one value and saves it into a temp copy of the files.",
+  "studioPath": "tools/score-studio/",
+  "tempPrefix": "content-editor-sections-",
+  "copyPaths": [
+    "games/ashenspire/content",
+    "games/ashenspire",
+    "engine/modules/characters/defaults.json",
+    "tests/registry.json",
+    "tools/score-studio/studio/config"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "timeoutMs": 120000,
+  "selectors": {
+    "contentTab": ".studio-tab[data-tab=\"content\"]",
+    "editor": ".content-editor",
+    "search": ".ce-search",
+    "entry": ".ce-entry",
+    "entryName": ".ce-entry-name",
+    "form": ".ce-form",
+    "field": ".ce-field",
+    "label": ".ce-label",
+    "control": ".ce-control",
+    "save": ".content-editor button",
+    "hasProblem": ".has-problem"
+  },
+  "cases": [
+    {
+      "section": "statuses",
+      "search": "Retreat",
+      "entry": "Retreat",
+      "field": "Name",
+      "value": "Held Back",
+      "file": "games/ashenspire/content/statuses.json",
+      "written": "\"name\": \"Held Back\""
+    },
+    {
+      "section": "keywords",
+      "search": "Innate",
+      "entry": "Innate",
+      "field": "Tooltip",
+      "value": "Starts each fight in your hand.",
+      "file": "games/ashenspire/content/keywords.json",
+      "written": "\"tooltip\": \"Starts each fight in your hand.\""
+    },
+    {
+      "section": "studioSettings",
+      "search": "Timing",
+      "entry": "Timing",
+      "field": "Toast time (ms)",
+      "value": 2900,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"toastVisibleMs\": 2900",
+      "hint": "How long a toast stays up, in milliseconds (studio/toast.js)."
+    },
+    {
+      "section": "studioSettings",
+      "search": "Item override",
+      "entry": "Item override",
+      "field": "Lowest rank",
+      "value": 1,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"min\": 1"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Shake maximum",
+      "value": 12,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"shakeMaxPx\": 12"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Hit flash style",
+      "value": "white",
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"style\": \"white\""
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Squash width",
+      "value": 1.12,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"scaleX\": 1.12"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Shake from share",
+      "value": 0.2,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"shakeMinShare\": 0.2"
+    },
+    {
+      "section": "combatFeel",
+      "search": "Combat feel",
+      "entry": "Combat feel",
+      "field": "Enemy push back",
+      "value": 30,
+      "file": "games/ashenspire/content/combatFeel.json",
+      "written": "\"enemy\": 30"
+    },
+    {
+      "section": "hitSounds",
+      "search": "medium",
+      "entry": "medium",
+      "field": "From HP",
+      "value": 7,
+      "file": "games/ashenspire/content/sfxHitTiers.json",
+      "written": "\"min\": 7"
+    },
+    {
+      "section": "hitSoundPitch",
+      "search": "Pitch",
+      "entry": "Pitch",
+      "field": "Pitch spread",
+      "value": 0.05,
+      "file": "games/ashenspire/content/sfxVariance.json",
+      "written": "\"spread\": 0.05"
+    },
+    {
+      "section": "wording",
+      "search": "title.save.eyebrow",
+      "entry": "save.eyebrow",
+      "field": "Short",
+      "value": "Your ascent",
+      "file": "games/ashenspire/content/uiStrings.csv",
+      "written": "title.save.eyebrow,,Your ascent,"
+    }
+  ],
+  "selects": [
+    {
+      "section": "statuses",
+      "search": "precision",
+      "entry": "precision",
+      "field": "Feature",
+      "shown": "precision"
+    }
+  ]
+}

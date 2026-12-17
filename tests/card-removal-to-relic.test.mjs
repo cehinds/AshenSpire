@@ -23,13 +23,13 @@ const jsonFiles = (dir) => readdirSync(dir).flatMap((name) => {
 });
 
 test('no authored content grants removeCardFromDeck', () => {
-  const offenders = [...jsonFiles('content/source'), ...jsonFiles('games/ashenspire/packs')]
+  const offenders = [...jsonFiles('games/ashenspire/content'), ...jsonFiles('games/ashenspire/packs')]
     .filter((path) => /"op"\s*:\s*"removeCardFromDeck"/.test(readFileSync(path, 'utf8')));
   assert.deepEqual(offenders, []);
 });
 
 test('each former removal choice grants its deck-reduction relic and keeps the deck', () => {
-  const events = JSON.parse(readFileSync('content/source/events.json', 'utf8'));
+  const events = JSON.parse(readFileSync('games/ashenspire/content/events.json', 'utf8'));
   for (const { eventId, label, relicId } of RELIC_BY_CHOICE) {
     const choice = events.find((event) => event.id === eventId).choices.find((row) => row.label.startsWith(label));
     assert.ok(registries.relics.get(relicId).properties.includes('deckSlot1'), `${relicId} lowers the deck minimum`);
@@ -51,7 +51,7 @@ test('a held deck relic is not granted twice', () => {
 
 test('a former removal choice is closed once its relic is held', async () => {
   const { ChoiceUnmetRequirement } = await import('../src/engine/quests.js');
-  const events = JSON.parse(readFileSync('content/source/events.json', 'utf8'));
+  const events = JSON.parse(readFileSync('games/ashenspire/content/events.json', 'utf8'));
   for (const { eventId, label, relicId } of RELIC_BY_CHOICE) {
     const choice = events.find((event) => event.id === eventId).choices.find((row) => row.label.startsWith(label));
     const run = createRunState({ registries, classId: 'reaver', seed: 511 });

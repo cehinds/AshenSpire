@@ -1,0 +1,17 @@
+{
+  "$note": "A sample Studio words area: groups of words, one of them nested.",
+  "export": {
+    "$note": "The export dialog.",
+    "heading": "Confirm export",
+    "cancel": "Cancel"
+  },
+  "rebalance": {
+    "$note": "The rebalance dialog.",
+    "title": "Rebalance {count} cards",
+    "effectChoices": {
+      "$note": "The effect choices.",
+      "damage": "Damage",
+      "block": "Block"
+    }
+  }
+}

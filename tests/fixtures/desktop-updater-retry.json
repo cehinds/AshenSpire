@@ -1,0 +1,35 @@
+{
+  "$note": "Fixture for tests/score-studio-desktop-updater.test.mjs: HTTP status sequences for FetchManifest retry handling.",
+  "cases": [
+    {
+      "name": "transient 404 then 200 recovers",
+      "statuses": [404, 200],
+      "expectedStatus": "ok",
+      "expectedAttempts": 2,
+      "expectedWaits": 1
+    },
+    {
+      "name": "transient 503 then 404 then 200 recovers",
+      "statuses": [503, 404, 200],
+      "expectedStatus": "ok",
+      "expectedAttempts": 3,
+      "expectedWaits": 2
+    },
+    {
+      "name": "persistent 404 exhausts configured retries",
+      "statuses": [404, 404, 404, 404],
+      "expectedStatus": "error",
+      "expectedAttempts": 4,
+      "expectedWaits": 3,
+      "messageIncludes": "HTTP 404"
+    },
+    {
+      "name": "non-retryable 403 fails on the first try",
+      "statuses": [403, 200],
+      "expectedStatus": "error",
+      "expectedAttempts": 1,
+      "expectedWaits": 0,
+      "messageIncludes": "HTTP 403"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+    "$note": "What tests/mg-anonymize-save.test.mjs checks in planted.json: the planted fields and the gameplay fields that must not change.",
+    "plantedPaths": [
+        {
+            "entryKey": "sote_meta_v1",
+            "path": "playerName"
+        },
+        {
+            "entryKey": "sote_meta_v1",
+            "path": "email"
+        },
+        {
+            "entryKey": "sote_meta_v1",
+            "path": "notes.0.note"
+        },
+        {
+            "entryKey": "sote_meta_v1",
+            "path": "notes.0.savedAt"
+        },
+        {
+            "entryKey": "sote_run_v1_s2",
+            "path": "slotLabel"
+        },
+        {
+            "entryKey": "sote_run_v1_s2",
+            "path": "author"
+        },
+        {
+            "entryKey": "sote_run_v1_s2",
+            "path": "savedAt"
+        }
+    ],
+    "gameplayEntryKey": "sote_run_v1_s2",
+    "gameplayFields": [
+        "seed",
+        "class",
+        "hp",
+        "maxHp",
+        "deck",
+        "mapGraph",
+        "streamCounters",
+        "zones",
+        "relics"
+    ],
+    "nullEntryKey": "sote_run_v1_s3",
+    "plainTextEntryKey": "sote_note_plain",
+    "plainText": "not json {"
+}

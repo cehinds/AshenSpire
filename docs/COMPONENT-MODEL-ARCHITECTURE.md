@@ -24,7 +24,7 @@ content boundary.
 Composition Root (`src/main.js`)
 ├── Headless simulation (`src/engine/`)
 │   └── Domain state and contracts (`src/model/`)
-├── Data boundary (`src/content/`, `content/source/`)
+├── Data boundary (`src/content/`, `games/ashenspire/content/`)
 │   └── JSON/CSV definitions interpreted by reusable rules
 ├── Transport adapter (`src/net/lan.js`)
 └── Screen hosts / presenters (`src/ui/screens/`)
@@ -43,7 +43,7 @@ directly. Renderers and observers translate those commands at the DOM boundary.
 |---|---|---|
 | Domain models and contracts | `src/model/` | Pure state, rules, plans, receipts; no DOM |
 | Headless simulation/services | `src/engine/` | Use-case orchestration, RNG, combat, encounters, and saves |
-| Content boundary | `src/content/`, `content/source/` | Data-driven class objects, JSON, and CSV; no screen markup |
+| Content boundary | `src/content/`, `games/ashenspire/content/` | Data-driven class objects, JSON, and CSV; no screen markup |
 | Screen presenters | `src/ui/screens/` | Screen composition, projection calls, command/lifecycle binding |
 | Presentation projections | `src/ui/viewModels/` | Domain-to-screen composition for migrated slices |
 | Component and behavior records | `src/ui/models/` | Frozen, serializable trees and semantic interaction records |

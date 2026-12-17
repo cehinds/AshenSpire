@@ -4,19 +4,22 @@
 // algorithm (characters module: tagRules + statRules + gear + relics). Default decks are mostly card-pool
 // keys resolved by class and weapon type (cardPools.json). Player HP follows the same formula as enemies.
 //   node tools/characters-convert.mjs        (first run reads classes.json + starterDeck.json + enemies.json)
+import { ReadComposedJson } from './lib/featureSources.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enemyPools, enemyItemBonuses, resolveEnemyAttributes, mergeGameSettings, enemyLevel, characterSettings } from '../engine/kernel/gameConfig.js';
+import { ModuleFolder } from './lib/gamePaths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = 'games/ashenspire/packs/core';
 const json = p => JSON.parse(readFileSync(resolve(ROOT, p), 'utf8'));
 const CHAR_DEFAULTS = 'engine/modules/characters/defaults.json';
 // Every module the Core bundle selects, defaults merged with bundle settings, viewed as one settings object.
-const bundleModules = () => { const b = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/bundles/core/bundle.json'), 'utf8'));
-  return Object.fromEntries(Object.entries(b.modules).filter(([id]) => existsSync(resolve(ROOT, 'engine/modules', id, 'defaults.json')))
-    .map(([id, entry]) => [id, mergeGameSettings(JSON.parse(readFileSync(resolve(ROOT, 'engine/modules', id, 'defaults.json'), 'utf8')), entry.settings || {})])); };
+// The bundle holds feature placeholders (Poise's switch), so it is read composed.
+const bundleModules = () => { const b = ReadComposedJson(ROOT, 'games/ashenspire/bundles/core/bundle.json');
+  return Object.fromEntries(Object.entries(b.modules).filter(([id]) => ModuleFolder(ROOT, id) && existsSync(resolve(ROOT, ModuleFolder(ROOT, id), 'defaults.json')))
+    .map(([id, entry]) => [id, mergeGameSettings(JSON.parse(readFileSync(resolve(ROOT, ModuleFolder(ROOT, id), 'defaults.json'), 'utf8')), entry.settings || {})])); };
 
 
 export const CARD_POOLS = {

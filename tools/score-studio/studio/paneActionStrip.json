@@ -1,0 +1,15 @@
+{
+  "$note": "Roles, flags and trigger selector template read by studio/paneActionStrip.js.",
+  "roles": {
+    "toolbar": "toolbar",
+    "menu": "menu",
+    "menuItem": "menuitem",
+    "separator": "separator"
+  },
+  "flags": {
+    "on": "true",
+    "off": "false"
+  },
+  "menuKind": "menu",
+  "triggerSelectorTemplate": "[id=\"{triggerId}\"]"
+}

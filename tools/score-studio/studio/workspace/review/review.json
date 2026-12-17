@@ -1,0 +1,139 @@
+{
+    "id": "reviewChanges",
+    "columns": [
+        "Property",
+        "Before",
+        "After"
+    ],
+    "collections": {
+        "cards": {
+            "kind": "card",
+            "key": "id"
+        },
+        "items": {
+            "kind": "item",
+            "key": "key"
+        },
+        "customClasses": {
+            "kind": "class",
+            "key": "id"
+        },
+        "customDecks": {
+            "kind": "deck",
+            "key": "id"
+        },
+        "characterOverrides": {
+            "kind": "character",
+            "key": "id"
+        },
+        "loadouts": {
+            "kind": "loadout",
+            "key": "id"
+        }
+    },
+    "labels": {
+        "cards": "Cards",
+        "items": "Equipment",
+        "scoring": "Scoring",
+        "staged": "Staged weights",
+        "gameContent": "Game rules",
+        "customClasses": "Classes",
+        "customDecks": "Decks",
+        "characterOverrides": "Characters",
+        "artLayers": "Card art",
+        "itemArtLayers": "Equipment art",
+        "loadouts": "Loadouts",
+        "templates": "Templates",
+        "creationLinks": "Inheritance",
+        "subclassCatalog": "Subclasses",
+        "galleryOrder": "Gallery order",
+        "baselineRanks": "Rank overrides",
+        "contentEdits": "Game rules drafts"
+    },
+    "ignore": [
+        "nextLabel"
+    ],
+    "meta": [
+        "_edited",
+        "_custom"
+    ],
+    "separator": " · ",
+    "arrow": " → ",
+    "empty": "—",
+    "path": " / ",
+    "space": " ",
+    "scoring": "scoring",
+    "staged": "staged",
+    "limit": 140,
+    "words": {
+        "title": "Review changes",
+        "review": "Changes",
+        "revert": "Revert changes",
+        "confirm": "Restore all changes since the checkpoint?",
+        "explain": "This includes changes hidden by the filter. You can undo this action. Saved files and private copies stay unchanged.",
+        "cancel": "Keep edits",
+        "reset": "Reverted. Undo restores these edits.",
+        "stale": "Changes arrived during review. Review the updated list and try again.",
+        "undo": "Undo",
+        "redo": "Redo",
+        "close": "Close",
+        "apply": "Apply staged weights",
+        "save": "Save project",
+        "write": "Save project and game",
+        "game": "Compare with game files",
+        "gameHint": "Save updates this project and game files.",
+        "projectHint": "Save updates this project only. Export to game is separate.",
+        "restored": "Since reopening the draft",
+        "start": "Since opening the project",
+        "saved": "Since last project save",
+        "private": "Private copy",
+        "summary": "Changed fields",
+        "empty": "No changes in this review.",
+        "pending": "Review and apply staged weights before saving.",
+        "failed": "Save did not complete. Your edits remain open.",
+        "success": "Project saved",
+        "busy": "Saving…",
+        "refs": "Used by",
+        "weights": "Scoring impact on the current roster",
+        "cards": "cards",
+        "items": "equipment",
+        "ranks": "rank changes",
+        "filter": "Filter changes",
+        "excluded": "Only applied edits in project undo are listed. Apply private drafts separately.",
+        "open": "Open in Inspector",
+        "scope": "Save destination",
+        "files": "Project + game",
+        "impactError": "Scoring preview unavailable",
+        "blank": "No changes match this filter.",
+        "new": "Added",
+        "removed": "Removed",
+        "order": "Order",
+        "privateSave": "This draft is private. Use Apply to project, then save from the main workspace."
+    },
+    "tags": {
+        "block": "div",
+        "title": "strong",
+        "detail": "details",
+        "heading": "summary",
+        "small": "span",
+        "value": "code"
+    },
+    "classes": {
+        "page": "project-review-review",
+        "list": "project-review-list",
+        "row": "project-review-row",
+        "label": "project-review-label",
+        "muted": "project-review-hint",
+        "badge": "project-review-badge",
+        "change": "project-review-change",
+        "status": "sr-draft",
+        "scope": "project-review-scope",
+        "primary": "ctl primary",
+        "target": "project-review-target"
+    },
+    "aria": "aria-label",
+    "hidden": "[hidden]",
+    "visibility": "hidden",
+    "workspace": ".sd-root",
+    "documentSelector": ".sd-root:not([hidden]) .sd-main"
+}

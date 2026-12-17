@@ -1,0 +1,237 @@
+{
+  "$note": "CM1: Score Studio shows every character (players and enemies) as read-only Character records, with the hierarchy in the Solution Explorer.",
+  "request": "Character, Class, Loadout and Deck kinds with tiles, box art, sections and containment rules. The gallery shows Character cards (players and enemies; enemies marked) with read-only data for now; the Inspector shows a character's fields; the Solution Explorer shows the hierarchy Character > Class > Loadout. Nothing in combat changes.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "gallery shows 69 Character cards, enemies marked, nothing else lost",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [],
+      "success": [
+        {
+          "kind": "count",
+          "label": "69 Character tiles",
+          "selector": "#frame .tile[data-tile-kind=\"character\"]",
+          "eq": 69
+        },
+        {
+          "kind": "count",
+          "label": "4 PLAYER chips",
+          "selector": "#frame .tile[data-tile-kind=\"character\"] .badge.character:not(.enemy)",
+          "eq": 4
+        },
+        {
+          "kind": "count",
+          "label": "65 ENEMY chips",
+          "selector": "#frame .tile[data-tile-kind=\"character\"] .badge.character.enemy",
+          "eq": 65
+        },
+        {
+          "kind": "text",
+          "label": "A tile reads Mode: Scripted",
+          "selector": "#frame .tile[data-tile-kind=\"character\"]",
+          "includes": "Mode: Scripted"
+        },
+        {
+          "kind": "count",
+          "label": "Class tiles are still there",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "min": 4
+        },
+        {
+          "kind": "text",
+          "label": "A Class tile counts its characters",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "includes": "1 character"
+        },
+        {
+          "kind": "count",
+          "label": "Deck tiles are still there",
+          "selector": "#frame .tile[data-tile-kind=\"deck\"]",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Card tiles are still there",
+          "selector": "#frame .tile[data-tile-kind=\"card\"]",
+          "min": 100
+        },
+        {
+          "kind": "count",
+          "label": "+ New character is disabled",
+          "selector": "#frame button[disabled]",
+          "min": 1
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Character tiles",
+          "selector": "#frame .tile[data-tile-kind=\"character\"]",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "No ENEMY chips",
+          "selector": "#frame .badge.character.enemy",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "No Card tiles",
+          "selector": "#frame .tile[data-tile-kind=\"card\"]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "the Inspector shows a character's sections read-only",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#frame .tile[data-tile-kind=\"character\"] >> nth=1"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Identity section",
+          "selector": "body",
+          "includes": "Identity"
+        },
+        {
+          "kind": "text",
+          "label": "Flags section lists Enemy and Mode",
+          "selector": "body",
+          "matches": "(Flags|FLAGS)"
+        },
+        {
+          "kind": "text",
+          "label": "Enemy field is shown",
+          "selector": "body",
+          "includes": "Enemy"
+        },
+        {
+          "kind": "text",
+          "label": "Mode field is shown",
+          "selector": "body",
+          "includes": "Mode"
+        },
+        {
+          "kind": "text",
+          "label": "Stats section",
+          "selector": "body",
+          "matches": "(Stats|STATS)"
+        },
+        {
+          "kind": "text",
+          "label": "Kit section",
+          "selector": "body",
+          "matches": "(Kit|KIT)"
+        },
+        {
+          "kind": "text",
+          "label": "Read-only note",
+          "selector": "body",
+          "includes": "Read-only: a character's details come from its sheet."
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The class-style built-in note is shown on a character",
+          "selector": "body",
+          "includes": "Built in: its details come from the game"
+        }
+      ]
+    },
+    {
+      "name": "the Solution Explorer nests Character, Class, Loadout",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "../shared/studio-open-menu-window.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Coding\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[placeholder^=\"Search Solution Explorer\"]",
+            "text": "starseer"
+          }
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The tree has a characters folder",
+          "selector": "#explorer-view",
+          "includes": "characters"
+        },
+        {
+          "kind": "text",
+          "label": "A classes folder sits inside it",
+          "selector": "#explorer-view",
+          "includes": "classes"
+        },
+        {
+          "kind": "text",
+          "label": "A loadouts folder sits inside the class",
+          "selector": "#explorer-view",
+          "includes": "loadouts"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The explorer has no loadouts folder",
+          "selector": "#explorer-view",
+          "matches": "^(?![\\s\\S]*loadouts)[\\s\\S]+$"
+        }
+      ]
+    }
+  ]
+}

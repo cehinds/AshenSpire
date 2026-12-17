@@ -1,0 +1,28 @@
+{
+    "game": "ashenspire",
+    "seed": 7,
+    "steps": [
+        {
+            "command": "combat.start",
+            "params": {
+                "classId": "reaver",
+                "enemyIds": [
+                    "huskBrute"
+                ]
+            }
+        },
+        {
+            "expect": {
+                "path": "combat.turn",
+                "equals": 1
+            }
+        },
+        {
+            "command": "combat.playCard",
+            "params": {
+                "handIndex": 0
+            }
+        }
+    ],
+    "finalHash": "a9d5a51c3aa36ae0c62b62b02ff20df1832c4b5bc9be34f1cc07fdf1583458bc"
+}

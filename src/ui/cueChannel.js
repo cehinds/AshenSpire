@@ -7,7 +7,7 @@ export function CreateCueChannel()
     return {
         sink: null,
         recent: [],
-        play(cueId)
+        play(cueId, options)
         {
             this.recent.push(cueId);
 
@@ -18,7 +18,7 @@ export function CreateCueChannel()
 
             if (this.sink)
             {
-                this.sink(cueId);
+                this.sink(cueId, options);
             }
         },
     };

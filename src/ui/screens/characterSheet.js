@@ -1,6 +1,7 @@
 // Progression hub and read-only skill / feat inspection. Reward claims and
 // attribute allocation use their existing game writers.
 
+import { CardMounts, TagCardView } from '../components/cardViews.js';
 import { isConfiguredRun } from '../../model/gameProfileRun.js';
 import { el, meter, openModal, pill, prose, statusText, titleS, button } from '../kit/index.js';
 import { markUiComponent, UI_COMPONENTS as UI } from '../components/uiComponents.js';
@@ -115,10 +116,10 @@ function tagList(registries, tags) {
 export function openSkillInspection({ registries, run, track, opener }) {
   registries = characterSheetRegistries(registries, run);
   const model = skillInspection(registries, run, track);
-  const cards = el('div', { class: 'progression-associated-cards' }, model.cards.map(card => renderCard(registries, { cardId: card.id, upgraded: false,
+  const cards = TagCardView(el('div', { class: 'progression-associated-cards' }, model.cards.map(card => renderCard(registries, { cardId: card.id, upgraded: false,
     ...(Number.isInteger(card.abilityRank) ? { abilityRank: card.abilityRank } : {}),
     ...(card.legacyAbility ? { legacyAbility: true } : {}),
-  }, { rules: run })));
+  }, { rules: run }))), CardMounts.characterSheet);
   let shell;
   const back = button({ label: t('common.back') });
   back.addEventListener('click', () => shell.close());

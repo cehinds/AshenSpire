@@ -1,0 +1,31 @@
+{
+  "$note": "A test-only Reaction card the config-lifetime probe puts in hand, so the knight's reaction opens a real paid prompt. Core has no Reaction card since the 2026-11-28 ruling.",
+  "card": {
+    "id": "fixture.lifetime.reactionGuard",
+    "name": "Fixture Reaction Guard",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 5
+      }
+    ],
+    "textTemplate": "Gain {block} Block."
+  },
+  "tags": [
+    "camp:physical",
+    "maneuver:defend",
+    "classification.skill",
+    "trait:reaction"
+  ],
+  "instancePrefix": "fixtureReaction"
+}

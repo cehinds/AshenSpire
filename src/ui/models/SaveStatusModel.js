@@ -6,7 +6,7 @@
 // storage; it never repeats a gameplay transaction. The door is drawn by the
 // shared confirmation frame (components/saveSlotSelector.js
 // openSaveStatusReview); this file owns every word and the time formatting,
-// so the words live in content/source/uiStrings.csv like the rest.
+// so the words live in games/ashenspire/content/uiStrings.csv like the rest.
 
 import { t } from '../strings.js';
 import { runIdentity } from './ConfirmationReviewModel.js';

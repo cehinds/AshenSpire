@@ -1,0 +1,140 @@
+{
+  "$note": "The Solution Explorer (U) and the Code view (K): the pane ids, the mockup's markup names around them and the paths of the records Studio lists as files (studio/workspace/explorer/*.js, studio/workspace/code/*.js). Words are in studioText/workspaceExplorer.json.",
+  "panes": {
+    "$note": "The pane ids of the Solution Explorer and the Code view.",
+    "explorer": "U",
+    "code": "K"
+  },
+  "kinds": {
+    "$note": "What a listed file is: a record Studio edits (its kinds come from the kind registry, plus the Fight setups kind named here), one of the files its Save writes, or a source file opened read-only from Go to code.",
+    "fight": "fight",
+    "save": "save",
+    "source": "source"
+  },
+  "paths": {
+    "$note": "Each record kind is one JSON file in the folder its kind file names; a '/' inside an id is swapped so it stays one file name.",
+    "extraFolders": {
+      "$note": "Folders of kinds that are not in the kind registry.",
+      "fight": "fights"
+    },
+    "separator": "/",
+    "separatorReplacement": "_",
+    "extension": ".json"
+  },
+  "json": {
+    "$note": "How a file's JSON text is written.",
+    "indent": 2,
+    "internalFieldPrefix": "_",
+    "positionPattern": "position (\\d+)",
+    "linePattern": "line (\\d+)",
+    "endPattern": "end of JSON input",
+    "lineBreak": "\n"
+  },
+  "ids": {
+    "$note": "Element ids the mockup gives the two bodies.",
+    "explorerView": "explorer-view",
+    "codeView": "code-view"
+  },
+  "keys": {
+    "$note": "A kept row's key is its kind and its path or folder key, joined by this.",
+    "separator": "|"
+  },
+  "changedMarkText": "M",
+  "patchSelectors": {
+    "$note": "Where a kept row's marks are found when it is patched; they match the classes below.",
+    "changedMark": ".x-git",
+    "generatedMark": ".x-gen",
+    "caret": ".caret",
+    "folderMarks": ".grow, .x-folder-dot"
+  },
+  "visibility": {
+    "$note": "A pane is hidden while it sits in a flyout whose dock has no open flyout; the list then waits to be redrawn.",
+    "flyoutSelector": ".flyout",
+    "openFlyoutSelector": ".flyout-open"
+  },
+  "classes": {
+    "$note": "The mockup's class names; the ported CSS styles them.",
+    "tools": "x-tools",
+    "control": "ctl",
+    "iconControl": "ctl icon ghost",
+    "on": "on",
+    "list": "x-list",
+    "sectionLabel": "section-label",
+    "muted": "mt",
+    "row": "x-row",
+    "file": "x-file",
+    "folder": "x-folder",
+    "active": "active",
+    "changed": "changed",
+    "caret": "caret",
+    "icon": "x-icon",
+    "name": "x-name",
+    "grow": "grow",
+    "changedMark": "x-git",
+    "generatedMark": "x-gen",
+    "folderChanged": "has-changed",
+    "folderDot": "x-folder-dot",
+    "codeMain": "code-main",
+    "codeTabs": "code-tabs",
+    "codeTabActions": "code-tab-actions",
+    "codeDiffBtn": "ctl code-diff-btn",
+    "codeDiffBtnOn": "on",
+    "codeEditor": "code-editor",
+    "codeWrap": "wrap",
+    "codeGutter": "code-gutter",
+    "codeArea": "code-area",
+    "gutterLine": "gl",
+    "gutterBookmark": "bm",
+    "gutterDot": "dot",
+    "gutterNumber": "num",
+    "gutterError": "error",
+    "gutterAdded": "is-added",
+    "gutterModified": "is-modified",
+    "gutterDeletedAfter": "has-del-after",
+    "gutterDeletedBefore": "has-del-before",
+    "codeStatus": "code-status mt",
+    "codeStatusError": "has-error",
+    "banner": "live-banner",
+    "bannerOn": "on",
+    "primary": "ctl primary",
+    "empty": "empty"
+  },
+  "glyphs": {
+    "$note": "The mockup's glyphs.",
+    "folded": "▸",
+    "open": "▾",
+    "folder": "📁",
+    "favorites": "★",
+    "changes": "±",
+    "collapse": "⊟",
+    "sync": "⇄",
+    "newFile": "+",
+    "dirty": " ●",
+    "warning": "⚠"
+  },
+  "fileIcons": {
+    "$note": "The icon text of a file by its extension; fallback is used for the rest.",
+    "json": "{}",
+    "fallback": "·"
+  },
+  "indent": {
+    "$note": "A row's left padding in pixels: base plus one step per depth.",
+    "basePx": 6,
+    "stepPx": 12
+  },
+  "attributes": {
+    "$note": "Attributes and properties the markup sets.",
+    "path": "path",
+    "folder": "folder",
+    "wrapOff": "off",
+    "wrapSoft": "soft",
+    "readOnly": "readOnly"
+  },
+  "selectors": {
+    "codeTab": ".code-tab"
+  },
+  "reorderAxis": "x",
+  "textKeys": {
+    "folderChangedTip": "workspaceExplorer.explorer.folderChangedTip"
+  }
+}

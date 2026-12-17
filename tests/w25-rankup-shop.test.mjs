@@ -104,14 +104,18 @@ test('a fresh stock with the rank-up shelf takes one more than a plain stock, so
   assert.equal(shelf(plain), -1);
   const run = newRun(21);
   const { shopId, stock } = shopWithRankUp(run);
-  const real = stock.options.filter((option) => option.kind !== 'rankUps').length;
-  assert.equal(stock.options.length, real + 1);
+  // Card removal (owner 2026-11-28) is a further service shelf beside the merchandise.
+  const services = ['rankUps', 'cardRemovals'];
+  const removal = stock.options.some((option) => option.kind === 'cardRemovals') ? 1 : 0;
+  const real = stock.options.filter((option) => !services.includes(option.kind)).length;
+  assert.equal(stock.options.length, real + 1 + removal);
   // Traders vary (playtest 2026-11-17 item 42): a plain stock for THIS shop is its own shelves times the shelf size.
   // The rank-up shelf is one of the trader's dock options, so a shop that stocks it makes room among its shelves.
   // Owner 2026-11-20: each shelf holds its own rolled count (vendorStockRange.js), so a plain stock is the sum of them.
-  const items = (id, rankUpShelf) => Object.values(ShelfStockCounts(run, id, ConfiguredTraderCategories(run, id, gameContent(run, 'rewards').categories, { rankUpShelf }), gameContent(run, 'shops').itemsPerCategory)).reduce((sum, count) => sum + count, 0);
-  assert.equal(plain.takeCount, items('1:plain', false));
-  const plainHere = items(shopId, true);
+  const removalShelf = removal === 1;
+  const items = (id, rankUpShelf) => Object.values(ShelfStockCounts(run, id, ConfiguredTraderCategories(run, id, gameContent(run, 'rewards').categories, { rankUpShelf, removalShelf }), gameContent(run, 'shops').itemsPerCategory)).reduce((sum, count) => sum + count, 0);
+  assert.equal(plain.takeCount, items('1:plain', false) + removal);
+  const plainHere = items(shopId, true) + removal;
   assert.equal(stock.takeCount, plainHere + 1);
   assert.ok(stock.takeCount >= real + 1, 'every real item and the shelf can all be bought');
   assert.equal(run.gameProfileRewardOffers[`shop:${shopId}`].takeCount, plainHere + 1);

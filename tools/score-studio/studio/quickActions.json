@@ -1,0 +1,95 @@
+{
+  "$note": "Topbar quick action bar, clickable weight chips, and Delete shortcut config.",
+  "quickIds": {
+    "undo": "quick-undo",
+    "redo": "quick-redo",
+    "newCard": "quick-new-card",
+    "save": "quick-save",
+    "play": "quick-play",
+    "content": "quick-content"
+  },
+  "sourceIds": {
+    "undo": "btn-undo",
+    "redo": "btn-redo",
+    "newCard": "btn-new-card",
+    "deleteCard": "btn-delete-card",
+    "customizationPane": "studio-customization-pane",
+    "contentTab": "menu-window-content"
+  },
+  "disabledAttribute": "disabled",
+  "featureScoreSelector": ".feature-score",
+  "selectedCardSelector": ".studio-card-tile.is-selected",
+  "tunableClass": "is-tunable",
+  "openDialogSelector": "dialog[open]",
+  "deleteKeyName": "Delete",
+  "views": {
+    "weights": "weights",
+    "play": "play"
+  },
+  "chipTuneTipKey": "cardsTab.contextMenu.chipTuneTip",
+  "bindings": [
+    {
+      "$note": "Quick buttons, optional because the topbar can omit them. clickSource clicks the sourceIds button named in args; showView opens the views entry named in args. idPath is a path into this file.",
+      "idPath": "quickIds.undo",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "undo"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.redo",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "redo"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.newCard",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "newCard"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.save",
+      "event": "click",
+      "action": "save",
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.play",
+      "event": "click",
+      "action": "showView",
+      "args": [
+        "play"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.content",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "contentTab"
+      ],
+      "optional": true
+    },
+    {
+      "$note": "A click on a weight chip in the customization pane opens Weights; Delete removes the selected added cards.",
+      "global": "document",
+      "event": "click",
+      "action": "tuneChip"
+    },
+    {
+      "global": "document",
+      "event": "keydown",
+      "action": "deleteKey"
+    }
+  ]
+}

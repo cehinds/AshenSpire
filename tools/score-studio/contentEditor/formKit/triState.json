@@ -1,0 +1,11 @@
+{
+  "$note": "The values the yes, no or any choice shows, and the words it takes from the kit text.",
+  "any": "",
+  "yes": "true",
+  "no": "false",
+  "words": {
+    "any": "triAny",
+    "yes": "triYes",
+    "no": "triNo"
+  }
+}

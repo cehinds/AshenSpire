@@ -1,0 +1,108 @@
+{
+  "$note": "Weight row groups, scoring-rule row descriptors and field identifiers, read by studio/weightRows.js. Numeric defaults come from scoring.json via scoringRules.js.",
+  "groups": {
+    "costs": "costs",
+    "effects": "effects",
+    "statuses": "statuses",
+    "keywords": "keywords",
+    "rarity": "rarity",
+    "rank": "rank",
+    "scoringRules": "scoringRules",
+    "categories": "categories",
+    "tags": "tags",
+    "upgradeTags": "upgradeTags",
+    "items": "items",
+    "gearFields": "gearFields"
+  },
+  "keySeparator": ":",
+  "pathSeparator": ".",
+  "objectType": "object",
+  "unsafeKeys": [
+    "__proto__",
+    "constructor",
+    "prototype"
+  ],
+  "hybridCategory": "hybrid",
+  "fixedCostPer": 1,
+  "countRules": {
+    "effectCount": "effectCount",
+    "drawbackCount": "drawbackCount"
+  },
+  "rankFields": {
+    "unrankedMax": "unrankedMax",
+    "width": "width",
+    "maxRank": "maxRank"
+  },
+  "scoringRuleRows": [
+    {
+      "path": "model.ENEMIES",
+      "label": "areaEnemies",
+      "step": 1,
+      "min": 1,
+      "round": true
+    },
+    {
+      "path": "model.R",
+      "label": "statusRounds",
+      "step": 1,
+      "min": 1,
+      "round": true
+    },
+    {
+      "path": "cardModel.hybridMagicShare",
+      "label": "hybridMagicShare",
+      "step": 0.05,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "path": "cardModel.scoreMatchTolerance",
+      "label": "scoreMatchTolerance",
+      "step": 0.01,
+      "min": 0
+    },
+    {
+      "path": "cardModel.maxStacks",
+      "label": "maxStacks",
+      "step": 1,
+      "min": 1,
+      "round": true
+    },
+    {
+      "path": "cardModel.maxAmount",
+      "label": "maxAmount",
+      "step": 1,
+      "min": 1,
+      "round": true
+    },
+    {
+      "path": "cardModel.tagDefaults.upgradeMultiplier",
+      "label": "tagUpgradeFallback",
+      "step": 0.05,
+      "min": 0
+    },
+    {
+      "path": "cardModel.tagDefaults.maxStacks",
+      "label": "tagDefaultMaxStacks",
+      "step": 1,
+      "min": 1,
+      "round": true
+    },
+    {
+      "path": "cardModel.tagDefaults.stackGrowthBase",
+      "label": "tagStackGrowthBase",
+      "step": 0.1,
+      "min": 1
+    },
+    {
+      "path": "cardModel.tagDefaults.improvedMult",
+      "label": "tagImprovedFallback",
+      "step": 0.05,
+      "min": 1
+    }
+  ],
+  "textGroups": {
+    "rowLabels": "weightsTab.rowLabels",
+    "groups": "weightsTab.groups"
+  }
+}

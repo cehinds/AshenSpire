@@ -332,9 +332,11 @@ test('the doors: free opens the Armoury, restOnly only a deckEdit place\'s Rest,
   const camp = locationServices(REG, locationTags(REG, 'camp'));
   for (const id of ['shrine', 'inn']) assert.ok(locationTags(REG, id).includes('deckEdit'), `${id} carries deckEdit`);
   assert.equal(locationTags(REG, 'camp').includes('deckEdit'), false, 'the camp does not');
-  assert.deepEqual({ ...deckEditorDoors({ settings: {}, services: shrine }) }, { armoury: true, rest: false });
-  assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditingWhere: 'restOnly' }, services: shrine }) }, { armoury: false, rest: true });
-  assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditingWhere: 'restOnly' }, services: camp }) }, { armoury: false, rest: false });
+  // Deck editing is off by default (balanceDeck.json `editing`); the doors below turn it on.
+  assert.deepEqual({ ...deckEditorDoors({ settings: {}, services: shrine }) }, { armoury: false, rest: false });
+  assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditing: true }, services: shrine }) }, { armoury: true, rest: false });
+  assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditing: true, deckEditingWhere: 'restOnly' }, services: shrine }) }, { armoury: false, rest: true });
+  assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditing: true, deckEditingWhere: 'restOnly' }, services: camp }) }, { armoury: false, rest: false });
   assert.deepEqual({ ...deckEditorDoors({ settings: { deckEditing: false }, services: shrine }) }, { armoury: false, rest: false });
   assert.deepEqual({ ...deckEditorDoors({ settings: {}, inCombat: true, services: shrine }) }, { armoury: false, rest: false });
 });
@@ -1614,8 +1616,9 @@ test('DOM: the header omits Edit Deck in every mode; the shrine Rest card remain
       assert.equal(markup.includes('data-ui-component="deck-editor-control"'), false);
     }
     for (const [settings, locationId, shown] of [
-      [{ deckEditingWhere: 'restOnly' }, 'shrine', true],
-      [{ deckEditingWhere: 'restOnly' }, 'camp', false],
+      [{ deckEditing: true, deckEditingWhere: 'restOnly' }, 'shrine', true],
+      [{ deckEditing: true, deckEditingWhere: 'restOnly' }, 'camp', false],
+      [{ deckEditingWhere: 'restOnly' }, 'shrine', false],
       [{}, 'shrine', false],
       [{ deckEditing: false, deckEditingWhere: 'restOnly' }, 'shrine', false],
     ]) {

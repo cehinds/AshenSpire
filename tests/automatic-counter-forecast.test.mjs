@@ -25,12 +25,18 @@ const registries = { ...base, enemies: { ...base.enemies, get(id) {
   return id !== 'wanderingSoldier' ? def : { ...def, firstMove: 'slash', moves: { ...def.moves,
     slash: { ...def.moves.slash, damage: 20, hits: 3, tags: [...(def.moves.slash.tags || []), 'finesse'] } } };
 } } };
-function fixture({ spent = false } = {}) {
+// The fixture sets the unspent Counter's Block share.
+// The hits it takes that share off come from the same fight unarmed.
+const COUNTER_BLOCK_FRACTION = 0.25;
+const SLASH_CONTACTS = 3;
+function fixture({ spent = false, armed = true } = {}) {
   const run = createRunState({ registries, classId: 'reaver', seed: 511, runId: 'automatic-counter-forecast' });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
   { const { stanceBenefits, ...rest } = combat.fixCoreRules; combat.fixCoreRules = rest; } // pins the pre-Wave-2.5 arithmetic (see tests/legacyStanceRules.mjs)
   // ...and the owner-cycle budget of a fight created before the Counter-stack rule (Wave 2 batch 5 has no budget: every landed covered hit answers while stacks last).
-  { const counter = { ...combat.fixCoreRules.counter }; for (const key of ['stackSource', 'returnPerStack', 'consumePerHit', 'decayPerTurn', 'decayClock', 'advantageShare', 'stacksPerCard', 'stacksUpgradeBonus', 'stacksMax', 'stacksByCard']) delete counter[key]; combat.fixCoreRules = { ...combat.fixCoreRules, counter }; }
+  { const counter = { ...combat.fixCoreRules.counter }; for (const key of ['stackSource', 'returnPerStack', 'consumePerHit', 'decayPerTurn', 'decayClock', 'advantageShare', 'stacksPerCard', 'stacksUpgradeBonus', 'stacksMax', 'stacksByCard']) delete counter[key];
+    counter.advantageBlockFraction = COUNTER_BLOCK_FRACTION;
+    combat.fixCoreRules = { ...combat.fixCoreRules, counter }; }
   assert.equal(combat.enemies[0].maxStamina, 3);
   assert.equal(combat.enemies[0].intent.moveId, 'slash');
   for (const entity of [combat.player, ...combat.enemies]) {
@@ -40,6 +46,7 @@ function fixture({ spent = false } = {}) {
   }
   combat.enemies[0].actorIntentRevealed = true;
   combat.enemies[0].plannedMoves = [];
+  if (!armed) return combat;
   combat.player.combatStance = { camp: 'physical', maneuver: 'counter', range: 'melee' };
   armCombatCounter(combat, combat.player, { combatProfile: { camp: 'physical', maneuver: 'counter', range: 'melee' } });
   if (spent) combat.player.combatCounterReturnedCycle = combat.player.combatOwnerCycle || 0;
@@ -50,13 +57,17 @@ for (const spent of [false, true]) test(`bundled full-action forecast retains th
   const combat = fixture({ spent }), enemy = combat.enemies[0];
   const before = JSON.stringify({ player: combat.player, enemy, queue: combat.queue, log: combat.eventLog, rng: combat.rng.getCounters() });
   const forecast = captureEnemyIntent(combat, enemy);
-  // Owner, 2026-11-14: the forecast is the HP lost per hit, the Counter stance and its Block included (what the Counter owner-cycle
-  // budget changes); the damageDealt events below are the same numbers. The Core base-damage scale halves the Slash's 20 to 10 a
-  // contact; the Counter stance cuts it to 7, and an unspent Counter's Block takes one more off the first hit (owner, 2026-11-17).
-  // Owner, 2026-11-18: the enemy side scale takes the 10 to 7 and the Counter stance cuts that to 5; an unspent Counter's Block (a share of the scaled hit,
-  // not scaled again) takes one more off the first hit.
-  // Owner, 2026-11-18 (second cut): the physical x0.7 takes the 7 to 4.9 and the Counter stance cut leaves 3 a contact either way (the unspent Counter's Block no longer shows in the floor).
-  const expected = [3, 3, 3];
+  // An unspent Counter's Block takes its share of the first hit.
+  // A spent one leaves every hit as the unarmed fight's.
+  const unarmed = fixture({ armed: false });
+  const plain = Array.from(captureEnemyIntent(unarmed, unarmed.enemies[0]).hitDamages);
+  assert.equal(plain.length, SLASH_CONTACTS, 'fixture: the Slash lands every contact');
+  const [first, ...rest] = plain;
+  const counterBlock = Math.floor(COUNTER_BLOCK_FRACTION * first);
+  assert.ok(counterBlock > 0, 'fixture: the Counter Block share is visible on the first hit');
+  const expected = spent
+    ? plain
+    : [first - counterBlock, ...rest];
   assert.deepEqual(Array.from(forecast.hitDamages), expected);
   assert.equal(forecast.totalDamage, expected.reduce((a, b) => a + b, 0));
   assert.equal(forecast.hpLoss, expected.reduce((a, b) => a + b, 0), 'the forecast still knows the real HP loss');

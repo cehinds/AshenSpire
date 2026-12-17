@@ -1,0 +1,9 @@
+{
+  "titles": [
+    "a draft keeps its own values and gains the keys it lacks",
+    "lists belong to the draft and the inputs are not changed"
+  ],
+  "shipped": { "a": 1, "nested": { "b": 2, "c": 3 }, "list": [1, 2], "added": { "d": 4 } },
+  "draft": { "a": 9, "nested": { "b": 8 }, "list": [5] },
+  "expected": { "a": 9, "nested": { "b": 8, "c": 3 }, "list": [5], "added": { "d": 4 } }
+}

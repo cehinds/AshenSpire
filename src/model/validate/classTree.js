@@ -4,7 +4,7 @@
 
 export function classTreeProblems(b, err, ctx) {
   const { flaskCapacity } = ctx;
-  // THE CLASS TREE (plan phase 5b, content/source/classTree.csv): every row
+  // THE CLASS TREE (plan phase 5b, games/ashenspire/content/classTree.csv): every row
   // names a class and a property node, sits in a tier the balance rows open,
   // a node sits in one class, and the top tier's nodes exclude one another
   // by a relation row — the subclass is a choice, never a stack.

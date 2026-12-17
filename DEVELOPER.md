@@ -35,7 +35,7 @@ Use these folders as the first stops when finding code:
 | `src/model/` | Pure game state, formulas, validation and projections. |
 | `src/engine/` | Headless game rules, simulation, orchestration and persistence. |
 | `src/ui/` | Browser presentation: screens, view models, component models and renderers. |
-| `content/source/` | Authoritative authored card, class, enemy, relic, status and related tables. |
+| `games/ashenspire/content/` | Authoritative authored card, class, enemy, relic, status and related tables. |
 | `content/config/`, `content/framework/` | Authored UI configuration and framework definitions. |
 | `src/content/generated/` | Compiler output. Change its source data and rebuild; do not author here. |
 | `styles/` | Game stylesheets and generated design-token CSS. |
@@ -57,9 +57,9 @@ Authoring tools (Pose Studio, Workbench, editor, UI Studio) live on the `tools-a
 
 `package.json` (no dependencies, `"type": "module"`; `tools/hud-component-studio/` has its own `{"type":"commonjs"}` package.json for its UMD files) gives the common commands
 short names: `npm start` (launch), `npm run build:standalone` (`launch.mjs --build-only`; not named `build`, so a hosting platform that auto-runs a `build` script does nothing here),
-`npm run serve`, `npm test` (the fast core lane) and `npm run test:all` (the full `tests/run-node.mjs` merge gate), the checks
+`npm run serve`, `npm test` (the ten critical dev cases), `npm run test:changed` (checks selected from the diff), `npm run test:core` (the full core lane) and `npm run test:all` (the full `tests/run-node.mjs` merge gate), the checks
 `npm run validate:ui|validate:maps|validate:config|build:game|plantsites|receipts`,
-`npm run test:pr` (the PR gate's two test lanes in `tests.yml`: the core lane, then every discovered test but the slow ones, unsharded, each under `tools/verdict.mjs`; it stops at the first red lane and does not run the gate's receipt-order checks, `node tools/about-changelog.mjs --check-order --pending auto`, or the other PR workflows), and `npm run art:fetch`. Each is the `node tools/...` command it names. Every
+`npm run test:pr` (`tests.yml`'s two test lanes: the full core lane followed by the non-slow discovered tests as run on `review`, unsharded, each under `tools/verdict.mjs`; it stops at the first red lane and does not run the gate's receipt-order checks, `node tools/about-changelog.mjs --check-order --pending auto`, or the other PR workflows), and `npm run art:fetch`. Each is the `node tools/...` command it names. Every
 tool, what it does and who calls it: [tools/README.md](tools/README.md).
 
 **`styles/tokens.generated.css` is generated** from the design tokens in
@@ -93,12 +93,14 @@ downloaded. A `dev` clone needs no Git LFS. `tools/verify-shipped.mjs` fails if
 any of them is tracked again. Historical builds (and `release`/`main`, which
 still carry theirs) remain LFS pointers; readers of those verify content hashes.
 
-A pull request does not commit `buildordinal.json`. Its receipt is stamped with
-the box as it stands on its own branch. After a push to `dev`, the
-`build-stamp.yml` workflow rebuilds the merged tree, re-points the receipts of the
-pull requests that landed, regenerates `src/content/changelog.generated.js`, and
-commits those three files to `dev` as `build: stamp <release>.<ordinal>
-[build-stamp]`. On a pull request and on `dev`, `dev-preview.yml` tolerates a
+A pull request does not commit `buildordinal.json`, and does not edit
+`CHANGELOG.md` or `src/content/changelog.generated.js`. Its receipt is a fragment of
+its own, `changelog.d/<N>.md` (see *Receipts* below). After a push to `dev`, the
+`build-stamp.yml` workflow folds every fragment into `CHANGELOG.md` and deletes it,
+rebuilds the merged tree, re-points the receipts of the pull requests that landed,
+regenerates `src/content/changelog.generated.js` and `games/ashenspire/build.summary.json`
+(`node tools/build-game.mjs`), and commits those files to `dev` as
+`build: stamp <release>.<ordinal> [build-stamp]`. On a pull request and on `dev`, `dev-preview.yml` tolerates a
 rebuild that changes only those two derived files; test, release and main still
 require the rebuild to change nothing. Promotion from `dev` to `review` (and so on to `test`) waits for
 the build-stamp run on the `dev` tip to succeed, and for that tip to be the stamp
@@ -113,16 +115,11 @@ architecture-sync and readme-sync documentation commits above it
 current, and that rerun dispatches nothing. The Pages site's dev channel
 is not republished by the bot; see the comment in `build-stamp.yml`.
 
-After each successful stamp, `pr-restamp.yml` runs `tools/pr-restamp.mjs` on every
-open pull request into `dev` that now conflicts. It merges `dev` into the pull
-request's branch, takes `dev`'s box and generated module, re-stamps that pull
-request's receipt to the box, and pushes one merge commit when the receipt checks
-pass, then dispatches the pull request's checks by hand (a `GITHUB_TOKEN` push starts
-none). It resolves conflicts only in the three derived files, and it refuses (exit 3)
-a merge that adds to or drops from the set of non-derived files the pull request changes
-against `dev` (the set is compared, not each file's content). It asks a person,
-with one comment on the pull request, for that refusal or a failed check; the owner's
-review gate is unchanged (CONTRIBUTING rule 6).
+A pull request with a fragment shares no line with the stamp, so it does not
+conflict when a neighbour lands. The `pr-restamp.yml` bot that used to merge `dev`
+into conflicting pull requests is retired: its `GITHUB_TOKEN` pushes started no
+pull request checks. `tools/pr-restamp.mjs` stays for its tested receipt-merge core,
+and `node tools/jev.mjs devmerge` brings an older pull request current by hand.
 
 **Which checks gate a pull request** (owner, 2026-10-11, the stage rules). Every
 check runs in one of four stages, and this table is the only list of them. Each
@@ -145,10 +142,9 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `worker-check.yml` → sanity: receipts self-test (`tools/receipts.mjs --selftest`) | yes | — | — | — |
 | `receipts.yml` → receipts: selftest; a PR runs `--check --pr auto`, a push to `dev` the range to `origin/test` | — | yes | — | — |
 | `dev-preview.yml` → preview: build, standalone artifact, fast gates | — | yes | yes (the build runs again) | yes (the build runs again) |
-| `build-stamp.yml` → stamp: rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md` and the generated module as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
-| `pr-restamp.yml` → re-stamp: after a successful `build-stamp` on `dev`, merge `dev` into each conflicting open PR into `dev` with `tools/pr-restamp.mjs`, push that merge, dispatch its checks; or comment once when a person must merge | — | yes (after a stamp on `dev`; also dispatch) | — | — |
+| `build-stamp.yml` → stamp: fold the `changelog.d/` fragments, rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md`, the generated module, the game build summary and the deleted fragments as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
 | `tests.yml` → core: engine suite, each tool's verdict, CHANGELOG order (no browser) | — | yes | — | — |
-| `tests.yml` → discovered tests, six shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`) | — | yes | — | — |
+| `tests.yml` → discovered tests, eight shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`); runs on push to `review` only (owner, 2026-11-27), no column here | — | — | — | — |
 | `quick-start.yml` → Quick start input budget; ordered Core2 stages retain four 500 ms waits and half-rate sprites. `tools/click-impact-probe.mjs` reports raw latency and gates median contact/first-number overhead at 400/750 ms after declared waits, the active authored clip and receipt-derived hit-stop. Requires a real hostile contact and at least three numeric readouts; optional reactions use the real Back control. | — | yes | yes | only when release differs from test |
 | `ci.yml` → stage decision (`stage`): a push to `test` is the functional stage; a push to `release` is polish, and also functional when its tree differs from `test` | — | — | yes | yes |
 | `ci.yml` → tests (ubuntu, windows, macOS): engine suite and tool verdicts | — | — | yes | yes, if the tree differs from `test` |
@@ -183,6 +179,12 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `worker-branch-cleanup.yml` → deletes origin `worker/**` branches merged into `test` (not a gate) | — | — | yes | — |
 | `restore-test-branch.yml` → recreates `test` from `release` when it is deleted (not a gate) | — | — | — | — |
 
+GitHub blocks `pull_request_target` in public repositories unless an Actions policy allows it, and
+a blocked run ends in `startup_failure`. The repository's
+[Actions policy](https://github.com/cehinds/AshenSpire/settings/actions/rules/29691) allows it for
+`art-migrate.yml`, `pages-builds.yml` and `merge-on-green.yml` only. The policy also lists their
+other events, so add any new trigger or workflow using `pull_request_target` to it.
+
 
 Settings: the header exposes **Reset to defaults** in both the title modal and
 in-run Settings. It confirms and uses the existing reset/Undo path, including
@@ -209,7 +211,7 @@ size, AR, DR, PR, Ward, Poise — is one row of `src/content/derivedStats.js`
 `src/model/statRows.js` decides which rows a run, fight or preview reads (the
 run's snapshot, the retired homes restated exactly for a pre-ruleset-7 run, or
 the live table) and converts the retired settings keys. Hand behaviour options
-live in `src/content/handRules.js` (defaults), `src/model/handRules.js`
+live in `games/ashenspire/content/balanceHandRules.json` (defaults), `src/model/handRules.js`
 (settings and the fight's rows), and `src/engine/handRules.js`
 (draw/retention/discard planning). Run
 `node --test tests/stat-rows.test.mjs tests/hand-rules.test.mjs tests/advanced-config.test.mjs tests/advanced-settings-groups.test.mjs`
@@ -399,7 +401,7 @@ Run `node tools/attack-source-audit.mjs --write` after editing the tag junction;
 
 Layout numbers (sizes, positions, layers, timings, which parts appear) are
 authored as JSON in `content/config/`, the third authored tree after
-`content/source/` and `content/framework/`. Its README explains the folders,
+`games/ashenspire/content/` and `content/framework/`. Its README explains the folders,
 the sections, and the `"$name"` variables. `node tools/config-build.mjs`
 compiles it into `src/config/generated/ui.js` (`uiConfig`), and
 `tools/launch.mjs` runs it before every build. `--check` is the drift gate that
@@ -526,7 +528,7 @@ holds — the merchant's shelves, a mount's deck list — is authored once at
 `content/config/ui/components/card.json -> sizing.shelf`, laid out by
 `.card-shelf` in styles/kit.css, and checked by
 `node --test tests/card-shelf.test.mjs`. Weapon-art packages are authored in
-`content/source/weaponCardPackages.json`; regenerate with `node tools/content-build.mjs`.
+`games/ashenspire/content/weaponCardPackages.json`; regenerate with `node tools/content-build.mjs`.
 Combat HUD regression checks: `node tools/attic/combat-hud-menus.mjs` exercises
 desktop and phone potion quantities, cancellation, weapon-art targeting and
 separate pile tabs. `node tools/attic/ui-sweep.mjs --out docs/sweep` photographs every
@@ -543,7 +545,7 @@ node tools/serve.mjs   # then http://localhost:8080 (or node tools/launch.mjs, w
 
 # build the authored trees (launch.mjs runs the first two for you)
 node tools/config-build.mjs            # content/config/**.json → src/config/generated/ui.js
-node tools/content-build.mjs           # content/source/* → src/content/generated/ (+ the tag tree's views: tags, domains,
+node tools/content-build.mjs           # games/ashenspire/content/* → src/content/generated/ (+ the tag tree's views: tags, domains,
                                        #   pairings, property rules, and src/framework/data/{properties,relations}.js)
 node tools/framework-data-build.mjs    # content/framework/*.json → src/framework/data/ (entities, terms, assets, …)
 node tools/config-build.mjs --check    # drift gate: the generated UI config is current
@@ -556,7 +558,7 @@ node tests/run-node.mjs --selftests-only  # the slow half: each tool's --selftes
 ```
 
 **What is JSON-authored now.** Relics, stances, flasks and the authored statuses
-are authored in `content/source/relics.json`, `stances.json`, `flasks.json` and
+are authored in `games/ashenspire/content/relics.json`, `stances.json`, `flasks.json` and
 `statuses.json`; `node tools/content-build.mjs` compiles each to
 `src/content/generated/<kind>.js` (`launch.mjs` runs it before every build,
 `--check` is the drift gate), and `src/content/relics.js`, `stances.js`,
@@ -564,16 +566,18 @@ are authored in `content/source/relics.json`, `stances.json`, `flasks.json` and
 unchanged (`statuses.js` also joins the derived `expansionStatuses` from
 `combatStatusRules.js`, which stay JS). Base cards come through
 `tools/base-cards.mjs`; the interface strings (`uiStrings.csv`) and the node
-tables are CSV/JSON in `content/source/` too. Events and the class card files are
+tables are CSV/JSON in `games/ashenspire/content/` too. Events and the class card files are
 still hand-written JS and follow the same way in later changes.
 
 Every `*.test.mjs` in the repository runs: `tests/run-node.mjs` finds them
-(skipping `node_modules`, `dist`, `build`, `scratch` and dot-directories other
-than `.github`) and hands them to one `node --test`. A new test file needs no
-registration. A file that must not be spawned there goes in its `NOT_SPAWNED`
-map with the reason. A file that spawns full simulation runs goes in
-`SLOW_DISCOVERED` (`tests/run-node-lanes.mjs`), also with its reason: the
-discovered shards on a pull request into `dev` pass `--no-slow`, and
+(skipping the folders `runner.discovery` names) and hands them to one `node --test`. A new test file needs no
+registration. The runner settings live in the `runner` block of
+`tests/registry.json`: discovery, the shard time limit, Windows concurrency and
+the closed lanes. A file that must not be spawned there goes in
+`runner.lanes.elsewhere` with the reason. A file that spawns full simulation runs
+goes in `runner.lanes.slow` (read as `SLOW_DISCOVERED` in
+`tests/run-node-lanes.mjs`), also with its reason: the
+discovered shards on a push to `review` pass `--no-slow`, and
 `ci.yml` runs the complete corpus on every push to `test`: Linux/macOS keep
 all files in `test-discovered`; Windows uses `--no-slow` there and runs each
 `SLOW_DISCOVERED` file once in the `test-discovered-slow-windows` matrix. The
@@ -584,9 +588,9 @@ default author in `games/ashenspire/game.json` uses the Current preset's core.
 The configured Core build reports an explicit skip before spawning its
 300-seed report. Manual `node tools/balance.mjs` remains available; shared
 runsim checks, report/parser contracts and simulation unit tests stay active.
-`.github/workflows/tests.yml` runs the core suite and the
-six discovered shards as Linux jobs on a pull request into `dev` and on a push
-to `dev`; the slow files, the tools' self-tests and the bundler's parse-gate
+`.github/workflows/tests.yml` runs the core suite as a Linux job on a pull
+request into `dev` and on a push to `dev`, and the core suite plus the eight
+discovered shards on a push to `review`; the slow files, the tools' self-tests and the bundler's parse-gate
 fixtures (`node tools/bundle.test.mjs`, several minutes) run in `ci.yml` on a
 push to `test` (see *Which checks gate a pull request* above).
 
@@ -788,7 +792,8 @@ node -e "const b=require('fs').readFileSync(process.argv[1]);let cr=0,lf=0;for(c
 ## Receipts: nothing is promoted without one (`tools/receipts.mjs`)
 
 Every merged pull request must be named by an entry in
-[CHANGELOG.md](CHANGELOG.md) before that work is promoted from `dev` to `review`.
+[CHANGELOG.md](CHANGELOG.md), or by a `changelog.d/` fragment build-stamp has not
+folded yet, before that work is promoted from `dev` to `review`.
 The changelog you can read inside the game is a projection of that file (#189),
 so a merge with no receipt is missing for a **player**, not only for the
 repository.
@@ -796,8 +801,9 @@ repository.
 ```
 node tools/receipts.mjs --check              # origin/test..HEAD — the promotion
 node tools/receipts.mjs --check --since dev  # any other range
-node tools/receipts.mjs --check --pr <N>     # a pull request head: #N itself has a receipt,
-                                             # stamped with this tree's buildordinal.json
+node tools/receipts.mjs --check --pr <N>     # a pull request head: #N itself has a
+                                             # receipt fragment, changelog.d/<N>.md
+node tools/changelog-fragments.mjs --check   # every fragment is one-line receipt bullets
 node tools/receipts.mjs --check --pr auto    # the same, N from GITHUB_EVENT_PATH / GITHUB_REF
 node tools/receipts.mjs --selftest           # the known-bad corpus
 ```
@@ -814,19 +820,23 @@ receipt of its own is the author's to fix, before merge.
 
 The tool checks **coverage**, not truth: whether an entry exists naming each
 merged pull request. Whether the prose is accurate is not machine-checkable.
-The one stamp it does check is the `--pr` pull request's own: its receipt must
-name a build of the release in `buildordinal.json`. A stamp of any build in the release, below or
-above the tree's box, passes with a note, since build-stamp re-points it after the
-merge; no stamp, prose, a malformed stamp or another release fails (#1315 merged
-with `0.7.1.518` on a box of 519, and nothing caught it). Older receipts' ordinals belong to
+On `--pr` the pull request's own receipt must be a well-formed fragment; one written
+straight into `CHANGELOG.md` fails, because it conflicts with every other open pull
+request each time the stamp moves `dev`. A fragment carries no stamp the gate reads:
+build-stamp writes the build it shipped in. Older receipts' ordinals belong to
 `tools/about-changelog.mjs`, which owns the file's shape. If CHANGELOG.md ever
 yields no pull-request references at all, that is this tool's own syntax having
 moved out from under it, and it exits **2 (harness could not run)** rather than
 reporting every merge as unreceipted.
 
-Writing one is in the file's own header: a receipt names the ordinal of
-`buildordinal.json` as it stands on the pull request's branch, and build-stamp
-re-points it to the real build after the merge (`tools/build-stamp.mjs`). A
+**Writing one.** Add `changelog.d/<N>.md` holding one receipt line, a top-level
+bullet that links the pull request, with no stamp
+([changelog.d/README.md](changelog.d/README.md)). Do not edit `CHANGELOG.md` or the
+generated module. After the merge, build-stamp folds the fragment into the newest
+date group, stamps it with the real build and deletes it
+(`tools/changelog-fragments.mjs`, `tools/build-stamp.mjs`). Two pull requests with
+fragments add different files, so they merge one after the other with no conflict
+(`tests/changelog-fragments.test.mjs`). A
 receipt for already-landed work keeps the ordinal **as committed at that merge**,
 which build-stamp does not change except for the pull requests in the push it
 handles.
@@ -889,7 +899,7 @@ model IDs remain in [`docs/COMPONENT-CATALOG.md`](docs/COMPONENT-CATALOG.md).
 
 - Author view labels, pane composition, ratios, snap stops, compact thresholds,
   List/Grid defaults, comparison presentation, and card-class capabilities in
-  `content/source/armouryUi.json`. Run the content build; never hand-edit
+  `games/ashenspire/content/armouryUi.json`. Run the content build; never hand-edit
   `src/content/generated/armouryUi.js`.
 - The persisted view keys remain `grid`, `rack`, and `hybrid` for save
   compatibility, but their player-facing labels are **Character**,
@@ -1042,7 +1052,7 @@ Use these source locations when changing it in Visual Studio:
 
 | Change | Source |
 |---|---|
-| Default toggle, Advance price, Reach bonus or Throw penalty | `content/source/fixCoreMechanics.json`, `range` |
+| Default toggle, Advance price, Reach bonus or Throw penalty | `games/ashenspire/content/fixCoreMechanics.json`, `range` |
 | Weapon coverage and Throw property | `games/ashenspire/packs/core/gear.json` |
 | Player movement cards | `games/ashenspire/packs/core/cards.json` |
 | Enemy starting range and paid closing move | `games/ashenspire/packs/core/characters.json` and `enemyCards.json`; conversion helper `tools/lib/core-range-content.mjs` |
@@ -1058,16 +1068,16 @@ After editing authored data, run `node tools/content-build.mjs` followed by
 fight uses its saved policy and accepted action receipts. Keep price formulas
 in the shared planner so solo play and displayed choices agree.
 
-## Reword the interface (one file: `content/source/uiStrings.csv`)
+## Reword the interface (one file: `games/ashenspire/content/uiStrings.csv`)
 
-Every sentence a screen says is a row in `content/source/uiStrings.csv`, and a
+Every sentence a screen says is a row in `games/ashenspire/content/uiStrings.csv`, and a
 screen asks for it by id:
 
 ```js
-import { t, tFull, tTip } from '../strings.js';
+import { t, UiFullText, tTip } from '../strings.js';
 t('reward.continue')                         // the control's own words
 t('reward.cinders.title', { amount: 40 })    // {tokens} come from the caller
-tFull('reward.blocked.storage')              // the sentence it means
+UiFullText('reward.blocked.storage')         // the sentence it means
 tTip('reward.skip')                          // the tooltip a small face gets
 ```
 
@@ -1098,7 +1108,7 @@ drift. Before that nothing ran it, and from 2026-09-17 to 2026-10-02 about 230
 sentences landed in code across 24 files without anyone seeing the red. Never
 regenerate the baseline to cover a file that GREW: move the sentence to a row.
 
-## Add a card (one file: `content/source/cards/<class>Cards.json`)
+## Add a card (one file: `games/ashenspire/content/cards/<class>Cards.json`)
 
 The Herald, Reaver and Starseer pools, the armament cards, the colorless cards and the
 corrupted cards are plain JSON (an array of rows, two-space indent), named for the export
@@ -1108,7 +1118,7 @@ they compile to: `heraldCards.json`, `reaverCards.json`, `starseerCards.json`,
 `src/content/generated/cards/<name>.js`; do not author there. Add the row, then compile
 (`node tools/launch.mjs` does it for you; by hand: `node tools/content-build.mjs`) and commit
 the regenerated file. Design notes that used to be comments in the JS live in
-`content/source/CONTENT-NOTES.md` under "Cards", keyed by card id. JSON has no comments, no
+`games/ashenspire/content/CONTENT-NOTES.md` under "Cards", keyed by card id. JSON has no comments, no
 shared constants and no functions, so write a repeated value out in full. The builder
 pool `rogue.js` holds functions and stays JS: author it in the JS file.
 
@@ -1128,7 +1138,7 @@ pool `rogue.js` holds functions and stays JS: author it in the JS file.
 }
 ```
 
-Then add its id to the class `cardPool` in `content/source/classes.json` if it
+Then add its id to the class `cardPool` in `games/ashenspire/content/classes.json` if it
 should appear in rewards. Notes:
 
 - `{damage}` tokens bind to effects **in order**; repeats are `{damage.2}`.
@@ -1149,7 +1159,7 @@ should appear in rewards. Notes:
   combat. Its numbers bind to the card's text template after `effects`
   (Guilt's text says `{loseHp}`).
 
-## Add a status (one file: `content/source/statuses.json`)
+## Add a status (one file: `games/ashenspire/content/statuses.json`)
 
 Statuses are plain JSON (an array of rows, two-space indent).
 `src/content/statuses.js` is only a shim over the compiled
@@ -1157,7 +1167,7 @@ Statuses are plain JSON (an array of rows, two-space indent).
 `combatStatusRules.js`); do not author there. Add the row, then compile
 (`node tools/launch.mjs` does it for you; by hand: `node tools/content-build.mjs`)
 and commit the regenerated file. Design notes that used to be comments in the JS
-live in `content/source/CONTENT-NOTES.md`, keyed by id.
+live in `games/ashenspire/content/CONTENT-NOTES.md`, keyed by id.
 
 ```json
 {
@@ -1174,7 +1184,7 @@ The engine interprets `stackMode` (add/refresh/unique), `decay`
 Bleed, Crimson Blight, and Staggered are all plain data here — test 17 proves a
 brand-new status needs zero engine changes.
 
-## Add a relic (`content/source/relics.json`, plus one node for its combat trigger)
+## Add a relic (`games/ashenspire/content/relics.json`, plus one node for its combat trigger)
 
 Relics are plain JSON (an array of rows, two-space indent). `src/content/relics.js`
 is only a re-export of the compiled `src/content/generated/relics.js`; do not
@@ -1194,16 +1204,16 @@ and commit the regenerated file.
 
 A relic's COMBAT behaviour is not in the row: since plan phase 2 `validate.js`
 refuses `triggers` on a relic. They are a property rule that shares the relic's
-id — a `property` node row in `content/source/nodes.csv`, its triggers under that
-id in `content/source/nodeEffects.json`, and a `relic,,<id>,<id>` line in
-`content/source/tagging.csv` (see `forsakenMedallion` in all three). The relic's
+id — a `property` node row in `games/ashenspire/content/nodes.csv`, its triggers under that
+id in `games/ashenspire/content/nodeEffects.json`, and a `relic,,<id>,<id>` line in
+`games/ashenspire/content/tagging.csv` (see `forsakenMedallion` in all three). The relic's
 `textTemplate` is checked against both halves. Design notes that used to be
-comments in the JS live in `content/source/CONTENT-NOTES.md`, keyed by id.
+comments in the JS live in `games/ashenspire/content/CONTENT-NOTES.md`, keyed by id.
 
-A flask is added the same way in `content/source/flasks.json`, and a stance in
-`content/source/stances.json`.
+A flask is added the same way in `games/ashenspire/content/flasks.json`, and a stance in
+`games/ashenspire/content/stances.json`.
 
-## Add an enemy (one file: `content/source/act<N>Enemies.json`)
+## Add an enemy (one file: `games/ashenspire/content/act<N>Enemies.json`)
 
 ```json
 {
@@ -1217,7 +1227,7 @@ A flask is added the same way in `content/source/flasks.json`, and a stance in
 
 Then `node tools/content-build.mjs` (launch does it). `src/content/enemies/act<N>.js` is a
 re-export, not a place to author; the design notes that were comments in it are in
-`content/source/CONTENT-NOTES.md`. The pack rows are converted from these files by
+`games/ashenspire/content/CONTENT-NOTES.md`. The pack rows are converted from these files by
 `tools/enemy-decks-convert.mjs`.
 
 Add it to an encounter in `src/content/encounters/act<N>.js` so it can appear.
@@ -1225,9 +1235,9 @@ Special moves: `delay: { turns, whileCharging }` makes a telegraphed
 delayed attack (Held Blade pattern — Stagger cancels it); `locked: true` +
 `phases[].unlockMoves` gates moves behind HP-threshold phase changes.
 
-## Add an event (`content/source/events.json`, plus its choice ids)
+## Add an event (`games/ashenspire/content/events.json`, plus its choice ids)
 
-Add one object to the array in `content/source/events.json` (JSON, so quoted keys; then
+Add one object to the array in `games/ashenspire/content/events.json` (JSON, so quoted keys; then
 `node tools/content-build.mjs`, which launch does). `src/content/events.js` is a shim, not a
 place to author.
 
@@ -1251,18 +1261,18 @@ but run-level (SPEC §3.4): `addCinders`, `addRelic {random?|id}`,
 (e.g. `{ cinders: 50 }`) gates a choice; a `startCombat` effect hands control to
 the combat orchestrator after `resultText` shows. Nothing to register — every
 shipped event is reachable via Unknown nodes — except its **choice ids**: add
-`"testShrine": ["pray", "leave"]` to `content/source/eventChoiceIds.json`, one
+`"testShrine": ["pray", "leave"]` to `games/ashenspire/content/eventChoiceIds.json`, one
 durable id per choice in order. `eventChoicesWithHistory` needs
 `eventChoiceIds[event.id]` to be the same length as `choices`; if it is not, the
 event offers no choices at all. A choice that needs an earlier choice in the run
 goes in `eventChoiceHistoryRequirements.json` (one slot per choice, `null` for
 none); an event that should wait for one goes in `eventHistoryRequirements.json`.
-Design notes that used to be comments live in `content/source/CONTENT-NOTES.md`
+Design notes that used to be comments live in `games/ashenspire/content/CONTENT-NOTES.md`
 under "Events".
 
 A **quest chain** is a sidecar beside the events: list its steps and completing
-choices in `content/source/questChains.json`, and name each step's speaker in
-`content/source/eventSpeakers.json`. A speaker is a row in `content/source/speakers.csv`
+choices in `games/ashenspire/content/questChains.json`, and name each step's speaker in
+`games/ashenspire/content/eventSpeakers.json`. A speaker is a row in `games/ashenspire/content/speakers.csv`
 (`id,name,portraitKey`; the key names existing art, and a blank key shows the
 name plate). A chain's steps open in the dialogue screen, one beat per
 blank-line paragraph of the event's `text`. Both event screens commit a choice
@@ -1650,18 +1660,23 @@ portable file. Outputs and temporary/browser storage must stay on D: locally.
 
 ## Editing enemies
 
-Every Core enemy has a character sheet, `games/ashenspire/packs/core/enemies/<enemyId>.json` (the file name is the
+Every Core enemy has a character sheet, `games/ashenspire/packs/core/characters/<enemyId>.json` (the file name is the
 unique key and equals the enemy's `id`). The sheets are the source of truth for the `character.enemy` rows of
 `characters.json`; do not hand-edit those rows.
 
-- **Stats:** `stats` (attributes, attributePriority, levelProfile, poiseMax, spFloor). `derived` is generated; edits are ignored.
+Player characters have a sheet in the same folder, and `characters.json` is generated from all of them (it is
+no longer merged with its old rows). A player sheet holds `stats` (attributes, attributePriority, level),
+`equipment`, `relics`, `deck` (the same `{ "pool" | "card", "copies" }` entries as the row), `presentation` and `player`.
+Every sheet may carry an integer `order`, its position in `characters.json`; a sheet without one follows the ordered ones, by id.
+
+- **Stats:** `stats` (attributes, attributePriority, levelProfile, poiseMax, spFloor, mpFloor, hp). `hp` is optional: a whole number of 1 or more that replaces the attribute and level HP (row field `hpOverride`); Custom Climb `hpMult`, the floor step and `hpScaleByTier` still apply on top. `derived` is generated; edits are ignored.
 - **Equipment:** `equipment` (gear by slot) and `relics`, each `{ "slot", "ref" }`.
 - **Deck:** `deck` is the current deck, one reference per copy (repeat a ref for more copies). `reserve` is the cards it gains mid-fight (`enemy.unlockCards`); each reserve card must also be listed in a `behaviour.phases[].unlockCards` (and the reverse), or `--check` fails, because only a phase brings a reserve card into play. `ai` holds the planner hints per card.
 - **Everything else:** `behaviour` (weaknesses, range fields, phases, firstCard, arcaneExposure, blighted, presentation). Unknown keys anywhere else (top level, `stats`) are rejected by `--check`. Unknown fields under `behaviour` pass straight through to the row, so new enemy fields (for example `element`, `startStatuses`) live there. `keyOrder` only keeps the row's key order stable; leave it.
 - **References** carry a type prefix: `card:<enemyCards id>`, `gear:<gear id>`, `relic:<enemyRelics id>`, and `enemy:<id>` (reference table only). `enemies/_reference.md` and `_reference.json` (generated) list what every id means.
 
 Shared enemy IDs, HP ranges, legacy move payloads and AI weights live in
-`content/source/act<N>Enemies.json`. The Core sheets own Core stats, equipment, deck and adapter hints.
+`games/ashenspire/content/act<N>Enemies.json`. The Core sheets own Core stats, equipment, deck and adapter hints.
 `games/ashenspire/packs/core/enemyCards.json` owns the referenced cards’ effects and prices.
 At registry creation, the Core profile overlays the authored closing and retreat cards and their range data.
 Each `ai` hint can reference a shared or declared range move with `legacyMove`.
@@ -1671,5 +1686,5 @@ Each `ai` hint can reference a shared or declared range move with `legacyMove`.
 The sheet checker names invalid hint fields and the runtime adapter checks the resolved card payload.
 Author card hints only under `ai`. The sheet checker refuses `behaviour.cardHints` so it cannot replace them.
 
-After editing, run `node tools/enemy-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
+After editing, run `node tools/character-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
 and rejects unknown refs, duplicate ids and a stale `characters.json`. `--extract --force` rebuilds sheets from `characters.json` (use it if another tool, such as `tools/enemy-decks-convert.mjs`, rewrote the rows). Deleting a sheet and running `--write` removes that enemy.

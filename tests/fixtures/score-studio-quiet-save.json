@@ -1,0 +1,11 @@
+{
+  "$note": "Data for the quiet project Save tests: after the Game rules editor saved and reported, the project Save keeps its Unchanged toast quiet. Read by score-studio-save-controller.test.mjs and score-studio-project-session.test.mjs.",
+  "toastRuleTitle": "studio save: Unchanged stays quiet only when the caller says another save already spoke",
+  "forwardTitle": "Save on the default project hands its options to the game Save",
+  "quietOptions": {
+    "quietWhenUnchanged": true
+  },
+  "unchangedOutcome": {
+    "result": "unchanged"
+  }
+}

@@ -1,3 +1,4 @@
+import { UiPaint } from './uiPaint.js';
 // Presentation only: active buffs color the silhouette; buildup is not a debuff.
 export const ENEMY_STATE_POSES = ['buff', 'wounded', 'afflicted', 'projectile', 'guard', 'guardHit', 'hurt'];
 const negative = new Set(['weak', 'vulnerable', 'frail', 'frostExposed', 'insanityExposed', 'crimsonBlight', 'necroticBlight', 'burn', 'madness', 'staggered', 'venom', 'magicVulnerable', 'silenced']);
@@ -12,7 +13,7 @@ const themes = {
   fire: ['emberTide'],
   evasion: ['afterimage'],
 };
-const ENEMY_AURA_COLORS = Object.freeze({ strength: '#efbb4e', defense: '#67b5ff', healing: '#79e89d', blood: '#ee6473', frost: '#a3edff', arcane: '#b393ff', nature: '#a3cd59', fire: '#ff9454', evasion: '#d6e8f2' });
+const ENEMY_AURA_COLORS = Object.freeze({ strength: UiPaint.enemyStates.strength, defense: UiPaint.enemyStates.defense, healing: UiPaint.enemyStates.healing, blood: UiPaint.enemyStates.blood, frost: UiPaint.enemyStates.frost, arcane: UiPaint.enemyStates.arcane, nature: UiPaint.enemyStates.nature, fire: UiPaint.enemyStates.fire, evasion: UiPaint.enemyStates.evasion });
 const themeByStatus = new Map(Object.entries(themes).flatMap(([theme, ids]) => ids.map(id => [id, theme])));
 export function enemyPresentation(entity = {}) {
   if (entity.alive === false || entity.hp === 0) return { rest: 'defeated', buffs: [], auraThemes: [] };

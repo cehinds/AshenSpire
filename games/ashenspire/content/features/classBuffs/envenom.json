@@ -1,0 +1,65 @@
+{
+  "id": "envenom",
+  "name": "Envenom",
+  "extends": "classBuffBase",
+  "$note": "Envenom puts Venom on whatever its holder's attacks hit, by its stacks.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "envenom",
+  "parts": {
+    "status": {
+      "name": "Envenom",
+      "icon": "reward",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "eventIsAttack"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "venom",
+              "stacks": {
+                "f": "stacks",
+                "status": "envenom",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Your attacks apply 1 Venom per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "damageDealt",
+      "do": [
+        {
+          "method": "ifItIsSource"
+        },
+        {
+          "method": "ifAttack"
+        },
+        {
+          "method": "gainStatusByStacks",
+          "entity": "target",
+          "status": "venom"
+        }
+      ]
+    }
+  ]
+}

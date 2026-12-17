@@ -70,7 +70,7 @@ of the compatibility surface.
 | Presentation projections | `src/ui/viewModels/` | Domain-to-screen projection and composition of reusable models |
 | Component models and behaviors | `src/ui/models/` | Immutable serializable presentation and interaction records |
 | DOM components / observers | `src/ui/components/` | Markup, DOM ownership, lifecycle/event adapters, and rendering |
-| Configuration and domain data | `src/content/`, `content/source/` | Pure definitions, balance, JSON, and CSV; no runtime orchestration |
+| Configuration and domain data | `src/content/`, `games/ashenspire/content/` | Pure definitions, balance, JSON, and CSV; no runtime orchestration |
 | Assets | `assets/`, `styles/`, `music/` | Player-facing media and presentation resources |
 | Dev screens | `src/dev/` | Dev- and test-only screens; top layer, nothing imports them |
 | Composition root | `src/main.js` | Wires the layers together; contains no reusable domain owner |

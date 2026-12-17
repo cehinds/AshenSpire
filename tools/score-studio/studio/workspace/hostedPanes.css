@@ -1,0 +1,233 @@
+/* The Game rules editor in a workspace pane: always uses the single-column full-width
+   accordion layout from contentEditor.css so Balance impact and Where used never crush forms. */
+body.studio-body [data-studio-hosted] .content-editor
+{
+    container-type: inline-size;
+}
+
+body.studio-body [data-studio-hosted] .ce-body
+{
+    flex-direction: column;
+}
+
+body.studio-body [data-studio-hosted] .ce-list-pane
+{
+    width: 100%;
+    flex: none;
+    border-bottom: 0;
+    border-right: 0;
+}
+
+body.studio-body [data-studio-hosted] .ce-splitter
+{
+    display: none;
+}
+
+/* The Output pane's chips share one row that scrolls sideways, so twelve of them never push
+   the filter and buttons out of a narrow pane. */
+.output-chips
+{
+    display: flex;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.output-chips > *
+{
+    flex: none;
+}
+
+/* The Output pane's rows: one line each (the end cut with an ellipsis, the full text in the tip)
+   until Word wrap is on, then a row grows to its text. Rows never overlap in either mode. */
+#output-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+#output-list > *
+{
+    flex: none;
+}
+
+#output-list .result-row
+{
+    align-items: flex-start;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+#output-list .result-row .ctl
+{
+    height: 18px;
+    min-height: 0;
+    padding: 0 6px;
+    flex: none;
+}
+
+#output-list .result-file,
+#output-list .result-text
+{
+    line-height: 18px;
+}
+
+#output-list .result-text
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#output-list.wrap-on .result-row
+{
+    height: auto;
+    min-height: 22px;
+}
+
+#output-list.wrap-on .result-text
+{
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}
+
+.output-flash
+{
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* A persistent hosted element (the game frame) sits over its pane's body; persistentLayer.js sets
+   its box. It is hidden, never removed, when no pane shows it. */
+.persistent-host
+{
+    position: fixed;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.persistent-host.is-hidden
+{
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Pane heads clip cleanly inside their own pane so squeezing side-by-side panes (e.g. Terminal
+   next to Output in the bottom dock) truncates titles with an ellipsis instead of bleeding over
+   the neighbour's header. */
+.node-head
+{
+    overflow: hidden;
+}
+
+.node-head > .group
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.node-head.is-bare-head
+{
+    display: none;
+}
+
+.node-head .grip
+{
+    flex: none;
+}
+
+/* Every pane head is divided from its body, as the inspector's card head is */
+.node > .node-head
+{
+    border-bottom: 1px solid var(--line);
+}
+
+.node-title
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.node-head .custom
+{
+    overflow: hidden;
+}
+
+#zone-bottom > .node,
+.split-node.axis-x > .node
+{
+    overflow: hidden;
+}
+
+/* Center well (C) containment and adaptive "..." tab overflow button so expanding/pinning side
+   docks shrinks C cleanly instead of clipping tabs or covering trailing controls. */
+.gallery,
+.well,
+.well-group,
+.well-pane,
+.well-pane > .node
+{
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.well-strip
+{
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.well-tab
+{
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.well-strip.is-tab-strip-tight > .well-tab.active
+{
+    flex: 0 1 auto;
+    overflow: hidden;
+}
+
+.well-tab > .tab-label
+{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.well-tab[hidden]
+{
+    display: none;
+}
+
+.tab-overflow-btn
+{
+    flex: none;
+    height: 22px;
+    min-width: 24px;
+    padding: 0 6px;
+    margin: 0 2px;
+    align-self: center;
+    font-weight: 700;
+}
+
+.tab-overflow-btn[hidden]
+{
+    display: none;
+}
+
+/* A pane shown as a document tab already has its name on the tab, which also drags it; its own
+   title bar only repeats that, so it is hidden unless it carries the pane's controls. */
+.well-pane > .node > .node-head:not(:has(.custom > *))
+{
+    display: none;
+}

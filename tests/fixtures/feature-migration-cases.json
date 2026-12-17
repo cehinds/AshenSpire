@@ -1,0 +1,528 @@
+{
+  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward test step (stepped from 1, or laid on top of the shipped Ward as its next version), a Ward with nothing raised, the ops on saved fighters and on the saved fight, a step that makes a malformed saved fighter valid, and broken step lists with the problems they raise.",
+  "featureId": "ward",
+  "fight": {
+    "profileId": "core",
+    "classId": "reaver",
+    "seed": 511,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "nodeId": "n1_4",
+    "encounterId": "patrol"
+  },
+  "addedField": "layers",
+  "addedDefault": 0,
+  "plantedField": "junk",
+  "wardVersionTwo": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "addField",
+            "path": "statuses.{statusId}.layers",
+            "default": 0
+          },
+          {
+            "op": "removeField",
+            "path": "statuses.{statusId}.junk"
+          }
+        ]
+      }
+    ]
+  },
+  "wardVersionOne": {
+    "modelVersion": 1,
+    "migrations": []
+  },
+  "plantedJunk": 7,
+  "savedStacks": 3,
+  "badStacks": -1,
+  "newerVersion": 3,
+  "removedFeatureId": "retiredFeature",
+  "badStamps": [
+    0,
+    1.5,
+    "2",
+    null
+  ],
+  "archivedState": "archived",
+  "pollutedKey": "polluted",
+  "renameStep": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "renameField",
+            "from": "statuses.{statusId}.old",
+            "to": "statuses.{statusId}.renamed"
+          }
+        ]
+      }
+    ]
+  },
+  "renameTakenPlayer": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "old": 5,
+        "renamed": 6
+      }
+    }
+  },
+  "protoOps": [
+    {
+      "op": "addField",
+      "path": "statuses.__proto__.polluted",
+      "default": 7
+    },
+    {
+      "op": "removeField",
+      "path": "constructor.name"
+    }
+  ],
+  "allOps": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "addField",
+            "path": "statuses.{statusId}.layers",
+            "default": 0
+          },
+          {
+            "op": "renameField",
+            "from": "statuses.{statusId}.old",
+            "to": "statuses.{statusId}.renamed"
+          },
+          {
+            "op": "removeField",
+            "path": "statuses.{statusId}.junk"
+          },
+          {
+            "op": "mapValue",
+            "path": "statuses.{statusId}.kind",
+            "map": {
+              "oldKind": "newKind"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "allOpsPlayerBefore": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "old": 5,
+        "junk": 1,
+        "kind": "oldKind"
+      }
+    }
+  },
+  "allOpsPlayerAfter": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "layers": 0,
+        "renamed": 5,
+        "kind": "newKind"
+      }
+    }
+  },
+  "allOpsEnemyBefore": {
+    "statuses": {}
+  },
+  "allOpsEnemyAfter": {
+    "statuses": {}
+  },
+  "problemCases": [
+    {
+      "name": "a gap in the chain",
+      "modelVersion": 4,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationGap"
+      ]
+    },
+    {
+      "name": "a step past modelVersion",
+      "modelVersion": 1,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationPastModel"
+      ]
+    },
+    {
+      "name": "an unknown op",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "squashField",
+              "path": "statuses.{statusId}.stacks"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unknownMigrationOp"
+      ]
+    },
+    {
+      "name": "a missing op param",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "addField",
+              "path": "statuses.{statusId}.layers"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "missingMigrationParam"
+      ]
+    },
+    {
+      "name": "a path that is not a string",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": 7
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "an empty path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": ""
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a path with an empty name",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": "statuses..stacks"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a map that is not an object",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "mapValue",
+              "path": "statuses.{statusId}.kind",
+              "map": [
+                "oldKind"
+              ]
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a __proto__ path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "addField",
+              "path": "statuses.__proto__.polluted",
+              "default": 1
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unsafeMigrationPath"
+      ]
+    },
+    {
+      "name": "a constructor path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": "constructor.prototype"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unsafeMigrationPath"
+      ]
+    },
+    {
+      "name": "a rename to the same path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "renameField",
+              "from": "statuses.{statusId}.old",
+              "to": "statuses.{statusId}.old"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "renameSamePath"
+      ]
+    },
+    {
+      "name": "a rename across objects",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "renameField",
+              "from": "statuses.{statusId}.old",
+              "to": "meters.old"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "renameParentsDiffer"
+      ]
+    },
+    {
+      "name": "a modelVersion written as text",
+      "modelVersion": "2",
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "badModelNumber"
+      ]
+    },
+    {
+      "name": "a modelVersion below 1",
+      "modelVersion": 0,
+      "migrations": [],
+      "codes": [
+        "badModelNumber"
+      ]
+    },
+    {
+      "name": "a step that ends on text",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": "2",
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationGap"
+      ]
+    },
+    {
+      "name": "a missing step",
+      "modelVersion": 2,
+      "migrations": [],
+      "codes": [
+        "missingMigrationStep"
+      ]
+    },
+    {
+      "name": "an unknown scope",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "scope": "party",
+          "ops": []
+        }
+      ],
+      "codes": [
+        "unknownMigrationScope"
+      ]
+    }
+  ],
+  "oldRouting": "blockFirst",
+  "newRouting": "hpBuffer",
+  "fighterScope": "fighter",
+  "routingCases": [
+    {
+      "name": "a genuine blockFirst parent row with no hpPerStack",
+      "ward": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "blockFirst",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true
+      },
+      "after": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "hpBuffer",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true,
+        "hpPerStack": 5
+      }
+    },
+    {
+      "name": "a fight with no ward object",
+      "ward": null,
+      "after": {
+        "enabled": true,
+        "hpPerStack": 5,
+        "routing": "hpBuffer"
+      }
+    },
+    {
+      "name": "a fight with blockFirst routing",
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "blockFirst"
+      },
+      "after": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
+      }
+    },
+    {
+      "name": "a fight with no routing key",
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1
+      },
+      "after": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
+      }
+    },
+    {
+      "name": "a fight already on hpBuffer",
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
+      },
+      "after": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
+      }
+    }
+  ],
+  "shapeFixStep": {
+    "$note": "A step, laid on top of the shipped Ward as its next version, that makes a saved fighter the run shape check would refuse valid again.",
+    "ops": [
+      {
+        "op": "mapValue",
+        "path": "reactionsEnabled",
+        "map": {
+          "on": true
+        }
+      }
+    ]
+  },
+  "shapeFixField": "reactionsEnabled",
+  "shapeFixOldValue": "on"
+}

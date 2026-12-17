@@ -1,0 +1,5 @@
+{
+  "$note": "Naming a change between two Game rules snapshots: values of this type are walked further, and a path reads as its keys joined by this.",
+  "objectType": "object",
+  "pathJoin": "."
+}

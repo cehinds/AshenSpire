@@ -6,8 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rollUpgradeOptions, upgradeStepRng, RarityOfStep } from '../src/model/cardUpgradeSteps.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const byId = (id) => cards.find((c) => c.id === id);
 const ROLLS = 2000;
 

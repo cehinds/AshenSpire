@@ -1,0 +1,64 @@
+{
+  "request": "The Skip button does nothing. On the Victory card reward, Skip only works through Continue plus a 'No card chosen' confirm. Make Skip skip the card reward directly.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "victory-door",
+      "url": "?shot=reward&shotVictory=points&shotSeed=1",
+      "ready": ".reward-choice-grid",
+      "settleMs": 1500,
+      "actions": [
+        { "wait": { "ms": 300 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "Skip is on the Victory card reward", "selector": "#reward-continue" },
+        { "kind": "text", "label": "Skip is labelled Skip", "selector": "#reward-continue", "includes": "Skip" },
+        { "kind": "within", "label": "Skip sits inside the reward door", "selector": "#reward-continue", "container": ".reward-door" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "404"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "A confirmation is already open", "selector": ".confirmation-modal" }
+      ]
+    },
+    {
+      "name": "victory-skip",
+      "url": "?shot=reward&shotVictory=points&shotSeed=1",
+      "ready": ".reward-choice-grid",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "#reward-continue" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "count", "label": "Skip went straight on to the next step (the rank-up picker)", "selector": ".rank-up-option", "min": 1 },
+        { "kind": "count", "label": "No confirmation opened", "selector": ".confirmation-modal", "eq": 0 },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "404"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Old 'Leave without taking a reward?' check still shown", "selector": ".confirmation-modal" }
+      ]
+    },
+    {
+      "name": "victory-skip-after-pick",
+      "url": "?shot=reward&shotVictory=points&shotSeed=1",
+      "ready": ".reward-choice-grid",
+      "settleMs": 1500,
+      "actions": [
+        { "click": ".reward-choice-option:nth-child(1) .reward-choice-face" },
+        { "wait": { "ms": 300 } },
+        { "click": "#reward-continue" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "count", "label": "Skip with a card selected still goes straight on", "selector": ".rank-up-option", "min": 1 },
+        { "kind": "count", "label": "No confirmation opened", "selector": ".confirmation-modal", "eq": 0 }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "A confirmation opened on Skip", "selector": ".confirmation-modal" }
+      ]
+    }
+  ]
+}

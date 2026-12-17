@@ -1,0 +1,45 @@
+  /* Layout: a fluid Studio frame (topbar, gallery, right column) that fills the window, then notes. */
+  :root {
+    --bg: #12141a;
+    --panel: #181b23;
+    --raised: #1f2330;
+    --line: #2a2f3c;
+    --fg: #e3e6ee;
+    --muted: #8a92a6;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91, 140, 255, 0.16);
+    --green: #3fb27f;
+    --green-soft: rgba(63, 178, 127, 0.15);
+    --amber: #e0a84a;
+    --amber-soft: rgba(224, 168, 74, 0.15);
+    --violet-soft: rgba(168, 128, 255, 0.16);
+    --red: #e5675f;
+    --label: #f2c94c;
+    --control-h: 28px;
+    --radius: 6px;
+    --right-w: clamp(300px, 31vw, 420px);
+    --font: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .dragging { opacity: .4; }
+  .drag-active, .drag-active * { cursor: grabbing !important; user-select: none; }
+  .drop-line {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background: var(--accent);
+    border-radius: 2px;
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .drag-grip { cursor: grab; color: var(--muted); padding: 0 2px; letter-spacing: -2px; font-size: 11px; }
+  .tile, .list-row, .section-head { touch-action: none; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 13px;
+  }

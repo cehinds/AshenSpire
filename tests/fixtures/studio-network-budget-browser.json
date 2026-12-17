@@ -1,0 +1,39 @@
+{
+  "$note": "Three checks for Score Studio, run in a real browser in under a minute: boot with no page errors, no missing picture asked for twice, and no requests while idle.",
+  "startPath": "tools/score-studio/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "missingStatus": 404,
+  "responseEvent": "response",
+  "pageErrorEvent": "pageerror",
+  "bootSettleMs": 15000,
+  "idleMs": 10000,
+  "limits": {
+    "pageErrors": 0,
+    "repeatedMissing": 15,
+    "$note_repeatedMissing": "The Card preview draws faces that ask for one missing layer picture together, so a few pairs remain until the layout work lands; lower this as they go.",
+    "idleRequests": 0
+  },
+  "checkNames": {
+    "pageErrors": "pageErrors",
+    "repeatedMissing": "repeatedMissing",
+    "idleRequests": "idleRequests"
+  },
+  "separator": " | ",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "messages": {
+    "pageErrors": "boot raised {value} page errors, the limit is {limit}: {detail}",
+    "repeatedMissing": "{value} missing pictures were asked for twice, the limit is {limit}",
+    "idleRequests": "idle made {value} requests, the limit is {limit}",
+    "summary": "Studio network checks held: boot clean, repeated missing {repeated}, idle {idle}"
+  },
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright"
+}

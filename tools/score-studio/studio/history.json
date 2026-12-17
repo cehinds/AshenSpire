@@ -1,0 +1,32 @@
+{
+  "$note": "The Undo/Redo controls and dirty-status pill, read by studio/history.js; history.undoDepth lives in studio/config/studioSettings.json.",
+  "draftStatusId": "draft-status",
+  "classes": {
+    "loading": "is-loading",
+    "dirty": "is-dirty"
+  },
+  "textGroup": "menus.draftStatus",
+  "stacks": {
+    "undo": "undoStack",
+    "redo": "redoStack"
+  },
+  "oneStep": 1,
+  "buttonIds": {
+    "$note": "The toolbar's Undo and Redo buttons; history.js also enables and disables them.",
+    "undo": "btn-undo",
+    "redo": "btn-redo"
+  },
+  "bindings": [
+    {
+      "idPath": "undo",
+      "event": "click",
+      "action": "undo"
+    },
+    {
+      "idPath": "redo",
+      "event": "click",
+      "action": "redo"
+    }
+  ],
+  "labelKey": "label"
+}

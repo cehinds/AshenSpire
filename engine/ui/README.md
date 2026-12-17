@@ -33,7 +33,7 @@ mechanics layer; the UI only names them. Ids are plain words, numbers and dots; 
 ## Enemy visibility
 
 SP, MP and card costs of an enemy appear only through `enemy_visibility.visibleFields`
-(`engine/modules/enemy-visibility`). Any component that binds `sp`, `mp`, `cardCosts`, `pools.sp`,
+(`games/ashenspire/modules/enemy-visibility`). Any component that binds `sp`, `mp`, `cardCosts`, `pools.sp`,
 `pools.mp` or `deck.costs` must declare that query in `viewModel.visibility` and list the field; a
 component for the player's own resources declares `appliesTo: "player"` instead. The target HUD
 shows only the always-visible fields. The validator enforces this.

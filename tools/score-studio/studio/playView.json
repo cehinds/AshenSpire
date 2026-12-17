@@ -1,0 +1,47 @@
+{
+  "$note": "Local game build test view and pane config. bindings are wired in order and are optional because the play view can be absent; each idPath is a path to an id in this file.",
+  "viewId": "play",
+  "tabPanelId": "tab-play",
+  "hostId": "play-game-host",
+  "frameId": "play-game-frame",
+  "reloadId": "btn-play-reload",
+  "desktopId": "btn-play-desktop",
+  "mobileId": "btn-play-mobile",
+  "persistentAttribute": "data-persistent-host",
+  "srcAttribute": "src",
+  "dataSrcField": "src",
+  "publishedSrc": "index-game.html",
+  "activeClass": "is-active",
+  "mobileClass": "is-mobile",
+  "reloadParam": "studioReload",
+  "queryJoin": "?",
+  "querySeparator": "=",
+  "ampersand": "&",
+  "bindings": [
+    {
+      "idPath": "reloadId",
+      "event": "click",
+      "action": "reload",
+      "optional": true
+    },
+    {
+      "$note": "args: true shows the game at phone width, false at desktop width.",
+      "idPath": "desktopId",
+      "event": "click",
+      "action": "setViewportMode",
+      "args": [
+        false
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "mobileId",
+      "event": "click",
+      "action": "setViewportMode",
+      "args": [
+        true
+      ],
+      "optional": true
+    }
+  ]
+}

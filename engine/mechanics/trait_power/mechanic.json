@@ -1,0 +1,27 @@
+{
+  "id": "trait_power",
+  "tag": "trait:power",
+  "version": "1.0.0",
+  "family": "trait",
+  "label": "Power",
+  "description": "Exhausts when played. Its triggers stay in play for the fight, or the turn, and fire each time their condition holds.",
+  "attaches": [
+    "card"
+  ],
+  "files": {
+    "model": "model.schema.json",
+    "interface": "interface.json",
+    "service": "service.json",
+    "cases": "cases.json",
+    "guide": "guide.md"
+  },
+  "presentation": {
+    "icon": "trait_power",
+    "color": "C9A227"
+  },
+  "portability": "legacy",
+  "legacy": {
+    "file": "src/engine/combatExpansionActions.js",
+    "symbol": "applyTraitImpact"
+  }
+}

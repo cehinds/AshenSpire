@@ -65,17 +65,21 @@ check(JSON.stringify([...sharedRewardIds].sort()) === JSON.stringify([...baseCar
   && sharedRewardIds.every(id => bundle.cards.some(card => card.id === id && card.class === 'colorless')),
   'Rogue also receives exactly the registered shared Base rewards without counting them as Rogue-authored definitions');
 const addedFamilies = cardFamilies.filter(row => row.classId === 'rogue');
-check(legacyRewardIds.length === 47 && legacyRewards.length === 47,
-  'preserved Rogue reward pool has exactly 47 reachable cards (the original 43 plus the four poison cards)');
-check(JSON.stringify(legacyRewards.reduce((out, card) => ({ ...out, [card.rarity]: (out[card.rarity] || 0) + 1 }), {}))
-  === JSON.stringify({ common: 18, uncommon: 16, rare: 13 }),
-  'preserved Rogue reward rarities are 18 common / 16 uncommon / 13 rare');
-const expectedPool = [...legacyRewardIds, ...addedFamilies.map(row => row.id)].sort();
-check(addedFamilies.length === 10 && JSON.stringify([...classRewardIds].sort()) === JSON.stringify(expectedPool) && rewardCards.length === 57,
-  'expanded Rogue reward pool has exactly the legacy 47 plus ten authored families');
-check(JSON.stringify(rewardCards.reduce((out, card) => ({ ...out, [card.rarity]: (out[card.rarity] || 0) + 1 }), {}))
-  === JSON.stringify({ common: 21, uncommon: 20, rare: 16 }),
-  'expanded Rogue reward rarities are 21 common / 20 uncommon / 16 rare');
+// Pool sizes and rarities are Score Studio content, so they are read, never pinned here.
+const unreachableLegacy = legacyRogue.cardPool.filter(id =>
+  !legacyRewardIds.includes(id)
+  && !baseCardRewardIds.includes(id)
+);
+check(legacyRewards.length > 0 && unreachableLegacy.length === 0,
+  `preserved Rogue reward pool: ${legacyRewards.length} reachable Rogue cards plus shared Base rewards`,
+  `unreachable ${unreachableLegacy.join(', ')}`);
+const expectedPool = [
+  ...legacyRewardIds,
+  ...addedFamilies.map(row => row.id),
+].sort();
+const classPool = [...classRewardIds].sort();
+check(JSON.stringify(classPool) === JSON.stringify(expectedPool),
+  `expanded Rogue reward pool is the preserved pool plus ${addedFamilies.length} authored families`);
 check(rogueCards.every((card) => card.textTemplate && (card.gradeProfiles
   ? card.gradeProfiles.length === 6 && card.gradeProfiles.every((profile, rank) => profile.rank === rank && profile.textTemplate && profile.effects.length)
   : card.upgrade && Object.keys(card.upgrade).length)),

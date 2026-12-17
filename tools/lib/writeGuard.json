@@ -1,0 +1,58 @@
+{
+    "$note": "The write guard (tools/lib/writeGuard.mjs): where the allowlist and the security.writeAllowlist switch are read from, what counts as a local request, and the refusal messages.",
+    "repoFromModule": "../..",
+    "$note_repoFromModule": "The repository root, from tools/lib.",
+    "files": {
+        "$note": "Repo-relative files the guard reads. A game's roots come from its game.json studio.writableRoots and are relative to its own folder; Studio's own come from appsettings writeGuard.writableRoots (repo-relative), with the local environment laid over the base. Only the local layer applies: an editor-write server binds localhost, and Studio on a localhost page always runs as local.",
+        "activeGame": "games/active.json",
+        "gameFolder": "games/{game}",
+        "gameFile": "game.json",
+        "appsettings": "tools/score-studio/appsettings.json",
+        "appsettingsLocal": "tools/score-studio/appsettings.local.json"
+    },
+    "gameToken": "{game}",
+    "activeGameKey": "game",
+    "gameStudioKey": "studio",
+    "rootsKey": "writableRoots",
+    "appsettingsGuardKey": "writeGuard",
+    "appsettingsSwitchesKey": "implementations",
+    "switchKey": "security.writeAllowlist",
+    "modes": {
+        "$note": "warn logs a refused write and lets it through; enforce throws.",
+        "warn": "warn",
+        "enforce": "enforce"
+    },
+    "defaultMode": "warn",
+    "textEncoding": "utf8",
+    "missingFileCode": "ENOENT",
+    "parentSegment": "..",
+    "loopbackAddresses": [
+        "127.0.0.1",
+        "::1",
+        "::ffff:127.0.0.1"
+    ],
+    "localHostPattern": "^(localhost|127\\.0\\.0\\.1|\\[::1\\]):\\d+$",
+    "$note_localHostPattern": "The Host header a local request carries; anything else may be a DNS-rebinding page.",
+    "defaultLabel": "Write",
+    "warnPrefix": "write guard (warn): ",
+    "tokens": {
+        "label": "{label}",
+        "path": "{path}",
+        "root": "{root}",
+        "mode": "{mode}"
+    },
+    "messages": {
+        "escapes": "{label} path escapes the repository: {path}",
+        "symlink": "{label} refuses symbolic-link path: {path}",
+        "resolvesOutside": "{label} path resolves outside the repository: {path}",
+        "outsideAllowlist": "{label} path is outside the write allowlist: {path}",
+        "badRoot": "Write allowlist root must be a folder or file inside its repository or game folder: {root}",
+        "badMode": "security.writeAllowlist must be warn or enforce, not {mode}"
+    },
+    "editorBindHosts": [
+        "localhost",
+        "127.0.0.1",
+        "::1"
+    ],
+    "$note_editorBindHosts": "Hosts an editor-write server may bind; any other becomes the first."
+}

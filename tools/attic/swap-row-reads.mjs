@@ -14,7 +14,7 @@
 //
 // THE DOOR IS THE CONTENT DOOR, and it is stated because a check that reaches
 // its subject by any other route is measuring a screen no author can produce.
-// One row appended to `content/source/weapons.csv` — `self.swapCost=+2` —
+// One row appended to `games/ashenspire/content/weapons.csv` — `self.swapCost=+2` —
 // `node tools/content-build.mjs`, ZERO code. That is Viki's own plant (identical
 // bytes but for one tag) and it is Law 0's falsifier run as an act rather than
 // quoted. THE ONE DIFFERENCE, named rather than buried: her row's tags are
@@ -321,7 +321,7 @@ const RULES = ['flat', 'gear', 'category'];
 // THE CONTENT DOOR. Appended, compiled, and REVERTED on every path out — a tool
 // that leaves a probe talisman in a content author's spreadsheet has shipped it.
 // ---------------------------------------------------------------------------
-const CSV = join(ROOT, 'content', 'source', 'weapons.csv');
+const CSV = join(ROOT, 'games', 'ashenspire', 'content', 'weapons.csv');
 // `dropWeight` is 7, not Viki's 0, and the validator is why — not my taste.
 // `basic` answers the FOUND gate, and validateEquipment refuses a `basic` row
 // that can never drop: with 0 it booted a red banner naming the entry
@@ -635,9 +635,9 @@ async function main() {
     process.on('exit', () => { try { writeFileSync(CSV, csvBefore); } catch {} });
     const b = build();
     if (!b.ok) { console.error(`swap-row-reads: content-build refused the authored row:\n${b.out}`); restore(); process.exit(2); }
-    console.log('DOOR   content/source/weapons.csv +1 row (self.swapCost=+2) → node tools/content-build.mjs → OK. ZERO code.');
+    console.log('DOOR   games/ashenspire/content/weapons.csv +1 row (self.swapCost=+2) → node tools/content-build.mjs → OK. ZERO code.');
   } else {
-    console.log('DOOR   the probe talisman is already authored in content/source/weapons.csv — using the tree as it stands.');
+    console.log('DOOR   the probe talisman is already authored in games/ashenspire/content/weapons.csv — using the tree as it stands.');
   }
   void generatedBefore;
 
@@ -1062,7 +1062,7 @@ async function main() {
   // ---- the vocabulary census ------------------------------------------------
   console.log('\nVOCABULARY CENSUS — could a player have met this word before this sentence hands it to them?');
   for (const word of ['gear', 'flat']) console.log(`  ${vocabLine(word)}`);
-  console.log('  Counted over player-facing prose only: src/ui/**.js string literals outside comments, plus content/source/*.csv blurbs.');
+  console.log('  Counted over player-facing prose only: src/ui/**.js string literals outside comments, plus games/ashenspire/content/*.csv blurbs.');
   console.log('  A count is not a ruling. The ruling is in gamedesign/sunna/log/2026/ and it is a person\'s.');
 
   console.log('\nBOUNDARY  source tree over http, one Linux box, one Chromium, two shapes photographed + 7 swept.');
@@ -1082,7 +1082,7 @@ async function main() {
 // NOT A RESULT. Three of this wave's published greens turned out to be branch
 // numbers printed as facts about the tree, and this file was one run away from
 // being a fourth — it is normally run in a worktree at somebody else's tip. The
-// probe talisman lives in `content/source/weapons.csv` for the length of a run,
+// probe talisman lives in `games/ashenspire/content/weapons.csv` for the length of a run,
 // so that one path is excluded from the dirty list rather than reported as a
 // modification this tool did not make.
 function ref() {
@@ -1092,7 +1092,7 @@ function ref() {
   const names = (git(['rev-parse', '--abbrev-ref', 'HEAD']) || '?');
   const dirty = (git(['status', '--porcelain']) || '')
     .split('\n').map((l) => l.slice(3)).filter(Boolean)
-    .filter((p) => p !== 'content/source/weapons.csv' && !p.startsWith('src/content/generated/') && !p.startsWith('scratch/'));
+    .filter((p) => p !== 'games/ashenspire/content/weapons.csv' && !p.startsWith('src/content/generated/') && !p.startsWith('scratch/'));
   return `${head} (${names})${dirty.length ? `  DIRTY — ${dirty.length} path(s) not in that commit: ${dirty.slice(0, 6).join(', ')}${dirty.length > 6 ? ' …' : ''}. Every number below is about the WORKING TREE, not about ${head}.` : '  clean — the numbers below are about this commit.'}`;
 }
 
@@ -1132,7 +1132,7 @@ function vocabLine(word) {
     }
   };
   walk(join(ROOT, 'src', 'ui'));
-  walk(join(ROOT, 'content', 'source'));
+  walk(join(ROOT, 'games', 'ashenspire', 'content'));
   const uniq = [...new Set(hits)];
   return `"${word}" — ${uniq.length} occurrence(s) in player-facing prose:\n` + (uniq.length ? uniq.map((h) => `      ${h}`).join('\n') : '      (none)');
 }
@@ -1332,7 +1332,7 @@ function copyTree(dir) {
     filter: (src) => !/(^|\/)(\.git|node_modules|dist|build|docs)(\/|$)/.test(src.replace(ROOT, ''))
       && !/^\/(scratch|tools\/results)(\/|$)/.test(src.replace(ROOT, '')),
   });
-  const csv = join(dir, 'content', 'source', 'weapons.csv');
+  const csv = join(dir, 'games', 'ashenspire', 'content', 'weapons.csv');
   writeFileSync(csv, readFileSync(csv, 'utf8').replace(/\n*$/, '\n') + TALISMAN + '\n' + MAUL + '\n');
   const b = spawnSync('node', [join(dir, 'tools', 'content-build.mjs')], { cwd: dir, encoding: 'utf8' });
   return b.status === 0 ? null : `${b.stdout}${b.stderr}`;

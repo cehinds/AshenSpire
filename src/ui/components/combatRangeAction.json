@@ -1,0 +1,12 @@
+{
+  "ariaLabelAttr": "aria-label",
+  "marginPx": 8,
+  "halfDivisor": 2,
+  "pxUnit": "px",
+  "combatSelector": ".combat",
+  "trueFlag": "true",
+  "oddsRowSelector": ".combat-range-odds > div",
+  "avoidSelector": ".combatant:not(.dead) > .target-hud-overhead-meters,.enemy:not(.dead) .sprite,.hand-info-portal",
+  "playerSpriteSelector": ".player .sprite",
+  "fieldSelector": ".field"
+}

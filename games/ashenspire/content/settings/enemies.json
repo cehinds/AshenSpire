@@ -1,0 +1,29 @@
+{
+  "$note": "The enemies module's settings. Each key is one table the build turns into src/content/generated/<key>.js.",
+  "balanceBossTiers": {
+    "1": {
+      "hp": 0.8,
+      "damage": 0.8
+    },
+    "2": {
+      "hp": 2.2,
+      "damage": 1.5
+    },
+    "3": {
+      "hp": 2.2,
+      "damage": 1.5
+    },
+    "$note": {
+      "{tier}.hp": "Boss HP multiplier when a boss is met at tier {tier} (whichever seat holds it), on top of the seat-tier ratio.",
+      "{tier}.damage": "Boss move-damage multiplier when a boss is met at tier {tier} (whichever seat holds it)."
+    }
+  },
+  "balanceSeatTiers": {
+    "1": 1,
+    "2": 1.5,
+    "3": 1.9,
+    "$note": {
+      "{tier}": "Enemy HP multiplier for a tier-{tier} seat. A fight scales by this over the tier its roster was authored at, so a seat at its own tier is exactly 1."
+    }
+  }
+}

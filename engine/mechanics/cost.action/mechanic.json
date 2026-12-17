@@ -20,7 +20,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/enemyIntentReceipt.js",
-    "symbol": "captureEnemyIntent"
+    "file": "src/engine/causeTracking.js",
+    "symbol": "CAUSE_KINDS"
   }
 }

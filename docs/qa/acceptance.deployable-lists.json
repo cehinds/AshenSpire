@@ -1,0 +1,136 @@
+{
+  "request": "Implement Deployable Lists (Phase 1: Decks & Loadouts), Local Build Overlay, and Dockable Workspace UI in Score Studio: single-row gallery toolbar ([ Cards ▾ ] [ Search ] [ All classes ▾ ] funnel, Select all), hover select checkbox and a flush-right ⋮ tile menu, a dockable Deploy & Lists pane (default 50% split inside Properties) with Local Deploy | Decks | Loadouts tabs and a Reset / Promote… / Deploy & Play footer, a VS-style topbar with a Git branch split menu, a Run split control and a live status pill, and actionable top-right toasts.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "gallery toolbar and tile menu",
+      "url": "/tools/score-studio/index.html?layout=mockup",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "#grid .tile[data-tile-kind] .more"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Funnel filter button is in the toolbar row",
+          "selector": "#toolbar #btn-gallery-filter"
+        },
+        {
+          "kind": "visible",
+          "label": "Select all sits in the toolbar row",
+          "selector": "#toolbar #select-all-wrap"
+        },
+        {
+          "kind": "visible",
+          "label": "Search box is in the toolbar row",
+          "selector": "#toolbar #gallery-search"
+        },
+        {
+          "kind": "visible",
+          "label": "The tile ⋮ opens the action menu",
+          "selector": ".menu"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old gallery type select still shows",
+          "selector": "#gallery-type-cards"
+        }
+      ]
+    },
+    {
+      "name": "deploy pane and topbar",
+      "url": "/tools/score-studio/index.html?layout=mockup",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {"$include": "shared/studio-open-menu-git.json"},
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Deploy & Lists pane is mounted",
+          "selector": ".node[data-node=\"F\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Pane head has the Deploy & Play split button and its caret",
+          "selector": ".node[data-node=\"F\"] .split button",
+          "eq": 2
+        },
+        {
+          "kind": "count",
+          "label": "Deploy tab lists decks and loadouts",
+          "selector": "#pane-list .list-row",
+          "min": 1
+        },
+        {
+          "kind": "text",
+          "label": "Status pill reads Stock build with nothing deployed",
+          "selector": "#status-pill",
+          "includes": "Stock build"
+        },
+        {
+          "kind": "text",
+          "label": "The Git menu in the topbar manages branches",
+          "selector": ".menu",
+          "includes": "branches"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

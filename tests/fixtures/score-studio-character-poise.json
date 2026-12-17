@@ -1,0 +1,32 @@
+{
+  "$note": "Enemy poise comes from the derived-stat rules like a player's, and stagger.poise off zeroes it.",
+  "titles": {
+    "derived": "an enemy character with no authored poise takes it from the derived-stat rules",
+    "off": "the derived Poise is zero while the stagger.poise setting is off"
+  },
+  "character": {
+    "id": "fixtureFoe",
+    "enemy": true,
+    "classId": "fixtureClass",
+    "level": 1,
+    "attributes": {
+      "strength": 1,
+      "dexterity": 1,
+      "constitution": 3,
+      "wisdom": 1,
+      "intelligence": 1
+    },
+    "enemyProfile": {
+      "poiseMax": 0
+    }
+  },
+  "expectedPoise": 11,
+  "profileOff": {
+    "formatVersion": 1,
+    "modules": {
+      "stagger": {
+        "poise": false
+      }
+    }
+  }
+}

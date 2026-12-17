@@ -1,0 +1,217 @@
+{
+  "$note": "Phone run (the editor panel holds the pane); the desktop run is acceptance.studio-context-menus.json. Touch long-press is covered by a node test with fake timers, since the sandbox's pointer is a mouse.",
+  "request": "right-click and long-press menus: card editor fields (weight, list, generate, reset) and gallery tiles (Edit, Duplicate, Delete icons on hover, full menu on right-click)",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Card Type opens its option list",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".field-cell[data-field=\"type\"] button"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The option list opens",
+          "selector": ".menu.value-picker"
+        },
+        {
+          "kind": "count",
+          "label": "The list offers the card types",
+          "selector": ".menu.value-picker .mi",
+          "min": 5
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Right-clicking a tile lists the card actions",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The tile menu lists the card actions",
+          "selector": ".menu > .mi",
+          "min": 6
+        },
+        {
+          "kind": "text",
+          "label": "The Edit row is there",
+          "selector": ".menu",
+          "includes": "Edit"
+        },
+        {
+          "kind": "text",
+          "label": "The Duplicate row is there",
+          "selector": ".menu",
+          "includes": "Duplicate"
+        },
+        {
+          "kind": "text",
+          "label": "The Add to Deck row is there",
+          "selector": ".menu",
+          "includes": "Add to Deck"
+        },
+        {
+          "kind": "text",
+          "label": "The Delete row is there",
+          "selector": ".menu",
+          "includes": "Delete"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Duplicate from the tile menu makes a copy",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Duplicate\")"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The copy is the selected tile",
+          "selector": "#grid .tile.current[data-tile-id^=\"custom.copy_\"]",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "The menu closed after the choice",
+          "selector": ".menu",
+          "max": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Delete from a tile asks in a modal first",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Duplicate\")"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "rightClick": "#grid .tile.current"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Delete\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal opens",
+          "selector": "dialog.studio-modal[open] button[value=\"confirm\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "The modal can be cancelled",
+          "selector": "dialog.studio-modal[open] button[value=\"cancel\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

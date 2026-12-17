@@ -1,0 +1,23 @@
+{
+  "$note": "Token config for tools/score-studio/contentEditor/contentConfig.js.",
+  "editorConfigFile": "contentEditor.json",
+  "extendsKey": "extends",
+  "gameRootToken": "{gameRoot}",
+  "pathSeparator": "/",
+  "pathFields": [
+    "file",
+    "folder",
+    "registryFile"
+  ],
+  "types": {
+    "text": "string",
+    "object": "object"
+  },
+  "sourceRefKey": "sourceRef",
+  "hereUrl": "./",
+  "messages": {
+    "$note": "Plain errors for a section template or an option source that cannot be resolved. {name} is the template or source name.",
+    "templateLoop": "Section template \"{name}\" is missing or extends itself.",
+    "sourceLoop": "Option source \"{name}\" is missing or references itself."
+  }
+}

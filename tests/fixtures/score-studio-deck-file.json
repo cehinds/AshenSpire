@@ -1,0 +1,35 @@
+{
+  "$note": "Cases for tests/score-studio-deck-file.test.mjs: the three New deck sources and Save deck as.",
+  "state": {
+    "cards": [
+      {
+        "id": "core.a",
+        "name": "Alpha"
+      },
+      {
+        "id": "core.b",
+        "name": "Beta"
+      }
+    ],
+    "items": [],
+    "customClasses": [],
+    "customDecks": [
+      {
+        "id": "custom.one",
+        "name": "My deck",
+        "assignedClassId": null,
+        "isActiveDeckList": false,
+        "cardIds": [
+          "core.a"
+        ],
+        "itemKeys": [],
+        "notes": ""
+      }
+    ]
+  },
+  "builtInDeckId": "all",
+  "selectedIds": [
+    "core.b"
+  ],
+  "classId": "reaver"
+}

@@ -1,0 +1,273 @@
+{
+  "request": "1. Hovering the card preview shows a Change art button (right-click offers the same). 2. A foldable Art layers section in Properties: one row per layer with a thumbnail, an asset dropdown, a visibility toggle and a drag grip to reorder this card only (Alt+Up/Down too), and Reset to default layers. 3. Tag art: each tag gets an art asset per layer (hammer on smash, scythe on sweep); card override beats tag art beats the default.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "change-art-in-card-menu",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".d-head button:text-is(\"⋮\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The card menu offers Edit card art (the old Change art button)",
+          "selector": ".menu .mi",
+          "includes": "Edit card art"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The card menu did not open",
+          "selector": ".menu .mi",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "art-layers-section",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^ObjectShown$",
+          "label": "Art layers: Object row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Back effectShown$",
+          "label": "Art layers: Back effect row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Foreground effectShown$",
+          "label": "Art layers: Foreground effect row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^BackgroundShown$",
+          "label": "Art layers: Background row"
+        },
+        {
+          "kind": "count",
+          "label": "Every layer row has a thumbnail (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-thumb",
+          "min": 4
+        },
+        {
+          "kind": "visible",
+          "label": "Reset to default layers is offered (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-reset"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No layer rows drawn",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "swap-asset-changes-preview",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Object\")) .val"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Object layer offers the L.object.4 asset (workspace gap: only Shown or Hidden)",
+          "selector": ".menu .mi",
+          "includes": "L.object.4"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "layers-reorder-grip",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Each layer row has a drag grip to reorder this card (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-grip",
+          "min": 4
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "tag-art-rows",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Game rules\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cardArtByTag"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "click": ".ce-form-body .ce-add"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A tag line shows a tag chip",
+          "selector": ".ce-tagart-line .ce-tagart-chip"
+        },
+        {
+          "kind": "visible",
+          "label": "The asset thumbnail is shown",
+          "selector": ".ce-tagart-line .ce-tagart-thumb"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No tag line was added",
+          "selector": ".ce-tagart-line",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

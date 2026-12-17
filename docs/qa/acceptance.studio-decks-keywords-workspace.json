@@ -1,0 +1,541 @@
+{
+  "$note": "Desktop run; the phone run is acceptance.studio-decks-keywords-workspace.phone.json.",
+  "request": "creating and changing decks really sucks. I wish when I click on decks from the view, the left shows decks and I can click into the decks and add and easily remove cards from the deck. And keywords don't count towards effect list. And there is no save state. if I generate cards or decks, I can't go back to it and it saved my selection / I should not have to constnatly switch between panels to add cards. I should be able to see the deck and the card pannel and add cards or drag and drop cards into the deck from the card view / from deck list, I should be able to add a deck, remove a deck, view, or edit a deck from the right panel ... there should also be a save deck option in the deck view with an option to rename the deck, assign the class/deck list ... and then test them in game with the test tool",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "deck list and cards side by side",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The right pane lists the decks",
+          "selector": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]",
+          "min": 3
+        },
+        {
+          "kind": "visible",
+          "label": "A New deck row is on the list",
+          "selector": "#props .deck-workspace-new"
+        },
+        {
+          "kind": "count",
+          "label": "The card gallery stays beside the deck panel with its card tiles",
+          "selector": ".tile[data-tile-kind=\"card\"]",
+          "min": 20
+        },
+        {
+          "kind": "visible",
+          "label": "The open deck has a Save button",
+          "selector": "#props #deck-save"
+        },
+        {
+          "kind": "visible",
+          "label": "The open deck has a Test deck button",
+          "selector": "#props #deck-test"
+        },
+        {
+          "kind": "visible",
+          "label": "The open deck can be renamed",
+          "selector": "#props #deck-edit-name"
+        },
+        {
+          "kind": "visible",
+          "label": "The open deck can be assigned a class",
+          "selector": "#props #deck-class"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The gallery and the deck panel do not overlap",
+          "a": "#gallery",
+          "b": "#props"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old back-to-list control is still there",
+          "selector": "#deck-edit-back"
+        }
+      ]
+    },
+    {
+      "name": "one-click add, then expand the card",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"] .more"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to Deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".pane-deck-option:has-text(\"Side Deck\")"
+        },
+        {
+          "click": "dialog[open] h3"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Acid Splash is a row in the deck",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"]",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "The collapsed row shows the card's main effect",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-effect",
+          "matches": "Frail"
+        },
+        {
+          "kind": "visible",
+          "label": "Expanded, the row opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
+        },
+        {
+          "kind": "visible",
+          "label": "Expanded, the row opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
+        },
+        {
+          "kind": "visible",
+          "label": "The deck Save button lights up",
+          "selector": "#props #deck-save.is-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The deck count did not move",
+          "selector": "[data-deck-count]",
+          "matches": "^0 cards$"
+        }
+      ]
+    },
+    {
+      "name": "drag a card into the deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "drag": {
+            "from": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"]",
+            "to": ".tile[data-tile-kind=\"deck\"]:last-of-type"
+          }
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The dropped card is in the open deck",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"]",
+          "eq": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The deck count did not move",
+          "selector": "[data-deck-count]",
+          "matches": "^0 cards$"
+        }
+      ]
+    },
+    {
+      "name": "open deck restored on load",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The saved open deck comes back",
+          "selector": "#props .deck-workspace-row.is-current[data-deck-id=\"class:starseer\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "The saved card search is back (only matching tiles)",
+          "selector": ".tile[data-tile-kind=\"card\"]",
+          "max": 15
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Another deck opened instead",
+          "selector": "#props .deck-workspace-row.is-current:not([data-deck-id=\"class:starseer\"])",
+          "min": 1
+        }
+      ],
+      "seedStorage": {
+        "ashenspire:scoreStudioWorkingContext:v1": "{\"gallery\":\"cards\",\"cardId\":\"core.acidSplash\",\"deckId\":\"class:starseer\",\"deckSearch\":\"\",\"cardSearch\":\"bolt\",\"cardFilters\":{\"filter-type\":\"all\",\"filter-class\":\"all\",\"filter-rank\":\"all\",\"filter-shift\":\"all\",\"filter-deck\":\"all\"}}"
+      }
+    },
+    {
+      "name": "keywords count as effects",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Game rules\"))"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "effectCount"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Effect count has a Keywords count switch",
+          "selector": ".ce-field",
+          "includes": "Keywords count"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The rule still says keywords are not counted",
+          "selector": "body",
+          "includes": "tag bonuses, keywords, multipliers"
+        }
+      ]
+    },
+    {
+      "name": "more properties, then back to deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"] .more"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to Deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".pane-deck-option:has-text(\"Side Deck\")"
+        },
+        {
+          "click": "dialog[open] h3"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Back in Decks, the expanded row still opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
+        },
+        {
+          "kind": "visible",
+          "label": "Back in Decks, the expanded row still opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old Back to deck button is still showing",
+          "selector": "#customization-back-to-deck"
+        }
+      ]
+    }
+  ]
+}

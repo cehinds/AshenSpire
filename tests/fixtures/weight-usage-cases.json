@@ -1,0 +1,89 @@
+{
+  "$note": "Cases for the Weights remove and add rules: entities in, which weights are used and which ids lack a weight.",
+  "entities": [
+    {
+      "id": "alpha",
+      "name": "Alpha",
+      "effects": [
+        {
+          "op": "gainEnergy",
+          "status": "burn"
+        }
+      ],
+      "tags": [
+        "range:melee"
+      ],
+      "keywords": [
+        "unplayable"
+      ]
+    },
+    {
+      "id": "beta",
+      "name": "Beta",
+      "effects": [
+        {
+          "op": "addCard"
+        },
+        {
+          "op": "newOp",
+          "status": "newStatus"
+        }
+      ],
+      "tags": [
+        "damage:blunt"
+      ],
+      "keywords": [
+        "newKeyword"
+      ]
+    }
+  ],
+  "scoring": {
+    "effects": {
+      "gainEnergy": {},
+      "addCard": {},
+      "unusedEffect": {}
+    },
+    "statuses": {},
+    "keywords": {
+      "unplayable": {},
+      "stale": {}
+    },
+    "tags": {
+      "range:melee": {},
+      "damage:blunt": {},
+      "damage:fire": {},
+      "other:thing": {}
+    }
+  },
+  "used": {
+    "effects:gainEnergy": [
+      "Alpha"
+    ],
+    "effects:unusedEffect": [],
+    "keywords:unplayable": [
+      "Alpha"
+    ],
+    "keywords:stale": [],
+    "tags:range:melee": [
+      "Alpha"
+    ],
+    "tags:damage:blunt": [
+      "Beta"
+    ],
+    "tags:damage:fire": [],
+    "tags:other:thing": []
+  },
+  "candidates": {
+    "effects": [
+      "newOp"
+    ],
+    "statuses": [
+      "burn",
+      "newStatus"
+    ],
+    "keywords": [
+      "newKeyword"
+    ],
+    "tags": []
+  }
+}

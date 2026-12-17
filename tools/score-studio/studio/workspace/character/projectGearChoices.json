@@ -1,0 +1,21 @@
+{
+  "$note": "Where the character Loadout pickers find gear a project drafted: the project's game files by path ending, and the columns or keys that name each piece.",
+  "weapons": {
+    "pathEnd": "/content/weapons.csv",
+    "idColumn": "id",
+    "nameColumn": "name",
+    "badgeColumn": "hand"
+  },
+  "armour": {
+    "pathEnd": "/content/outfits.csv",
+    "idColumn": "id",
+    "nameColumn": "name",
+    "classColumn": "classId"
+  },
+  "relics": {
+    "pathEnd": "/content/relics.json",
+    "idKey": "id",
+    "nameKey": "name",
+    "badgeKey": "rarity"
+  }
+}

@@ -40,7 +40,7 @@ profiles keep their footer, damage and gear rules.
   enters no stance (an enemy spell move, a raw carrier) still reads the stance
   its source holds.
 - Gear selectors `arcaneSpell` and `divineSpell`
-  (content/source/equipmentTypes.json, key `spellCategory`) name their category
+  (games/ashenspire/content/equipmentTypes.json, key `spellCategory`) name their category
   plus Shared Spells. A profile without spell traditions drops them. On a Shared
   Spell the Arcane and Divine groups do not stack: per field (card stat, hit
   bonus, hit rider status), only the group with the larger total counts (by

@@ -6,9 +6,10 @@ import { gameProfileCatalog } from '../src/content/generated/gameProfiles.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries, projectGameCard } from '../src/model/gameProfile.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const source = read('games/ashenspire/packs/core/cards.json');
+const source = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const variants = read('games/ashenspire/packs/core/resourceVariants.json');
 const author = read('games/ashenspire/game.json');
 const profile = resolveGameProfile(author);

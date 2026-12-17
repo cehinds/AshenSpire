@@ -4,13 +4,15 @@ import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { snapshotEnemyKnowledgeRules, enemyKnowledgeRuleProblems } from '../src/model/enemyKnowledgeRules.js';
 import { identificationChance, predictionCategory, broadIntentLabel, rollKnowledgeRead, concealKnowledgeIntent } from '../src/model/enemyIntentKnowledge.js';
 import { emptyEnemyKnowledge, mergeEnemyKnowledge, enemyKnowledgeProblems, knowledgePoints, knowledgeProgress } from '../src/model/enemyKnowledgeProfile.js';
+import { AttributeHeir } from '../src/model/attributeCatalog.js';
 import { advancePerception, perceptionProblems } from '../src/model/perception.js';
 
 const rules = snapshotEnemyKnowledgeRules();
+const MIND = AttributeHeir('wisdom');
 assert.equal(identificationChance(rules), .3);
-assert.ok(Math.abs(identificationChance(rules, { wisdom: 3, intelligence: 2 }, 5, 2) - .43) < 1e-12);
-assert.equal(identificationChance(rules, { wisdom: 999 }, 999, 999), .9);
-assert.equal(identificationChance(rules, { wisdom: -100 }, -3, -100), .3);
+assert.ok(Math.abs(identificationChance(rules, { [MIND]: 5 }, 5, 2) - .48) < 1e-12);
+assert.equal(identificationChance(rules, { [MIND]: 999 }, 999, 999), .9);
+assert.equal(identificationChance(rules, { [MIND]: -100 }, -3, -100), .3);
 assert.equal(identificationChance(rules, {}, 1, 0, 'Clue'), .5);
 const originalBase = enemyKnowledge.reads.baseExact;
 rules.reads.baseExact = .25;

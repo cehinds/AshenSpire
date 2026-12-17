@@ -1,0 +1,91 @@
+{
+  "positioning": {
+    "breakpoints": {
+      "desktop": {},
+      "widescreen": {},
+      "mobile": {},
+      "tablet": {}
+    }
+  },
+  "behavior": {
+    "runtime": {
+      "defaultBreakpoint": "desktop",
+      "defaultScreenId": "combat",
+      "componentAttr": "data-component",
+      "formFactorAttr": "data-form-factor",
+      "layoutAttr": "data-layout",
+      "flagOn": "1",
+      "anchorCssVar": "--uil-anchor",
+      "anchorDatasetKey": "uilAnchor",
+      "hiddenDatasetKey": "uilHidden",
+      "positionStyleProp": "position",
+      "absolutePositionValue": "absolute",
+      "positionDatasetKey": "uilPositioned",
+      "hudLayoutDir": "content/hud-layout",
+      "hudLayoutFormat": "ashenspire-hud-layout/1",
+      "hudLayoutSource": "hud-component-studio",
+      "defaultComponentId": "hud",
+      "patchOps": {
+        "replaceJson": "replaceJson",
+        "setHudToken": "setHudToken"
+      },
+      "patchTargets": {
+        "screenLayouts": "screenLayouts",
+        "hudLayout": "hudLayout",
+        "screen": "screen",
+        "component": "component"
+      },
+      "historyActions": {
+        "resetHudBreakpoint": "resetHudBreakpoint",
+        "saved": "saved",
+        "resetToDefault": "resetToDefault"
+      },
+      "geometryDescriptors": [
+        {
+          "key": "x",
+          "cssVar": "--uil-x",
+          "styleProp": "left",
+          "unit": "px",
+          "flag": "uilPositioned",
+          "requirePosition": true
+        },
+        {
+          "key": "y",
+          "cssVar": "--uil-y",
+          "styleProp": "top",
+          "unit": "px",
+          "flag": "uilPositioned",
+          "requirePosition": true
+        },
+        {
+          "key": "width",
+          "cssVar": "--uil-w",
+          "styleProp": "width",
+          "unit": "px",
+          "flag": "uilSized"
+        },
+        {
+          "key": "height",
+          "cssVar": "--uil-h",
+          "styleProp": "height",
+          "unit": "px",
+          "flag": "uilSized"
+        },
+        {
+          "key": "zIndex",
+          "cssVar": "--uil-z",
+          "styleProp": "z-index",
+          "unit": "",
+          "flag": "uilZ"
+        },
+        {
+          "key": "padding",
+          "cssVar": "--uil-pad",
+          "styleProp": "padding",
+          "unit": "px",
+          "flag": "uilPad"
+        }
+      ]
+    }
+  }
+}

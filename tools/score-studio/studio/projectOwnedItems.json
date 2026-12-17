@@ -1,0 +1,58 @@
+{
+  "$note": "The equipment a project's own game content holds that the built-in roster does not: where its rows live, how a row becomes an armament or armour piece, and the entry flag.",
+  "files": {
+    "$note": "What each file's path ends with in the project's content.",
+    "weapons": "content/weapons.csv",
+    "armour": "content/outfits.csv",
+    "gear": "core/gear.json",
+    "packages": "content/weaponCardPackages.json",
+    "types": "content/equipmentTypes.json",
+    "game": "/game.json"
+  },
+  "ownedFlag": "projectOwned",
+  "listDelimiter": "|",
+  "emptyText": "",
+  "textType": "string",
+  "contentJoin": "\u0000",
+  "weaponNumberColumns": [
+    "scale",
+    "dropWeight",
+    "poiseThreshold",
+    "weight",
+    "weaponArtManaCost",
+    "uniqueSkillStaminaCost"
+  ],
+  "armourNumberColumns": [
+    "poiseThreshold"
+  ],
+  "weaponKinds": {
+    "weapon": "armaments",
+    "shield": "armaments",
+    "staff": "armaments"
+  },
+  "armourKind": "armor",
+  "emptyList": [],
+  "tagFamilies": {
+    "weapon": "armament",
+    "armour": "armour"
+  },
+  "gearFields": {
+    "triggers": "triggers",
+    "modifiers": "modifiers",
+    "tags": "tags",
+    "source": "source",
+    "sourceId": "id"
+  },
+  "typeFields": {
+    "weaponItems": "items",
+    "armourItems": "armourItems"
+  },
+  "packageFields": {
+    "weaponId": "weaponId",
+    "package": "package",
+    "target": "weaponCardPackage"
+  },
+  "armourGearField": "gearGroup",
+  "weaponGearField": "gearType",
+  "objectType": "object"
+}

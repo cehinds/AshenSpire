@@ -284,8 +284,8 @@
         },
         {
           "kind": "count",
-          "label": "It lists the two chosen cards",
-          "selector": ".reward-pick-confirm-list li",
+          "label": "It shows the two chosen card faces",
+          "selector": ".confirmation-modal .reward-pick-confirm-face",
           "eq": 2
         },
         {

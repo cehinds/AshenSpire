@@ -1,5 +1,14 @@
-/* Keep the empty selection state to one compact gallery control row. */
-body.studio-body section.card-selection-toolbar { display: none !important; }
+/* Show the contextual selection toolbar only while Select mode is active. */
+body.studio-body section.card-selection-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 6px);
+  background: var(--st-surface-2);
+}
 body.studio-body .card-selection-toolbar [hidden] { display: none; }
 body.studio-body .card-selection-toolbar[hidden] { display: none; }
 body.studio-body .card-selection-toolbar .filter-row { flex-wrap: wrap; }
@@ -21,3 +30,5 @@ body.studio-body .card-select-control input:focus-visible { outline: 2px solid #
 body.studio-body .studio-card-tile.is-bulk-selected,
 body.studio-body .studio-card-tile.is-bulk-selected.is-selected { border-color: #32b86b; outline: 2px solid #32b86b; outline-offset: -2px; box-shadow: 0 0 0 2px rgba(50,184,107,.35); }
 body.studio-body .studio-card-tile.is-bulk-selected .studio-card-stage { outline: 2px solid #32b86b; outline-offset: 2px; border-radius: 8px; }
+
+.ic-text[data-text-overflow] { outline: 1px solid var(--st-danger, red); outline-offset: 1px; overflow: visible; }

@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "move": "Inspector reorders by stable id and keeps newly registered controls visible",
+    "fields": "Card basics and the legacy pencil share field order and columns in the selected workspace",
+    "persist": "Personal settings survive a reload and stay scoped by workspace and kind",
+    "pin": "Pinned card, gear and record edits follow the chosen policy and clear deferred selection",
+    "score": "A staged SP cost and rarity contribution match the engine with a custom denominator",
+    "missing": "A missing pinned object discards the pending gallery navigation"
+  },
+  "location": { "pathname": "/", "search": "", "href": "http://localhost/" },
+  "workspace": "authoring",
+  "other": "testing",
+  "card": { "id": "preview.card", "rarity": "rare", "cost": 4, "staminaCost": 4 },
+  "gear": { "key": "preview.item" },
+  "record": "preview.record",
+  "cost": { "weight": -7, "per": 2 },
+  "discount": 11,
+  "rows": [
+    { "id": "spCost", "weight": { "key": "costs:sp", "text": "-7" } },
+    { "id": "rarity", "weight": { "key": "rarity:rare", "text": "-11" } }
+  ]
+}

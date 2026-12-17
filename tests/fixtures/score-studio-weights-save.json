@@ -1,0 +1,147 @@
+{
+  "$note": "Cases for the Studio weights file: the weight changes and Weights tab settings a Save writes, what the server refuses, and how saved changes land on a repo config that moved on (repo, studio, repoLater, expectedLater). studio adds a new overrides key, as a CP pin does; lostRemoval removes a key the repo no longer has.",
+  "data": {
+    "scoringChanges": [
+      {
+        "path": [
+          "costs",
+          "sp",
+          "weight"
+        ],
+        "value": 5
+      },
+      {
+        "path": [
+          "layers",
+          "rank",
+          "enabled"
+        ],
+        "value": false
+      }
+    ],
+    "categories": [
+      {
+        "id": "costs",
+        "label": "Costs"
+      },
+      {
+        "id": "unsorted",
+        "label": "Unsorted"
+      }
+    ],
+    "assignments": {
+      "costs:sp": "costs"
+    },
+    "defaults": {
+      "costs:sp": 4
+    }
+  },
+  "refused": [
+    {
+      "label": "scoringChanges that are not a list",
+      "field": "scoringChanges",
+      "value": {},
+      "message": "scoringChanges must be an array"
+    },
+    {
+      "label": "categories that are not a list",
+      "field": "categories",
+      "value": {},
+      "message": "categories must be an array of objects"
+    },
+    {
+      "label": "defaults that are not an object",
+      "field": "defaults",
+      "value": 3,
+      "message": "defaults must be a JSON object"
+    },
+    {
+      "label": "a scoring change with no path",
+      "field": "scoringChanges",
+      "value": [
+        {
+          "value": 1
+        }
+      ],
+      "message": "scoringChanges must be an array"
+    }
+  ],
+  "repo": {
+    "costs": {
+      "sp": {
+        "weight": -5
+      },
+      "mp": {
+        "weight": -15
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": true
+      }
+    }
+  },
+  "repoLater": {
+    "costs": {
+      "sp": {
+        "weight": -5
+      },
+      "mp": {
+        "weight": -12
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": true
+      }
+    }
+  },
+  "studio": {
+    "costs": {
+      "sp": {
+        "weight": 5
+      },
+      "mp": {
+        "weight": -15
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": false
+      }
+    },
+    "overrides": {
+      "core.qaCard": {
+        "cp": 12
+      }
+    }
+  },
+  "expectedLater": {
+    "costs": {
+      "sp": {
+        "weight": 5
+      },
+      "mp": {
+        "weight": -12
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": false
+      }
+    },
+    "overrides": {
+      "core.qaCard": {
+        "cp": 12
+      }
+    }
+  },
+  "lostRemoval": {
+    "path": [
+      "costs",
+      "hp",
+      "weight"
+    ],
+    "removed": true
+  }
+}

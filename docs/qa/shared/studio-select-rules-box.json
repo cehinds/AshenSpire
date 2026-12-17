@@ -1,0 +1,14 @@
+[
+  {
+    "$note": "A real press and release on the Rules text box. A hold, not a click: the card face sits over the box, so a click would wait for a box nothing can reach.",
+    "hold": {
+      "selector": "#tab-card-preview .ic-layer[data-component=\"rules\"]",
+      "ms": 60
+    }
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  }
+]

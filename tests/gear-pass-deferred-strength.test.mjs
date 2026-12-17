@@ -10,15 +10,24 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
+import { PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 
-// Disable the playtest damage cuts so an ordinary Smash clears the shipped Guard's 8-damage threshold.
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
-  effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1 },
-} });
+// Owner ruling 2026-11-28: no shipped Core card reacts, so the held Defend answers as a fixture Reaction carrier.
+const profile = ReactionCarrierProfile();
+// The stored 1:1 Smash is under the shipped Guard's 8 threshold, so the fixture Guard answers any hit.
+const GUARD_FIXTURE_MIN_INCOMING = 1;
 const configuredContent = applyGameProfileToContent(contentBundle, profile);
 // Current Core enemies use decks. Keep the shipped legacy Guard move to exercise a deterministic reaction window on a Core card.
-const guard = contentBundle.enemies.find(enemy => enemy.id === 'gildedKnight').moves.gildedGuard;
+const shippedGuard = contentBundle.enemies.find(enemy => enemy.id === 'gildedKnight').moves.gildedGuard;
+const guard = {
+  ...shippedGuard,
+  reaction: {
+    ...shippedGuard.reaction,
+    minIncoming: GUARD_FIXTURE_MIN_INCOMING,
+  },
+};
 const registries = bindGameProfileRegistries(createRegistries({ ...configuredContent,
   // The gear rework replaced the former Axe type-wide Strength grant. Keep it on one fixture weapon to exercise deferred delivery.
   equipment: { ...configuredContent.equipment,
@@ -43,7 +52,8 @@ function fixture({ weapon = 'battleaxe', enemy = 'gildedKnight' } = {}) {
 }
 
 const play = combat => dispatch(combat, { type: 'playCard', cardInstanceId: 'smash', targetId: combat.enemies[0].id });
-const strength = combat => combat.player.attributes.strength;
+const PHYSICAL_ATTRIBUTE = PrimaryChannelAttribute('ar', registries);
+const strength = combat => combat.player.attributes[PHYSICAL_ATTRIBUTE];
 const restore = combat => restoreCombatSnapshot({ registries, snapshot: JSON.parse(JSON.stringify(serializeCombatSnapshot(combat))), rng: createRng(combat.rng.seed, combat.rng.getCounters()) });
 
 for (const saved of [false, true]) test(`Axe Strength waits for the reaction-paused Smash and grants once${saved ? ' after save/restore' : ''}`, () => {
@@ -60,7 +70,7 @@ for (const saved of [false, true]) test(`Axe Strength waits for the reaction-pau
   const response = { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null };
   dispatch(combat, response);
   assert.equal(strength(combat), base + 1);
-  assert.deepEqual(combat.eventLog.filter(row => row.type === 'attributeChanged' && row.attribute === 'strength').map(row => row.amount), [1]);
+  assert.deepEqual(combat.eventLog.filter(row => row.type === 'attributeChanged' && row.attribute === PHYSICAL_ATTRIBUTE).map(row => row.amount), [1]);
   assert.throws(() => dispatch(combat, response), /reaction choice is unavailable/);
   assert.equal(strength(combat), base + 1, 'a repeated response cannot grant again');
   assert.equal(combat.reactionRootPlay, undefined);
@@ -112,7 +122,7 @@ for (const saved of [false, true]) test(`a card-choice pause preserves separate 
   assert.equal(strength(combat), base + 3);
   assert.equal(combat.pendingAbilityPlay, undefined);
   assert.equal(combat.pendingCardChoice, undefined);
-  const changes = combat.eventLog.filter(row => row.type === 'attributeChanged' && row.attribute === 'strength');
+  const changes = combat.eventLog.filter(row => row.type === 'attributeChanged' && row.attribute === PHYSICAL_ATTRIBUTE);
   assert.deepEqual(changes.map(row => row.amount), [1, 2], 'grants remain separate and retain their order');
   assert.ok(changes.every(row => row.thisTurn));
   const resolved = combat.eventLog.findIndex(row => row.type === 'cardResolved' && row.cardInstanceId === 'smash');

@@ -1,0 +1,23 @@
+{
+  "$note": "Config for PreserveViewState (viewState.js): how it names an element it must find again after a redraw (by id, then by its data- attributes, then by its place among its siblings), and what it records: scroll positions, open details and the focused field.",
+  "dataPrefix": "data-",
+  "detailsSelector": "details",
+  "allSelector": "*",
+  "segmentJoin": " ",
+  "idPrefix": "#",
+  "attrOpen": "[",
+  "attrMid": "=\"",
+  "attrClose": "\"]",
+  "positionOpen": ":nth-child(",
+  "positionClose": ")",
+  "escapes": {
+    "pattern": "([\\\\\"])",
+    "flags": "g",
+    "replacement": "\\$1"
+  },
+  "focusOptions": {
+    "preventScroll": true
+  },
+  "functionType": "function",
+  "selectionMethod": "setSelectionRange"
+}

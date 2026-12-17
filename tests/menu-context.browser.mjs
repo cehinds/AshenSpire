@@ -177,12 +177,10 @@ try {
     await retained(page, 'Armoury close returns to mounted map');
     await page.goto(`${base}index.html?shot=rest&shotSeed=1`, { waitUntil: 'load' });
     await page.locator('.rest-screen').waitFor();
-    await remember(page, ['.rest-screen', '.rest-door', '#deck-opt']);
-    await page.locator('#deck-opt').click();
-    await page.locator('.deck-editor').waitFor();
-    await page.locator('#deck-editor-cancel').click();
-    await page.locator('.deck-editor').waitFor({ state: 'detached' });
-    await retained(page, 'deck cancel returns to mounted Shrine');
+    // Deck editing is off by default (balanceDeck.json `editing`): the Shrine lays out no deck door.
+    await remember(page, ['.rest-screen', '.rest-door']);
+    assert.equal(await page.locator('#deck-opt').count(), 0, 'no deck door at the Shrine with deck editing off');
+    await retained(page, 'Shrine stays mounted without a deck door');
     await page.close();
   }
   assert.deepEqual(errors, [], 'no JavaScript page errors');

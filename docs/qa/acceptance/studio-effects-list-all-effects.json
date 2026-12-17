@@ -1,0 +1,84 @@
+{
+  "$note": "Score Studio card inspector: the Effects list shows every effect, the HP cost (loseHp) included, with its Needs HP toggle.",
+  "request": "effects don't show all effects",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Forked Bolt lists Lose HP, Damage and Shock",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "fill": {
+            "selector": "#gallery-search",
+            "text": "Forked Bolt"
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "click": ".card-tiles .tile:has(.card[data-card-id=\"core.forkedBolt\"])"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "One Effects row per effect: Lose HP, Damage, Shock",
+          "selector": ".effect-row.is-unified-effect",
+          "eq": 3
+        },
+        {
+          "kind": "text",
+          "label": "The first row is the HP cost",
+          "selector": ".effect-row.is-unified-effect",
+          "includes": "Lose HP"
+        },
+        {
+          "kind": "text",
+          "label": "The HP cost row shows it needs HP",
+          "selector": ".effect-nonlethal-toggle",
+          "includes": "Needs HP"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Old: the HP cost row is missing (two rows)",
+          "selector": ".effect-row.is-unified-effect",
+          "eq": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$note": "Rail cases: tags in, settings laid over the default template, tag ids out (the first tag of each shown icon).",
+  "cases": [
+    {
+      "name": "shared shapes show once and keep the higher group first",
+      "tags": ["status:vulnerable", "camp:physical", "damage:blunt", "maneuver:smash"],
+      "settings": {},
+      "shown": ["camp:physical", "damage:blunt"]
+    },
+    {
+      "name": "type group comes before stance and status",
+      "tags": ["status:bleed", "maneuver:smash", "school:fire", "camp:spell"],
+      "settings": {},
+      "shown": ["camp:spell", "school:fire", "maneuver:smash", "status:bleed"]
+    },
+    {
+      "name": "overall max cuts the rail after ordering",
+      "tags": ["status:bleed", "maneuver:smash", "school:fire", "camp:spell"],
+      "settings": { "maxIcons": 1 },
+      "shown": ["camp:spell"]
+    },
+    {
+      "name": "a group max cuts only that group",
+      "tags": ["camp:spell", "school:fire", "school:frost", "status:bleed"],
+      "settings": { "groupMax": { "type": 1 } },
+      "shown": ["camp:spell", "status:bleed"]
+    },
+    {
+      "name": "a tag hide rule removes the icon",
+      "tags": ["camp:spell", "school:fire", "status:bleed"],
+      "settings": { "hide": { "tags": ["status:*"] } },
+      "shown": ["camp:spell", "school:fire"]
+    },
+    {
+      "name": "an icon hide rule removes every tag on that icon",
+      "tags": ["camp:physical", "damage:blunt", "status:bleed"],
+      "settings": { "hide": { "icons": ["guard"] } },
+      "shown": ["damage:blunt", "status:bleed"]
+    },
+    {
+      "name": "an assignment gives several tags one icon",
+      "tags": ["status:bleed", "status:weak", "camp:spell"],
+      "settings": { "assign": [{ "icon": "power", "tags": ["status:bleed", "status:weak"] }] },
+      "shown": ["camp:spell", "status:bleed"]
+    },
+    {
+      "name": "group order follows the list order",
+      "tags": ["status:bleed", "camp:spell"],
+      "settings": {
+        "groups": [
+          { "id": "status", "name": "Status", "tags": ["status:*"] },
+          { "id": "type", "name": "Type", "tags": ["camp:*"] }
+        ]
+      },
+      "shown": ["status:bleed", "camp:spell"]
+    },
+    {
+      "name": "turning dedupe off keeps every tag",
+      "tags": ["camp:physical", "damage:blunt", "maneuver:smash"],
+      "settings": { "dedupeByIcon": false },
+      "shown": ["camp:physical", "damage:blunt", "maneuver:smash"]
+    },
+    {
+      "name": "a footer word hides the icon that prints it",
+      "tags": ["camp:physical", "maneuver:smash"],
+      "settings": { "hide": { "footerWord": true } },
+      "footerWords": ["smash"],
+      "labels": { "maneuver:smash": "Smash" },
+      "shown": ["camp:physical"]
+    }
+  ]
+}

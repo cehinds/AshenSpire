@@ -1,0 +1,67 @@
+{
+  "$note": "studio/workspace/nav/*.js: the words of Go to JSON, Peek JSON, Go to code and Find references.",
+  "menu": {
+    "$note": "The entries every record's menu holds (kind files list which ones).",
+    "goToJson": "Go to JSON",
+    "peekJson": "Peek JSON",
+    "goToCode": "Go to code",
+    "findReferences": "Find references",
+    "goToCodeTip": "Opens a menu of the code that runs this record: its effect handlers, trigger events, validators and editor.",
+    "noCode": "Nothing is indexed for this record yet."
+  },
+  "indexes": {
+    "$note": "What a code index lookup is called in the Go to code menu, by index name.",
+    "op": "Effect op",
+    "event": "Trigger event",
+    "status": "Status",
+    "schema": "Schema",
+    "kind": "Kind"
+  },
+  "roles": {
+    "$note": "What a place in the code is to its lookup, by role name.",
+    "editor": "Studio editor",
+    "definition": "Definition",
+    "schema": "Schema",
+    "validator": "Validator",
+    "dispatcher": "Dispatcher",
+    "handler": "Handler",
+    "emitter": "Emitted in",
+    "listener": "Heard in"
+  },
+  "place": {
+    "$note": "How a place in the code reads in the Go to code menu: {role} {symbol} {file}.",
+    "label": "{role}  {symbol}",
+    "labelNoSymbol": "{role}  {file}"
+  },
+  "peek": {
+    "$note": "The Peek JSON popup.",
+    "title": "{name} · JSON",
+    "close": "Close (Esc)",
+    "editorLabel": "JSON of {name}",
+    "apply": "Apply",
+    "applyTip": "Check the JSON and apply it to the record (Ctrl+Enter).",
+    "revert": "Revert",
+    "revertTip": "Throw away the edits and show what Studio holds.",
+    "edited": "Edited: not applied yet.",
+    "applied": "Applied JSON to \"{name}\"",
+    "problem": "Line {line}: {message}",
+    "problemNoLine": "{message}",
+    "refused": "Not applied: these edits are gone or the record changed. Showing what Studio holds now.",
+    "noFile": "{name} has no JSON to show."
+  },
+  "references": {
+    "$note": "The Find references popup.",
+    "title": "References to {name}",
+    "count": "{count} found",
+    "none": "Nothing refers to {name}.",
+    "open": "Open {name}",
+    "where": "in {path}"
+  },
+  "toasts": {
+    "$note": "What a navigation action says when it cannot run.",
+    "noJson": "{name} has no JSON file to open.",
+    "noSource": "Could not open {file}.",
+    "lineMissing": "Opened {file} at the top; the code this place pointed at has moved or been renamed.",
+    "nothingChosen": "Select a record first."
+  }
+}

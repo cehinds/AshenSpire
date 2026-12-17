@@ -1,0 +1,50 @@
+{
+  "$note": "Every place that writes the game's own files, and what it does when a project other than the default one is open. Add a writer here and call RunGameWrite(id) at it; no call site decides on its own.",
+  "refusedTextKey": "projects.toast.gameWriteRefused",
+  "routes": {
+    "$note": "What a writer does in a non-default project. snapshot: its edits already live in the project snapshot, so the file write is not made. refuse: nothing is written and the refused text shows. skip: nothing is written, silently.",
+    "snapshot": "snapshot",
+    "refuse": "refuse",
+    "skip": "skip",
+    "overlay": "overlay"
+  },
+  "$note_overlay": "overlay: the project's rules go to the project overlay (a private build the server plays) instead of the game's files.",
+  "writers": {
+    "contentEditor": {
+      "$note": "Game content tab and its Save: the editor reads and writes the project's draft instead of the server.",
+      "inProject": "snapshot"
+    },
+    "serverContentApi": {
+      "$note": "Every write the Game content API makes to the server (any section, any file, and Ship), whichever part of Studio calls it.",
+      "inProject": "refuse"
+    },
+    "characterSave": {
+      "$note": "Character header Save: the draft is always saved; the source file is written only in the default project. Edits stay in the snapshot's character overrides.",
+      "inProject": "snapshot"
+    },
+    "studioFiles": {
+      "$note": "Decks, loadouts, art layers, templates, weights and cards (Solution Explorer: Written by File > Save). They are snapshot fields, so a project keeps them there; only an explicit Export to the game files writes them.",
+      "inProject": "skip"
+    },
+    "fileSaveSideFiles": {
+      "$note": "File > Save also writes card icon rails and overlay rules to the game; a project saves only its snapshot.",
+      "inProject": "skip"
+    },
+    "playtestRebuild": {
+      "$note": "Playtest Rebuild then reload and Keep live changes write drafted Game content to the game first; a project builds its overlay instead.",
+      "inProject": "overlay"
+    },
+    "featureBranchDeploy": {
+      "$note": "Run > Feature branch commits Studio's saved game files and pushes them; a project's edits never go to the game's branch.",
+      "inProject": "refuse"
+    },
+    "attributesSave": {
+      "$note": "Attributes tab Save posts the attribute config to the server.",
+      "inProject": "refuse"
+    },
+    "sourceFileSave": {
+      "$note": "Any source file saved through the server: Code view, characters (their edits stay in the snapshot), sprites and backdrops.",
+      "inProject": "refuse"
+    }
+  }
+}

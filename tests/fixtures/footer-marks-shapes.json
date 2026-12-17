@@ -1,0 +1,45 @@
+{
+  "$note": "A custom Sigils draft: every footer and rail mark must draw its shape. For tests/footer-marks-shapes.test.mjs.",
+  "sigils": {
+    "skill": "<path d=\"M1 1h2\"/>",
+    "power": "<path d=\"M2 2h3\"/>"
+  },
+  "footerTitle": "a footer tag mark draws the Sigils list shape, never the layout's stock symbol",
+  "railTitle": "the rail's category mark draws the Sigils list shape",
+  "flagTitle": "showsCategoryRailMark off removes the category mark from the right edge",
+  "action": "skill",
+  "tagSigils": [
+    "power"
+  ],
+  "categoryTag": {
+    "id": "category:skill",
+    "label": "Skill",
+    "blurb": "Skill effects."
+  },
+  "otherTag": {
+    "id": "trait:power",
+    "label": "Power",
+    "blurb": "Persistent."
+  },
+  "layoutNode": {
+    "sigil": {
+      "dataset": {
+        "iconId": "action:skill"
+      }
+    },
+    "glyph": {
+      "dataset": {
+        "iconId": "guard"
+      }
+    }
+  },
+  "hidingFlags": {
+    "off": {
+      "showsCategoryRailMark": false
+    },
+    "on": {}
+  },
+  "defaults": {
+    "showsCategoryRailMark": true
+  }
+}

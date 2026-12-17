@@ -1,0 +1,18 @@
+{
+  "$note": "tests/sfx-connect-sink.test.mjs: ConnectSfxSink routes cues to the audio engine; the Studio hit reaction preview and main.js both use it.",
+  "titles": {
+    "route": "ConnectSfxSink sends a cue and its options to the audio engine",
+    "users": "main.js and the Studio hit reaction preview connect audio through ConnectSfxSink"
+  },
+  "cue": "hit_light",
+  "options": {
+    "gain": 0.5
+  },
+  "userFiles": [
+    "src/main.js",
+    "tools/recipient-effects-hit-reaction.mjs"
+  ],
+  "call": "ConnectSfxSink(",
+  "encoding": "utf8",
+  "root": ".."
+}

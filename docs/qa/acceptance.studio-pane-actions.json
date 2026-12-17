@@ -1,0 +1,635 @@
+{
+  "$note": "Desktop QA for pane actions, undocked header, and Save split menu.",
+  "request": "Editor pane action strip, icon undock toggle, compact Weights toolbar, single-line undocked header, and split Save menu.",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "strip and duplicate",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Duplicate\")"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The card actions button is in the Inspector header",
+          "selector": ".d-head .menu-button"
+        },
+        {
+          "kind": "count",
+          "label": "The card menu lists the card actions",
+          "selector": ".menu .mi",
+          "min": 8
+        },
+        {
+          "kind": "text",
+          "label": "The menu has Duplicate",
+          "selector": ".menu",
+          "includes": "Duplicate"
+        },
+        {
+          "kind": "text",
+          "label": "The menu has Save as template",
+          "selector": ".menu",
+          "includes": "Save as template"
+        },
+        {
+          "kind": "text",
+          "label": "The menu has Delete",
+          "selector": ".menu",
+          "includes": "Delete"
+        },
+        {
+          "kind": "text",
+          "label": "The menu has Add to deck",
+          "selector": ".menu",
+          "includes": "Add to deck"
+        },
+        {
+          "kind": "count",
+          "label": "Duplicate made a copy and selected it",
+          "selector": "#grid .tile.current[data-tile-id^=\"custom.copy_\"]",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "delete asks in a modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Duplicate\")"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Delete\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal opens",
+          "selector": ".modal-backdrop .modal button.primary"
+        },
+        {
+          "kind": "visible",
+          "label": "The modal can be cancelled",
+          "selector": ".modal-backdrop .modal button:not(.primary)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "save as template",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Save as template\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Save as template modal opens",
+          "selector": "dialog.card-template-save-dialog[open]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "template menu offers a new card from a template (the + New card tile)",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#gallery >> text=+ New card"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The template picker opens",
+          "selector": "dialog.card-template-picker"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "weights toolbar sits under the header",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Weights toolbar is in the Weights pane",
+          "selector": ".weights-toolbar"
+        },
+        {
+          "kind": "visible",
+          "label": "Search is in the toolbar",
+          "selector": ".weights-toolbar #weights-search"
+        },
+        {
+          "kind": "visible",
+          "label": "Groups select is in the toolbar",
+          "selector": ".weights-toolbar #weights-group-filter"
+        },
+        {
+          "kind": "count",
+          "label": "Unused weights show a remove button",
+          "selector": ".weight-remove-btn",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The Add weight row is there",
+          "selector": "#weights-add-row"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "remove asks in a modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".weight-remove-btn"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal opens",
+          "selector": ".modal-backdrop .modal button.primary"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "add a weight",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "fill": {
+            "selector": "#weights-add-key",
+            "text": "qaTestEffect"
+          }
+        },
+        {
+          "click": "#weights-add-row button"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The new weight has a row",
+          "selector": ".weight-row[data-weight-key=\"effects:qaTestEffect\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "add to deck then it is held",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "QA deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Properties\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"QA deck\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Add to deck menu is headed Add to deck",
+          "selector": ".menu .head",
+          "includes": "Add to deck"
+        },
+        {
+          "kind": "text",
+          "label": "The deck that now holds the card is marked in the Add menu",
+          "selector": ".menu .mi .hint",
+          "includes": "✓"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "add then remove from deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "QA deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Properties\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"QA deck\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Remove from deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Remove menu is headed Remove from deck",
+          "selector": ".menu .head",
+          "includes": "Remove from deck"
+        },
+        {
+          "kind": "count",
+          "label": "The Remove menu lists the deck that holds the card",
+          "selector": ".menu .mi",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

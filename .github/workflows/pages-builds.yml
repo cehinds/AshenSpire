@@ -94,6 +94,9 @@
 # one older test build (>= ~30 MB each), >= 255 MB (never a primary channel's newest
 # build or its offline file). Estimate: 2310 + 180 - 255 = ~2235 MB at worst, a
 # margin of ~265 MB (~10%) under 2500; the measured total is in the size report.
+# SCORE STUDIO PER CHANNEL (tools/pages-studio.json) adds three more copies of the
+# Studio (~20 MB code each, plus art: ~63 MB dev/test, ~44 MB release): ~+170 MB, leaving
+# a margin of ~95 MB. Drop a channel there before raising the cap.
 # Feature preview completions wake publication on every conclusion, so failed
 # builds can remove stale previews. Listing/API failures abort assembly and keep
 # the existing live site; expired or invalid individual artifacts are skipped.

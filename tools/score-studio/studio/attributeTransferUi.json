@@ -1,0 +1,69 @@
+{
+  "$note": "Names the Attributes toolbar's Save As, Export, Load and Import read: where their words live, their form fields, the file type and how long a download link stays.",
+  "textPath": "attributes.transfer",
+  "pathJoin": ".",
+  "fields": {
+    "name": "name",
+    "preset": "preset"
+  },
+  "words": {
+    "saveAsHeading": "saveAsHeading",
+    "exportHeading": "exportHeading",
+    "nameLabel": "nameLabel",
+    "namePlaceholder": "namePlaceholder",
+    "loadHeading": "loadHeading",
+    "presetLabel": "presetLabel",
+    "loadNote": "loadNote",
+    "cancel": "cancel",
+    "saveAs": "saveAs",
+    "export": "export",
+    "load": "load",
+    "savedAs": "savedAs",
+    "saveFailed": "saveFailed",
+    "exported": "exported",
+    "loaded": "loaded",
+    "loadFailed": "loadFailed",
+    "noPresets": "noPresets",
+    "imported": "imported",
+    "importFailed": "importFailed",
+    "badJson": "badJson",
+    "problems": "problems",
+    "overwriteHeading": "overwriteHeading",
+    "overwriteNote": "overwriteNote",
+    "replace": "replace",
+    "skipped": "skipped"
+  },
+  "tokens": {
+    "name": "name",
+    "fileName": "fileName",
+    "message": "message",
+    "detail": "detail",
+    "count": "count"
+  },
+  "file": {
+    "accept": ".json,application/json",
+    "mime": "application/json",
+    "indent": 2,
+    "revokeDelayMs": 1000
+  },
+  "defaultName": "attributes",
+  "menu": [
+    {
+      "action": "SaveAs",
+      "text": "attributes.menuSaveAs"
+    },
+    {
+      "action": "Load",
+      "text": "attributes.menuLoad"
+    },
+    {
+      "action": "Import",
+      "text": "attributes.menuImport"
+    },
+    {
+      "action": "Export",
+      "text": "attributes.menuExport"
+    }
+  ],
+  "queryPrefix": "?"
+}

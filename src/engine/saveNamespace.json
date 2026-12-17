@@ -1,0 +1,7 @@
+{
+  "$note": "Runs of a Score Studio project overlay play on that project's rules, so they keep their saves under their own keys. The Studio opens the game with the query parameter below set to the project's id; the game then puts the prefix, the id and the separator before every storage key.",
+  "queryParam": "saveNamespace",
+  "idPattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+  "prefix": "overlay",
+  "separator": ":"
+}

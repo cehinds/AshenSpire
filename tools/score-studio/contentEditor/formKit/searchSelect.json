@@ -1,0 +1,77 @@
+{
+  "$note": "The searchSelect field (searchSelect.js): one control for a single or a multiple choice. Closed it is one select-like button; open it has a search box, an Enabled toggle and one toggle row per option. A field names its options (from a source, or columns and rows for a point), `multi`, and `offLabel`.",
+  "classes": {
+    "wrap": "ce-search-select",
+    "button": "ce-control ce-search-button",
+    "panel": "ce-search-panel",
+    "search": "ce-control ce-search-input",
+    "enabledRow": "ce-search-row ce-search-enabled",
+    "optionRow": "ce-search-row ce-search-option",
+    "list": "ce-search-list",
+    "mark": "ce-search-mark",
+    "empty": "ce-search-empty",
+    "active": "is-active",
+    "chosen": "is-chosen",
+    "dim": "is-dim",
+    "icon": "ce-search-icon"
+  },
+  "words": {
+    "enabled": "Enabled",
+    "enabledHint": "Off clears the choice.",
+    "search": "Search",
+    "empty": "No match",
+    "caret": "▾",
+    "on": "☑",
+    "off": "☐",
+    "valueJoin": ", ",
+    "manyTemplate": "{count} selected",
+    "offDefault": "Off",
+    "buttonTemplate": "{text} {caret}"
+  },
+  "pointLabels": {
+    "top": "Top",
+    "middle": "Middle",
+    "bottom": "Bottom",
+    "left": "left",
+    "center": "centre",
+    "right": "right"
+  },
+  "pointTemplate": "{row} {column}",
+  "pointKeys": {
+    "column": "x",
+    "row": "y"
+  },
+  "pointSeparator": "|",
+  "attributes": {
+    "role": "role",
+    "listbox": "listbox",
+    "option": "option",
+    "checked": "aria-checked",
+    "type": "type",
+    "button": "button",
+    "expanded": "aria-expanded",
+    "search": "search",
+    "placeholder": "placeholder",
+    "viewBox": "viewBox",
+    "class": "class"
+  },
+  "maxVisibleNames": 2,
+  "blank": "",
+  "none": -1,
+  "panelGapPx": 2,
+  "pixels": "px",
+  "classJoin": " ",
+  "placement": {
+    "position": "fixed"
+  },
+  "tokens": {
+    "open": "{",
+    "close": "}"
+  },
+  "stringType": "string",
+  "icon": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "tag": "svg",
+    "viewBox": "0 0 32 32"
+  }
+}

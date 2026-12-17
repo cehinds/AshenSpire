@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "name": "current attributes first, then retired ids, then draft ids, de-duplicated",
+      "attributes": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" }
+      ],
+      "migrations": [
+        { "from": ["strength"] },
+        { "from": ["wisdom", "mind"] }
+      ],
+      "mappings": [
+        { "from": ["custom", "might"] }
+      ],
+      "expected": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" },
+        { "id": "strength", "label": "strength" },
+        { "id": "wisdom", "label": "wisdom" },
+        { "id": "custom", "label": "custom" }
+      ]
+    },
+    {
+      "name": "a label-less attribute and rows without from fall back to the id",
+      "attributes": [
+        { "id": "luck" }
+      ],
+      "migrations": [
+        {}
+      ],
+      "mappings": [
+        {}
+      ],
+      "expected": [
+        { "id": "luck", "label": "luck" }
+      ]
+    },
+    {
+      "name": "empty inputs give an empty list",
+      "attributes": [],
+      "migrations": [],
+      "mappings": [],
+      "expected": []
+    }
+  ],
+  "targetCases": [
+    {
+      "name": "targets: current attributes first, then draft ids from strings and lists, once each",
+      "attributes": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" }
+      ],
+      "mappings": [
+        { "to": "might" },
+        { "to": ["agility", "might"] },
+        { "to": "luck" },
+        {}
+      ],
+      "expected": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" },
+        { "id": "agility", "label": "agility" },
+        { "id": "luck", "label": "luck" }
+      ]
+    }
+  ],
+  "createPattern": { "source": "[^A-Za-z0-9_]", "flags": "g" },
+  "createItems": [
+    { "id": "might", "label": "Might" },
+    { "id": "mind", "label": "Mind" }
+  ],
+  "createCases": [
+    { "name": "a new valid id is offered", "text": "luck", "expected": { "id": "luck", "label": "luck" } },
+    { "name": "surrounding spaces are trimmed", "text": "  luck ", "expected": { "id": "luck", "label": "luck" } },
+    { "name": "invalid characters are stripped from the offered id", "text": "new id!", "expected": { "id": "newid", "label": "newid" } },
+    { "name": "an id already in the list is not offered", "text": "might", "expected": null },
+    { "name": "empty text offers nothing", "text": "   ", "expected": null },
+    { "name": "text with no valid characters offers nothing", "text": "!!! ??", "expected": null }
+  ]
+}

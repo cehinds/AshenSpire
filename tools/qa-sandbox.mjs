@@ -19,11 +19,15 @@ import { resolve, join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { ResolveSpecIncludes } from './lib/acceptanceSpecIncludes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SANDBOX_CONFIG = JSON.parse(
+  readFileSync(new URL('./qa-sandbox.json', import.meta.url), 'utf8'),
+);
 
-export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
-export const ACTION_KINDS = ['click', 'tap', 'rightClick', 'hold', 'key', 'wait', 'stamp', 'scrollTo', 'drag'];
+export const CHECK_KINDS = SANDBOX_CONFIG.checkKinds;
+export const ACTION_KINDS = SANDBOX_CONFIG.actionKinds;
 
 // ---------- pure: spec validation ----------
 
@@ -49,6 +53,7 @@ export function validateCheck(check, where) {
       if (isStr(check.matches)) { try { new RegExp(check.matches); } catch { errs.push(`${where}: matches is not a valid regex`); } }
       break;
     case 'scrollTop': need('selector'); break;
+    case 'noBrokenImages': if (check.requiresPath != null && !isStr(check.requiresPath)) errs.push(`${where}: requiresPath must be a path string`); break;
     case 'within': need('selector', 'container'); break;
     case 'noOverlap': need('a', 'b'); break;
     case 'style': need('selector', 'prop'); if (typeof check.equals !== 'string') errs.push(`${where}: style needs equals`); break;
@@ -68,16 +73,41 @@ export function validateAction(action, where) {
   if ((kind === 'click' || kind === 'tap' || kind === 'rightClick' || kind === 'key' || kind === 'stamp') && !isStr(v)) return [`${where}: ${kind} needs a string`];
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
+  if (kind === 'fill' && !(v && isStr(v.selector) && (typeof v.text === 'string' || isStr(v.textFile)))) return [`${where}: fill needs {selector, text} or {selector, textFile}`];
+  if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
+  if (kind === 'reload' && !isStr(v)) return [`${where}: reload needs the selector to wait for`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
   return [];
 }
 
+// A fill's textFile is read as its text, from a path relative to the spec file.
+export function ResolveTextFiles(spec, specDir)
+{
+  for (const scene of spec?.scenes ?? [])
+  {
+    for (const action of scene?.actions ?? [])
+    {
+      const fill = action?.fill;
+      if (!isStr(fill?.textFile))
+      {
+        continue;
+      }
+      fill.text = readFileSync(resolve(specDir, fill.textFile), 'utf8');
+    }
+  }
+  return spec;
+}
+
 export function validateSpec(spec) {
   const errs = [];
   if (!spec || typeof spec !== 'object') return ['spec is not an object'];
   if (!isStr(spec.request)) errs.push('missing request (the owner\'s exact words)');
+  if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean')
+  {
+    errs.push('editorWrite must be true or false');
+  }
   if (!Array.isArray(spec.viewports) || !spec.viewports.length) errs.push('viewports must be a non-empty array');
   else spec.viewports.forEach((v, i) => {
     if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
@@ -89,6 +119,7 @@ export function validateSpec(spec) {
     if (!isStr(s?.url)) errs.push(`${w}: missing url`);
     if (s?.seedStorage != null && (typeof s.seedStorage !== 'object' || Array.isArray(s.seedStorage) || Object.values(s.seedStorage).some((v) => typeof v !== 'string'))) errs.push(`${w}: seedStorage must be an object of string values`);
     if (s?.ready != null && !isStr(s.ready)) errs.push(`${w}: ready must be a selector string`);
+    if (s?.requests != null && (!Array.isArray(s.requests) || s.requests.some((r) => !isStr(r?.url) || (r.method != null && !isStr(r.method)) || (r.expect != null && typeof r.expect !== 'object')))) errs.push(`${w}: requests must be an array of { url, method?, json?, expect? }`);
     (s?.actions || []).forEach((a, j) => errs.push(...validateAction(a, `${w}.actions[${j}]`)));
     for (const group of ['success', 'failure']) {
       if (s?.[group] != null && !Array.isArray(s[group])) { errs.push(`${w}.${group} must be an array`); continue; }
@@ -143,6 +174,12 @@ export function evaluateCheck(check, facts) {
     case 'style':
       if (facts.value == null) return { holds: false, missing: true, detail: `${check.selector} not found` };
       return { holds: facts.value === check.equals, detail: `${check.prop} = ${JSON.stringify(facts.value)}` };
+    // `noBrokenImages {requiresPath?}`: every loaded <img> has pixels. When `requiresPath` (repo-relative) is absent the
+    // art is not fetched, so the check is skipped and says why instead of failing on files no run can serve.
+    case 'noBrokenImages': {
+      if (facts.skipped) return { holds: true, detail: `skipped: ${check.requiresPath} is absent, so the art is not fetched here` };
+      return { holds: facts.broken.length === 0, detail: facts.broken.length ? `${facts.broken.length} broken image(s): ${facts.broken[0]}` : `${facts.total} images, none broken` };
+    }
     case 'consoleErrors': {
       // `ignore`: regex strings for known browser-policy noise (e.g. a blocked navigator.vibrate) that is not a page fault
       const skip = (check.ignore || []).map((r) => new RegExp(r));
@@ -194,6 +231,7 @@ export function renderReport(report) {
 
 async function collectFacts(page, check, consoleErrors) {
   if (check.kind === 'consoleErrors') return { errors: consoleErrors };
+  if (check.kind === 'noBrokenImages' && check.requiresPath && !existsSync(join(ROOT, check.requiresPath))) return { skipped: true };
   return page.evaluate(({ check }) => {
     const vis = (el) => {
       const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -209,6 +247,7 @@ async function collectFacts(page, check, consoleErrors) {
       case 'count': return { count: all(check.selector).filter(vis).length };
       case 'scrollTop': { const e = document.querySelector(check.selector); return { value: e ? e.scrollTop : null }; }
       case 'stamped': return { count: all(check.selector).filter((e) => e.__qaStamp === true).length };
+      case 'noBrokenImages': { const images = [...document.images].filter((e) => e.complete); return { total: images.length, broken: images.filter((e) => e.naturalWidth === 0).map((e) => e.src) }; }
       case 'text': return { texts: all(check.selector).map((e) => (e.textContent || '').trim()) };
       case 'within': return { box: box(first(check.selector)), container: box(first(check.container)) };
       case 'noOverlap': return { a: box(first(check.a)), b: box(first(check.b)) };
@@ -218,29 +257,140 @@ async function collectFacts(page, check, consoleErrors) {
   }, { check });
 }
 
-async function runActions(page, actions) {
-  for (const a of actions || []) {
-    if (a.stamp) await page.evaluate((selector) => { for (const e of document.querySelectorAll(selector)) e.__qaStamp = true; }, a.stamp);
-    else if (a.drag) {
-      // A pointer drag from the centre of one element to the centre of another, in steps (a press, a move past the slop, a release).
-      const from = await (await page.waitForSelector(a.drag.from, { timeout: 5000 })).boundingBox();
-      const to = await (await page.waitForSelector(a.drag.to, { timeout: 5000 })).boundingBox();
-      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
-      await page.mouse.up();
+async function runDragAction(page, drag)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  const fromElement = await page.waitForSelector(drag.from, { timeout });
+  const usesHtml5Drag = await fromElement.evaluate(
+    (element, selector) => Boolean(element.closest(selector)),
+    SANDBOX_CONFIG.draggableSelector,
+  );
+  if (usesHtml5Drag)
+  {
+    await page.dragAndDrop(drag.from, drag.to);
+    return;
+  }
+  const fromBox = await fromElement.boundingBox();
+  const toElement = await page.waitForSelector(drag.to, { timeout });
+  const toBox = await toElement.boundingBox();
+  const ratio = SANDBOX_CONFIG.centerRatio;
+  await page.mouse.move(
+    fromBox.x + fromBox.width * ratio,
+    fromBox.y + fromBox.height * ratio,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    toBox.x + toBox.width * ratio,
+    toBox.y + toBox.height * ratio,
+    { steps: SANDBOX_CONFIG.dragSteps },
+  );
+  await page.mouse.up();
+}
+
+async function runReloadAction(page, selector)
+{
+  await page.reload();
+  await page.waitForSelector(selector, {
+    state: SANDBOX_CONFIG.attachedState,
+    timeout: SANDBOX_CONFIG.reloadTimeoutMs,
+  });
+}
+
+async function runScrollToAction(page, scrollTo)
+{
+  await page.evaluate(({ selector, top }) =>
+  {
+    const element = document.querySelector(selector);
+    if (element)
+    {
+      element.scrollTop = top;
     }
-    else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
-    else if (a.click) await page.click(a.click, { timeout: 5000 });
-    else if (a.rightClick) await page.click(a.rightClick, { button: 'right', timeout: 5000 });
-    else if (a.tap) await page.tap(a.tap, { timeout: 5000 }).catch(() => page.click(a.tap, { timeout: 5000 }));
-    else if (a.hold) {
-      const box = await (await page.waitForSelector(a.hold.selector, { timeout: 5000 })).boundingBox();
-      const position = a.hold.position || { x: .5, y: .5 };
-      await page.mouse.move(box.x + box.width * position.x, box.y + box.height * position.y);
-      await page.mouse.down(); await page.waitForTimeout(a.hold.ms); await page.mouse.up();
-    } else if (a.key) await page.keyboard.press(a.key);
-    else if (a.wait) await page.waitForTimeout(a.wait.ms);
+  }, scrollTo);
+}
+
+async function runHoldAction(page, hold)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  const element = await page.waitForSelector(hold.selector, { timeout });
+  const box = await element.boundingBox();
+  const ratio = SANDBOX_CONFIG.centerRatio;
+  const position = hold.position || {
+    x: ratio,
+    y: ratio,
+  };
+  await page.mouse.move(
+    box.x + box.width * position.x,
+    box.y + box.height * position.y,
+  );
+  await page.mouse.down();
+  await page.waitForTimeout(hold.ms);
+  await page.mouse.up();
+}
+
+async function runActions(page, actions)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  for (const action of actions || [])
+  {
+    if (action.stamp)
+    {
+      await page.evaluate((selector) =>
+      {
+        for (const element of document.querySelectorAll(selector))
+        {
+          element.__qaStamp = true;
+        }
+      }, action.stamp);
+    }
+    else if (action.drag)
+    {
+      await runDragAction(page, action.drag);
+    }
+    else if (action.reload)
+    {
+      await runReloadAction(page, action.reload);
+    }
+    else if (action.scrollTo)
+    {
+      await runScrollToAction(page, action.scrollTo);
+    }
+    else if (action.fill)
+    {
+      await page.fill(action.fill.selector, action.fill.text, { timeout });
+    }
+    else if (action.select)
+    {
+      await page.selectOption(action.select.selector, action.select.value, { timeout });
+    }
+    else if (action.click)
+    {
+      await page.click(action.click, { timeout });
+    }
+    else if (action.rightClick)
+    {
+      await page.click(action.rightClick, {
+        button: SANDBOX_CONFIG.rightMouseButton,
+        timeout,
+      });
+    }
+    else if (action.tap)
+    {
+      await page
+        .tap(action.tap, { timeout })
+        .catch(() => page.click(action.tap, { timeout }));
+    }
+    else if (action.hold)
+    {
+      await runHoldAction(page, action.hold);
+    }
+    else if (action.key)
+    {
+      await page.keyboard.press(action.key);
+    }
+    else if (action.wait)
+    {
+      await page.waitForTimeout(action.wait.ms);
+    }
   }
 }
 
@@ -249,21 +399,63 @@ export function sceneUrl(baseUrl, url = '') {
   return url.startsWith('/') ? new URL(url, baseUrl).href : `${baseUrl}/index.html${url}`;
 }
 
+// editorWrite turns on the local Game content API for Score Studio scenes; actions never click Save.
+function serveOptions(root, spec)
+{
+  return {
+    root,
+    port: 0,
+    open: false,
+    quiet: true,
+    host: SANDBOX_CONFIG.serveHost,
+    editorWrite: spec.editorWrite === true,
+  };
+}
+
+// scene.requests [{url, method?, json?}]: same-origin requests sent before the page loads, to put the
+// local server in a state the scene needs (a project overlay built or switched off). Null when all answered ok.
+// expect {includes: [text], excludes: [text], matches: [regex source]} tested on a request's answer; null when it holds.
+function requestExpectation(expect, body) {
+  for (const text of expect?.includes || []) if (!body.includes(text)) return `answer lacks ${text}`;
+  for (const text of expect?.excludes || []) if (body.includes(text)) return `answer holds ${text}`;
+  for (const source of expect?.matches || []) if (!new RegExp(source).test(body)) return `answer does not match ${source}`;
+  return null;
+}
+
+async function sendSceneRequests(ctx, baseUrl, scene) {
+  const origin = new URL(baseUrl).origin;
+  for (const request of scene.requests || []) {
+    const answer = await ctx.request.fetch(sceneUrl(baseUrl, request.url), {
+      method: request.method || (request.json === undefined ? 'GET' : 'POST'),
+      headers: { origin, 'content-type': SANDBOX_CONFIG.jsonContentType },
+      data: request.json === undefined ? undefined : JSON.stringify(request.json),
+      timeout: SANDBOX_CONFIG.timeouts.requestMs,
+    });
+    const body = await answer.text();
+    if (!answer.ok()) return `request ${request.url} answered ${answer.status()}: ${body.slice(0, 300)}`;
+    const wrong = requestExpectation(request.expect, body);
+    if (wrong) return `request ${request.url}: ${wrong}`;
+  }
+  return null;
+}
+
 async function runScene(browser, baseUrl, viewport, scene, shotPath) {
   const ctx = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, hasTouch: viewport.width < 600 });
   // scene.seedStorage {key: string}: localStorage entries written once, before the game's first script runs.
   if (scene.seedStorage) await ctx.addInitScript((seed) => { try { if (localStorage.getItem('__qa_seeded') == null) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('__qa_seeded', '1'); } } catch { /* blocked storage */ } }, scene.seedStorage);
   const page = await ctx.newPage();
   const consoleErrors = [];
+  const requestFailure = await sendSceneRequests(ctx, baseUrl, scene);
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e.message || e)));
-  let error = null;
+  let error = requestFailure;
   try {
-    await page.goto(sceneUrl(baseUrl, scene.url), { waitUntil: 'networkidle', timeout: 60000 });
-    if (scene.ready) await page.waitForSelector(scene.ready, { state: 'attached', timeout: 30000 });
-    await page.waitForTimeout(scene.settleMs ?? 1200);
+    if (error) throw new Error(error);
+    await page.goto(sceneUrl(baseUrl, scene.url), { waitUntil: 'networkidle', timeout: SANDBOX_CONFIG.timeouts.navigationMs });
+    if (scene.ready) await page.waitForSelector(scene.ready, { state: 'attached', timeout: SANDBOX_CONFIG.timeouts.readyMs });
+    await page.waitForTimeout(scene.settleMs ?? SANDBOX_CONFIG.timeouts.settleMs);
     await runActions(page, scene.actions);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(SANDBOX_CONFIG.timeouts.afterActionsMs);
   } catch (e) { error = String(e.message || e).split('\n')[0]; }
   mkdirSync(dirname(shotPath), { recursive: true });
   await page.screenshot({ path: shotPath }).catch(() => {});
@@ -294,17 +486,40 @@ function parseArgs(argv) {
   return o;
 }
 
+// A spec may keep the owner's long request in its own JSON file (`requestFile`, beside the spec).
+function readSpec(specPath)
+{
+  const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+  if (typeof spec.requestFile !== 'string')
+  {
+    return spec;
+  }
+  const requestPath = resolve(dirname(specPath), spec.requestFile);
+  const { request } = JSON.parse(readFileSync(requestPath, 'utf8'));
+  return {
+    ...spec,
+    request,
+  };
+}
+
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export async function main(argv) {
   const opts = parseArgs(argv);
-  const spec = JSON.parse(readFileSync(resolve(opts.spec), 'utf8'));
+  const specPath = resolve(opts.spec);
+  const included = ResolveSpecIncludes(readSpec(specPath), specPath);
+  const spec = ResolveTextFiles(included, dirname(specPath));
   const problems = validateSpec(spec);
   if (problems.length) { console.error('qa-sandbox: invalid acceptance spec:\n  ' + problems.join('\n  ')); return 2; }
 
   const outDir = resolve(opts.out);
   mkdirSync(outDir, { recursive: true });
   const { serve } = await import('./serve.mjs');
+  if (spec.editorWrite === true) {
+    // Ship from Studio only lists its edits here; a browser test must never push or open a PR.
+    const { CONTENT_API } = await import('./content-editor-config.mjs');
+    process.env[CONTENT_API.ship.dryRunVariable] = '1';
+  }
   const require = createRequire(import.meta.url);
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
@@ -317,10 +532,14 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+      before = await serve(serveOptions(worktree, spec));
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1' });
-    browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+    after = await serve(serveOptions(ROOT, spec));
+    // CHROME or CHROME_PATH picks a local browser; unset keeps Playwright's own Chromium.
+    browser = await chromium.launch({
+      executablePath: process.env.CHROME || process.env.CHROME_PATH || undefined,
+      args: SANDBOX_CONFIG.browserArgs,
+    });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
     for (const vp of spec.viewports) {
@@ -359,6 +578,14 @@ export async function main(argv) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main(process.argv.slice(2)).then((code) => process.exit(code), (e) => { console.error(`qa-sandbox: ${e.message}`); process.exit(2); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+{
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) =>
+    {
+      console.error(`${SANDBOX_CONFIG.errorPrefix}${error.message}`);
+      process.exit(SANDBOX_CONFIG.exitCodes.error);
+    },
+  );
 }

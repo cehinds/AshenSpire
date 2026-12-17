@@ -1,0 +1,192 @@
+/* The task switcher shares one row with its commands. More collects complete commands. */
+.frame .topbar { padding-block: 3px; }
+.frame #toolbar.tb-tray { padding-block: 4px; }
+.frame .studio-path {
+    min-height: 33px;
+    gap: 4px;
+    align-items: center;
+    background: var(--bg);
+    border-bottom-color: var(--line);
+}
+.frame .studio-path [hidden] { display: none; }
+.frame .path-tabs {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    border-inline: 1px solid var(--line);
+    padding-inline: 5px;
+    background: var(--panel);
+    border-radius: var(--radius);
+}
+.frame .path-tabs .path-tab {
+    font-weight: 500;
+    color: color-mix(in srgb, var(--fg) 65%, var(--muted));
+}
+.frame .path-tab[aria-pressed=true] {
+    color: var(--fg);
+    background: var(--accent-soft);
+    box-shadow: inset 0 -2px var(--accent);
+}
+.frame .studio-path .path-start {
+    background: var(--raised);
+    border-color: var(--line);
+    color: var(--fg);
+    padding-inline: 10px;
+}
+.frame .studio-path :is(.path-overflow,.path-layouts) {
+    color: color-mix(in srgb, var(--accent) 36%, var(--fg));
+}
+.frame .studio-path .path-links {
+    gap: 2px;
+    flex: 1 1 0;
+    overflow: hidden;
+}
+.frame .path-links[hidden] ~ .path-layouts { margin-left: auto; }
+.frame .studio-path :focus-visible { outline-offset: -2px; }
+.frame .status-bar { min-height: 27px; }
+.frame .status-bar .status-issues .bad { color: color-mix(in srgb,var(--red, var(--amber)) 76%,var(--fg)); }
+.frame .status-bar .studio-audit-banner {
+    position: static;
+    inset: auto;
+    max-width: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    background: none;
+    flex: none;
+    z-index: auto;
+}
+.frame .status-bar .studio-audit-banner-text { display: none; }
+.frame .studio-audit-banner-actions { gap: 1px; flex-wrap: nowrap; }
+.frame .status-bar .studio-audit-banner-actions .ctl {
+    height: 22px;
+    padding-inline: 5px;
+    font-size: inherit;
+}
+.frame .status-bar .studio-audit-banner-actions .primary { color: var(--amber); }
+.frame .toast-stack { max-height: 34dvh; overflow: auto; }
+.desk-phone { display: none; }
+
+@media (min-width: 1180px) {
+    .frame .studio-path .path-mode { display: none; }
+}
+@media (max-width: 1179px) {
+    .frame .studio-path .path-tabs { display: none; }
+    .frame .studio-path .path-mode {
+        border: 1px solid var(--line);
+        background: var(--accent-soft);
+        width: auto;
+        max-width: min(150px, 24vw);
+    }
+    .frame .status-bar { gap: 5px; }
+}
+@media (max-width: 930px) {
+    .frame .status-bar > button.status-item:not(.status-issues,.sr-draft) { display: none; }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) { flex-wrap: nowrap; }
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-links {
+        order: 0;
+        flex-basis: 0;
+    }
+    .frame .status-bar .studio-audit-banner-actions > :last-child { display: none; }
+    .frame .status-bar > span.status-item { display: none; }
+}
+
+/* Phone navigation keeps all native docks mounted. The body alone scrolls between them. */
+@media (max-width: 600px) {
+    html:not(.is-panel-copy) .frame {
+        height: 100dvh;
+        grid-template-rows: auto auto minmax(0,1fr) auto auto auto;
+        border: none;
+        border-radius: 0;
+    }
+    html:not(.is-panel-copy) .frame.has-banner-top {
+        grid-template-rows: auto auto auto minmax(0,1fr) auto auto auto;
+    }
+    html:not(.is-panel-copy) .frame.has-banner-bottom {
+        grid-template-rows: auto auto minmax(0,1fr) auto auto auto auto;
+    }
+    html:not(.is-panel-copy) .frame > .body {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+    .frame > .body > .gallery { order: -1; flex: 0 0 100%; }
+    .frame > .body > .zone { flex: none; width: 100%; }
+    .frame > .body > .zone:not(:empty,.auto-hidden) { height: 100%; min-height: 0; }
+    .frame > .body > .zone .zone-splitter { display: none; }
+    .frame > .body { overflow-x: hidden; }
+    .frame #zone-bottom.auto-hidden {
+        flex-direction: column;
+        min-width: 0;
+    }
+    .frame #zone-bottom.auto-hidden > .tab-strip {
+        flex: none;
+        height: auto;
+    }
+    .frame #zone-bottom.auto-hidden .edge-tab { min-height: 36px; }
+    .frame #zone-bottom.auto-hidden > .flyout {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        height: min(52dvh, 420px);
+    }
+    .frame #zone-bottom .flyout .node { min-width: 0; }
+    .frame #zone-bottom .flyout .node-head { flex-wrap: wrap; height: auto; }
+    .frame .studio-path { gap: 2px; padding: 2px; justify-content: space-between; }
+    .frame .studio-path .ctl { flex-shrink: 1; font-size: 12px; min-height: 36px; }
+    .frame .studio-path .path-mode { flex: 1; max-width: 37%; }
+    .frame .menu .mi { min-height: 38px; }
+    .frame .menu { overscroll-behavior-y: contain; }
+    .frame .studio-path .path-start:only-child { margin-right: auto; }
+    .frame .studio-path :is(.path-collapse,.path-links,.path-link) { display: none; }
+    .frame .studio-path .path-start { padding-inline: 6px; }
+    .frame .studio-path .path-links[hidden] ~ .path-collapse { display: inline-flex; }
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-start { display: none; }
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-layouts { display: none; }
+    .frame #toolbar.tb-tray { padding: 4px 7px; }
+    .frame .b-row:not(.desk-toolbar-open) #toolbar .tb-bar:not(:has(#gallery-search,#btn-gallery-filter)),
+    .frame .b-row:not(.desk-toolbar-open) #toolbar :is(.tb-grip,#tb-pin) { display: none; }
+    .frame .b-row:not(.desk-toolbar-open) .tb-tray-row:has(#gallery-search) { flex-wrap: nowrap; }
+    .frame #toolbar .tb-bar:has(#gallery-search) { flex: 1; }
+    .frame #toolbar #gallery-search { width: 100%; min-width: 0; font-size: 16px; }
+    .frame #toolbar :is(#gallery-search,#btn-gallery-filter) { min-height: 36px; }
+    .frame .b-row.desk-toolbar-open #toolbar { max-height: 28dvh; overflow-y: auto; }
+    .frame .status-bar {
+        height: auto;
+        gap: 2px;
+        flex-wrap: wrap;
+        padding: 0 4px;
+    }
+    .frame .status-bar > :is(.zoom-box,span.status-item,.grow) { display: none; }
+    .frame .status-bar > .sr-draft { margin-left: auto; }
+    .frame .status-bar .studio-audit-banner-actions .ctl,
+    .frame .status-bar > .status-item { font-size: 11px; min-height: 31px; padding-inline: 3px; }
+    .frame .status-bar .studio-audit-banner-actions > :last-child { display: none; }
+    .frame .toast-stack { bottom: calc(90px + env(safe-area-inset-bottom)); }
+    html:not(.is-panel-copy) .frame:not(:has(.sd-root:not([hidden]))) .desk-phone {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-row: -2;
+        grid-template-columns: repeat(5,minmax(0,1fr));
+        min-height: 46px;
+        align-items: center;
+        padding: 2px 3px calc(2px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+    }
+    .frame .desk-touch {
+        font-size: 12px;
+        min-height: 42px;
+        justify-content: center;
+        padding-inline: 0;
+        font-weight: 600;
+    }
+    .frame .desk-touch:nth-child(3), .frame .desk-touch[aria-expanded=true] {
+        color: var(--fg);
+        background: var(--accent-soft);
+        border-color: var(--accent);
+    }
+}

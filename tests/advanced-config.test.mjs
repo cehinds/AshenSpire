@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import reaverPreset from './fixtures/advanced-config-reaver.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
 import {
   advancedConfigRows,
@@ -72,6 +73,25 @@ test('settings import accepts exported legacy advanced settings using their row 
   assert.deepEqual(parseAdvancedConfigFile(text, contentBundle, {}, rows), { cardMotif: 'band' });
 });
 
+const PLAYBACK_KEY = 'gameConfig.prologue.presentation.playback';
+const MUSIC_KEY = 'musicEnabled';
+
+test('an export writes each gameConfig key once and keeps ordinary settings', () =>
+{
+  const settings = {
+    [PLAYBACK_KEY]: 'once',
+    [MUSIC_KEY]: false,
+  };
+  const overrides = JSON.parse(advancedConfigExport(settings, {}, [
+    PLAYBACK_KEY,
+    MUSIC_KEY,
+  ])).overrides;
+  assert.deepEqual(overrides, {
+    [PLAYBACK_KEY]: 'once',
+    [`settings.${MUSIC_KEY}`]: false,
+  });
+});
+
 test('advanced configuration inventory is complete, grouped, and uniquely keyed', () => {
   const rows = advancedConfigRows(contentBundle);
   assert(rows.length > 250);
@@ -91,16 +111,14 @@ test('configured bundle overlays starting stats and progression without mutating
   const authoredCombatWin = contentBundle.balance.xp.combatWin;
   assert.notEqual(authoredCombatWin, 60);
   const configured = configuredContentBundle(contentBundle, {
-    'gameConfig.attributeRules.presets.lean.reaver.strength': 4,
-    'gameConfig.attributeRules.presets.lean.reaver.dexterity': 1,
-    'gameConfig.attributeRules.presets.lean.reaver.constitution': 1,
+    ...reaverPreset.settings,
     'gameConfig.balance.xp.combatWin': 30,
     'gameConfig.progression.xpMultiplier': 2,
     'gameConfig.progression.cinderMultiplier': 0.5,
     'gameConfig.derivedStatRules.defaults.pointsPerTier': 3,
   });
-  assert.equal(configured.attributeRules.presets.lean.reaver.strength, 4);
-  assert.equal(contentBundle.attributeRules.presets.lean.reaver.strength, 3);
+  assert.deepEqual(configured.attributeRules.presets.lean.reaver, reaverPreset.configured);
+  assert.deepEqual(contentBundle.attributeRules.presets.lean.reaver, reaverPreset.authored);
   assert.equal(configured.balance.xp.combatWin, 60);
   assert.equal(configured.balance.xp.kill.boss, contentBundle.balance.xp.kill.boss * 2);
   assert.equal(contentBundle.balance.xp.combatWin, authoredCombatWin);
@@ -113,8 +131,8 @@ test('configured bundle overlays starting stats and progression without mutating
 });
 
 test('an incomplete class-stat edit is named and keeps the last valid authored preset active', () => {
-  const settings = { 'gameConfig.attributeRules.presets.lean.reaver.strength': 4 };
-  assert.match(advancedConfigProblems(contentBundle, settings)[0], /Reaver.*total 8/);
+  const settings = reaverPreset.incomplete;
+  assert.match(advancedConfigProblems(contentBundle, settings)[0], /Reaver.*total 7/);
   const configured = configuredContentBundle(contentBundle, settings);
   assert.deepEqual(configured.attributeRules.presets.lean.reaver, contentBundle.attributeRules.presets.lean.reaver);
 });
@@ -331,6 +349,20 @@ test('generated balance descriptions derive their names from the bundle', () => 
   // first match wins — and a reorder must not fail a test about naming.
   const viewIndex = contentBundle.balance.equipment.views.findIndex((view) => view.id === 'grid');
   assert.match(note(`equipment.views.${viewIndex}.figure`), /the grid Armoury view/);
+  for (const [index, view] of contentBundle.balance.cardViews.views.entries())
+  {
+    for (const device of Object.keys(view.typicalWidthPx))
+    {
+      assert.ok(note(`cardViews.views.${index}.typicalWidthPx.${device}`).includes(view.label));
+    }
+  }
+  for (const [index, type] of contentBundle.balance.cardTypes.types.entries())
+  {
+    for (const [key, value] of Object.entries(type.flags || {}))
+    {
+      if (typeof value === 'boolean') assert.ok(note(`cardTypes.types.${index}.flags.${key}`).includes(type.name));
+    }
+  }
   const heavyIndex = contentBundle.balance.equipment.swapCostByCategory.findIndex((entry) => entry.tag === 'heavy');
   assert.match(note(`equipment.swapCostByCategory.${heavyIndex}.cost`), /tagged heavy/);
   const growthIndex = contentBundle.balance.flaskGrowth.findIndex((entry) => entry.id === 'goldenSprout');
@@ -340,11 +372,9 @@ test('generated balance descriptions derive their names from the bundle', () => 
   assert.match(note(`poise.onFill.${fillIndex}.stacks`), /Staggered/);
 });
 
-// A SENTENCE MAY NOT PROMISE A DIAL IS LIVE WHEN IT IS NOT. The rows under
-// `balance.levels` are authored for #238 and read by nothing but their own
-// validator (`model/levels.js` is imported by `model/validate.js` alone);
-// `energy`, `draw` and `graceRefillAtRunStart` have no reader at all; the
-// level-up bounds are read from the authored table by the controls they bound,
+// The enemy challenge rating formula reads authored scaling. The retired
+// Advanced overrides never reach it. Energy, draw and graceRefillAtRunStart
+// have no reader. The level-up bounds are read from the authored table by the controls they bound,
 // never from an override; and the swap allowance waits on a mode no setting
 // chooses. A note that described any of them as working machinery would be
 // worse than the boilerplate it replaced, because a player would move it and
@@ -387,6 +417,11 @@ test('the Advanced panel keeps a generated row\'s own description', async () => 
   }
 });
 
+const NOTED_LEAF_TYPES = JSON.parse(readFileSync(
+  new URL('./fixtures/balance-note-leaves.json', import.meta.url),
+  'utf8',
+)).leafTypes;
+
 // A SENTENCE STAYS WITH ITS NUMBER. The notes moved into content/balance.js so
 // that an author editing a number sees the sentence describing it (owner,
 // 2026-09-23). Sitting in the same object keeps them in view; this test is
@@ -402,19 +437,27 @@ test('every note in balance.js sits beside a number it describes', async () => {
   // card-value tables (`damage.*.cardBonuses`) are empty in the authored table
   // and filled per card when the rows are built (materializeCardValueBonuses),
   // so a note for them describes numbers that exist only once materialised.
-  const leaves = [...new Set([
-    ...advancedConfigRows(contentBundle).filter((row) => row.generatedBalance).map((row) => row.searchPath),
-  ])];
+  // Keep actual keys, including those that contain a dot. A literal label
+  // may describe a whole collection (even an empty one). Only scalar values
+  // may satisfy a family pattern for an individual setting.
+  const leaves = advancedConfigRows(contentBundle)
+    .filter(row => row.generatedBalance).map(row => row.configPath.slice(1));
+  const claimed = new Set();
+  const claim = (path, match) => claimed.add(JSON.stringify([path.slice(0, match.depth), match.key]));
   (function walk(value, path) {
-    if (typeof value === 'number' || typeof value === 'boolean') { leaves.push(path.join('.')); return; }
+    if (NOTED_LEAF_TYPES.includes(typeof value))
+    {
+      leaves.push(path);
+      return;
+    }
     if (!value || typeof value !== 'object') return;
+    for (const match of noteMatches(path, balance).filter(entry => entry.literal)) claim(path, match);
     for (const [key, child] of Object.entries(value)) walk(child, [...path, key]);
   })(balance, []);
 
-  const claimed = new Set();
   for (const leaf of leaves) {
     const matches = noteMatches(leaf, balance);
-    for (const match of matches) claimed.add(`${leaf.split('.').slice(0, match.depth).join('.')}|${match.key}`);
+    for (const match of matches) claim(leaf, match);
     const patternsByBlock = new Map();
     for (const match of matches.filter((entry) => !entry.literal)) {
       patternsByBlock.set(match.depth, [...(patternsByBlock.get(match.depth) || []), match.key]);
@@ -428,9 +471,15 @@ test('every note in balance.js sits beside a number it describes', async () => {
   (function walkBlocks(value, path) {
     if (!value || typeof value !== 'object') return;
     const block = value[NOTE];
-    if (block) {
+    if (typeof block === 'string')
+    {
+      // A single string documents the containing section, never its character indices.
+      assert.ok(block.trim() && Object.keys(value).length, `empty section or note at ${path.join('.')}`);
+    }
+    else if (block)
+    {
       for (const key of Object.keys(block)) {
-        if (!claimed.has(`${path.join('.')}|${key}`)) orphans.push(`${path.join('.') || '(balance)'} → ${key}`);
+        if (!claimed.has(JSON.stringify([path, key]))) orphans.push(`${path.join('.') || '(balance)'} → ${key}`);
       }
     }
     for (const [key, child] of Object.entries(value)) walkBlocks(child, [...path, key]);
@@ -440,7 +489,7 @@ test('every note in balance.js sits beside a number it describes', async () => {
   // Every blank in every sentence is filled. A blank nothing fills is left as
   // `{name}` on purpose, so this is the line that reads it.
   const unfilled = advancedConfigRows(contentBundle)
-    .filter((row) => row.generatedBalance && /\{\w+\}/.test(row.note))
+    .filter((row) => row.generatedBalance && /\{(?:a )?\w+\}/.test(row.note))
     .map((row) => `${row.searchPath}: ${row.note}`);
   assert.deepEqual(unfilled, [], 'these notes left a blank unfilled');
 });
@@ -457,7 +506,9 @@ test('a note is invisible to everything that reads balance as numbers', async ()
   const texts = [];
   (function collect(value) {
     if (!value || typeof value !== 'object') return;
-    for (const note of Object.values(value[NOTE] || {})) texts.push(typeof note === 'string' ? note : note.text);
+    const block = value[NOTE];
+    const entries = typeof block === 'string' ? [block] : Object.values(block || {});
+    for (const note of entries) texts.push(typeof note === 'string' ? note : note.text);
     for (const child of Object.values(value)) collect(child);
   })(balance);
   assert.ok(texts.length > 100, `expected the notes to be found, got ${texts.length}`);

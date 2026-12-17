@@ -1,0 +1,101 @@
+{
+  "$note": "Receipt fragments (tools/changelog-fragments.mjs): where a pull request's own receipt file lives, how build-stamp folds it into CHANGELOG.md, and the words the receipts gate and the fold print.",
+  "files": {
+    "$note": "A fragment is <fragmentDir>/<PR number><fragmentExtension>; the README in that folder is not a fragment.",
+    "fragmentDir": "changelog.d",
+    "fragmentExtension": ".md",
+    "fragmentReadme": "README.md",
+    "changelog": "CHANGELOG.md",
+    "box": "buildordinal.json",
+    "repoFromTools": "..",
+    "parser": [
+      "tools",
+      "about-changelog.mjs"
+    ],
+    "generatedDir": [
+      "src",
+      "content"
+    ],
+    "scratchPrefix": "changelog-fragments-",
+    "encoding": "utf8"
+  },
+  "format": {
+    "$note": "Text shapes. {name} is filled from the values the code passes.",
+    "newline": "\n",
+    "bulletPrefix": "- ",
+    "heading": "## {today}",
+    "stampedLink": "{link}, `{stamp}`",
+    "stamp": "{release}.{ordinal}",
+    "fragmentName": "{dir}/{file}",
+    "fragmentFile": "{pull}{extension}",
+    "isoDateLength": 10,
+    "parserTailLines": 4,
+    "parserTailJoiner": " | ",
+    "problemJoiner": "; "
+  },
+  "flags": {
+    "firstArgument": 2,
+    "root": "--root",
+    "fold": "--fold",
+    "check": "--check",
+    "write": "--write"
+  },
+  "exit": {
+    "green": 0,
+    "finding": 1,
+    "harness": 2
+  },
+  "text": {
+    "notBullet": "{name}: `{line}` is not a receipt bullet linking its pull request",
+    "empty": "{name} is empty",
+    "noGroup": "CHANGELOG.md has no date group to fold receipts into",
+    "fail": "  FAIL  {problem}",
+    "malformed": "changelog-fragments: FAIL — {count} malformed fragment line(s)",
+    "refused": "  FAIL  about-changelog refuses the folded receipts: {reason}",
+    "refusedVerdict": "changelog-fragments: FAIL — a fragment would stop build-stamp after merge",
+    "ok": "changelog-fragments: OK — {count} fragment(s) well formed",
+    "foldNothing": "changelog-fragments --fold: FAIL — nothing folded",
+    "folded": "  FOLDED  {file}",
+    "foldDone": "changelog-fragments --fold: {count} fragment(s) folded into CHANGELOG.md",
+    "harness": "changelog-fragments: HARNESS COULD NOT RUN — {error}",
+    "usage": "usage: node tools/changelog-fragments.mjs --check | --fold [--root <dir>]"
+  },
+  "receipts": {
+    "$note": "What tools/receipts.mjs --check --pr prints about the pull request's own fragment.",
+    "pullUrl": "https://github.com/cehinds/AshenSpire/pull/",
+    "header": "receipts — this pull request is named by a receipt fragment in changelog.d/",
+    "pullLine": "  pull request  #{pull}",
+    "pass": "  PASS  #{pull} has a receipt in {file}",
+    "foldNote": "        build-stamp folds it into CHANGELOG.md and stamps it after merge",
+    "ok": "receipts: OK — 1 check passed",
+    "malformed": "receipts: FAIL — pull request #{pull}'s receipt fragment is malformed",
+    "refused": "  FAIL  about-changelog refuses the folded receipt: {reason}",
+    "refusedVerdict": "receipts: FAIL — pull request #{pull}'s receipt fragment would stop build-stamp",
+    "inChangelog": [
+      "  FAIL  #{pull}'s receipt is in CHANGELOG.md, not in {dir}/{pull}.md",
+      "",
+      "  Move the receipt line into {dir}/{pull}.md, restore",
+      "  CHANGELOG.md and src/content/changelog.generated.js to dev's copies, and",
+      "  commit. A pull request edits no shared changelog line, so it cannot conflict.",
+      "",
+      "receipts: FAIL — pull request #{pull}'s receipt is not a fragment"
+    ],
+    "missing": [
+      "  FAIL  #{pull} carries no receipt fragment",
+      "",
+      "  Add {dir}/{pull}.md holding one receipt line, for example:",
+      "  - **What changed** ([#{pull}]({url}{pull})). What a player sees.",
+      "  build-stamp writes it into CHANGELOG.md with the real build after merge.",
+      "",
+      "receipts: FAIL — pull request #{pull} carries no receipt"
+    ]
+  },
+  "buildStamp": {
+    "$note": "What tools/build-stamp.mjs --stamp prints while it folds the fragments.",
+    "noBox": "buildordinal.json is missing or has no release and integer ordinal",
+    "fail": "  FAIL  {problem}",
+    "malformed": "build-stamp --stamp: FAILED — a malformed receipt fragment; nothing folded",
+    "folded": "  folded {file} into CHANGELOG.md",
+    "harness": "build-stamp --stamp: HARNESS COULD NOT RUN — {error}"
+  }
+}

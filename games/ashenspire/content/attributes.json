@@ -1,0 +1,46 @@
+[
+  {
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT",
+    "order": 1,
+    "disclosure": "face",
+    "sense": "Physical and arcane force.",
+    "icon": "sword",
+    "color": "#d9534f",
+    "startingValue": 1
+  },
+  {
+    "id": "agility",
+    "label": "Agility",
+    "shortLabel": "AGI",
+    "order": 2,
+    "disclosure": "face",
+    "sense": "Reflexes, balance, and guard.",
+    "icon": "shield",
+    "color": "#4ea8de",
+    "startingValue": 1
+  },
+  {
+    "id": "constitution",
+    "label": "Constitution",
+    "shortLabel": "CON",
+    "order": 3,
+    "disclosure": "face",
+    "sense": "Endurance through the climb.",
+    "icon": "heart",
+    "color": "#5cb85c",
+    "startingValue": 1
+  },
+  {
+    "id": "mind",
+    "label": "Mind",
+    "shortLabel": "MND",
+    "order": 4,
+    "disclosure": "face",
+    "sense": "Focus, spirit, and spellcraft.",
+    "icon": "spark",
+    "color": "#9b72cf",
+    "startingValue": 1
+  }
+]

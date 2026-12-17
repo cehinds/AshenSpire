@@ -14,7 +14,7 @@
     },
     "rollable": true,
     "noSameTypeAdjacent": false,
-    "source": "content/source/mapActShape.json:10"
+    "source": "games/ashenspire/content/mapActShape.json:10"
   },
   "rewards": {
     "cinders": "normal",

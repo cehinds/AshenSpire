@@ -1,0 +1,75 @@
+{
+  "id": "afterimage",
+  "name": "Afterimage",
+  "extends": "classBuffBase",
+  "$note": "Afterimage gives its holder Block on every few cards played in a fight.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "afterimage",
+  "values": {
+    "cardsPerTrigger": 3,
+    "blockPerStack": 3
+  },
+  "fields": {
+    "values.cardsPerTrigger": {
+      "label": "Cards per trigger",
+      "hint": "How many cards played this fight make it give Block once. The tooltip still says \"third\"."
+    },
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack each time it triggers."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Afterimage",
+      "icon": "motion",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "everyNthCardThisCombat",
+            "n": "{values.cardsPerTrigger}"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "afterimage",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Every third card played each combat grants {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "method": "ifEveryNthCard",
+          "count": "{values.cardsPerTrigger}"
+        },
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}

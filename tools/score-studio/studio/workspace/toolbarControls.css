@@ -1,0 +1,117 @@
+/* Unified Undo/Redo split buttons and Code editor find/wrap toolbar polish. */
+#tb-history {
+  gap: 4px;
+}
+
+.hist-split {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: var(--control-h);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  box-sizing: border-box;
+}
+
+.hist-split:hover,
+.hist-split:focus-within,
+.hist-split:has(.is-open) {
+  background: var(--raised);
+  border-color: #3a4152;
+}
+
+.hist-split .hist-btn,
+.hist-split .hist-caret {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  margin: 0;
+}
+
+.hist-split .hist-btn {
+  width: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  justify-content: center;
+}
+
+.hist-split .hist-caret {
+  width: 14px;
+  min-width: 14px;
+  padding: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--muted);
+  border-left: 1px solid transparent;
+}
+
+.hist-split:hover .hist-caret,
+.hist-split:focus-within .hist-caret,
+.hist-split:has(.is-open) .hist-caret {
+  border-left-color: rgba(255, 255, 255, .1);
+  color: var(--fg);
+}
+
+.hist-split .hist-btn:not(:disabled):hover,
+.hist-split .hist-caret:hover,
+.hist-split .hist-caret.is-open {
+  background: rgba(255, 255, 255, .09);
+  border-color: transparent;
+}
+
+.hist-split .hist-caret:hover,
+.hist-split .hist-caret.is-open {
+  border-left-color: rgba(255, 255, 255, .14);
+}
+
+.hist-split .hist-btn:disabled {
+  opacity: .38;
+  cursor: default;
+}
+
+.hist-split .hist-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+.hist-split.is-empty .hist-caret {
+  opacity: .55;
+}
+
+.hist-split.is-empty:hover .hist-caret,
+.hist-split.is-empty:has(.is-open) .hist-caret {
+  opacity: 1;
+}
+
+/* Inline Code find bar spacing and match status polish. */
+.code-find {
+  background: var(--panel);
+}
+
+.code-find input.ctl {
+  flex: 0 1 200px;
+  min-width: 110px;
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+.code-find .find-count {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.code-find .find-count.is-none {
+  color: #e0a84a;
+}
+
+/* Wrapped gutter rows align their line numbers to the first visual row. */
+.code-editor.wrap .code-gutter .gl {
+  height: auto;
+  min-height: var(--code-line, 18px);
+}
+
+.code-editor .code-gutter .gl {
+  box-sizing: border-box;
+}

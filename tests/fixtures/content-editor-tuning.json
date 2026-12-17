@@ -1,0 +1,77 @@
+{
+  "load": "Every tuning section opens live data and exposes real fields without mutating the store",
+  "prefix": "tune",
+  "encoding": "utf8",
+  "separator": " / ",
+  "tempPrefix": "studio-tuning-",
+  "edits": [
+    {
+      "title": "A keyed balance edit keeps sibling tables and notes intact",
+      "section": "tuneBalanceCore",
+      "path": "startingCinders",
+      "target": "balanceCore.startingCinders"
+    },
+    {
+      "title": "One music bed changes without affecting its variants or other beds",
+      "section": "tuneMusic",
+      "path": "gain",
+      "target": "beds.title.gain"
+    },
+    {
+      "title": "One encounter weight changes without touching adjacent encounters",
+      "section": "tuneMarchesEncounters",
+      "path": "weight",
+      "target": "0.weight"
+    },
+    {
+      "title": "One timing changes without altering sibling presentation values",
+      "section": "tunePresentationActionPacing",
+      "path": "motion.stageGapMs",
+      "target": "motion.stageGapMs"
+    },
+    {
+      "title": "One engine default changes without altering its vocabulary",
+      "section": "tuneActionFormula",
+      "path": "defaultLevel",
+      "target": "defaultLevel"
+    },
+    {
+      "title": "One module edit preserves its other defaults",
+      "section": "tuneModuleAttributeVariance",
+      "path": "points",
+      "target": "points"
+    },
+    {
+      "title": "A root object edit keeps untouched rest services and nested settings",
+      "section": "tuneWorldRestServices",
+      "path": "",
+      "target": "smith.tiersPerService"
+    },
+    {
+      "title": "A root array edit preserves sibling sound family IDs",
+      "section": "tuneSoundSoundFamilies",
+      "path": "",
+      "target": "0",
+      "value": "newFamily"
+    },
+    {
+      "title": "A game bundle edit reaches a resolved run without changing shared defaults",
+      "section": "tuneCoreEffects",
+      "path": "enemyDamageMultiplier",
+      "target": "modules.effects.settings.enemyDamageMultiplier",
+      "value": 1.25,
+      "override": 0.75,
+      "module": "effects"
+    },
+    {
+      "title": "Changing the hit alias leaves every sound layer untouched",
+      "section": "tuneAudioAliases",
+      "path": "hit",
+      "target": "hit",
+      "value": "hit_light"
+    }
+  ],
+  "coverage": "Every resolved tuning form maps to one distinct source in the coverage inventory",
+  "gameFile": "games/ashenspire/game.json",
+  "content": "games/ashenspire/content"
+}

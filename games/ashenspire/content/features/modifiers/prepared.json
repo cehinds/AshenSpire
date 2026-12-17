@@ -1,0 +1,40 @@
+{
+  "id": "prepared",
+  "name": "Prepared",
+  "extends": "statusBase",
+  "$note": "Prepared empowers the holder's next setup payoff and is gone at turn end.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/content/combatDefenseEffects.js",
+    "symbol": "prepared"
+  },
+  "statusId": "prepared",
+  "parts": {
+    "status": {
+      "name": "Prepared",
+      "icon": "skill",
+      "stackMode": "unique",
+      "decay": "perTurnEnd",
+      "tooltip": "Your next setup payoff is empowered. Expires at turn end."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "empowerNextPayoff"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnEnd",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

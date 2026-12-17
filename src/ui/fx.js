@@ -1,3 +1,5 @@
+import { UiPaint } from './uiPaint.js';
+import { HitEventPalette } from './hitEventPalette.js';
 import { uiIconText } from '../content/uiIcons.js';
 import { viewScale, viewViewportBox } from './viewViewport.js';
 import { playCombatEffect, clearCombatEffects } from './combatEffectSprites.js';
@@ -13,10 +15,22 @@ import { effectsOff, FxOff } from './performance.js';
 // big hit holds the two figures briefly (content/combatFeel.js); Bleed bursts and
 // Staggers get the loud treatment (they're the theme).
 
-import { sfx } from './sfx.js';
+import { sfx as feedback } from './sfx.js';
+import { AudioEvents, RoutedSounds } from '../content/audioRouting.js';
 import { haptic } from './haptics.js';
 import { hitTierFor } from '../content/sfx.js';
-import { shakePxFor, hitStopMsFor, BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
+import { BIG_HIT_SHARE, HUGE_HIT_SHARE } from '../content/combatFeel.js';
+import { BODY_ANIM_VAR, BODY_CLASS, FLOATER_SCALE_VAR, SQUASH_CLASS } from '../content/hitFx.js';
+import { HitBodyAnimationName } from './hitBodyKeyframes.js';
+import { ClearHitParticles, SpawnHitParticles } from './hitParticles.js';
+import {
+    HitFloaterClass,
+    HitFloaterLook,
+    HitReactionCssVars,
+    HitReactionSquashes,
+    HitSoundCues,
+} from './authoredHitReactions.js';
+import { GatedHit } from './hitReactionGates.js';
 export { BIG_HIT_SHARE, HUGE_HIT_SHARE };
 import { dlog } from './debuglog.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './components/uiComponents.js';
@@ -401,7 +415,7 @@ export function combatReadoutLayer(layer, create = true) {
  * comes (a damage number's turn is at once). `onSpawn` runs when it joins the layer, so its sound plays with it.
  * There are no side lanes and no jitter, so a caller passes no placement.
  */
-export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false } = {}) {
+export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immediate: forceImmediate = false, scale = 1 } = {}) {
   // Floater policy (owner, 2026-11-07): only HP damage and Defeated show. A hidden number's sound still plays.
   if (!floaterNumberShown(cls)) {
     if (typeof onSpawn === 'function') { try { onSpawn(); } catch { /* a sound must not stop the beat */ } }
@@ -418,6 +432,7 @@ export function floatNum(layer, anchor, text, cls, tint, { onSpawn = null, immed
   el.dataset.uiParentComponent = UI.damageFeedback;
   el.textContent = text;
   if (tint) el.style.color = tint; // #61: proc floats carry their row's tint
+  if (scale !== 1) el.style.setProperty(FLOATER_SCALE_VAR, String(scale));
   const life = floaterLifeMs();
   el.style.setProperty('--float-ms', `${life}ms`);
   // The number outlives its animation by a beat, as it always has.
@@ -744,6 +759,7 @@ const liveCallouts = (layer, forId) => [...(layer.children || [])]
 
 /** A click-skip ends every callout in the layer. */
 export function clearCallouts(layer) {
+  ClearHitParticles(layer);
   layer = combatReadoutLayer(layer, false);
   for (const node of [...(layer?.children || [])]) if (node.dataset?.calloutFor !== undefined) node.remove();
   dropWaitingFloaters(layer);
@@ -868,6 +884,12 @@ function hold(el, ms, combatEl) {
   heldFigures.set(el, { timer, combatEl });
 }
 
+// The hold a hit's reaction asks for, gated by the Effects and Hit stop settings.
+function reactionHoldMs(e, ctx) {
+  const parts = guardHitFloatParts(e);
+  return reactionFor(e, { ...parts, residual: parts.residual || 0 }, ctx).blocks.hitStop?.holdMs || 0;
+}
+
 function clearHeldFigures(combatEl) {
   for (const [el, hold] of heldFigures) {
     if (combatEl && hold.combatEl !== combatEl) continue;
@@ -914,12 +936,44 @@ const flashTimers = new WeakMap();
 // Fighter motion (lunge, hit recoil, stagger wobble) rides this same helper but is
 // governed by its own motion options in CSS, not by Effects.
 const MOTION_FLASH = new Set(['act-attack', 'act-move', 'hitflash', 'hit-heavy', 'wobble']);
-function flash(el, cls, ms = 300, pauseMs = 0) {
+// The hit keyframes read these custom properties; the config is their one source.
+function applyHitFxVars(el, reaction)
+{
+  for (const [name, value] of Object.entries(HitReactionCssVars(reaction)))
+  {
+    el.style.setProperty(name, value);
+  }
+  el.classList.toggle(SQUASH_CLASS, HitReactionSquashes(reaction));
+  const bodyName = HitBodyAnimationName(reaction);
+  el.style.setProperty(BODY_ANIM_VAR, bodyName);
+  el.classList.toggle(BODY_CLASS, bodyName !== '');
+}
+// The target's max HP when the screen can say it, else 0.
+function maxHpOf(ctx, targetId) {
+  return typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(targetId)) || 0 : 0;
+}
+// The reaction one damage event plays under the player's settings.
+function reactionFor(e, parts, ctx) {
+  // A caller that previews unsaved rules hands in the reaction to play (Score Studio).
+  const handed = ctx?.reactionOverride?.(e, parts);
+  if (handed) return handed;
+  return GatedHit({
+    type: e.type,
+    hurtsPlayer: hurtsPlayer(e),
+    hp: parts.residual,
+    maxHp: maxHpOf(ctx, e.targetId),
+    crit: Boolean(e.targetBroken),
+    blocked: Number(e.blocked) > 0,
+    damageType: e.damageType,
+    palette: HitEventPalette(e),
+  });
+}
+function flash(el, cls, ms = 300, pauseMs = 0, reaction = null) {
   if (!el) return;
   if (FxOff('flash') && !MOTION_FLASH.has(cls)) return; // relic proc / orb pulse flashes
   // Photosensitivity: suppress bright impact/proc flashes when asked. Damage
   // numbers and HUD updates (which carry the actual info) are unaffected.
-  if (document.body.classList.contains('reduce-flashes')) return;
+  if (document.body.classList.contains('reduce-flashes') && !reaction) return;
   const timers = flashTimers.get(el) || new Map();
   flashTimers.set(el, timers);
   clearTimeout(timers.get(cls)?.id);
@@ -927,6 +981,7 @@ function flash(el, cls, ms = 300, pauseMs = 0) {
     clearTimeout(timers.get('hit-heavy')?.id); timers.delete('hit-heavy');
     el.classList.remove('hit-heavy');
     el.style.setProperty('--hurt-duration', `${ms}ms`);
+    applyHitFxVars(el, reaction ?? GatedHit());
   }
   // The flush that restarts a running animation is only needed when the class is already on.
   if (el.classList.contains(cls)) {
@@ -1298,11 +1353,20 @@ export function playTimeline(events, ctx, done) {
   addEventListener('blur', blur);
   globalThis.document?.addEventListener?.('visibilitychange', visibility);
   dbg.open = (dbg.open || 0) + 1;
+  const contactAttack = beat => Boolean(ctx.combatEl?.dataset?.bellRoad === 'true'
+      && beat.actorId === 'player'
+      && !beat.prepared
+      && !counterRoles.has(beat)
+      && beat.events.some(event => event.type === 'damageDealt'));
   handle = runActionTimeline(beats, {
     onStage: (name, beat) => { traceBeat(name, beat.actorId); ctx.onStage?.(name, beat); },
     timingFor: beat => {
       const base = enemyBeats.has(beat) ? enemyTimingFor(beat) : null;
       const role = counterRoles.get(beat);
+      if (contactAttack(beat))
+      {
+          return { ...base, reactAtContact: true };
+      }
       return role ? counterTimingFor(role, base || timing) : base;
     },
     onIntent: beat => {
@@ -1359,12 +1423,22 @@ export function playTimeline(events, ctx, done) {
       runParts(beat, 'contact');
       playRecipientBatch(beat);
       const hits = beat.events.filter(event => event.type === 'damageDealt');
-      const holdMs = timing.scale === 0 ? 0 : hits.reduce((ms, event) => ms + hitStopMsFor(guardHitFloatParts(event).residual || 0, ctx.maxHpFor?.(event.targetId) || 0) * timing.scale, 0);
+      const holdMs = timing.scale === 0 ? 0 : hits.reduce((ms, event) => ms + reactionHoldMs(event, ctx) * timing.scale, 0);
       if (holdMs && !FxOff('hitstop')) { actor?.hold?.(holdMs); hold(ctx.anchorFor(beat.actorId), holdMs, ctx.combatEl); }
       if (beat.actorId && ctx.layer?.dataset) ctx.layer.dataset.contact = String((Number(ctx.layer.dataset.contact) || 0) + Math.max(1, hits.length));
       return holdMs;
     },
     reactionGroups: beat => {
+      // One sweep contacts several recipients together. Preserve consecutive
+      // hits against the same recipient as individual reactions.
+      if (contactAttack(beat))
+      {
+          const hits = beat.events.filter(event => event.type === 'damageDealt');
+          if (new Set(hits.map(event => event.targetId)).size === hits.length)
+          {
+              return [beat];
+          }
+      }
       const groups = []; let group = [], hadHit = false;
       for (const event of beat.events) {
         if (hadHit && ['attackHit', 'attackMissed', 'combatAvoidanceResolved', 'damageDealt'].includes(event.type)) {
@@ -1478,11 +1552,12 @@ export function playTimeline(events, ctx, done) {
 const hurtsPlayer = (e) => e.targetPlayerId != null || e.targetId === 'player';
 
 /** The HP half of an attack: `playerHurt` on the player, else `hit_<tier>`. */
-export function playHitSound(e) {
+export function playHitSound(e, options) {
   const { residual } = guardHitFloatParts(e);
   if (residual <= 0) return;
-  if (hurtsPlayer(e)) sfx.play('playerHurt');
-  else sfx.play(`hit_${hitTierFor(residual)}`);
+  const sfx = RoutedSounds(feedback, AudioEvents.hit);
+  if (hurtsPlayer(e)) sfx.play('playerHurt', options);
+  else sfx.play(`hit_${hitTierFor(residual)}`, options);
 }
 
 /**
@@ -1524,6 +1599,7 @@ export function enemyPoiseBroken(e) {
 export function playBeatCues(events, { maxHpFor, stinger = true, turnBuzz = true, damageBuzz = true } = {}) {
   const has = (type) => events.some((e) => e && e.type === type);
   playBeatHaptics(events, { maxHpFor, turnBuzz, damageBuzz });
+  const sfx = RoutedSounds(feedback, AudioEvents.beat);
   if (stinger && has('playerTurnStart')) sfx.play('turnStinger');
   if (has('deckShuffled')) sfx.play('deckShuffle');
   if (has('cardDrawn')) sfx.play('cardDraw');
@@ -1650,27 +1726,27 @@ export function outcomeKindForEvent(e = {}) {
 // (owner, 2026-10-12). Each colour is the status row's own tint in content/statuses.js
 // where it has one; the rest are the owner's fallbacks, listed in the commit message.
 export const STATUS_WORDS = {
-  venom: { colour: '#6fd36f' },
+  venom: { colour: UiPaint.fx.venomColour },
   burn: { colour: 'var(--ember)' },
   bleed: { colour: 'var(--ember)' },
-  bleeding: { colour: '#e0334a' },
-  frost: { colour: '#7fa8c9' },
-  frozen: { colour: '#9fe3ff' },
-  chilled: { colour: '#9fe3ff' },
-  paralysis: { colour: '#ffe14d' },
-  sleep: { colour: '#c7b3ff' },
+  bleeding: { colour: UiPaint.fx.bleedingColour },
+  frost: { colour: UiPaint.fx.frostColour },
+  frozen: { colour: UiPaint.fx.frozenColour },
+  chilled: { colour: UiPaint.fx.chilledColour },
+  paralysis: { colour: UiPaint.fx.paralysisColour },
+  sleep: { colour: UiPaint.fx.sleepColour },
   weak: { colour: 'var(--muted)' },
   vulnerable: { colour: 'var(--grace)' },
-  magicVulnerable: { colour: '#8b7cd6' },
+  magicVulnerable: { colour: UiPaint.fx.magicVulnerableColour },
   frail: { colour: 'var(--muted)' },
-  dazed: { colour: '#ffe14d' },
-  offBalance: { colour: '#d9c9a3' },
-  prone: { colour: '#d9c9a3' },
-  insanity: { colour: '#a06bd0' },
-  madness: { colour: '#a06bd0' },
+  dazed: { colour: UiPaint.fx.dazedColour },
+  offBalance: { colour: UiPaint.fx.offBalanceColour },
+  prone: { colour: UiPaint.fx.proneColour },
+  insanity: { colour: UiPaint.fx.insanityColour },
+  madness: { colour: UiPaint.fx.madnessColour },
   crimsonBlight: { colour: 'var(--rot)' },
-  frostExposed: { colour: '#7fa8c9' },
-  insanityExposed: { colour: '#a06bd0' },
+  frostExposed: { colour: UiPaint.fx.frostExposedColour },
+  insanityExposed: { colour: UiPaint.fx.insanityExposedColour },
 };
 
 /**
@@ -1726,6 +1802,7 @@ function withCallout(parts, e) {
   const said = calloutForEvent(e);
   if (!said) return parts;
   // The BLOCKED word carries its hit sound, so the sound and the word land together.
+  const sfx = RoutedSounds(feedback, AudioEvents.blocked);
   const sound = e.type === 'damageDealt' && said.kind === 'blocked';
   return { ...parts, callout: (ctx) => { callout(ctx.layer, ctx.anchorFor(said.targetId), said.targetId, said.kind); if (sound) sfx.play('block'); } };
 }
@@ -1755,13 +1832,14 @@ function visualFor(e, beatKind, opts) {
 function breakBurst(e, tone, sound) {
   return {
     reaction: (ctx) => {
-      sfx.play(sound);
+      feedback.play(sound);
       spawnFx(ctx.layer, ctx.anchorFor(e.targetId), `fx-shatter ${tone}`, 420);
     },
   };
 }
 
 function baseVisualParts(e, beatKind, { sequential = false } = {}) {
+  const sfx = RoutedSounds(feedback, AudioEvents[e.type]);
   switch (e.type) {
     case 'statusApplied': {
       if (buffGainFor(e) <= 0) return null;
@@ -1780,43 +1858,46 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
       // relying on random jitter, so phone and desktop read the same grammar.
       const parts = guardHitFloatParts(e);
       const outcome = outcomeKindForEvent(e);
-      const heavy = parts.residual >= 15;
-      const hitSounds = () => {
+      const hitSounds = (ctx) => {
         if (parts.guard) sfx.play('block');
-        if (parts.damage) playHitSound(e);
+        if (!parts.damage) return;
+        for (const { cue, options } of HitSoundCues(reactionFor(e, parts, ctx))) {
+          if (cue === null) playHitSound(e, options); else sfx.play(cue, options);
+        }
       };
       return {
         contact: (ctx) => {
           const anchor = ctx.anchorFor(e.targetId);
           // A BLOCKED hit's sound comes with its word (withCallout); other outcome words have no hit sound.
-          if (!sequential && !outcome) hitSounds();
+          if (!sequential && !outcome) hitSounds(ctx);
           if (parts.guard) spawnFx(ctx.layer, anchor, 'fx-spark', 320, floaterGlyphShown('Block') ? 'Block' : undefined); // the spark stays; its word follows the floater policy
           if (!parts.damage) return; // fully guarded: no flinch, slash, or shake
           // Attack impacts slash at the contact.
           if (beatKind === 'attack' && !e.recipientEffect && !Array.isArray(e.recipientEffects)) spawnFx(ctx.layer, anchor, 'fx-slash', 300);
+          // The particles block is a contact-phase block: its pieces fly from the strike, not after the numbers.
+          if (!outcome) SpawnHitParticles(ctx.layer, anchor, reactionFor(e, parts, ctx), anchorLocalBox);
         },
         reaction: (ctx) => {
           const anchor = ctx.anchorFor(e.targetId);
           if (ctx.figureAnimations !== false && parts.guard && !parts.damage && anchor?.closest('.enemy')) playPoseOn(anchor, 'guardHit', 220);
           if (!parts.damage) return;
-          // The victim flashes + recoils (CSS); heavy hits recoil further
-          // (hit-heavy) and kick the screen. A held hit (hit-stop) starts the
-          // recoil held and runs it that much longer, so the whole recoil still plays.
-          const held = hitStop;
-          flash(anchor, 'hitflash', heavy ? 380 : 220, held);
+          // The victim flashes + recoils as its reaction's blocks say, and the screen shakes. A held
+          // hit (hit-stop) starts the recoil held and runs it that much longer, so it still plays.
+          const reaction = reactionFor(e, parts, ctx);
+          const held = hitStop || (ctx.holdReaction ? reactionHoldMs(e, ctx) : 0);
+          flash(anchor, 'hitflash', reaction.ms, held, reaction);
           // An animated figure recoils in its own art as well as in CSS, and holds
           // it as long as the flash it belongs to.
           if (ctx.figureAnimations !== false) {
-            playPoseOn(anchor, 'hit', heavy ? 380 : 220);
+            playPoseOn(anchor, 'hit', reaction.ms, { reaction });
             if (held) stageFor(anchor)?.hold?.(held);
           }
-          if (heavy) flash(anchor, 'hit-heavy', 380 + held);
           hold(anchor, held, ctx.combatEl);
-          // Every HP hit shakes, by the share of the target's max HP it cost (SPEC §7.4).
-          shake(ctx.combatEl, shakePxFor(parts.residual, typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0));
+          // The shake block picks the pixels by the share of max HP the hit cost (SPEC §7.4).
+          shake(ctx.combatEl, reaction.blocks.shake?.px ?? 0);
         },
         numbers: (ctx) => {
-          if (sequential && !outcome) hitSounds();
+          if (sequential && !outcome) hitSounds(ctx);
           // An outcome word (RESISTED, BLOCKED, IMMUNE, MISSED) replaces the numbers of a hit that did no HP damage.
           // A spell that spent Poise keeps its "Poise N" float beside the callout (owner, 2026-10-31).
           if (outcome) {
@@ -1841,8 +1922,10 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
           if (!parts.damage && parts.fullHit && parts.pierced) floatNum(ctx.layer, anchor, parts.fullHit.text, parts.fullHit.cls);
           if (parts.damage) {
             // The tier is the hit's share of the target's max HP when the screen can say it.
-            const maxHp = typeof ctx.maxHpFor === 'function' ? Number(ctx.maxHpFor(e.targetId)) || 0 : 0;
-            floatNum(ctx.layer, anchor, parts.damage.text, e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHp));
+            const autoClass = e.targetBroken ? 'dmg crit' : dmgClass(parts.residual, maxHpOf(ctx, e.targetId));
+            const reaction = reactionFor(e, parts, ctx);
+            const look = HitFloaterLook(reaction);
+            floatNum(ctx.layer, anchor, parts.damage.text, HitFloaterClass(reaction, autoClass), look.tint, { scale: look.scale });
           }
         },
       };
@@ -1954,12 +2037,12 @@ function baseVisualParts(e, beatKind, { sequential = false } = {}) {
         },
       };
     // A Smash's Block break shows as BLOCK BREAK alone: no burst and no sound for it here.
-    case 'blockBroken': return e.smash ? null : breakBurst(e, 'block', 'hit_heavy');
-    case 'barrierBroken': return breakBurst(e, 'barrier', 'block');
-    case 'wardBroken': return breakBurst(e, 'ward', 'procBurst');
-    case 'poiseBroken': return breakBurst(e, 'gold', 'hit_heavy');
-    case 'enemyInterrupted': return breakBurst(e, 'interrupt', 'stagger');
-    case 'playerStaggered': return breakBurst(e, 'gold', 'stagger');
+    case 'blockBroken': return e.smash ? null : breakBurst(e, 'block', AudioEvents.blockBroken);
+    case 'barrierBroken': return breakBurst(e, 'barrier', AudioEvents.barrierBroken);
+    case 'wardBroken': return breakBurst(e, 'ward', AudioEvents.wardBroken);
+    case 'poiseBroken': return breakBurst(e, 'gold', AudioEvents.poiseBroken);
+    case 'enemyInterrupted': return breakBurst(e, 'interrupt', AudioEvents.enemyInterrupted);
+    case 'playerStaggered': return breakBurst(e, 'gold', AudioEvents.playerStaggered);
     case 'enemyStaggered':
       return {
         reaction: (ctx) => {

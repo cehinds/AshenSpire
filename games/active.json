@@ -1,0 +1,5 @@
+{
+  "$note": "The game Score Studio edits. studioContent points at the map of content Studio reads from it.",
+  "game": "ashenspire",
+  "studioContent": "games/ashenspire/studio/contentMap.json"
+}

@@ -1,8 +1,8 @@
 // src/content/mapconfig.js — per-act map-generation knobs (SPEC §6)
 // Consumed by engine/mapgen.js through model/floorplan.js. The data tables are
-// authored in content/source/mapActShape.json, mapShapeLimits.json and
+// authored in games/ashenspire/content/mapActShape.json, mapShapeLimits.json and
 // legacyActBosses.json (the anchor rules, the debug-run limits and what each
-// number does are in content/source/CONTENT-NOTES.md, "Map config"); content-build
+// number does are in games/ashenspire/content/CONTENT-NOTES.md, "Map config"); content-build
 // compiles them to src/content/generated/. Edit the JSON; this file only builds
 // the per-act table from the shared shape and freezes the two lookups.
 import { mapActShape } from './generated/mapActShape.js';

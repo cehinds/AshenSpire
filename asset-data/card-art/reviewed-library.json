@@ -102,7 +102,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "dissonance",
@@ -200,7 +200,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "mindFracture",
@@ -320,7 +320,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "wakingNightmare",
@@ -441,7 +441,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "stoneSling",
@@ -550,7 +550,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "rockfall",
@@ -660,7 +660,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "stoneskin",
@@ -858,7 +858,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "entomb",
@@ -985,7 +985,7 @@
           "z": 4
         }
       ],
-      "source": "content/source/cards/colorlessCards.json"
+      "source": "games/ashenspire/content/cards/colorlessCards.json"
     },
     {
       "id": "frostCounter",
@@ -1203,7 +1203,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "fireCounter",
@@ -1421,7 +1421,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "lightningCounter",
@@ -1639,7 +1639,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "forceCounter",
@@ -1857,7 +1857,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "alterationCounter",
@@ -2075,7 +2075,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "illusionCounter",
@@ -2293,7 +2293,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "divineCounter",
@@ -2511,7 +2511,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "decayCounter",
@@ -2729,7 +2729,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "barrageCounter",
@@ -2947,7 +2947,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "rimeNeedle",
@@ -3062,7 +3062,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "emberDart",
@@ -3177,7 +3177,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "staticNeedle",
@@ -3292,7 +3292,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "forceNudge",
@@ -3389,7 +3389,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "drowsingMote",
@@ -3504,7 +3504,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "holySpark",
@@ -3601,7 +3601,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "rotMote",
@@ -3716,7 +3716,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "phaseWard",
@@ -3806,7 +3806,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "illusionDecoy",
@@ -3894,7 +3894,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "earthGrounding",
@@ -3983,7 +3983,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "restfulDream",
@@ -4071,7 +4071,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "sanctuaryCleanse",
@@ -4260,7 +4260,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/combatExpansionNewCards.json"
+      "source": "games/ashenspire/content/cards/combatExpansionNewCards.json"
     },
     {
       "id": "blightedTransmute",
@@ -4435,7 +4435,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/corruptedCards.json"
+      "source": "games/ashenspire/content/cards/corruptedCards.json"
     },
     {
       "id": "blightedSecondBloom",
@@ -4611,7 +4611,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/corruptedCards.json"
+      "source": "games/ashenspire/content/cards/corruptedCards.json"
     },
     {
       "id": "blightedBlightward",
@@ -4787,7 +4787,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/corruptedCards.json"
+      "source": "games/ashenspire/content/cards/corruptedCards.json"
     },
     {
       "id": "aspDart",
@@ -4962,7 +4962,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "viperStrike",
@@ -5165,7 +5165,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "septicBlade",
@@ -5373,7 +5373,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "lethalDose",
@@ -5554,7 +5554,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "base.persistent-protection",
@@ -16335,7 +16335,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-cinder-guard",
@@ -16507,7 +16507,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-bloodstep",
@@ -16680,7 +16680,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-breaker-s-toll",
@@ -16857,7 +16857,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-furnace-advance",
@@ -17034,7 +17034,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-crimson-reprisal",
@@ -17245,7 +17245,7 @@
           "z": 4
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-warbound-defiance",
@@ -17422,7 +17422,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-red-standard",
@@ -17599,7 +17599,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-ashen-cleaver",
@@ -17807,7 +17807,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-crown-of-cinders",
@@ -17992,7 +17992,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-cinder-orbit",
@@ -18109,7 +18109,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-lunar-aegis",
@@ -18252,7 +18252,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-comet-needle",
@@ -18352,7 +18352,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-rime-mirror",
@@ -18573,7 +18573,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-falling-constellation",
@@ -18678,7 +18678,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-wellspring-sigil",
@@ -18826,7 +18826,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-gravitic-knot",
@@ -18943,7 +18943,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-nightglass-reading",
@@ -19093,7 +19093,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-eclipse-lance",
@@ -19275,7 +19275,7 @@
           "z": 4
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-firmament-ward",
@@ -19431,7 +19431,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-shiv-of-ash",
@@ -19603,7 +19603,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-pocket-coil",
@@ -19775,7 +19775,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-needle-feint",
@@ -19948,7 +19948,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-back-alley-cut",
@@ -20120,7 +20120,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-silent-exchange",
@@ -20300,7 +20300,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-wire-snare",
@@ -20502,7 +20502,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-nightstep",
@@ -20588,7 +20588,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-carrion-cut",
@@ -20765,7 +20765,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-twinshade",
@@ -20942,7 +20942,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-last-laugh",
@@ -21128,7 +21128,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-ash-benediction",
@@ -21270,7 +21270,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-blood-censer",
@@ -21388,7 +21388,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-blight-litany",
@@ -21506,7 +21506,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-pallbearer-s-ward",
@@ -21648,7 +21648,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-ember-tithe",
@@ -21777,7 +21777,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-ossuary-cant",
@@ -21925,7 +21925,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-requiem-brand",
@@ -22049,7 +22049,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-pilgrim-s-shelter",
@@ -22196,7 +22196,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-crown-of-scars",
@@ -22385,7 +22385,7 @@
           "z": 4
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "progression-dawn-after-ash",
@@ -22543,7 +22543,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/progressionCardFamilies.json"
+      "source": "games/ashenspire/content/progressionCardFamilies.json"
     },
     {
       "id": "steelResolve",
@@ -22628,7 +22628,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/reaverCards.json"
+      "source": "games/ashenspire/content/cards/reaverCards.json"
     },
     {
       "id": "ironHide",
@@ -22711,7 +22711,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/reaverCards.json"
+      "source": "games/ashenspire/content/cards/reaverCards.json"
     },
     {
       "id": "zealousFervor",
@@ -22802,7 +22802,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/heraldCards.json"
+      "source": "games/ashenspire/content/cards/heraldCards.json"
     },
     {
       "id": "innerOrbit",
@@ -22893,7 +22893,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "keenEdge",
@@ -22984,7 +22984,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "hearthVigil",
@@ -23153,7 +23153,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/heraldCards.json"
+      "source": "games/ashenspire/content/cards/heraldCards.json"
     },
     {
       "id": "starlitSkin",
@@ -23353,7 +23353,7 @@
           "z": 5
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "sanctifiedGuard",
@@ -23501,7 +23501,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/heraldCards.json"
+      "source": "games/ashenspire/content/cards/heraldCards.json"
     },
     {
       "id": "openingCut",
@@ -23682,7 +23682,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/reaverCards.json"
+      "source": "games/ashenspire/content/cards/reaverCards.json"
     },
     {
       "id": "breakFocus",
@@ -23863,7 +23863,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "holdTheLine",
@@ -24044,7 +24044,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/reaverCards.json"
+      "source": "games/ashenspire/content/cards/reaverCards.json"
     },
     {
       "id": "dirtyStrike",
@@ -24225,7 +24225,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "lungingThrust",
@@ -24396,7 +24396,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/reaverCards.json"
+      "source": "games/ashenspire/content/cards/reaverCards.json"
     },
     {
       "id": "closeQuarters",
@@ -24576,7 +24576,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/rogueCards.json"
+      "source": "games/ashenspire/content/cards/rogueCards.json"
     },
     {
       "id": "unguardedBolt",
@@ -24685,7 +24685,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "focusedStar",
@@ -24794,7 +24794,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "distantStar",
@@ -24899,7 +24899,7 @@
           "z": 2
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "pyreBrand",
@@ -25019,7 +25019,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/heraldCards.json"
+      "source": "games/ashenspire/content/cards/heraldCards.json"
     },
     {
       "id": "rimeLance",
@@ -25141,7 +25141,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/starseerCards.json"
+      "source": "games/ashenspire/content/cards/starseerCards.json"
     },
     {
       "id": "gravebinderLament",
@@ -25261,7 +25261,7 @@
           "z": 3
         }
       ],
-      "source": "content/source/cards/heraldCards.json"
+      "source": "games/ashenspire/content/cards/heraldCards.json"
     }
   ],
   "assets": {

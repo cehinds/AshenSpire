@@ -1,0 +1,46 @@
+{
+  "request": "Card body text is nearly invisible. It is rgb(41,31,22) on a dark face, in hand, deck and rewards. Use a readable colour from the theme tokens. Combat shows a ghost label and a dark blob. A large 'Card' label sits over the player, and a dark blurred shape covers the right side of the combat board. Find where they come from and remove them.",
+  "success": "With the card art pack missing (the playtest condition), every card's body text sits on the parchment panel fill (--card-panel) in the hand and in View Deck, the combat board shows no 'Card' label over the player and no failed backdrop image, at 1280x800 and 390x844.",
+  "failure": "Body text sits on the dark frame with no panel fill, the player placeholder still prints 'Card', or the page logs a console error other than the missing art.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "combat-hand-and-board",
+      "url": "?shot=combat&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".hand .card",
+      "settleMs": 2500,
+      "actions": [],
+      "success": [
+        { "kind": "count", "label": "Hand shows cards", "selector": ".hand .card", "min": 3 },
+        { "kind": "style", "label": "Body text uses the card ink", "selector": ".hand .card [data-card-binding=\"rules\"]", "prop": "color", "equals": "rgb(41, 31, 22)" },
+        { "kind": "style", "label": "The rules panel has the parchment fill under its art", "selector": ".hand .card .ic-layer[data-component=\"panel\"]", "prop": "background-color", "equals": "rgb(232, 220, 192)" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "text", "label": "A 'Card' label sits over the player", "selector": "[aria-label=\"starseer character\"]", "includes": "Card" }
+      ]
+    },
+    {
+      "name": "view-deck",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "body",
+      "settleMs": 2500,
+      "actions": [
+        { "key": "d" },
+        { "wait": { "ms": 1500 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "View Deck is open", "selector": ".deck-view-modal" },
+        { "kind": "style", "label": "Deck card body text uses the card ink", "selector": ".deck-view-modal [data-card-binding=\"rules\"]", "prop": "color", "equals": "rgb(41, 31, 22)" },
+        { "kind": "style", "label": "Deck card rules panel has the parchment fill", "selector": ".deck-view-modal .ic-layer[data-component=\"panel\"]", "prop": "background-color", "equals": "rgb(232, 220, 192)" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "style", "label": "Deck card rules panel is unfilled (dark frame shows through)", "selector": ".deck-view-modal .ic-layer[data-component=\"panel\"]", "prop": "background-color", "equals": "rgba(0, 0, 0, 0)" }
+      ]
+    }
+  ]
+}

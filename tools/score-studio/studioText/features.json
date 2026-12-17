@@ -1,0 +1,29 @@
+{
+  "$note": "contentEditor/featuresSection.js and featuresDialog.js: the Features section of Game rules and the confirm shown when a switch takes other features with it.",
+  "section": {
+    "$note": "The section's own words.",
+    "label": "Features",
+    "locked": "Always on",
+    "noSections": "No settings of its own.",
+    "needs": "Needs: {names}",
+    "neededBy": "Needed by: {names}",
+    "sections": "Settings: {names}",
+    "offNote": "Off: hidden from Game rules, skipped by checks. Its data is kept.",
+    "nameSeparator": ", "
+  },
+  "startMode": {
+    "$note": "The start mode rows at the top of the form.",
+    "label": "Start mode",
+    "hint": "How New game begins. Single fight opens one configured fight.",
+    "fightHint": "An id from the game's content.",
+    "empty": "Not set"
+  },
+  "confirm": {
+    "$note": "The modal shown before a switch turns other features off with it.",
+    "title": "Turn off {name}?",
+    "body": "These features need {name} and turn off with it:",
+    "listItem": "{name}",
+    "cancel": "Keep it on",
+    "ok": "Turn all off"
+  }
+}

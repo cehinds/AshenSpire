@@ -1,0 +1,29 @@
+{
+  "titles": [
+    "a sound diagram has no geometry problems",
+    "a value outside its band, an overlap and an off-centre core are all reported"
+  ],
+  "tolerance": 1,
+  "words": { "separator": ":", "outsideBand": "outside", "overlap": "overlap", "offCentre": "offCentre" },
+  "sound": {
+    "bands": {
+      "top": { "left": 24, "top": 0, "width": 100, "height": 24 },
+      "bottom": { "left": 24, "top": 56, "width": 100, "height": 24 },
+      "left": { "left": 0, "top": 24, "width": 24, "height": 32 },
+      "right": { "left": 124, "top": 24, "width": 24, "height": 32 }
+    },
+    "values": {
+      "top": { "left": 24, "top": 0, "width": 100, "height": 24 },
+      "bottom": { "left": 24, "top": 56, "width": 100, "height": 24 },
+      "left": { "left": 0, "top": 24, "width": 24, "height": 32 },
+      "right": { "left": 124, "top": 24, "width": 24, "height": 32 }
+    },
+    "cell": { "left": 24, "top": 24, "width": 100, "height": 32 },
+    "content": { "left": 24, "top": 24, "width": 100, "height": 32 }
+  },
+  "brokenValues": {
+    "right": { "left": 100, "top": 10, "width": 24, "height": 32 }
+  },
+  "brokenContent": { "left": 40, "top": 24, "width": 50, "height": 32 },
+  "expected": ["outside:right", "overlap:top:right", "offCentre"]
+}

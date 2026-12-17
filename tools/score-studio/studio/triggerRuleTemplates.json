@@ -1,0 +1,43 @@
+{
+  "$note": "Rule templates for the rule text line's template list (triggerRuleTemplateModel.js, attributeRuleTemplates.js). triggerRuleTemplates is the shipped list: each entry is { id, label, text } with text in the rule sentence grammar, so a template reads the same for every attribute. Templates a person saves from a rule menu are added to this list and saved to file (the Studio server writes it back through the attributes config save); every other rule's sentence is offered too. How often and how recently each is used is kept per person in the browser, under storage.usage.",
+  "file": "tools/score-studio/studio/triggerRuleTemplates.json",
+  "payloadKey": "triggerRuleTemplates",
+  "listKey": "triggerRuleTemplates",
+  "entryFields": ["id", "label", "text"],
+  "badListMessage": " must hold a list of { id, label, text }.",
+  "triggerRuleTemplates": [
+    {
+      "id": "spellBlock",
+      "label": "Block on a spell",
+      "text": "When {Card Played}, if {Spell}: {Gain Block} {3} to {Self}."
+    },
+    {
+      "id": "turnStartBlock",
+      "label": "Block each turn",
+      "text": "When {Player Turn Start}: {Gain Block} {2} to {Self}."
+    },
+    {
+      "id": "emberStrike",
+      "label": "Ember strike",
+      "text": "When {Card Played}, if {Tag ember}, {50%}: {Deal Damage} {4} to {Enemy}."
+    },
+    {
+      "id": "oncePerTurn",
+      "label": "Once a turn bonus",
+      "text": "When {Card Played}, {1 per turn}: {Gain Block} {1} to {Self}."
+    }
+  ],
+  "idPrefixes": {
+    "template": "template",
+    "rule": "rule"
+  },
+  "idJoin": ":",
+  "labelJoin": " · ",
+  "storage": {
+    "usage": "ruleTemplateUsage"
+  },
+  "noUsage": {
+    "count": 0,
+    "last": 0
+  }
+}

@@ -68,6 +68,20 @@ test('closing the rank-up picker declines it and the chain goes on', async () =>
   });
 });
 
+test('Skip over a chosen card, then a failed rank-up claim, leaves nothing drawn as chosen', async () => {
+  await withDom(async () => {
+    const { app, calls } = mount(savedOffer('skip-refused'), { rankUp: () => Promise.reject(new Error('save refused')) });
+    app.querySelectorAll('.reward-pick')[1].click();
+    assert.equal(app.querySelectorAll('.reward-pick')[1].getAttribute('aria-checked'), 'true');
+    app.querySelector('#reward-continue').click();
+    await tick(); await tick();
+    assert.deepEqual(calls, ['rankUp'], 'the door stays up after the refusal');
+    const checked = [...app.querySelectorAll('.reward-pick')].map(node => node.getAttribute('aria-checked'));
+    assert.deepEqual(checked, ['false', 'false', 'false'], 'Skip cleared the drawn choice');
+    assert.equal(app.querySelector('.reward-confirm-status').textContent, 'save refused');
+  });
+});
+
 test('a reload after the cards goes straight to the rank-up step', async () => {
   await withDom(async () => {
     const { app, calls } = mount(savedOffer('reload', { taken: [0] }));
@@ -81,9 +95,8 @@ test('Skip leaves the cards and still offers the rank-up step', async () => {
   await withDom(async () => {
     const { app, calls } = mount(savedOffer('skip'));
     app.querySelector('#reward-continue').click();
-    document.querySelector('.confirmation-confirm').click();
+    assert.equal(document.querySelector('.confirmation-modal'), null, 'Skip asks nothing');
     await tick(); await tick();
     assert.deepEqual(calls, ['rankUp', 'continue']);
-    await new Promise(resolve => setTimeout(resolve, 700));
   });
 });

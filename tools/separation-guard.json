@@ -1,0 +1,118 @@
+{
+  "$note": "Rules for tools/separation-guard.mjs (tests/separation-guard.test.mjs). Studio code and engine core stay generic: they may not name the game. Today's hits are the shrink-only baseline in tests/fixtures/separation-baseline.json; refresh it with npm run separation:register after removing hits, never to add them.",
+  "pathAliases": {
+    "$note": "Read game paths as their old aliases (tools/lib/pathAliases.json) while those last, so moving a folder neither adds nor hides hits. Remove with the aliases.",
+    "readOldPaths": true
+  },
+  "splitFrom": {
+    "$note": "A file split into parts keeps one baseline entry (tools/lib/splitFrom.mjs). Each part, a file or a folder ending in /, counts as the source file it came from: hits are summed and each content module counts once across the parts. Moving code between the parts never raises a count; a new hit in any part still fails.",
+    "parts": {
+      "src/engine/actions/": "src/engine/actions.js",
+      "src/model/cardZoneRules.js": "src/engine/cardZones.js",
+      "src/model/combatAttributes.js": "src/engine/counterReturn.js",
+      "src/model/combatRoundRules.js": "src/engine/combatRounds/resolver.js",
+      "src/model/hitStatSums.js": "src/engine/stanceHit.js",
+      "src/model/itemHandBonus.js": "src/engine/itemPropertyHooks.js",
+      "src/model/profileHandSize.js": "src/engine/gameProfileCombat.js",
+      "src/model/elementAffinity.js": "src/engine/elementRules.js",
+      "src/model/enemyBurdenRules.js": "src/engine/enemyBurdens.js",
+      "src/engine/combat/": "src/engine/combat.js",
+      "src/model/attributeEffectText.js": "src/model/attributeMigration.js"
+    }
+  },
+  "scopes": [
+    {
+      "$note": "Score Studio is a generic editor: no game kinds, class lists or storage keys named after the game.",
+      "id": "studio",
+      "roots": ["tools/score-studio"],
+      "extensions": [".js", ".mjs", ".json"],
+      "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "Engine core and modules run any game package: no game kinds, ids or tiers.",
+      "id": "engine",
+      "roots": ["engine"],
+      "extensions": [".js", ".mjs", ".json"],
+      "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "The rules the game runs today (src/engine): game ids and imports of game content shrink only. importRoots replaces forbiddenImports.roots here, so imports between rule files are not hits.",
+      "id": "src-engine",
+      "roots": ["src/engine"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
+    },
+    {
+      "$note": "The game model (src/model): game ids and imports of game content shrink only; imports between model files are not hits.",
+      "id": "src-model",
+      "roots": ["src/model"],
+      "extensions": [".js"],
+      "skip": [],
+      "importRoots": ["src/content/", "games/"]
+    }
+  ],
+  "forbiddenWords": {
+    "$note": "Substrings, any letter case, that name the game package.",
+    "words": ["ashenspire"]
+  },
+  "forbiddenKinds": {
+    "$note": "Record kinds and tags the game package defines, matched as whole words. Studio and the engine read kinds from data instead.",
+    "names": [
+      "enemyCards",
+      "enemyRelics",
+      "enemyLevelCards",
+      "character.enemy",
+      "character.player"
+    ]
+  },
+  "forbiddenIds": {
+    "$note": "Ids read from the game package at check time and matched as exact quoted strings. An id shorter than minLength, or listed in ignore, is too common to tell the game from the generic code.",
+    "minLength": 4,
+    "ignore": [],
+    "names": ["reaver", "starseer", "rogue", "warden", "herald"],
+    "$note_names": "Class ids named outright, so they stay forbidden even if classes.json changes; warden is an armour line that carries a class name.",
+    "sources": [
+      {
+        "$note": "Class ids.",
+        "file": "games/ashenspire/content/classes.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Player and enemy character ids.",
+        "file": "games/ashenspire/packs/core/characters.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Card ids.",
+        "file": "games/ashenspire/packs/core/cards.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Enemy card ids.",
+        "file": "games/ashenspire/packs/core/enemyCards.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Enemy relic ids.",
+        "file": "games/ashenspire/packs/core/enemyRelics.json",
+        "idKey": "id"
+      }
+    ]
+  },
+  "forbiddenImports": {
+    "$note": "A relative import that lands under one of these folders breaks the split unless the importing file is an allowed adapter (a path, or a folder ending in /**).",
+    "roots": ["src/", "games/"],
+    "allowedAdapters": ["games/ashenspire/studio/adapter.js", "tools/score-studio/engineAdapter.js", "src/model/effectConfig.js"]
+  },
+  "exclude": {
+    "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",
+    "paths": ["src/content/generated/**", "src/config/generated/**", "src/framework/data/**", "**/*.generated.js", "src/content/alternativeCardAnimations.js", "src/content/alternativeStances.js", "src/content/classSmashAnimations.js", "src/content/combatEffectArt.js", "src/content/layeredEnvironments.js", "src/content/playerAttackSprites.js", "src/content/playerCounterSweepSprites.js", "src/content/playerHurtFrames.js", "src/content/poseSprites.js", "src/content/readinessPoseArt.js", "src/ui/alternativeArtCatalog.js", "src/ui/extendedCardArtwork.js"]
+  },
+  "ci": {
+    "$note": "When envKey is set (GitHub Actions sets CI), --allow-raise is refused with raiseRefused: CI may only lower the baseline.",
+    "envKey": "CI",
+    "raiseRefused": "refused: --allow-raise is not allowed in CI; remove hits instead."
+  },
+  "baseline": "tests/fixtures/separation-baseline.json"
+}

@@ -1,5 +1,8 @@
+import { playerPlacementRules as placementRules } from '../../content/generated/playerPlacementRules.js';
+import { PlayerRootHudLeft, PlayerTargetPolygon } from '../models/PlayerFramePlacement.js';
 import { wireLayeredEnvironment } from './layeredEnvironment.js';
 import { CombatBackdropInputs, BackdropGridLines, HeldBackdropGrid, BackdropScreenKey } from '../models/CombatBackdropFitModel.js';
+import { battlefield } from '../../config/battleTuning.js';
 import { uiConfig } from '../../config/generated/ui.js';
 import { logicalViewport, CanvasBox, viewViewportBox, matchViewMedia } from '../viewViewport.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
@@ -12,7 +15,14 @@ import { FORMATION_ROWS, formationDimensions, playerFormationCell } from '../../
 import { fitIconTray, fitBadgeRowTray } from './iconTray.js';
 import { combatSpriteRatio } from '../models/CombatSpriteScaleModel.js';
 import { stageFor } from '../services/PoseAnimator.js';
-import { combatSpriteGeometry, currentSpriteArtBounds, currentSpriteBodyBounds, invalidateSpriteRects, clearFrozenSpriteGeometry } from './combatSpriteGeometry.js';
+import {
+    CombatFigureHost,
+    combatSpriteGeometry,
+    currentSpriteArtBounds,
+    currentSpriteBodyBounds,
+    invalidateSpriteRects,
+    clearFrozenSpriteGeometry,
+} from './combatSpriteGeometry.js';
 import { wireAlternativeBackdrop, fitAlternativeBackdrop } from '../alternativeArt.js';
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { targetOutline } from '../models/TargetLayerModel.js';
@@ -31,6 +41,8 @@ import { effectsOff, coarsePointer } from '../performance.js';
 import { shouldRelayout, viewportKey, isPhoneViewport, formationKey as formationKeyOf } from '../../model/relayoutGate.js';
 import { layoutMetrics, rootStyle } from '../layoutMetrics.js';
 import { setData, setStyle, setVar } from '../domWrite.js';
+import { GetActorSpriteRig, SPRITE_VISUAL_REFRESH_EVENT } from '../../model/spriteRigOverrides.js';
+import '../liveOverlayBrowserHost.js';
 // The overhead group's height above a head: config only, never a DOM measurement. A measured height changes with
 // selection (a selected frame hides its meters) and would refit the settled artwork on every click.
 const miniHudGroupHeight = grid => overheadGroupHeightPx(grid, {
@@ -371,13 +383,21 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     const commitBadges = readHitBadges();
     const config = uiConfig.presentation.combatFormationModel.positioning.perspectiveGrid;
     const racked = [], plain = [];
+    const soloPlayer=field.querySelectorAll(placementRules.soloPlayerSelector).length===1;
     let fieldBox = null;
     for (const frame of field.querySelectorAll('.combatant')) {
       const sprite = frame.querySelector('.sprite'), leading = frame.querySelector('.combatant-leading');
       if (!sprite || !leading) continue;
       const rack = frame.querySelector(':scope > .target-hud-overhead-meters');
       if (rack) {
-        const body = currentSpriteBodyBounds(sprite, scheduleArt);
+        const neutralBody=currentSpriteBodyBounds(sprite,scheduleArt);
+        const stage=stageFor(sprite);
+        const headEnvelope=stage?.hudHead;
+        const headCanvas=headEnvelope?.canvas.getBoundingClientRect();
+        const stableHead=headEnvelope&&headCanvas
+          ? headCanvas.top+headEnvelope.y*headCanvas.height/headEnvelope.canvas.height:null;
+        const body=Number.isFinite(stableHead)?{...neutralBody,headY:stableHead,top:stableHead}:neutralBody;
+
         const intent = rack.querySelector(':scope > :is(.intent,.player-action-intent)');
         const intentBox = intent?.getBoundingClientRect(), frameBox = frame.getBoundingClientRect();
         // The boxes are scaled real px; the authored heights and gaps are canvas px, so they
@@ -385,10 +405,11 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
         const fit = CanvasBox().scale;
         const intentHeight = intentBox?.height || 37 * fit;
         // The rack's own box is the skip key's, read here with the rest of the reads.
-        const read = intent ? { frameBox, intentBox, rackBox: rack.getBoundingClientRect() } : null;
+        const rackBox=rack.getBoundingClientRect();
+        const read = intent ? { frameBox, intentBox, rackBox } : null;
         // Owner (2026-11-06): the rack stands wholly above the head. Its own height is read, since it can run past the
         // configured group height (the HP row's padding), and the rack's bottom, not its estimate, keeps the gap.
-        const rackHeight = (read ? read.rackBox : rack.getBoundingClientRect()).height || 0; // one read per rack: the intent's skip key shares it
+        const rackHeight = rackBox.height || 0; // one read per rack: the intent's skip key shares it
         racked.push({ frame, body, intent, read, placement: targetBodyHudPlacement({ body, frame: frameBox,
           groupHeight: Math.max(miniHudGroupHeight(config) * fit, rackHeight), intentHeight,
           // SPEC: the player's rack keeps a fixed 10 px gap above the art, measured on the form factor's
@@ -397,12 +418,45 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
           drop: frame.classList?.contains('player') ? config.playerMiniHudDropFraction ?? 0 : 0 }) });
         // Owner, 2026-11-17: the player's HUD stands beside the figure, at a readable size, not over its head.
         const beside = frame.classList?.contains('player') && config.playerHud?.placement === 'beside';
-        // An authored body box is exact vertically but spans its whole canvas horizontally: the drawn art gives the right edge.
+        // Neutral art anchors the beside HUD; action travel keepout never detaches it or forces it above the head.
         const art = beside ? currentSpriteArtBounds(sprite, scheduleArt) : null;
-        if (beside) racked.at(-1).beside = PlayerHudBeside({ body: { ...body, left: art.left, right: art.right }, frame: frameBox,
-          fieldLeft: (fieldBox ||= field.getBoundingClientRect()).left, fieldRight: fieldBox.right,
-          gap: config.playerHud.gapPx * fit, topFraction: config.playerHud.topFraction, maxWidth: config.playerHud.maxWidthPx * fit,
-          minWidth: config.playerHud.minWidthPx * fit, margin: config.playerHud.edgeMarginPx * fit, zoom });
+        // Trails, capes and raised props can extend well beyond the resting figure.
+        const footprint = beside ? sprite.getBoundingClientRect?.() : null;
+        if (beside)
+        {
+            racked.at(-1).beside = PlayerHudBeside({
+                body: {
+                    ...neutralBody,
+                    left: footprint ? Math.max(footprint.left, art.left) : art.left,
+                    right: footprint ? Math.min(footprint.right, art.right) : art.right,
+                },
+                frame: frameBox,
+                height: Math.max(miniHudGroupHeight(config) * fit, rackHeight),
+                fieldLeft: (fieldBox ||= field.getBoundingClientRect()).left,
+                fieldRight: fieldBox.right,
+                gap: config.playerHud.gapPx * fit,
+                topFraction: config.playerHud.topFraction,
+                maxWidth: config.playerHud.maxWidthPx * fit,
+                minWidth: config.playerHud.minWidthPx * fit,
+                margin: config.playerHud.edgeMarginPx * fit,
+                zoom,
+            });
+        }
+        const entry=racked.at(-1);
+        if(frame.classList.contains(placementRules.playerSide)&&soloPlayer&&!entry.beside){
+          const neutral=stage?.restArt;
+          const canvasRect=neutral?.canvas.getBoundingClientRect();
+          const rootX=neutral?.receipt&&canvasRect
+            ? canvasRect.left+neutral.receipt.root[0]*canvasRect.width/neutral.canvas.width
+            :frameBox.left+frameBox.width*placementRules.centerFraction;
+          const bounds=fieldBox||=field.getBoundingClientRect();
+          const left=PlayerRootHudLeft({rootX:rootX-bounds.left,width:rackBox.width,
+            fieldWidth:bounds.width,margin:(config.playerHud?.edgeMarginPx||placementRules.edgeMargin)*fit});
+          entry.fallbackLeft=(bounds.left+left-frameBox.left)/zoom;
+          entry.placement=targetBodyHudPlacement({body,frame:frameBox,
+            groupHeight:rackHeight||miniHudGroupHeight(config)*fit,intentHeight,
+            gap:(config.playerMiniHudSpriteGapPx??config.miniHudSpriteGapPx)*fit,zoom,drop:0});
+        }
         centerTargetOverheads.watchRack?.(rack);
       // A detailed HUD rack is absent briefly while its frame is rendered.
       // Keep its settled leading host until the rack is rebuilt; placing a
@@ -412,7 +466,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     const headerBottom = plain.length ? field.closest('.combat')?.querySelector(':scope > .topbar')?.getBoundingClientRect().bottom : undefined;
     commitBadges?.();
     centerTargetOverheads.placedKey = racked.length && racked.every(({ body }) => body.settled !== false) && !plain.length ? key : null;
-    for (const { frame, body, placement, beside } of racked) {
+    for (const { frame, body, placement, beside, fallbackLeft } of racked) {
       // Where neither side has room, the HUD stays above the head (the 'above' placement and its drop).
       if (frame.dataset.hudBeside !== String(!!beside)) frame.dataset.hudBeside = String(!!beside);
       if (beside && frame.dataset.hudSide !== beside.side) frame.dataset.hudSide = beside.side;
@@ -420,6 +474,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       if (beside) for (const [name, value] of [['--combat-player-hud-left', `${beside.left}px`], ['--combat-player-hud-width', `${beside.width}px`]]) {
         if (frame.style.getPropertyValue(name) !== value) frame.style.setProperty(name, value);
       }
+      if(Number.isFinite(fallbackLeft))setVar(frame,placementRules.miniHudLeftProperty,`${fallbackLeft}px`);
       for (const [name, value] of [
         ['--combat-mini-hud-top', `${beside ? beside.top : placement.miniTop}px`],
         ['--combat-selected-intent-top', `${placement.selectedTop}px`],
@@ -446,7 +501,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
   function placePlayerHud(reserveFirst = false, targetCores = [], tick = false) {
     if (field.closest('.combat')?.dataset.targetHud === 'true') { centerTargetOverheads(); return; }
     // Placed once per layout pass: a later call (pose tracking, tool placement, selection) leaves it where it is.
-    const seats = [...field.querySelectorAll('.combatant.player')].filter(player => player.querySelector('.combatant-mini-hud'));
+    const seats = [...field.querySelectorAll(placementRules.soloPlayerSelector)].filter(player => player.querySelector('.combatant-mini-hud'));
     if (reserveFirst !== true && seats.length && seats.every(player => player.hudEpoch === layoutEpoch)) {
       // Opening or closing the player's info panel moves only the intent glyph off (or back from) the Inspect door.
       for (const player of seats) {
@@ -496,7 +551,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     if (reserveFirst !== true && settledTargets.length) panels.push(
       ...combatTargetHudFootprints(settledTargets, field.getBoundingClientRect(), settledFooterSize));
     const handTop = readRestingHand()?.clearanceTop;
-    const players = [...field.querySelectorAll('.combatant.player')].flatMap(player => {
+    const players = [...field.querySelectorAll(placementRules.soloPlayerSelector)].flatMap(player => {
       const sprite = player.querySelector('.sprite'), leading = player.querySelector('.combatant-leading');
       if (!sprite || !leading || !leading.querySelector('.combatant-mini-hud')) return [];
       const art = currentSpriteArtBounds(sprite, scheduleArt);
@@ -640,11 +695,11 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
   }
   let inspectTick = 0;
   // Pose animations (attacks, hurt, stance) settle well inside this window.
-  const TRACK_WINDOW_MS = 900;
+  const TRACK_WINDOW_MS = battlefield.tracking.windowMs;
   let trackUntil = 0;
   // A class change can start a pose whose first frames read the same as rest (an eased lunge at 0%), so the
   // early stop waits this long after the latest change before two unmoved frames may end the window.
-  const TRACK_SETTLE_MS = 120;
+  const TRACK_SETTLE_MS = battlefield.tracking.settleMs;
   let trackChangedAt = 0;
   const extendTracking = () => { trackChangedAt = performance.now(); trackUntil = trackChangedAt + TRACK_WINDOW_MS; trackFresh = true; if (!trackingRequest) trackStable = 0; };
   // Tracking only has work while a body actually moves. Each frame compares every figure's painted body with the
@@ -698,7 +753,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     // Follow pose/stance motion only for a bounded window after it changes.
     // Tracking idle breathing every frame forced a full layout read per frame
     // and made combat unplayable on phones; the bob's few pixels are tolerated.
-    trackingRequest = open && (trackStable < 2 || performance.now() - trackChangedAt < TRACK_SETTLE_MS) ? requestAnimationFrame(trackPlayerHud) : 0;
+    trackingRequest = open && (trackStable < battlefield.tracking.stableFrames || performance.now() - trackChangedAt < TRACK_SETTLE_MS) ? requestAnimationFrame(trackPlayerHud) : 0;
   }
   // The battlefield is laid out once when combat mounts and stays fixed (owner, 2026-11-06: "just let everything
   // be static/fixed. No more dynamic adjusting"). Another pass runs only for a frame it has not placed yet, a
@@ -845,7 +900,10 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       let geometry = combatSpriteGeometry(sprite, schedule);
       // Reserve the tallest authored pose once. Following the current ink must
       // not push the overhead into the ribbon or resize art during an attack.
-      const enemyId = sprite.firstElementChild.dataset.enemyId;
+      const figure = CombatFigureHost(sprite);
+      const enemyId = figure.dataset.enemyId;
+      const actorRigKey = enemyId || figure.dataset.classId || frame.dataset.classId || slot.id;
+      const combatScale = GetActorSpriteRig(actorRigKey)?.combatScale ?? 1;
       const ratio = combatSpriteRatio(frame.dataset.stature, enemyId);
       const leadingHost = frame.querySelector('.combatant-leading');
       let leadingHeight = !frame.classList.contains('player') ? (visibleCombatPanelRect(leadingHost, field)?.height || 0) / zoom : 0;
@@ -864,7 +922,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       const multiplier = (presentation[`row${FORMATION_ROWS[slot.row]}Scale`] ?? 1) * (frame.classList.contains('player') ? presentation.playerSpriteScale : presentation.enemySpriteScale)
         * wireframeUi.formation.displayScale * (slot.characterScale || 1);
       const stage = sprite.querySelector('.pose-stage');
-      const art = [sprite.firstElementChild.className, stage?.dataset.poseClass, stage?.dataset.animationSet,
+      const art = [figure.className, stage?.dataset.poseClass, stage?.dataset.animationSet,
         sprite.querySelector('.enemy-pose-idle, .painted-presentation')?.getAttribute('src')];
       // A replacement image briefly has no intrinsic pixels. Reuse its last
       // loaded measurement instead of replacing the encounter fit with a box.
@@ -878,7 +936,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       // must not briefly refit the settled artwork and backdrop between beats.
       const racked = hudWide && targetHud && !frame.classList.contains('player')
         ? Math.max(0, miniHudGroupHeight(hudGrid) + hudGrid.miniHudSpriteGapPx + 6 - hudGrid.desktopMiniHudBandOverlapPx) * fit : 0;
-      return { slot, side: frame.classList.contains('player') ? 'player' : 'enemy', frame, stack, sprite, ratio, enemyId, multiplier, ...geometry, leadingHost,
+      return { slot, side: frame.classList.contains('player') ? 'player' : 'enemy', frame, stack, sprite, ratio, enemyId, combatScale, multiplier, ...geometry, leadingHost,
         art,
         // An enemy in the engine's back row is drawn smaller by the layout (BackRowEnemySizes), not by CSS.
         backRow: frame.classList.contains('enemy') && frame.dataset.bandRow === 'back',
@@ -1113,7 +1171,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       const ground = fitted.ground ?? slot.ground;
       const visibleHeight = fitted.visibleHeight * growth;
       setStyle(sprite, 'zoom', String(scale / zoom));
-      setStyle(sprite.firstElementChild, 'top', `${footOffset}px`);
+      setStyle(CombatFigureHost(sprite), 'top', `${footOffset}px`);
       const paintedHeight = boxHeight * scale;
       // Transparent canvas above the figure is not part of the card's layout.
       // Keep the image and its feet in place while the card starts at the ink.
@@ -1140,9 +1198,20 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
         // Field-relative CANVAS px (the plan's field-relative real px over the canvas fit): a scale-only resize runs
         // no relayout, so nothing cached here may hold scaled real px. combatTargetHud draws it in a canvas-px viewBox.
         const fit = CanvasBox().scale;
-        setData(frame, 'targetHudCellPolygon', JSON.stringify([[left + skew * height / 2, top],
-          [left + width + skew * height / 2, top], [left + width - skew * height / 2, top + height],
-          [left - skew * height / 2, top + height]].map(point => point.map(value => value / fit))));
+        const basePolygon=[[left+skew*height/2,top],[left+width+skew*height/2,top],
+          [left+width-skew*height/2,top+height],[left-skew*height/2,top+height]];
+        let rootShiftX=0,rootShiftY=0;
+        if(actor.side===placementRules.playerSide){
+          const neutral=stageFor(sprite)?.restArt;
+          const canvasRect=neutral?.canvas.getBoundingClientRect();
+          const delta=neutral?.receipt?[
+            neutral.receipt.root[0]-neutral.receipt.floor[0],
+            neutral.receipt.root[1]-neutral.receipt.floor[1]]:[0,0];
+          rootShiftX=x-slot.x+(canvasRect?delta[0]*canvasRect.width/neutral.canvas.width:0);
+          rootShiftY=ground-slot.ground+(canvasRect?delta[1]*canvasRect.height/neutral.canvas.height:0);
+        }
+        setData(frame,'targetHudCellPolygon',JSON.stringify(PlayerTargetPolygon({polygon:basePolygon,
+          canonicalRoot:[slot.x,slot.ground],actualRoot:[slot.x+rootShiftX,slot.ground+rootShiftY],unit:fit})));
         // Owner (2026-11-06): the mini HUD is as wide as its cell (the front edge, a parallelogram's width) and its contents
         // scale with it. Both are written here, once per layout pass, and read by the HUD's own placement and styles.
         // The cell width in canvas px (combatTargetHud scales it back by the fit): the mini HUD scale is an authored
@@ -1153,11 +1222,11 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       if (Number.isFinite(slot.miniHudWidth)) {
         const miniHud = uiConfig.presentation.combatFormationModel.positioning.perspectiveGrid;
         const peers = actors.filter(other => other.slot.visualBand === slot.visualBand);
-        const groupTop = Math.min(...peers.map(other => {
+        let groupTop = Math.min(...peers.map(other => {
           const fit = sizes.find(size => size.id === other.slot.id);
           return (fit?.ground ?? other.slot.ground) - (fit?.visibleHeight ?? 0) - miniHudGroupHeight(miniHud);
         })) - miniHud.miniHudSpriteGapPx;
-        setVar(frame, '--combat-mini-hud-left', `${(slot.miniHudLeft - x + nameWidth / 2) / pageZoom}px`);
+        setVar(frame, placementRules.miniHudLeftProperty, `${(slot.miniHudLeft - x + nameWidth / 2) / pageZoom}px`);
         setVar(frame, '--combat-mini-hud-top', `${groupTop / pageZoom}px`);
         setVar(frame, '--combat-mini-hud-width', `${slot.miniHudWidth / pageZoom}px`);
         // Cached for readers after the pass: field-relative canvas px (a scale-only resize runs no relayout).
@@ -1166,6 +1235,8 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
         setData(frame, 'miniHudWidth', slot.miniHudWidth / CanvasBox().scale);
       }
       setData(frame, 'baseSpriteScale', fitted.scale);
+      setData(frame, placementRules.flags.fits, fitted.actionReachFits === false
+        ? placementRules.flags.no : placementRules.flags.yes);
       setData(frame, 'presentationScale', multiplier);
       setData(frame, 'formationX', slot.x / CanvasBox().scale); // field-relative canvas px
       // The ground anchor, field-relative in canvas px (readers add the field's own box): a scale-only resize runs no
@@ -1766,6 +1837,8 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     reducedSettingObserver.disconnect();
     window.removeEventListener('resize', schedule);
     window.removeEventListener('resize', scheduleBackdrop);
+    globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
+    field.removeEventListener?.(placementRules.stageGeometryEvent, onPlayerGeometry);
     document.fonts?.removeEventListener?.('loadingdone', fontsLoaded);
     detachObserver.disconnect();
     if (releaseActiveStage === release) releaseActiveStage = null;
@@ -1779,6 +1852,13 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
   // used whatever fonts were loaded; only a load still to finish needs a refit.
   // (The field's ResizeObserver still delivers its first observation and refits
   // once after mount, as before.)
+  const onPlayerGeometry=()=>{
+    centerTargetOverheads.placedKey=null;
+    if(field.isConnected)refresh(true);
+  };
+  field.addEventListener?.(placementRules.stageGeometryEvent, onPlayerGeometry);
+  const onVisualRefresh = () => { if (field.isConnected) { scheduleForced(); scheduleBackdrop(); } };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   const fontsLoaded = () => { if (field.isConnected) scheduleForced(); };
   document.fonts?.addEventListener?.('loadingdone', fontsLoaded);
   releaseActiveStage = release;

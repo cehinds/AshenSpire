@@ -1,0 +1,5 @@
+{
+    "src/ui/screens#layout": [
+        "games/ashenspire/ui/settings/screenSections.json"
+    ]
+}

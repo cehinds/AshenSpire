@@ -11,7 +11,17 @@ import { fixCoreEnabled, FixCoreBrokenRules } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { configuredStance } from './profileStance.js';
 import { configuredModule } from './profileModule.js';
+import { TriangleRules, TriangleBeats } from './stanceTriangle.js';
 import { FightMagicShare } from './elementIdentityRules.js';
+import { CombatRatingsEnabled } from './simpleCombatFlags.js';
+import { CombatScalingValue } from './derivedStats.js';
+import { COMBAT_SCALING_CHANNEL, COMBAT_SCALING_TRANSITION, EntityScalingInputs } from './combatScaling.js';
+import {
+  ApplyEntityModifiers,
+  EffectiveEntityAttributes,
+  MODIFIER_TARGET,
+  MODIFIER_TRANSITION,
+} from './entityModifiers.js';
 
 function rating(entity, name) {
   const value = entity?.ratings?.[name] ?? entity?.[name] ?? 0;
@@ -35,15 +45,28 @@ export const PacketMagicMultiplier = (flux) => (Number.isFinite(flux) ? flux : 1
 
 export function DamageIncoming(amount) { return Math.max(0, Math.floor(amount)); }
 
+/** Whether the attacking stance beats the defending one: the triangle, else the matchups. */
+function StanceAdvantage(stances, triangle, attacking, defending)
+{
+  if (triangle)
+  {
+    return TriangleBeats(triangle, attacking, defending);
+  }
+  return !!stances?.include?.includes(attacking)
+    && !!stances?.matchups?.[attacking]?.includes(defending);
+}
+
 export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, readers) {
   const { getAdd, AttackDamageMultiplier, FluxMultiplier, StanceWeaknessMultiplier, ElementReceiptStages, defensiveCombatStance, hitWeaknessTriggers, matchingHitWeaknesses, weaknessLabel } = readers;
   const effects = configuredModule(ctx, 'effects');
   const stances = configuredModule(ctx, 'stances');
   const defenses = configuredModule(ctx, 'defenses');
-  const attacking = configuredStance(carrier);
-  const defending = configuredStance(defensiveCombatStance(ctx,target,carrier));
-  const advantage = !!stances?.include?.includes(attacking)
-    && !!stances?.matchups?.[attacking]?.includes(defending);
+  const attacking = configuredStance(carrier, ctx);
+  const defenseRow = defensiveCombatStance(ctx,target,carrier);
+  const defending = configuredStance(defenseRow, ctx);
+  // The row the defender's weakness, Counter return and Poise read: under the triangle, its tag.
+  const defenseBenefit = defenseRow?.tag || defending;
+  const advantage = StanceAdvantage(stances, TriangleRules(ctx), attacking, defending);
   const modern = fixCoreEnabled(ctx);
   const flatReturn = modern && carrier.counterReturnAttack;
   // Owner, 2026-11-17: a profile's `effects.baseDamageMultiplier` scales every card's base damage (the Core bundle halves it), rounded up, before AR or
@@ -74,8 +97,9 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   // A finesse hit scales with Dexterity instead of Strength (owner, 2026-10-25; Core 2 rules version 2).
   const finesse = modern && core2MultiHitRulesEnabled(ctx) && IsFinesseHit(ctx, source, carrier, ratingId);
   const rated = finesse ? finesseRatingView(source) : source;
-  const ar = modern ? sourceRatingValue(ctx, rated, ratingId, carrier.sourceArmamentId, carrier.equipmentScoped, carrier) : rating(source,'ar');
-  const ratingBonus = modern && carrier.skipRatingBonus ? 0 : ar * ChannelWeight(effects,ratingId);
+  const ratingsOn = CombatRatingsEnabled(ctx);
+  const ar = !ratingsOn ? 0 : (modern ? sourceRatingValue(ctx, rated, ratingId, carrier.sourceArmamentId, carrier.equipmentScoped, carrier) : rating(source,'ar'));
+  const ratingBonus = !ratingsOn || (modern && carrier.skipRatingBonus) ? 0 : ar * ChannelWeight(effects,ratingId);
   let raw = base;
   const applicable = (rated?.ratingSources || []).filter(row => row.kind !== 'equipment' || !carrier.sourceArmamentId && !carrier.equipmentScoped
     || row.slot === 'armor' || row.sourceId?.startsWith('armor/') || row.sourceId === carrier.sourceArmamentId || row.sourceId === `armament/${carrier.sourceArmamentId}`);
@@ -90,8 +114,33 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
     raw = transition('ar:adjustments',`${ratingLabel} stance/status modifiers (including Weak)`,raw,base+ratingBonus);
   } else raw = transition('ar',ratingLabel,raw,raw+ratingBonus);
   // The packet's magic part reads Power on top: its own stage, counted into the magic part of the final split below.
-  const packetPower = packetHit && !carrier.skipRatingBonus ? Math.max(0, Math.floor(sourceRatingValue(ctx, source, 'pr', carrier.sourceArmamentId, carrier.equipmentScoped, carrier) * ChannelWeight(effects,'pr'))) : 0;
+  const packetPower = ratingsOn && packetHit && !carrier.skipRatingBonus ? Math.max(0, Math.floor(sourceRatingValue(ctx, source, 'pr', carrier.sourceArmamentId, carrier.equipmentScoped, carrier) * ChannelWeight(effects,'pr'))) : 0;
   if (packetPower > 0) raw = transition('pr:packet',`${ChannelLabel('pr')} (magic part)`,raw,raw+packetPower);
+  // Data-driven combatScaling.damage from derivedStatRules.json (scales physical and magic hits via statRowValue).
+  const predicateCheck = readers?.evalPredicate || ctx?.evalPredicate
+    ? (pred) => (readers?.evalPredicate || ctx.evalPredicate)(pred, {
+      owner: source,
+      target,
+      card: carrier,
+      event: { cardTags: carrier?.authoredTags || carrier?.tags || [] },
+    })
+    : null;
+  const scalingInputs = EntityScalingInputs(ctx, source);
+  const effectiveAttrs = EffectiveEntityAttributes(ctx, source, scalingInputs.attributes, predicateCheck);
+  const scalingDamage = !flatReturn && !carrier.skipRatingBonus && !carrier.counterReturnAttack && !carrier.reflectedHit && !carrier.proposalReactive
+    ? CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, effectiveAttrs, scalingInputs.level)
+    : 0;
+  if (scalingDamage) raw = transition(COMBAT_SCALING_TRANSITION.damage.id, COMBAT_SCALING_TRANSITION.damage.label, raw, raw + scalingDamage);
+  const cardTags = carrier?.authoredTags || carrier?.tags || [];
+  const readAmount = readers?.evalAmount
+    ? (amount) => readers.evalAmount(amount, { owner: source, target, card: carrier, cardTags })
+    : null;
+  const modifiedOffense = !flatReturn && !carrier.skipRatingBonus
+    ? ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, raw, predicateCheck, readAmount)
+    : raw;
+  if (modifiedOffense !== raw) {
+    raw = transition(MODIFIER_TRANSITION.outgoingDamage.id, MODIFIER_TRANSITION.outgoingDamage.label, raw, modifiedOffense);
+  }
   // Owner, 2026-11-18: gear that adds DEX to a hit (Katana, a Bow against a Retreat-stacked target), STR a second time (Greatsword Smash) and damage
   // against a target (a Pike against the front row) is one receipt stage, so the quote equals the hit. A triggered one is a fight effect for the face.
   const gearAdd = modern && !carrier.skipRatingBonus && source?.kind === 'player' ? GearReceiptAdd(ctx, source, target, carrier, { ratingId, ar, effects }) : 0;
@@ -120,7 +169,9 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   raw = transition('sweep-splash','Sweep splash',raw,raw*splashMultiplier,'offense',splashMultiplier);
   // Owner, 2026-11-17 (theme B): the target's stance weakness, Prepared x1.25 from melee and Idle x1.25 from everything.
   // An un-aimed face (no target) names no stance, so it takes no weakness.
-  const weaknessMultiplier = flatReturn || !target ? 1 : StanceWeaknessMultiplier(ctx,carrier,defending,profile,target);
+  const weaknessMultiplier = flatReturn || !target
+    ? 1
+    : StanceWeaknessMultiplier(ctx, carrier, defenseBenefit, profile, target);
   raw = transition('stance-weakness','Stance weakness',raw,raw*weaknessMultiplier,'offense',weaknessMultiplier);
   // Owner, 2026-11-18: a wearer Vulnerable to melee (robes, a bow) takes the Vulnerable amount from melee physical attacks, Smashes and Sweeps.
   if (modern && !flatReturn && target?.itemProps?.vulnMelee && GearMeleeHit(profile, carrier)) raw = transition('vulnerable-melee', 'Vulnerable to melee (gear)', raw, raw * fixCoreRules(ctx, target).statuses.vulnerabilityMultiplier, 'offense', fixCoreRules(ctx, target).statuses.vulnerabilityMultiplier);
@@ -162,5 +213,32 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
     // ChangeAttribute is already included in the effective attributes read by spell power.
     if (intMagic + intArcane) raw = transition('status:intelligence', 'Intelligence buff', raw, raw + intMagic + intArcane);
   }
-  return { base, effects, stances, defenses, attacking, defending, advantage, modern, flatReturn, authoredBase, sources, transition, profile, share, packetHit, ratingId, ratingBonus, packetPower, weaknessMultiplier, weaknesses, element, packetMagicMultiplier, physicalMultiplier, raw, rawHit: DamageIncoming(raw) };
+  return {
+    base,
+    effects,
+    stances,
+    defenses,
+    attacking,
+    defending,
+    defenseBenefit,
+    advantage,
+    modern,
+    flatReturn,
+    authoredBase,
+    sources,
+    transition,
+    profile,
+    share,
+    packetHit,
+    ratingId,
+    ratingBonus,
+    packetPower,
+    weaknessMultiplier,
+    weaknesses,
+    element,
+    packetMagicMultiplier,
+    physicalMultiplier,
+    raw,
+    rawHit: DamageIncoming(raw),
+  };
 }

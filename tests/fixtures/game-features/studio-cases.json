@@ -1,0 +1,42 @@
+{
+  "$note": "What the Studio Features section model does. confirm lists the features a switch off takes with it; modes is the start mode rows.",
+  "titles": {
+    "rows": "one row per feature with its switch, hover facts and settings sections",
+    "confirm": "a switch off that takes others with it needs a confirm and names them",
+    "noConfirm": "a switch on, or off with nothing following, needs no confirm",
+    "apply": "a switch is written to the game file and back again, leaving it unchanged",
+    "sync": "the switches are copied onto the held game file and nothing else changes",
+    "mode": "choosing single fight stores the mode and its fight, and the default stores nothing",
+    "hidden": "the sections of a feature that is off are hidden, and shown again when it is on"
+  },
+  "rowFeature": "quests",
+  "rowNeeds": [
+    "Events"
+  ],
+  "rowSections": [],
+  "confirmFeature": "map",
+  "confirmFollowers": [
+    "Events",
+    "Quests"
+  ],
+  "leafFeature": "poise",
+  "mode": "singleFight",
+  "fight": {
+    "character": "ashenKnight",
+    "enemy": "mirrorKnight"
+  },
+  "storedMode": {
+    "startMode": "singleFight",
+    "singleFight": {
+      "character": "ashenKnight",
+      "enemy": "mirrorKnight"
+    }
+  },
+  "hiddenFeature": "shops",
+  "hiddenSection": "shopRules",
+  "sectionFeature": "shops",
+  "sectionIds": [
+    "shopRules"
+  ],
+  "otherSection": "unrelated"
+}

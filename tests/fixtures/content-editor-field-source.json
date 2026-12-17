@@ -1,0 +1,20 @@
+{
+  "titles": {
+    "tag": "a field's label hover names where its value comes from",
+    "dot": "a field with its own value that differs from the inherited one shows the override dot, and reset clears it",
+    "resolver": "a section's own resolver replaces the config's default label",
+    "none": "a section with no source draws no tag and no dot"
+  },
+  "sectionId": "secA",
+  "otherSection": "secB",
+  "entryKey": "k",
+  "fieldPath": "rules.x",
+  "label": "Global",
+  "resolverLabel": "Rule: Reminder",
+  "inherited": 1,
+  "own": 2,
+  "title": "Size",
+  "lineTag": "div",
+  "labelTag": "label",
+  "dotSelector": ".ce-override-dot"
+}

@@ -20,7 +20,6 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/combat.js",
-    "symbol": "endPlayerTurn"
+    "file": "src/engine/combat.js"
   }
 }

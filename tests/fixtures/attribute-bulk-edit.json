@@ -1,0 +1,65 @@
+{
+  "$note": "Cases for the section menus' Enable all and Disable all, read against the stand-in catalog and table in attribute-stat-switches.json: every stat is listed, locked and hidden ones never change.",
+  "statIds": [
+    "hp",
+    "energy",
+    "ward",
+    "poise",
+    "mystic"
+  ],
+  "enableAll": {
+    "ruleIds": [
+      "mystic"
+    ],
+    "enabledFieldGone": [
+      "mystic"
+    ],
+    "featureSwitches": {
+      "poise": true
+    }
+  },
+  "disableAll": {
+    "ruleIds": [
+      "ward"
+    ],
+    "enabledFalse": [
+      "ward"
+    ],
+    "featureSwitches": null
+  },
+  "unchangedIds": [
+    "hp",
+    "energy"
+  ],
+  "rules": {
+    "mixed": [
+      {
+        "id": "a"
+      },
+      {
+        "id": "b",
+        "enabled": false
+      }
+    ],
+    "allOn": [
+      {
+        "id": "a",
+        "enabled": true
+      }
+    ],
+    "allOff": [
+      {
+        "id": "a",
+        "enabled": false
+      }
+    ]
+  },
+  "names": {
+    "enable": "Enable all switches on every stat that is off and touches no locked or hidden row",
+    "disable": "Disable all switches off every stat that is on and touches no locked or hidden row",
+    "nothing": "a table already at the wanted state gives no change",
+    "rulesEnabled": "rules take the enabled flag on every rule",
+    "rulesNeed": "a rule list needs a change only when a rule differs from the wanted state"
+  },
+  "enabledField": "enabled"
+}

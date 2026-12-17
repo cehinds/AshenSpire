@@ -74,7 +74,7 @@ function play(combat, cardId, target = combat.enemies[0]) {
 const spell = { abilityKind: 'spell', cardTags: ['starstone', 'source:spell'], manaCost: 2, kindIds: ['classification.skill'], effects: [] };
 
 test('current progression relic definitions, unlocks and trigger tokens follow authored JSON', () => {
-  const read = name => JSON.parse(readFileSync(new URL('../content/source/' + name + '.json', import.meta.url), 'utf8'));
+  const read = name => JSON.parse(readFileSync(new URL('../games/ashenspire/content/' + name + '.json', import.meta.url), 'utf8'));
   assert.deepEqual(progressionRelics, read('progressionRelics'));
   assert.deepEqual(progressionRelicUnlocks, read('progressionRelicUnlocks'));
   const values = read('balanceProgressionRelics');

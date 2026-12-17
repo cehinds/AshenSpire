@@ -1,0 +1,127 @@
+{
+    "$note": "AshenSpire's game commands for the headless host (engine/host/headless.mjs); the handlers are src/host/headlessCommands.js.",
+    "format": "ashen.commands@2",
+    "defs": {
+        "turn": {
+            "type": "object",
+            "required": [
+                "turn"
+            ],
+            "properties": {
+                "turn": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        }
+    },
+    "commands": {
+        "combat.start": {
+            "scope": "game",
+            "handler": "startCombat",
+            "description": "Starts a new run of the class and opens a fight against the enemies.",
+            "params": {
+                "type": "object",
+                "required": [
+                    "classId",
+                    "enemyIds"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "classId": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "enemyIds": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                }
+            },
+            "result": {
+                "$ref": "#/defs/turn"
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {
+                        "classId": "reaver",
+                        "enemyIds": [
+                            "wanderingSoldier"
+                        ]
+                    },
+                    "result": {
+                        "turn": 1
+                    }
+                }
+            ]
+        },
+        "combat.playCard": {
+            "scope": "game",
+            "handler": "playCard",
+            "description": "Plays the card at a hand position; a card aimed at enemies hits the living one at targetIndex, the first by default.",
+            "params": {
+                "type": "object",
+                "required": [
+                    "handIndex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "handIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "targetIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            },
+            "result": {
+                "type": "object",
+                "required": [
+                    "cardId"
+                ],
+                "properties": {
+                    "cardId": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {
+                        "handIndex": 0
+                    }
+                }
+            ]
+        },
+        "combat.endTurn": {
+            "scope": "game",
+            "handler": "endTurn",
+            "description": "Ends the player's turn; the enemies act and the next turn starts.",
+            "params": {
+                "type": "object",
+                "additionalProperties": false
+            },
+            "result": {
+                "$ref": "#/defs/turn"
+            },
+            "undo": "none",
+            "agentSafe": true,
+            "examples": [
+                {
+                    "params": {}
+                }
+            ]
+        }
+    }
+}

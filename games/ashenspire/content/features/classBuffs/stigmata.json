@@ -1,0 +1,68 @@
+{
+  "id": "stigmata",
+  "name": "Stigmata",
+  "extends": "classBuffBase",
+  "$note": "Stigmata heals its holder each time it loses HP.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "stigmata",
+  "values": {
+    "healPerStack": 2
+  },
+  "fields": {
+    "values.healPerStack": {
+      "label": "Heal per stack",
+      "hint": "HP its holder heals per stack each time it loses HP."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Stigmata",
+      "icon": "health",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "hpLost",
+          "if": {
+            "p": "eventTargetIsOwner"
+          },
+          "do": [
+            {
+              "op": "heal",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.healPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "stigmata",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you lose HP, heal {values.healPerStack} HP per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "hpLost",
+      "do": [
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "healAmountPerStack",
+          "amount": "{values.healPerStack}"
+        }
+      ]
+    }
+  ]
+}

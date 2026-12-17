@@ -1,0 +1,280 @@
+{
+  "$note": "The conditions the Triggers editor's + Condition picker offers beyond its fixed presets, read against the engine's condition vocabulary (rules/vocab/conditions.json). To offer a predicate the engine already has, add one entry to conditions (its params name a kind from paramKinds) and its words under cardTriggers.conditionCatalogue.<id> in studioText/cardTriggers.json. No code changes.",
+  "wordsPath": "cardTriggers.conditionCatalogue",
+  "pathSeparator": ".",
+  "pickerGroup": "parameterized",
+  "familyWordsKey": "families",
+  "keys": {
+    "$note": "The word-key parts the code joins: suffixes after a param key, the word ids of an entry, and the few markers it needs.",
+    "valueToken": "value",
+    "unset": "Unset",
+    "part": "Part",
+    "tip": "Tip",
+    "choices": "Choices",
+    "sentenceChoices": "SentenceChoices",
+    "label": "label",
+    "chipPrefix": "chipPrefix",
+    "sentence": "sentence",
+    "search": "search",
+    "formulaTip": "formulaTip",
+    "formulaFixed": "formulaFixed",
+    "formulaPrefix": "formula:",
+    "fixed": "fixed",
+    "wordJoin": " ",
+    "ellipsisPattern": "…$",
+    "notePrefix": "$",
+    "objectType": "object"
+  },
+  "paramKinds": {
+    "$note": "What each param asks for. A kind is code; naming it here is all an entry needs.",
+    "tagFamily": "One of the tag families below, such as the stance a card carries.",
+    "familyValue": "Optional: one group inside the chosen family; unset means any.",
+    "number": "A whole number inside the param's range, with quick presets.",
+    "enum": "One of the param's listed choices.",
+    "status": "One status.",
+    "stance": "One combat stance."
+  },
+  "tagFamilies": [
+    {
+      "id": "maneuver",
+      "prefix": "maneuver:",
+      "values": "combatStances"
+    }
+  ],
+  "ranges": {
+    "chainRun": {
+      "min": 1,
+      "max": 10,
+      "whole": true,
+      "default": 1
+    },
+    "chancePct": {
+      "min": 1,
+      "max": 99,
+      "whole": true,
+      "default": 50
+    },
+    "classLevel": {
+      "min": 1,
+      "max": 20,
+      "whole": true,
+      "default": 2
+    },
+    "formulaPer": {
+      "min": 1,
+      "max": 9,
+      "whole": true,
+      "default": 1
+    }
+  },
+  "conditions": [
+    {
+      "id": "chain",
+      "predicate": "chain",
+      "params": [
+        {
+          "key": "family",
+          "kind": "tagFamily",
+          "ask": true,
+          "sentencePart": false
+        },
+        {
+          "key": "value",
+          "kind": "familyValue",
+          "sentencePart": true
+        },
+        {
+          "key": "atLeast",
+          "kind": "number",
+          "range": "chainRun",
+          "presets": [1, 2, 3, 4, 5],
+          "omitDefault": true,
+          "sentencePart": true
+        }
+      ]
+    },
+    {
+      "id": "guardBroken",
+      "predicate": "guardOutcome",
+      "params": [
+        {
+          "key": "outcome",
+          "kind": "enum",
+          "ask": true,
+          "choices": ["broken", "held"]
+        }
+      ]
+    },
+    {
+      "id": "chance",
+      "predicate": "random",
+      "params": [
+        {
+          "key": "pct",
+          "kind": "number",
+          "range": "chancePct",
+          "presets": [10, 25, 50, 75],
+          "ask": true
+        }
+      ]
+    },
+    {
+      "id": "abilityKind",
+      "predicate": "cardAbilityKindIs",
+      "params": [
+        {
+          "key": "kind",
+          "kind": "enum",
+          "ask": true,
+          "choices": ["spell", "maneuver"]
+        }
+      ]
+    },
+    {
+      "id": "eventStatus",
+      "predicate": "eventStatusIs",
+      "params": [
+        {
+          "key": "status",
+          "kind": "status",
+          "ask": true
+        }
+      ]
+    },
+    {
+      "id": "killedWithStatus",
+      "predicate": "enemyKilledWithStatus",
+      "params": [
+        {
+          "key": "status",
+          "kind": "status",
+          "ask": true
+        }
+      ]
+    },
+    {
+      "id": "classLevel",
+      "predicate": "classLevelAtLeast",
+      "params": [
+        {
+          "key": "level",
+          "kind": "number",
+          "range": "classLevel",
+          "presets": [2, 3, 4, 5],
+          "ask": true
+        }
+      ]
+    },
+    {
+      "id": "damagePastBlock",
+      "predicate": "hpDamagePositive",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "healed",
+      "predicate": "healPositive",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "manaRestored",
+      "predicate": "manaPositive",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "eventAttack",
+      "predicate": "eventIsAttack",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "youCaused",
+      "predicate": "eventSourceIsOwner",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "youTargeted",
+      "predicate": "eventTargetIsOwner",
+      "group": "quick",
+      "params": []
+    },
+    {
+      "id": "discardedOnPurpose",
+      "predicate": "eventDiscardExplicit",
+      "group": "quick",
+      "params": []
+    }
+  ],
+  "formulas": [
+    {
+      "id": "chainLength",
+      "f": "chainLength",
+      "params": [
+        {
+          "key": "family",
+          "kind": "tagFamily",
+          "ask": true
+        },
+        {
+          "key": "value",
+          "kind": "familyValue"
+        },
+        {
+          "key": "per",
+          "kind": "number",
+          "range": "formulaPer",
+          "presets": [1, 2, 3],
+          "omitDefault": true
+        }
+      ]
+    },
+    {
+      "id": "cardsInHand",
+      "f": "cardsInHand",
+      "params": [
+        {
+          "key": "per",
+          "kind": "number",
+          "range": "formulaPer",
+          "presets": [1, 2, 3],
+          "omitDefault": true
+        }
+      ]
+    }
+  ],
+  "authoredElsewhere": {
+    "$note": "Predicates the editor authors with its own controls, so the picker lists no entry for them.",
+    "hasStatus": "the You have / Target has status builders",
+    "inStance": "the In stance builder",
+    "hpBelowPct": "the HP at or below % builders",
+    "everyNthCardThisCombat": "the Every Nth card builder",
+    "firstCardThisTurn": "a quick condition",
+    "firstAttackThisCombat": "a quick condition",
+    "hasBlock": "a quick condition",
+    "cardTypeIs": "a quick condition",
+    "cardTargetsAllEnemies": "a quick condition",
+    "cardTagIs": "the + Tag filter",
+    "entityTagIs": "the + Tag filter",
+    "all": "the ALL/ANY toggle",
+    "any": "the ALL/ANY toggle",
+    "not": "each chip's NOT toggle"
+  },
+  "hidden": {
+    "$note": "Predicates left out of the picker on purpose, each with why.",
+    "turnMetric": "needs a metric and range picker (several fields)",
+    "chargeAvailable": "tied to a card's charge key, set by the card's own charge controls",
+    "eventChargeConsumed": "tied to a card's charge key, set by the card's own charge controls",
+    "enemyNegativeStatusNew": "needs a status list picker",
+    "resourcePaid": "needs a resource and amount picker",
+    "atRange": "needs the range picker of the engagement tool",
+    "skillLevelAtLeast": "needs a skill picker",
+    "compare": "needs the formula editor",
+    "tagOn": "needs the tag filter's entity choice",
+    "inZone": "needs a card and zone picker",
+    "macro": "a named tree, edited where it is defined"
+  },
+  "formulaGlyph": "ƒ"
+}

@@ -22,6 +22,9 @@ export function applyCombatDisplayReceipt(entities, event) {
       const next = { ...actor.combatStance };
       for (const key of ['maneuver', 'camp', 'reach', 'range', 'school', 'expiresOnOwnerCycle'])
         if (event[key] !== undefined) next[key] = event[key];
+      // A triangle receipt names the stance tag; null clears the previous row's tag.
+      if (event.tag === null) delete next.tag;
+      else if (event.tag !== undefined) next.tag = event.tag;
       actor.combatStance = next;
     }
     return true;

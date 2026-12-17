@@ -1,0 +1,16 @@
+{
+  "$note": "The copies stepper on a deck row: how far each button moves the count, its text keys and classes, and the fewest copies a held card has.",
+  "minCopies": 1,
+  "stepperClass": "deck-member-stepper",
+  "stepClass": "s-btn s-btn-sm deck-member-step",
+  "fewer": {
+    "change": -1,
+    "textKey": "gallery.deckList.copiesFewer",
+    "labelKey": "gallery.deckList.copiesFewerLabel"
+  },
+  "more": {
+    "change": 1,
+    "textKey": "gallery.deckList.copiesMore",
+    "labelKey": "gallery.deckList.copiesMoreLabel"
+  }
+}

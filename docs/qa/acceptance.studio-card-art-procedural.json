@@ -1,0 +1,159 @@
+{
+  "$note": "Desktop run for procedural card art rows; phone run is acceptance.studio-card-art-procedural.phone.json.",
+  "request": "cards drawn from procedural modifier sprites show their real sprite rows in Art layers, and swapping or hiding them updates the rendered card art",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "procedural-modifier-rows",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier objectShown$",
+          "label": "Modifier object sprite has an Art layers row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Element cueShown$",
+          "label": "Element cue sprite has an Art layers row"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "procedural-modifier-swap",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier object\")) .val"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The modifier sprite row offers real asset choices (L.object.4)",
+          "selector": ".menu .mi",
+          "includes": "L.object.4"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "procedural-modifier-hide",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier aura\")) .val:not(.card-art-asset)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Hidden\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier auraHidden$",
+          "label": "The Modifier aura row now reads Hidden"
+        },
+        {
+          "kind": "text",
+          "label": "A toast says the aura is hidden",
+          "selector": ".toast-stack",
+          "includes": "Modifier aura is now Hidden"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier auraShown$",
+          "label": "The aura row still reads Shown"
+        }
+      ]
+    }
+  ]
+}

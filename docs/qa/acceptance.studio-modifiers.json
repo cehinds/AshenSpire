@@ -1,0 +1,173 @@
+{
+  "requestFile": "acceptance.studio-modifiers.request.json",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "vulnerable-try-it",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-game-content.json"
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsModifiers"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Vulnerable"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry:last-child"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Damage taken multiplier\"]",
+            "text": "1.5"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Vulnerable",
+          "selector": ".ce-form-title",
+          "includes": "Vulnerable"
+        },
+        {
+          "kind": "visible",
+          "label": "Damage taken multiplier is one value line",
+          "selector": ".ce-feature-line input[aria-label=\"Damage taken multiplier\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Try it shows the tooltip with the new percent",
+          "selector": ".ce-feature-panels",
+          "includes": "Takes 50% more attack damage"
+        },
+        {
+          "kind": "text",
+          "label": "Rules in plain words use the quantity words",
+          "selector": ".ce-feature-panels",
+          "includes": "When an attack hits it: attack damage taken ×1.5"
+        },
+        {
+          "kind": "visible",
+          "label": "The quantity setting is a dropdown",
+          "selector": "select[aria-label=\"quantity\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Vulnerable has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Try it still shows the old 25%",
+          "selector": ".ce-feature-panels",
+          "includes": "Takes 25% more attack damage"
+        },
+        {
+          "$include": "shared/studio-feature-no-problem.json"
+        }
+      ]
+    },
+    {
+      "name": "defense-still-clean",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-game-content.json"
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Staggered"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Staggered",
+          "selector": ".ce-form-title",
+          "includes": "Staggered"
+        },
+        {
+          "kind": "text",
+          "label": "Staggered names Vulnerable from the other family",
+          "selector": ".ce-feature-panels",
+          "includes": "gains 1 Vulnerable"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "$include": "shared/studio-feature-no-problem.json"
+        }
+      ]
+    }
+  ]
+}

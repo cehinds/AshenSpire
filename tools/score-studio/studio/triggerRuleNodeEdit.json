@@ -1,0 +1,24 @@
+{
+  "$note": "How one row of the rule editor is edited as text (triggerRuleNodeEdit.js): the node kind the text model uses for each clause list the editor keeps. The IF band edits a condition together with the group it opens, so a row that starts a sub-group edits that whole group.",
+  "kindOfBand": {
+    "whens": "when",
+    "tree": "if",
+    "limits": "limit",
+    "odds": "odds",
+    "dos": "do"
+  },
+  "bands": {
+    "whens": "whens",
+    "tree": "tree",
+    "limits": "limits",
+    "odds": "odds",
+    "dos": "dos"
+  },
+  "groupKind": "group",
+  "keys": {
+    "formula": "formula"
+  },
+  "messages": {
+    "nothing": "Nothing to read here."
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {
+    "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Tools\")"
+  }
+]

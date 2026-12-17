@@ -1,0 +1,56 @@
+{
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases, each set in the checker-cases/ file its `$include` names. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs. A runner `failing` case may name `errorIncludes`, text its error must hold.",
+  "checkers": [
+    {
+      "$include": "checker-cases/cardLimitsRespected.json"
+    },
+    {
+      "$include": "checker-cases/testsNameNoCards.json"
+    },
+    {
+      "$include": "checker-cases/toolsIndexed.json"
+    },
+    {
+      "$include": "checker-cases/fightsFinish.json"
+    },
+    {
+      "$include": "checker-cases/contentFilesValid.json"
+    },
+    {
+      "$include": "checker-cases/enemiesMatchJson.json"
+    },
+    {
+      "$include": "checker-cases/statusesMatchJson.json"
+    },
+    {
+      "$include": "checker-cases/settingsDefaultsMatchJson.json"
+    },
+    {
+      "$include": "checker-cases/textKeysResolve.json"
+    },
+    {
+      "$include": "checker-cases/cardsMatchJson.json"
+    },
+    {
+      "$include": "checker-cases/studioCostsMatchFight.json"
+    },
+    {
+      "$include": "checker-cases/startingDecksMatchJson.json"
+    },
+    {
+      "$include": "checker-cases/rewardsRespectPools.json"
+    },
+    {
+      "$include": "checker-cases/mapsRespectRoutes.json"
+    },
+    {
+      "$include": "checker-cases/generatedFilesCurrent.json"
+    },
+    {
+      "$include": "checker-cases/literalRatchet.json"
+    }
+  ],
+  "runner": {
+    "$include": "checker-cases/runner.json"
+  }
+}

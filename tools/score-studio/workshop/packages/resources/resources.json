@@ -1,0 +1,222 @@
+{
+    "manifest": {
+        "id": "resources",
+        "version": 1,
+        "label": "Resource lab",
+        "description": "Balance gains, costs and scoring formulas in a playable simulation.",
+        "requires": [],
+        "conflicts": [],
+        "fields": [
+            {
+                "id": "definitions",
+                "type": "json",
+                "label": "Resources",
+                "default": [
+                    {
+                        "id": "focus",
+                        "name": "Focus",
+                        "min": 0,
+                        "max": 10,
+                        "start": 4,
+                        "control": "stepper",
+                        "overflow": "clamp",
+                        "actions": [
+                            {
+                                "name": "Breathe",
+                                "delta": 3,
+                                "base": 0,
+                                "factor": 0,
+                                "variable": "focus"
+                            },
+                            {
+                                "name": "Channel",
+                                "delta": -4,
+                                "base": 2,
+                                "factor": 2,
+                                "variable": "focus"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "title",
+                "type": "text",
+                "label": "Scene title",
+                "default": "Focus training",
+                "min": 1,
+                "max": 100
+            },
+            {
+                "id": "history",
+                "type": "integer",
+                "label": "Undo and trace depth",
+                "default": 24,
+                "min": 1,
+                "max": 500
+            }
+        ]
+    },
+    "fresh": {
+        "id": "resource",
+        "name": "New resource",
+        "min": 0,
+        "max": 10,
+        "start": 4,
+        "control": "stepper",
+        "overflow": "clamp",
+        "actions": [
+            {
+                "name": "Gain",
+                "delta": 1,
+                "base": 0,
+                "factor": 0
+            },
+            {
+                "name": "Spend",
+                "delta": -1,
+                "base": 1,
+                "factor": 0
+            }
+        ]
+    },
+    "action": {
+        "name": "New action",
+        "delta": 1,
+        "base": 0,
+        "factor": 0
+    },
+    "control": [
+        {
+            "value": "stepper",
+            "label": "Stepper"
+        },
+        {
+            "value": "slider",
+            "label": "Slider"
+        }
+    ],
+    "overflow": [
+        {
+            "value": "clamp",
+            "label": "Keep up to cap"
+        },
+        {
+            "value": "reject",
+            "label": "Reject excess"
+        }
+    ],
+    "types": {
+        "number": "number",
+        "range": "range",
+        "list": "list",
+        "data": "resource-variables",
+        "live": "aria-live",
+        "polite": "polite"
+    },
+    "classes": {
+        "lab": "resource-lab",
+        "editor": "resource-editor",
+        "group": "resource-group",
+        "pair": "resource-pair",
+        "triple": "resource-triple",
+        "field": "resource-field",
+        "tools": "resource-tools",
+        "picker": "resource-picker",
+        "add": "resource-add",
+        "danger": "resource-danger",
+        "action": "resource-action",
+        "undo": "resource-undo",
+        "trace": "resource-trace",
+        "inspect": "resource-inspect",
+        "value": "resource-value",
+        "meter": "resource-meter",
+        "running": "resource-running",
+        "amount": "resource-amount",
+        "heading": "resource-heading",
+        "top": "resource-top",
+        "gain": "resource-gain",
+        "spend": "resource-spend",
+        "meta": "resource-meta",
+        "input": "resource-input",
+        "variable": "resource-variable",
+        "formula": "resource-formula",
+        "log": "resource-log",
+        "score": "resource-score",
+        "title": "resource-title",
+        "error": "resource-error"
+    },
+    "words": {
+        "select": "Edit resource",
+        "filter": "Filter resources",
+        "all": "All resources",
+        "name": "Name",
+        "id": "Resource ID",
+        "add": "Add resource",
+        "remove": "Delete resource",
+        "locked": "Other resources use this ID. Change their formulas before deleting it.",
+        "min": "Minimum",
+        "max": "Maximum",
+        "start": "Start",
+        "control": "Control",
+        "overflow": "At maximum",
+        "actions": "Sources and sinks",
+        "addAction": "Add action",
+        "deleteAction": "Remove action",
+        "label": "Action name",
+        "delta": "Change",
+        "explain": "Add at least one action. Gains are positive. Costs are negative and must be paid in full.",
+        "base": "Base",
+        "factor": "Multiplier",
+        "variable": "Resource ID",
+        "formula": "Score per use",
+        "formulaHelp": "Use the balance before the action. Type an ID or pick a suggestion.",
+        "score": "Score",
+        "undo": "Undo move",
+        "inspect": "Edit",
+        "trace": "Action trace",
+        "empty": "Try a gain or a cost to see the result.",
+        "nameIssue": "Use a name and a unique ID with letters, digits, underscores, dots, colons or dashes. Start the ID with a letter, digit or underscore.",
+        "range": "Use whole numbers. Maximum must exceed minimum and start must be in range.",
+        "selection": "Choose a control and an overflow rule.",
+        "actionIssue": "Each action needs a name, a nonzero whole change and whole scoring values.",
+        "unknown": "Unknown formula resource",
+        "repair": "Check the structure of definitions in Project JSON or reset this field.",
+        "enough": "Insufficient balance",
+        "excess": "Exceeds cap",
+        "cap": "Capped",
+        "manual": "Set balance",
+        "blocked": "Blocked",
+        "bounds": "Balance outside range",
+        "safe": "Score exceeds the safe integer range",
+        "zero": "No change",
+        "undoMessage": "Undid",
+        "plus": "+",
+        "join": " · ",
+        "space": " ",
+        "times": " × ",
+        "equals": " = ",
+        "arrow": " → ",
+        "slash": " / ",
+        "colon": " + ",
+        "left": "(",
+        "right": ")",
+        "tag": "Resource simulation",
+        "idHelp": "Updating an ID also updates its formula references."
+    },
+    "keys": {
+        "name": "name",
+        "delta": "delta",
+        "base": "base",
+        "factor": "factor",
+        "min": "min",
+        "start": "start",
+        "max": "max"
+    },
+    "percent": 100,
+    "unit": "%",
+    "policy": {
+        "stepper": "stepper",
+        "reject": "reject"
+    }
+}

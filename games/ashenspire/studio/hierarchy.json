@@ -1,0 +1,72 @@
+{
+  "$note": "What holds what in this game: Character > Class > Loadout > Equipment, Relics and Decks > Cards. One rule per link. link says how today's records point at each other (the parent's field, the child's field; a parent list holds several), so Studio can draw it; a rule with no link is the model the data is moving to. nested puts the child's file under its parent in the Solution Explorer. min and max are how many children a parent holds (max null means any number); ordered says whether their order matters; entry is the field set each link carries.",
+  "rules": [
+    {
+      "parent": "character",
+      "child": "class",
+      "field": "classes",
+      "min": 0,
+      "max": null,
+      "ordered": false,
+      "nested": true,
+      "link": {
+        "parent": "classId",
+        "child": "id"
+      },
+      "$note": "A player character plays one class. Enemies hold none yet; min moves to 1 when they get one."
+    },
+    {
+      "parent": "class",
+      "child": "loadout",
+      "field": "loadouts",
+      "min": 0,
+      "max": null,
+      "ordered": false,
+      "nested": true,
+      "link": {
+        "parent": "id",
+        "child": "assignedClassId"
+      },
+      "$note": "A class offers its loadouts (its kits)."
+    },
+    {
+      "parent": "loadout",
+      "child": "item",
+      "field": "equipment",
+      "min": 0,
+      "max": null,
+      "ordered": false,
+      "nested": false,
+      "link": {
+        "parent": "itemKeys",
+        "child": "key"
+      },
+      "$note": "A loadout lists the gear it gives."
+    },
+    {
+      "parent": "loadout",
+      "child": "deck",
+      "field": "decks",
+      "min": 0,
+      "max": null,
+      "ordered": false,
+      "nested": false,
+      "$note": "A loadout holds decks. Decks name a class today, not a loadout, so this link is not drawn yet."
+    },
+    {
+      "parent": "deck",
+      "child": "card",
+      "field": "entries",
+      "min": 0,
+      "max": null,
+      "ordered": false,
+      "nested": false,
+      "link": {
+        "parent": "cardIds",
+        "child": "id"
+      },
+      "entry": "copies",
+      "$note": "A deck holds cards; a card sits in many decks, so it is not nested."
+    }
+  ]
+}

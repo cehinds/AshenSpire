@@ -1,0 +1,13 @@
+{
+  "$note": "Cases for the section fold helpers: flipping one section's fold, and the glyph it shows.",
+  "toggleCases": [
+    { "name": "an unset section folds", "folds": {}, "id": "list", "expected": { "list": true } },
+    { "name": "a folded section opens", "folds": { "list": true }, "id": "list", "expected": { "list": false } },
+    { "name": "other sections stay", "folds": { "calculator": true }, "id": "list", "expected": { "calculator": true, "list": true } },
+    { "name": "no map starts one", "folds": null, "id": "formulas", "expected": { "formulas": true } }
+  ],
+  "glyphCases": [
+    { "name": "folded shows the right arrow", "folded": true, "expected": "▸" },
+    { "name": "open shows the down arrow", "folded": false, "expected": "▾" }
+  ]
+}

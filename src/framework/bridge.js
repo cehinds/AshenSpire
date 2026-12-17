@@ -21,6 +21,8 @@ import { hasProperty, propertyParameters } from './compiler.js';
 import { computeWeightClass, dodgeRollCheck } from './weight.js';
 import { onTurnEndStamina } from './resources.js';
 import { mechanics } from './data/mechanics.js';
+import { AttributeHeir, RETIRED_STRENGTH } from '../model/attributeCatalog.js';
+
 
 let sharedBridge = null;
 
@@ -153,8 +155,12 @@ export function createFrameworkBridge() {
      * piece weighs, is the model's ruling (statProjection.playerLoadReceipt).
      */
     weightClass({ attributes, weights, bonuses = 0 }) {
+      const capacityAttribute = AttributeHeir(RETIRED_STRENGTH);
       const result = computeWeightClass({
-        constitution: attributes.constitution, strength: attributes.strength, bonuses, weights,
+        constitution: attributes.constitution,
+        strength: attributes[capacityAttribute],
+        bonuses,
+        weights,
       });
       return { ...result, word: terms.displayTerm(result.weightClass.termId) };
     },

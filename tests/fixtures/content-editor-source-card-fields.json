@@ -1,0 +1,7 @@
+{
+  "$note": "Module option sources the loader must refuse: one the allowed list leaves out, one that climbs out.",
+  "refusedModules": [
+    "src/model/state.js",
+    "../outside/statuses.js"
+  ]
+}

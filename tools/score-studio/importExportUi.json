@@ -1,0 +1,224 @@
+{
+  "$note": "The Import / export dialog (importExportUi.js): one row per config, read from this table, so a new config is a new row. Each action clicks the button or file input the Studio already has (click, in order), then optionally focuses one (focus); a projectUi action calls a ProjectUi method; a studioUi action calls a method of a Studio UI handle (ui, method). A row's words are in studioText/fileMenu.json under importExport.rows.<id>, an action's under importExport.actions.<textKey>.",
+  "textBase": "fileMenu.importExport",
+  "hiddenClass": "hidden",
+  "rowClass": "import-export-row",
+  "actionsClass": "import-export-actions",
+  "smallButtonClass": "s-btn s-btn-sm",
+  "contentSectionMethods": {
+    "import": "import",
+    "export": "export"
+  },
+  "rows": [
+    {
+      "id": "bundle",
+      "actions": [
+        {
+          "textKey": "import",
+          "studioUi": {
+            "ui": "bundleUi",
+            "method": "Import"
+          }
+        },
+        {
+          "textKey": "download",
+          "studioUi": {
+            "ui": "bundleUi",
+            "method": "Export"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scoring",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-upload-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-download-json"
+          ]
+        },
+        {
+          "textKey": "exportToGame",
+          "click": [
+            "btn-export-repo"
+          ]
+        },
+        {
+          "textKey": "revert",
+          "click": [
+            "btn-revert"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "actions": [
+        {
+          "textKey": "load",
+          "click": [
+            "input-load-names"
+          ]
+        },
+        {
+          "textKey": "save",
+          "click": [
+            "btn-save-names"
+          ]
+        },
+        {
+          "textKey": "saveAs",
+          "click": [
+            "btn-save-names-as"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attributes",
+      "actions": [
+        {
+          "textKey": "loadSet",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Load"
+          }
+        },
+        {
+          "textKey": "import",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Import"
+          }
+        },
+        {
+          "textKey": "saveAsSet",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "SaveAs"
+          }
+        },
+        {
+          "textKey": "download",
+          "studioUi": {
+            "ui": "attributesUi",
+            "method": "Export"
+          }
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "btn-subclass-lists",
+            "input-subclass-catalog"
+          ]
+        },
+        {
+          "textKey": "export",
+          "click": [
+            "btn-subclass-lists"
+          ],
+          "focus": "btn-subclass-download"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "actions": [
+        {
+          "textKey": "export",
+          "projectUi": "ExportProject"
+        }
+      ]
+    },
+    {
+      "id": "fightSetups",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-fightsetups-load-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-fightsetups-export-json"
+          ]
+        },
+        {
+          "textKey": "saveToGame",
+          "click": [
+            "btn-fightsetups-save-game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "replays",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-replays-load-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-replays-export-json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stances",
+      "actions": [
+        {
+          "textKey": "import",
+          "contentSection": {
+            "id": "stances",
+            "method": "import"
+          }
+        },
+        {
+          "textKey": "download",
+          "contentSection": {
+            "id": "stances",
+            "method": "export"
+          }
+        }
+      ]
+    },
+    {
+      "id": "customTags",
+      "actions": [
+        {
+          "textKey": "import",
+          "contentSection": {
+            "id": "customTags",
+            "method": "import"
+          }
+        },
+        {
+          "textKey": "download",
+          "contentSection": {
+            "id": "customTags",
+            "method": "export"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$note": "The pin on each Properties section head, read by studio/sectionPins.js: a pinned section stays open when View > Collapse sections runs. Pins are remembered under storage (a localStorage key).",
+  "storage": "ashenspire:scoreStudioSectionPins:v1",
+  "summarySelector": "details.inspector-section[data-section] > summary",
+  "buttonClass": "ctl icon ghost section-pin",
+  "pinnedAttribute": "data-pinned",
+  "tipKey": "menus.sections.pinTip",
+  "svgNamespace": "http://www.w3.org/2000/svg",
+  "svgViewBox": "0 0 16 16",
+  "svgPath": "M5.5 1.5h5l-.8 4.2 2.3 2.6v1.2H8.6v4.6L8 15.5l-.6-1.4V9.5H4V8.3l2.3-2.6z"
+}

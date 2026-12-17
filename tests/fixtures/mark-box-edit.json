@@ -1,0 +1,75 @@
+{
+  "$note": "Hand edits of a mark group's box. Each case starts from a group box and a mark override.",
+  "group": {
+    "sizeCqw": 9,
+    "offsetXCqw": 2,
+    "offsetYCqw": 0
+  },
+  "markId": "power",
+  "dragTitle": "a drag writes the start offset plus the drag, on the grid",
+  "drag": {
+    "start": {
+      "offsetXCqw": 2,
+      "offsetYCqw": 0
+    },
+    "delta": {
+      "x": 3.2,
+      "y": -1.7
+    },
+    "expectedGroup": {
+      "offsetXCqw": 5,
+      "offsetYCqw": -1.5
+    },
+    "snapOffDelta": {
+      "x": 3.14,
+      "y": 0.26
+    },
+    "expectedSnapOff": {
+      "offsetXCqw": 5.14,
+      "offsetYCqw": 0.26
+    }
+  },
+  "snapTitle": "a drag near the group's alignment guide snaps to it, and alt turns snapping off",
+  "snap": {
+    "delta": {
+      "x": 0.5,
+      "y": 0.9
+    },
+    "expected": {
+      "offsetXCqw": 2,
+      "offsetYCqw": 0
+    }
+  },
+  "resizeTitle": "a resize writes the size from the start size, within the limits",
+  "resize": {
+    "startSize": 9,
+    "delta": 2.2,
+    "expected": 11,
+    "tooBig": 40,
+    "max": 20,
+    "tooSmall": -40,
+    "min": 3
+  },
+  "inheritTitle": "a per-mark override is blank where it matches the group, and the mark inherits it",
+  "inherit": {
+    "delta": {
+      "x": 0,
+      "y": 0
+    },
+    "start": {
+      "offsetXCqw": 2,
+      "offsetYCqw": 0
+    },
+    "override": {
+      "sizeCqw": "",
+      "offsetXCqw": 4
+    },
+    "resolvedFromGroupSize": 9,
+    "resolvedOwnOffsetX": 4,
+    "resolvedInheritedOffsetY": 0
+  },
+  "snapSettings": {
+    "gridCqw": 0.5,
+    "thresholdCqw": 1.2
+  }
+}

@@ -1,4 +1,5 @@
 // The build compiler (tools/build-game.mjs): one deterministic artifact from every authored JSON layer.
+import studioProfileDependencies from './fixtures/studio-profile-dependencies.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { createRuntime, runCases, loadMechanics } from '../engine/runtime/interpreter.mjs';
 import { evaluate } from '../src/model/formulas.js';
-import { artifactFile, buildGame, hashOf, summaryFile, summaryText } from '../tools/build-game.mjs';
+import { artifactFile, buildGame, hashOf, summaryFile, summaryText, SummaryIsCurrent } from '../tools/build-game.mjs';
+import { GameBuildVersion, IsBuildVersion } from '../tools/versioning/gameBuildVersion.mjs';
+import versioningCases from './fixtures/versioning-contracts.json' with { type: 'json' };
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -85,7 +89,33 @@ test('the artifact satisfies build-artifact.schema.json', () => {
 });
 
 test('the committed summary is current', () => {
-  assert.equal(readFileSync(join(ROOT, summaryFile('ashenspire')), 'utf8').replace(/\r\n/g, '\n'), summaryText(first.summary));
+  assert.ok(SummaryIsCurrent(readFileSync(join(ROOT, summaryFile('ashenspire')), 'utf8'), first.summary));
+});
+
+test(versioningCases.titles.engineMismatch, () =>
+{
+  assert.throws(
+    () => buildGame({ engine: versioningCases.engineMismatch.engine }),
+    (error) => error.message.includes(versioningCases.engineMismatch.error),
+  );
+});
+
+test(versioningCases.titles.summaryBuild, () =>
+{
+  assert.ok(IsBuildVersion(first.summary.build), first.summary.build);
+  assert.equal(first.summary.build, GameBuildVersion(ROOT));
+});
+
+test(versioningCases.titles.summaryStamp, () =>
+{
+  const restamped = summaryText({
+    ...first.summary,
+    build: versioningCases.staleBuild,
+  });
+  const { build: _build, ...unstamped } = first.summary;
+  assert.ok(SummaryIsCurrent(restamped, first.summary));
+  assert.equal(SummaryIsCurrent(summaryText(unstamped), first.summary), false);
+  assert.equal(SummaryIsCurrent(null, first.summary), false);
 });
 
 test('the build CLI checks without writing and explicit builds emit the expected bytes', t => {
@@ -95,7 +125,13 @@ test('the build CLI checks without writing and explicit builds emit the expected
   for (const file of [
     'art-manifest.json', 'package.json', 'content', 'engine', 'games', 'src', 'tools/lib',
     cli, 'tools/asset-catalog.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
-    'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
+    ...studioProfileDependencies, 'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
+    'tools/dirorder.mjs',
+    RULE_VOCAB_CONFIG_PATH,
+    'tools/deploy-lists-io.mjs',
+    'tools/deploy-overlay.mjs',
+    'tools/deploy-lists.json',
+    ...versioningCases.cliFiles,
   ]) cpSync(join(ROOT, file), join(root, file), { recursive: true });
 
   const output = join(root, artifactFile('ashenspire'));
@@ -265,9 +301,9 @@ test('the artifact carries no atlas document: no map or map component references
 });
 
 test('atlas embedding refuses references outside authored content sources', () => {
-  for (const ref of ['engine/runtime/formulas.json', 'content/source/../../engine/runtime/formulas.json']) {
-    assert.throws(() => buildGame({ patch: ({ mapDocs }) => { Object.values(mapDocs)[0].atlas = { ref }; } }), /atlas ref .* must live under content\/source\//);
-    assert.throws(() => buildGame({ patch: ({ mapComponents }) => { Object.values(mapComponents)[0].placement = { atlas: ref }; } }), /atlas ref .* must live under content\/source\//);
+  for (const ref of ['engine/runtime/formulas.json', 'games/ashenspire/content/../../../engine/runtime/formulas.json']) {
+    assert.throws(() => buildGame({ patch: ({ mapDocs }) => { Object.values(mapDocs)[0].atlas = { ref }; } }), /atlas ref .* must live under games\/ashenspire\/content\//);
+    assert.throws(() => buildGame({ patch: ({ mapComponents }) => { Object.values(mapComponents)[0].placement = { atlas: ref }; } }), /atlas ref .* must live under games\/ashenspire\/content\//);
   }
 });
 

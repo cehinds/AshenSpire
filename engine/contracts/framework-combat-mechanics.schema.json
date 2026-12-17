@@ -1,20 +1,44 @@
 {
-  "$id": "framework-combat-mechanics",
+  "$id": "ashen.framework-combat-mechanics@1",
   "title": "Live framework combat mechanics",
   "type": "object",
   "required": ["accuracy", "counter", "reflect"],
   "properties": {
     "accuracy": {
       "type": "object",
-      "required": ["evasionBase", "evadePerStack", "precisionStackValue", "precisionDecayPerTurn", "precisionTooltip"],
+      "required": [
+        "evasionBase",
+        "evadePerStack",
+        "precisionStackValue",
+        "precisionTooltip",
+        "precisionIdleTooltip",
+        "evadeLossTooltip",
+        "evadeTooltip",
+        "evadeIdleTooltip"
+      ],
       "properties": {
         "evasionBase": { "type": "number" },
         "evadePerStack": { "type": "number", "minimum": 0 },
         "precisionStackValue": { "type": "number", "minimum": 0 },
-        "precisionDecayPerTurn": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
         "precisionTooltip": {
           "type": "string",
-          "pattern": "^(?:[^{}]|\\{(?:precisionStackValue|precisionDecayPerTurn)\\})*$"
+          "pattern": "^(?:[^{}]|\\{(?:precisionStackValue|turnStartLoss)\\})*$"
+        },
+        "precisionIdleTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{turnStartLoss\\})*$"
+        },
+        "evadeLossTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{decayAmount\\})*$"
+        },
+        "evadeTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{evadePerStack\\})*$"
+        },
+        "evadeIdleTooltip": {
+          "type": "string",
+          "pattern": "^[^{}]*$"
         }
       }
     },

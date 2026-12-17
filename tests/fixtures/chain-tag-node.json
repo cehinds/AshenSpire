@@ -1,0 +1,8 @@
+{
+  "$note": "A stand-in for the Chain tag, so tests do not depend on the shipped tag tree row.",
+  "id": "trait:chain",
+  "parentId": "trait",
+  "label": "Chain",
+  "glyph": "⛓",
+  "blurb": "Fires when you play a card of the same stance as your last."
+}

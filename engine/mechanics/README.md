@@ -2,7 +2,11 @@
 
 One folder per behaviour tag and per status. The contract is
 `docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md`; the rules the folders are written in are
-`engine/runtime/SPEC.md`. Counts below come from `index.json` (248 mechanics): 8 portable, 165 legacy, 75 data.
+`engine/runtime/SPEC.md`.
+
+<!-- counts:start -->
+Counts below come from `index.json` (283 mechanics): 15 portable, 196 legacy, 72 data.
+<!-- counts:end -->
 
 ## Files
 
@@ -25,12 +29,12 @@ Cases, services and queries all use the state in [SPEC.md section 1](../runtime/
 - `portable`: `service.json` fully describes the behaviour with ops marked `portable` in `engine/runtime/ops.json`.
   Hand-authored (`"authored": true`), at least 3 cases, every case passes through the interpreter
   (`tests/mechanics-runtime.test.mjs`).
-- `legacy`: the behaviour still runs in JavaScript; `legacy.file` and `legacy.symbol` name where, and when the definition is data, `legacy.source` names the authored data file that defines it (`content/source/statuses.json` or `src/content/combatStatusRules.js`).
+- `legacy`: the behaviour still runs in JavaScript; `legacy.file` and `legacy.symbol` name where, and when the definition is data, `legacy.source` names the authored data file that defines it (`games/ashenspire/content/statuses.json` or `src/content/combatStatusRules.js`).
 - `data`: a classification or label with no behaviour of its own; it names no legacy file.
 
 ## Adding a mechanic
 
-1. Add the tag (`content/source/nodes.csv`) or status (authored rows live in `content/source/statuses.json`,
+1. Add the tag (`games/ashenspire/content/nodes.csv`) or status (authored rows live in `games/ashenspire/content/statuses.json`,
    compiled by `tools/content-build.mjs` into `src/content/generated/statuses.js`; the expansion rows are derived
    in `src/content/combatStatusRules.js`; `src/content/statuses.js` is the shim that joins them), then run
    `node tools/mechanics-generate.mjs`. It writes the folder as `legacy` or `data`.

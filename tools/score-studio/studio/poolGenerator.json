@@ -1,0 +1,103 @@
+{
+  "$note": "The Generate cards dialog, read by studio/poolGenerator.js: element ids, UI classes, mode names, seed settings and bindings; paint delay, sample name limit and fit parameters live in studio/config/studioSettings.json.",
+  "extraClasses": [
+    "colorless"
+  ],
+  "seed": {
+    "radix": 36,
+    "range": 1000000000
+  },
+  "modes": {
+    "replaceGenerated": "replaceGenerated",
+    "replaceAll": "replaceAll",
+    "add": "add"
+  },
+  "generatedCardFlags": {
+    "_custom": true,
+    "_generated": true,
+    "_autoName": true
+  },
+  "noSchool": "none",
+  "generateCloseValue": "generate",
+  "textGroup": "cardsTab.poolGenerator",
+  "idleTextKey": "dialogs.generateCards.generate",
+  "previewClasses": {
+    "note": "gen-preview-note",
+    "sampleNames": "gen-sample-names"
+  },
+  "previewCostRows": [
+    {
+      "id": "stamina",
+      "labelKey": "spCost",
+      "entryKey": "spEntry"
+    },
+    {
+      "id": "mana",
+      "cardField": "manaCost",
+      "labelKey": "mpCost",
+      "entryKey": "mpEntry"
+    }
+  ],
+  "staminaCostRowId": "stamina",
+  "diceButtonSelector": "#btn-gen-dice",
+  "singleEffectCount": 1,
+  "firstSuffix": 2,
+  "defaultMaxSameName": 1,
+  "defaultAvoidCostDuplicates": true,
+  "defaultNamingConvention": "standard",
+  "customNamingConvention": "custom",
+  "namingKey": "naming",
+  "cardKey": "card",
+  "conventionKey": "convention",
+  "templateKey": "template",
+  "emptyString": "",
+  "ids": {
+    "$note": "The dialog, its form body, preview, seed field and buttons in index.html.",
+    "body": "gen-body",
+    "preview": "gen-preview",
+    "modal": "generate-cards-modal",
+    "seed": "gen-pool-seed",
+    "openButton": "btn-generate-cards",
+    "defaultsButton": "btn-gen-defaults",
+    "previewButton": "btn-gen-preview",
+    "applyButton": "btn-gen-apply"
+  },
+  "bindings": [
+    {
+      "idPath": "openButton",
+      "event": "click",
+      "action": "open"
+    },
+    {
+      "$note": "Any edit in the form body updates the sums; a click there may roll a new seed.",
+      "idPath": "body",
+      "event": "input",
+      "action": "updateSums"
+    },
+    {
+      "idPath": "body",
+      "event": "change",
+      "action": "updateSums"
+    },
+    {
+      "idPath": "body",
+      "event": "click",
+      "action": "rollSeed"
+    },
+    {
+      "idPath": "defaultsButton",
+      "event": "click",
+      "action": "resetForm"
+    },
+    {
+      "idPath": "previewButton",
+      "event": "click",
+      "action": "preview"
+    },
+    {
+      "idPath": "applyButton",
+      "event": "click",
+      "action": "generate"
+    }
+  ]
+}

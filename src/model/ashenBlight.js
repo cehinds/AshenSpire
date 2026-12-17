@@ -1,4 +1,9 @@
 import { ASHEN_BLIGHT_RULES, ASHEN_BLIGHT_PATHS } from '../content/ashenBlight.js';
+import { AttributeHeir } from './attributeCatalog.js';
+
+const SURVIVOR_ATTRIBUTE = 'constitution';
+const MARTIAL_SOURCE_ATTRIBUTE = 'strength';
+const SPELL_SOURCE_ATTRIBUTE = 'intelligence';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const whole = value => Number.isSafeInteger(value) && value >= 0;
@@ -77,8 +82,12 @@ export function ashenBlightBonuses(owner) {
   const selected = (owner?.ashenBlight?.milestones || []).filter(row => ASHEN_BLIGHT_PATHS.includes(row.path));
   const strengths = Object.fromEntries(ASHEN_BLIGHT_PATHS.map(path => [path,
     Math.max(0, ...selected.filter(row => row.path === path).map(row => row.tier))]));
-  const attributes = { strength: 0, intelligence: 0, constitution: 0 };
-  const attribute = { martial: 'strength', spell: 'intelligence', survivor: 'constitution' };
+  const attribute = {
+    martial: AttributeHeir(MARTIAL_SOURCE_ATTRIBUTE),
+    spell: AttributeHeir(SPELL_SOURCE_ATTRIBUTE),
+    survivor: SURVIVOR_ATTRIBUTE,
+  };
+  const attributes = Object.fromEntries(Object.values(attribute).map(id => [id, 0]));
   for (const row of selected) attributes[attribute[row.path]] += row.tier;
   return { attributes, martialPoise: strengths.martial, spellBuildup: strengths.spell ? 1 : 0,
     restorationBonusPct: [0, 10, 15, 20][strengths.survivor], wardPenaltyPct: [0, 10, 15, 20][strengths.martial],

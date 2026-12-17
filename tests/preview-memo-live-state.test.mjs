@@ -21,11 +21,12 @@ function fight() {
   return createRunCombat({ registries, run, rng: createRng('PVT'), enemyIds: ['wanderingSoldier', 'wanderingSoldier'] });
 }
 // The opening hand is a draw of the 11-card Core 2 starter, so a card the test needs is moved into the hand when it was not drawn.
-const idOf = (combat, cardId) => {
-  let card = combat.piles.hand.find(c => c.cardId === cardId);
+const idOf = (combat, match) => {
+  const predicate = typeof match === 'function' ? match : (c) => c.cardId === match;
+  let card = combat.piles.hand.find(predicate);
   if (!card) {
-    const pile = combat.piles.draw.some(c => c.cardId === cardId) ? combat.piles.draw : combat.piles.discard;
-    const at = pile.findIndex(c => c.cardId === cardId);
+    const pile = combat.piles.draw.some(predicate) ? combat.piles.draw : combat.piles.discard;
+    const at = pile.findIndex(predicate);
     card = pile.splice(at, 1)[0];
     combat.piles.hand.push(card);
   }
@@ -36,7 +37,10 @@ test('a hand quote follows the fight: player status, target status, spent stamin
   const combat = fight();
   const memo = createPreviewMemo({ combat, preview: previewCard, dispatch });
   // The Reaver opens with the greatsword's art (Sundering Hew) in the class special's slot (#2474).
-  const strike = idOf(combat, 'core.strike'), special = idOf(combat, 'greatswordSunderingHew'), defend = idOf(combat, 'core.defend');
+  const isOp = (c, op) => (combat.registries.cards.get(c.cardId)?.effects || []).some((e) => e.op === op);
+  const special = idOf(combat, 'greatswordSunderingHew');
+  const strike = idOf(combat, (c) => c.cardId !== 'greatswordSunderingHew' && isOp(c, 'damage'));
+  const defend = idOf(combat, (c) => c.cardId !== 'greatswordSunderingHew' && isOp(c, 'block'));
   const quote = (id, target) => memo.previewCard(combat, id, target);
   const damage = (target) => quote(strike, target).values[0].value;
   const agrees = () => {

@@ -34,12 +34,12 @@ test('a row that cannot fit at the line-height floor is clamped with an ellipsis
 
 import { panelInterior } from '../src/ui/components/illustratedCard.js';
 import { CARD_COMPONENTS } from '../src/content/cardComponents.generated.js';
-import { uiConfig } from '../src/config/generated/ui.js';
+import { balance } from '../src/content/balance.js';
 
 test('the grown parchment keeps its original top/bottom frame thickness in design px', () => {
   const panel = CARD_COMPONENTS.template.layers.find(l => l.id === 'panel');
   const original = panel.h * 0.12;                                   // 17.64 design px
-  const configured = uiConfig.components.card.components.rulesFace.rulesBoxGrow;
+  const configured = balance.illustratedCard.rules.textBox.boxGrow.withBadge;
   for (const grow of [0, configured, 0.3]) {
     const newH = panel.h * (1 + grow), k = panel.h / newH;
     const [top, , bottom] = panelInterior(k).split(',').map(pt => pt.trim().split(' ')[1]).map(parseFloat);

@@ -27,188 +27,533 @@
 // `.result`, `.confirm-fresh`, `.cancel`/`.go`) ride on kit parts.
 
 import {
-  el, pageDoor, decide, prose, detailCard, statusText, button, buttonRow, fold, openModal,
+    el,
+    pageDoor,
+    decide,
+    prose,
+    detailCard,
+    statusText,
+    button,
+    buttonRow,
+    fold,
+    openModal,
 } from '../kit/index.js';
+
+const NEWER_STATE = 'newer';
+const BYTES_PER_KILOBYTE = 1024;
+const OBJECT_URL_REVOKE_DELAY_MS = 1000;
+const EXPORT_FILE_PREFIX = 'ashen-spire-profile-';
+const EXPORT_FILE_EXTENSION = '.json';
+const EXPORT_MIME_TYPE = 'application/json';
+const MISSING_COUNT = '—';
+const DOOR_SIZE = 'md';
+const CONFIRM_SIZE = 'sm';
+const CONFIRM_FOOT_SIZE = 'medium';
+const NOTICE_CLASSES = Object.freeze({
+    screen: 'screen profile-notice',
+    keep: 'keep',
+    notNow: 'notnow',
+    restore: 'restore',
+    'export': 'export',
+    fresh: 'fresh',
+    result: 'result',
+    lead: 'lead',
+    strongLead: 'as-prose lead',
+    kept: 'kept',
+    where: 'where',
+    actions: 'actions',
+    destructiveActions: 'actions destructive',
+    support: 'support',
+    cancel: 'cancel',
+    go: 'danger go',
+    confirmBox: 'confirm-box',
+    confirmVeil: 'confirm-fresh',
+});
+const FRESH_SELECTOR = '.fresh';
+const WEIGHTS = Object.freeze({
+    primary: 'primary',
+    danger: 'danger',
+});
+const ROW_SIZES = Object.freeze({
+    long: 'long',
+    fill: 'fill',
+});
+const DATE_FORMAT = Object.freeze({
+    day: 'numeric',
+    month: 'long',
+});
+const TIME_FORMAT = Object.freeze({
+    hour: 'numeric',
+    minute: '2-digit',
+});
 
 // Human time, not a log line: "7 August, 5:09 AM" (Sunna). Second-precision and
 // locale-ambiguous slashes read as machine output at the worst moment.
-function humanTime(iso) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const date = d.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
-  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  return `${date}, ${time}`;
+function humanTime(isoTime)
+{
+    if (!isoTime)
+    {
+        return null;
+    }
+    const moment = new Date(isoTime);
+    if (Number.isNaN(moment.getTime()))
+    {
+        return null;
+    }
+    const date = moment.toLocaleDateString(undefined, DATE_FORMAT);
+    const time = moment.toLocaleTimeString(undefined, TIME_FORMAT);
+    return `${date}, ${time}`;
 }
 
-function humanSize(bytes) {
-  if (!bytes) return null;
-  return bytes < 1024 ? `${bytes} bytes` : `${Math.round(bytes / 1024)} KB`;
+function humanSize(bytes)
+{
+    if (!bytes)
+    {
+        return null;
+    }
+    return bytes < BYTES_PER_KILOBYTE
+        ? `${bytes} bytes`
+        : `${Math.round(bytes / BYTES_PER_KILOBYTE)} KB`;
+}
+
+// What survived, in the player's terms. A partial read is still worth showing:
+// "something survived" is the difference between grief and panic (Saga P4b).
+function readKept(archive)
+{
+    if (!archive)
+    {
+        return null;
+    }
+    try
+    {
+        const parsed = JSON.parse(archive.save);
+        const progress = parsed && parsed.progress;
+        if (!progress)
+        {
+            return null;
+        }
+        return {
+            runs: progress.runs,
+            wins: progress.wins,
+            unlocked: (parsed.unlocked || []).length,
+        };
+    }
+    catch
+    {
+        return null; // unreadable is the NORMAL case here; say nothing rather than guess
+    }
+}
+
+// The screen must say WHERE (Sunna D6): the fact of preservation is the
+// comfort, and it is thin if we can't point at anything.
+function whereLine(isNewer, listed)
+{
+    if (isNewer)
+    {
+        return 'Stored with this game’s data on this device.';
+    }
+    const when = humanTime(listed && listed.at);
+    const size = humanSize(
+        listed
+            ? listed.bytes
+            : null,
+    );
+    return [
+        when && `Set aside ${when}`,
+        size,
+        'stored with this game’s data on this device.',
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
+
+function buildActions(isNewer)
+{
+    const leave = isNewer
+        ? button({
+            label: 'Keep it and close',
+            weight: WEIGHTS.primary,
+            className: NOTICE_CLASSES.keep,
+        })
+        : button({ label: 'Not now', className: NOTICE_CLASSES.notNow });
+    const restore = isNewer
+        ? null
+        : button({
+            label: 'Try to restore',
+            weight: WEIGHTS.primary,
+            className: NOTICE_CLASSES.restore,
+        });
+    const exportButton = button({
+        label: 'Save a copy to a file',
+        className: NOTICE_CLASSES.export,
+    });
+    const fresh = button({
+        label: isNewer
+            ? 'Start a new profile anyway'
+            : 'Start a new profile',
+        weight: WEIGHTS.danger,
+        className: NOTICE_CLASSES.fresh,
+    });
+    const result = statusText('', { class: NOTICE_CLASSES.result, role: 'status' });
+    return {
+        leave,
+        restore,
+        exportButton,
+        fresh,
+        result,
+    };
+}
+
+function leadParagraphs(isNewer)
+{
+    if (!isNewer)
+    {
+        return [prose('So we’ve set it aside instead of deleting it. It’s still here.', {
+            class: NOTICE_CLASSES.lead,
+        })];
+    }
+    return [
+        prose(
+            'It was saved by a newer build of Ashen Spire. We’ve left it exactly as it is '
+                + 'rather than risk changing it. Nothing has been altered or deleted.',
+            { class: NOTICE_CLASSES.lead },
+        ),
+        el(
+            'p',
+            { class: NOTICE_CLASSES.strongLead },
+            el('strong', { text: 'Update Ashen Spire to open it again.' }),
+        ),
+    ];
+}
+
+function profileCardName(kept, isNewer)
+{
+    if (kept)
+    {
+        const runs = kept.runs ?? MISSING_COUNT;
+        const wins = kept.wins ?? MISSING_COUNT;
+        return `${runs} runs · ${wins} wins · ${kept.unlocked} unlocks`;
+    }
+    return isNewer
+        ? 'Untouched'
+        : 'Set aside';
+}
+
+function profileCard(
+    kept,
+    isNewer,
+    where,
+)
+{
+    return detailCard({
+        eyebrow: 'Your profile',
+        name: profileCardName(kept, isNewer),
+        line: kept
+            ? 'Saved'
+            : '',
+        meta: where,
+        muted: !kept,
+        attrs: {
+            class: kept
+                ? NOTICE_CLASSES.kept
+                : NOTICE_CLASSES.where,
+        },
+    });
+}
+
+// The way forward stands alone on its own rung; the two quiet ways share the
+// next; the one destructive way is last and never widest.
+function actionRows(actions, isNewer)
+{
+    const quietButtons = [
+        actions.exportButton,
+        isNewer
+            ? null
+            : actions.leave,
+    ].filter(Boolean);
+    return [
+        buttonRow({
+            size: ROW_SIZES.long,
+            buttons: [actions.restore || actions.leave],
+            className: NOTICE_CLASSES.actions,
+        }),
+        buttonRow({
+            size: ROW_SIZES.fill,
+            buttons: quietButtons,
+            className: NOTICE_CLASSES.actions,
+        }),
+        buttonRow({
+            size: ROW_SIZES.long,
+            buttons: [actions.fresh],
+            className: NOTICE_CLASSES.destructiveActions,
+        }),
+    ];
+}
+
+function supportFold(reason)
+{
+    if (!reason)
+    {
+        return null;
+    }
+    return fold({
+        label: 'Details for support',
+        className: NOTICE_CLASSES.support,
+        children: [el('code', { text: reason })],
+    });
+}
+
+function noticeBody({
+    isNewer,
+    kept,
+    where,
+    actions,
+    reason,
+})
+{
+    return decide({
+        title: isNewer
+            ? 'This profile is from a newer version'
+            : 'We couldn’t read your profile',
+        children: [
+            ...leadParagraphs(isNewer),
+            profileCard(
+                kept,
+                isNewer,
+                where,
+            ),
+            ...actionRows(actions, isNewer),
+            actions.result,
+            supportFold(reason),
+        ],
+    });
+}
+
+function noticeDoor(body, isNewer)
+{
+    return pageDoor({
+        eyebrow: 'Profile',
+        title: isNewer
+            ? 'A newer version'
+            : 'Couldn’t be read',
+        size: DOOR_SIZE,
+        body,
+        attrs: {
+            'aria-label': isNewer
+                ? 'This profile is from a newer version'
+                : 'We couldn’t read your profile',
+        },
+    });
+}
+
+function wireRestore(notice)
+{
+    notice.actions.restore.addEventListener('click', async () =>
+    {
+        const restored = await notice.saves.restoreProfile(notice.status.archiveId);
+        if (restored.ok)
+        {
+            notice.onContinue();
+            return;
+        }
+        // Sunna's line, verbatim — the raw parser error goes to the support
+        // disclosure, never into the sentence (her D2).
+        notice.say(
+            'That didn’t work. Those bytes still can’t be read. Nothing was lost by trying: '
+                + 'your copy is exactly where it was, and you can still save it to a file.',
+        );
+    });
+}
+
+function downloadText(text, fileStem)
+{
+    const blob = new Blob([text], { type: EXPORT_MIME_TYPE });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${EXPORT_FILE_PREFIX}${fileStem}${EXPORT_FILE_EXTENSION}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_REVOKE_DELAY_MS);
+}
+
+// Export works in EVERY state: from the archive when there is one, from the
+// live profile when there isn't (the newer case — where it matters most).
+function wireExport(notice)
+{
+    const {
+        saves,
+        archive,
+        status,
+    } = notice;
+    notice.actions.exportButton.addEventListener('click', () =>
+    {
+        const text = archive
+            ? saves.exportArchive(archive.id)
+            : saves.exportProfile();
+        if (!text)
+        {
+            notice.say('There’s nothing to save to a file yet.');
+            return;
+        }
+        downloadText(text, (archive && archive.id) || status.state);
+        notice.say('Saved. Keep that file somewhere safe.');
+    });
+}
+
+// A REAL focus trap (Sunna D9): the shell's page lock hides the notice behind
+// the dialog and keeps Tab and focus inside it.
+function openFreshConfirm(
+    notice,
+    cancel,
+    go,
+)
+{
+    return openModal({
+        size: CONFIRM_SIZE,
+        className: NOTICE_CLASSES.confirmBox,
+        eyebrow: 'Profile',
+        title: 'Start a new profile?',
+        closeLabel: 'Close',
+        body: decide({
+            children: [
+                prose(
+                    'Your old one is set aside. This doesn’t delete it. '
+                        + 'You can come back to it any time from Profile on the title screen.',
+                ),
+            ],
+        }),
+        secondary: [cancel],
+        primary: go,
+        footSize: CONFIRM_FOOT_SIZE,
+        opener: notice.actions.fresh,
+        onClose: () =>
+        {
+            // The cursor comes back to where it left.
+            notice.app.querySelector(FRESH_SELECTOR)?.focus();
+        },
+    });
+}
+
+// The one irreversible action, behind a second act (Sunna D3): it must be
+// impossible to do by pressing the obvious button quickly.
+function wireFresh(notice)
+{
+    notice.actions.fresh.addEventListener('click', () =>
+    {
+        const cancel = button({ label: 'Not yet', className: NOTICE_CLASSES.cancel });
+        const go = button({
+            label: 'Start fresh',
+            weight: WEIGHTS.primary,
+            className: NOTICE_CLASSES.go,
+        });
+        const confirmDoor = openFreshConfirm(
+            notice,
+            cancel,
+            go,
+        );
+        confirmDoor.veil.classList.add(NOTICE_CLASSES.confirmVeil);
+        cancel.addEventListener('click', confirmDoor.close);
+        go.addEventListener('click', async () =>
+        {
+            // Archives the old bytes first (save.js) — Vira D1.
+            const created = await notice.saves.startNewProfile();
+            if (!created.ok)
+            {
+                notice.say('The new profile could not be saved. Your existing copy is preserved.');
+                return;
+            }
+            notice.onContinue();
+        });
+        cancel.focus(); // the safe option holds the cursor
+    });
+}
+
+function wireActions(notice)
+{
+    notice.say = (message) =>
+    {
+        notice.actions.result.textContent = message;
+    };
+    // "Not now" / "Keep it and close" — the non-destructive exit (Sunna D1/D4).
+    // Nothing is written and the quarantine stays on.
+    notice.actions.leave.addEventListener('click', () => notice.onContinue());
+    if (notice.actions.restore)
+    {
+        wireRestore(notice);
+    }
+    wireExport(notice);
+    wireFresh(notice);
+}
+
+// ONLY this profile's own archive, never "the most recent archive in the
+// drawer" (Vira D2). In the newer state there is deliberately no archive.
+function ownArchive(saves, status)
+{
+    if (!status.archiveId)
+    {
+        return { archive: null, listed: null };
+    }
+    const archive = saves.getArchive(status.archiveId);
+    const listed = saves.listArchives().find((entry) => entry.id === status.archiveId);
+    return { archive, listed };
+}
+
+function renderNotice(
+    app,
+    body,
+    isNewer,
+)
+{
+    const door = noticeDoor(body, isNewer);
+    app.innerHTML = '';
+    app.appendChild(el(
+        'div',
+        { class: NOTICE_CLASSES.screen },
+        door,
+    ));
 }
 
 /**
- * mountProfileNotice(app, { saves, status, onContinue }) → void
+ * MountProfileNotice(app, { saves, status, onContinue }) → void
  * Rendered only when saves.profileStatus().ok === false.
  */
-export function mountProfileNotice(app, { saves, status, onContinue }) {
-  const isNewer = status.state === 'newer';
-
-  // ONLY this profile's own archive — never "the most recent archive in the
-  // drawer". That fallback offered an unrelated old run under the words "save a
-  // copy of your profile" (Vira D2). In the newer state there is deliberately
-  // no archive, and that is correct: the bytes are untouched where they are.
-  const mine = status.archiveId ? saves.getArchive(status.archiveId) : null;
-  const listed = status.archiveId
-    ? saves.listArchives().find((a) => a.id === status.archiveId)
-    : null;
-
-  // What survived, in the player's terms. Read from the archived bytes when
-  // they can be read at all — a partial read is still worth showing, because
-  // "something survived" is the difference between grief and panic (Saga P4b).
-  let kept = null;
-  if (mine) {
-    try {
-      const parsed = JSON.parse(mine.save);
-      const p = parsed && parsed.progress;
-      if (p) kept = { runs: p.runs, wins: p.wins, unlocked: (parsed.unlocked || []).length };
-    } catch (e) {
-      kept = null; // unreadable is the NORMAL case here; say nothing rather than guess
-    }
-  }
-
-  const when = humanTime(listed && listed.at);
-  const size = humanSize(listed ? listed.bytes : null);
-  // The screen must say WHERE (Sunna D6): the fact of preservation is the
-  // comfort, and it is thin if we can't point at anything.
-  const whereLine = isNewer
-    ? 'Stored with this game’s data on this device.'
-    : [when && `Set aside ${when}`, size, 'stored with this game’s data on this device.']
-        .filter(Boolean)
-        .join(' · ');
-
-  const leave = isNewer
-    ? button({ label: 'Keep it and close', weight: 'primary', className: 'keep' })
-    : button({ label: 'Not now', className: 'notnow' });
-  const restore = isNewer ? null : button({ label: 'Try to restore', weight: 'primary', className: 'restore' });
-  const exportBtn = button({ label: 'Save a copy to a file', className: 'export' });
-  const fresh = button({ label: isNewer ? 'Start a new profile anyway' : 'Start a new profile', weight: 'danger', className: 'fresh' });
-  const result = statusText('', { class: 'result', role: 'status' });
-
-  const lead = isNewer
-    ? [
-        prose('It was saved by a newer build of Ashen Spire. We’ve left it exactly as it is rather than risk changing it. Nothing has been altered or deleted.', { class: 'lead' }),
-        el('p', { class: 'as-prose lead' }, el('strong', { text: 'Update Ashen Spire to open it again.' })),
-      ]
-    : [prose('So we’ve set it aside instead of deleting it. It’s still here.', { class: 'lead' })];
-
-  const body = decide({
-    title: isNewer ? 'This profile is from a newer version' : 'We couldn’t read your profile',
-    children: [
-      ...lead,
-      detailCard({
-        eyebrow: 'Your profile',
-        name: kept ? `${kept.runs ?? '—'} runs · ${kept.wins ?? '—'} wins · ${kept.unlocked} unlocks` : (isNewer ? 'Untouched' : 'Set aside'),
-        line: kept ? 'Saved' : '',
-        meta: whereLine,
-        muted: !kept,
-        attrs: { class: kept ? 'kept' : 'where' },
-      }),
-      // The way forward stands alone on its own rung; the two quiet ways
-      // share the next; the one destructive way is last and never widest.
-      buttonRow({ size: 'long', buttons: [restore || leave], className: 'actions' }),
-      buttonRow({ size: 'fill', buttons: [exportBtn, isNewer ? null : leave].filter(Boolean), className: 'actions' }),
-      buttonRow({ size: 'long', buttons: [fresh], className: 'actions destructive' }),
-      result,
-      status.reason
-        ? fold({ label: 'Details for support', className: 'support', children: [el('code', { text: status.reason })] })
-        : null,
-    ],
-  });
-
-  const door = pageDoor({
-    eyebrow: 'Profile',
-    title: isNewer ? 'A newer version' : 'Couldn’t be read',
-    size: 'md',
-    body,
-    attrs: { 'aria-label': isNewer ? 'This profile is from a newer version' : 'We couldn’t read your profile' },
-  });
-  app.innerHTML = '';
-  app.appendChild(el('div', { class: 'screen profile-notice' }, door));
-
-  const $ = (s) => app.querySelector(s);
-  const say = (msg) => { result.textContent = msg; };
-
-  // "Not now" / "Keep it and close" — the non-destructive exit that did not
-  // exist (Sunna D1/D4). Nothing is written and the quarantine stays on, so a
-  // player who wants to close the game and think about it loses nothing by
-  // doing so.
-  leave.addEventListener('click', () => onContinue());
-
-  if (restore) {
-    restore.addEventListener('click', async () => {
-      const res = await saves.restoreProfile(status.archiveId);
-      if (res.ok) { onContinue(); return; }
-      // Sunna's line, verbatim — the raw parser error goes to the support
-      // disclosure, never into the sentence (her D2).
-      say('That didn’t work. Those bytes still can’t be read. Nothing was lost by trying: your copy is exactly where it was, and you can still save it to a file.');
+export function MountProfileNotice(app, {
+    saves,
+    status,
+    onContinue,
+})
+{
+    const isNewer = status.state === NEWER_STATE;
+    const { archive, listed } = ownArchive(saves, status);
+    const kept = readKept(archive);
+    const where = whereLine(isNewer, listed);
+    const actions = buildActions(isNewer);
+    const body = noticeBody({
+        isNewer,
+        kept,
+        where,
+        actions,
+        reason: status.reason,
     });
-  }
+    renderNotice(
+        app,
+        body,
+        isNewer,
+    );
 
-  // Export works in EVERY state: from the archive when there is one, from the
-  // live profile when there isn't (the newer case — where it matters most).
-  exportBtn.addEventListener('click', () => {
-    const text = mine ? saves.exportArchive(mine.id) : saves.exportProfile();
-    if (!text) { say('There’s nothing to save to a file yet.'); return; }
-    const blob = new Blob([text], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ashen-spire-profile-${(mine && mine.id) || status.state}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    say('Saved. Keep that file somewhere safe.');
-  });
-
-  // The one irreversible action, behind a second act (Sunna D3). It is offered
-  // to the reader least equipped to evaluate it, so it must be impossible to do
-  // by pressing the obvious button quickly. THE DOOR IS THE KIT'S: a sm door
-  // through openModal, the way out in the corner, Escape and the scrim through
-  // bindModalDismiss, the way forward primary-danger on the ladder.
-  fresh.addEventListener('click', () => {
-    const cancel = button({ label: 'Not yet', className: 'cancel' });
-    const go = button({ label: 'Start fresh', weight: 'primary', className: 'danger go' });
-    // A REAL focus trap (Sunna D9): the shell's page lock hides the notice
-    // behind the dialog and keeps Tab and focus inside it.
-    const door2 = openModal({
-      size: 'sm',
-      className: 'confirm-box',
-      eyebrow: 'Profile',
-      title: 'Start a new profile?',
-      closeLabel: 'Close',
-      body: decide({ children: [prose('Your old one is set aside. This doesn’t delete it. You can come back to it any time from Profile on the title screen.')] }),
-      secondary: [cancel],
-      primary: go,
-      footSize: 'medium',
-      opener: fresh,
-      onClose: () => {
-        $('.fresh')?.focus(); // the cursor comes back to where it left
-      },
+    wireActions({
+        app,
+        saves,
+        status,
+        onContinue,
+        archive,
+        actions,
     });
-    door2.veil.classList.add('confirm-fresh');
-    cancel.addEventListener('click', door2.close);
-    go.addEventListener('click', async () => {
-      const res = await saves.startNewProfile(); // archives the old bytes first (save.js) — Vira D1
-      if (!res.ok) { say('The new profile could not be saved. Your existing copy is preserved.'); return; }
-      onContinue();
-    });
-    cancel.focus(); // the safe option holds the cursor
-  });
 
-  // Something is ALWAYS focused: in the newer state neither restore nor export
-  // used to exist, so keyboard and gamepad players had no entry point (Sunna
-  // D1). Order follows what she credited as holding — restore takes the cursor
-  // where it exists (the action that tries to give the profile back), and in
-  // the newer state that is "Keep it and close", which is the correct primary
-  // action there. The destructive button never takes focus in any state.
-  (restore || leave || exportBtn).focus();
+    // Something is ALWAYS focused; restore takes the cursor where it exists, and in
+    // the newer state "Keep it and close" does. The destructive button never does.
+    (actions.restore || actions.leave || actions.exportButton).focus();
 }
+
+/** @deprecated Use MountProfileNotice. */
+export const mountProfileNotice = MountProfileNotice;

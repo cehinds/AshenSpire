@@ -1,0 +1,14 @@
+{
+  "$note": "The Deck lists view's fields beside the card, read by studio/contextFields.js. deckListBindings are bound in order on each rendered deck list: a row with no selector is the list itself; selector finds the Add to deck select inside it.",
+  "deckListBindings": [
+    {
+      "event": "click",
+      "action": "removeDeck"
+    },
+    {
+      "selector": ".deck-context-add",
+      "event": "change",
+      "action": "addDeck"
+    }
+  ]
+}

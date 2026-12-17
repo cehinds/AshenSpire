@@ -1,0 +1,14 @@
+/* The condition rows and the dense list around them: a one-line row, × on hover, children indented. */
+.condition-tree { display: grid; gap: 4px; min-width: 0; width: 100%; }
+.condition-tree .section-label { padding: 0; }
+.condition-row { gap: 6px; }
+.condition-row .chip { padding: 0 8px; cursor: pointer; }
+.condition-row .add-link { opacity: 1; pointer-events: auto; flex: none; }
+.condition-row .x { opacity: 0; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 4px; flex: none; }
+.condition-row:hover .x, .condition-row:focus-within .x { opacity: 1; }
+.condition-children { display: grid; gap: 4px; padding-left: 16px; min-width: 0; }
+.condition-row .inline-stepper { margin-left: auto; }
+.condition-row .is-placeholder { color: var(--muted); font-style: italic; }
+.condition-row.is-incomplete { outline: 1px dashed var(--muted); outline-offset: -1px; }
+.condition-row:hover > .add-link { opacity: 1; }
+.condition-row .condition-add { flex: none; border: 0; background: none; color: var(--accent, #9db9ff); cursor: pointer; padding: 0 4px; min-width: 20px; align-self: stretch; }

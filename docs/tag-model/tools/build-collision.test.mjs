@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 function copyRepo() {
   const tmp = mkdtempSync(join(tmpdir(), 'tag-collide-'));
-  for (const d of ['src', 'content', 'styles', join('docs', 'tag-model')]) {
+  for (const d of ['src', 'content', join('games', 'ashenspire', 'content'), 'styles', join('docs', 'tag-model')]) {
     cpSync(join(ROOT, d), join(tmp, d), { recursive: true });
   }
   return tmp;

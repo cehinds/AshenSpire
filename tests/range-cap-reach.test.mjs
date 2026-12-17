@@ -101,6 +101,26 @@ test('Core enemy AI never plans a retreat while the fight is at the cap', () => 
   }
 });
 
+const RETREAT_SEEDS = Array.from({ length: 60 }, (_, index) => 900 + index);
+const retreatingEnemyIds = () => registries.enemies.all().filter(def => Object.values(def.moves).some(move => move.retreatWeight != null)).map(def => def.id);
+
+test('no enemy that owns a retreat plans one while the live fight is at the cap, on any seed', () => {
+  const ids = retreatingEnemyIds();
+  assert.ok(ids.length > 0, 'the content has retreating enemies');
+  for (const id of ids) {
+    for (const seed of RETREAT_SEEDS) {
+      const { combat } = fight(id, seed), enemy = combat.enemies[0];
+      const key = Object.keys(combat.rangeState.engagements)[0];
+      combat.rangeState.engagements[key] = bandCap(combat.rangeState.policy);
+      dispatch(combat, { type: 'endTurn' });
+      settle(combat);
+      if (combat.rangeState.engagements[key] < bandCap(combat.rangeState.policy)) continue;
+      const moves = [enemy.intent?.moveId, ...(enemy.plannedMoves || []).map(move => move.moveId)];
+      assert.ok(!moves.includes('retreat'), `${id}/${seed}: no retreat planned at the cap`);
+    }
+  }
+});
+
 test('card labels read the cap: Ranged reads Reach, melee and reach stay, no cap shows as authored', () => {
   assert.equal(displayRange('ranged', 'reach'), 'reach');
   assert.equal(displayRange('reach', 'reach'), 'reach');

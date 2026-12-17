@@ -1,0 +1,64 @@
+{
+  "$note": "Words of the right-click menus, the tile hover buttons and the weight and list popups. {name} is the card; {field} a field's name; {list} a list's name.",
+  "tile": {
+    "$note": "The gallery tile's right-click menu and hover buttons.",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "deleteOff": "Only cards you added can be deleted",
+    "addToDeck": "Add to deck",
+    "removeFromDeck": "Remove from deck",
+    "saveTemplate": "Save as template",
+    "loadTemplate": "Load from template",
+    "testInFight": "Test in fight",
+    "copyId": "Copy id",
+    "noDecks": "No deck",
+    "idCopied": "Copied the id of {name}."
+  },
+  "hover": {
+    "$note": "Tooltips of the tile's hover buttons.",
+    "edit": "Edit {name}",
+    "duplicate": "Duplicate {name}",
+    "delete": "Delete {name}",
+    "group": "Card actions"
+  },
+  "field": {
+    "$note": "A card editor field's right-click menu.",
+    "editWeight": "Edit weight",
+    "editList": "Edit list…",
+    "generateSettings": "Generate settings…",
+    "resetDefault": "Reset to default",
+    "openWeights": "Open in Weights",
+    "openGameRules": "Open in Game rules",
+    "noWeight": "This field adds nothing to the score",
+    "noList": "This field has no option list",
+    "noReset": "Nothing to reset: this card matches the game file"
+  },
+  "weightPopover": {
+    "$note": "The small weight editor at a field. {field} is the weight's name.",
+    "heading": "{field} weight",
+    "weight": "Weight",
+    "multiply": "Multiply",
+    "multiplyTip": "On: the weight multiplies the card's positive score. Off: it adds a flat amount.",
+    "apply": "Apply",
+    "applyTip": "Apply the staged weights so the card rescores",
+    "close": "Close",
+    "staged": "Staged {field} weight {value}. Apply to rescore."
+  },
+  "listDialog": {
+    "$note": "The option list modal. {list} is the list's name.",
+    "heading": "{list}",
+    "note": "These are the options this field offers. The Game rules view edits them.",
+    "open": "Open in Game rules",
+    "close": "Close",
+    "empty": "No options found."
+  },
+  "lists": {
+    "$note": "Names of the option lists a field's Edit list opens.",
+    "cardTypes": "Card types",
+    "rarities": "Rarities",
+    "classes": "Classes",
+    "schools": "Schools",
+    "targets": "Targets"
+  }
+}

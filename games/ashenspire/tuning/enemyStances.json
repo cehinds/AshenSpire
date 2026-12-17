@@ -1,0 +1,532 @@
+{
+    "families": [
+        "smash",
+        "attack",
+        "counter",
+        "sweep",
+        "defend",
+        "preparing"
+    ],
+    "selections": {
+        "wanderingSoldier": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "preparing"
+        },
+        "blightHound": {
+            "smash": "stance-smash",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "huskBrute": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "graveWisp": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "wyrmAspirant": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "fellWarden": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "lanternMoth": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "briarHermit": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "preparing"
+        },
+        "chainScavenger": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "bellKeeper": {
+            "smash": "attack-01",
+            "attack": "counterattack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "thornMatriarch": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "gildedKnight": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "courtSurgeon": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "stitchedHound": {
+            "smash": "stance-smash",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "courtMarionette": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "livingArmor": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "preparing"
+        },
+        "courtDuelist": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "stitchedKing": {
+            "smash": "attack-01",
+            "attack": "counterattack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "mirrorScribe": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "stitchCrab": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "glassRegent": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "marrowOrganist": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "ashRevenant": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "emberStarvedPilgrim": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "valkyrieShade": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "charredColossus": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "wyrmLord": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "blightedValkyrie": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "cinderMantis": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "eclipseCantor": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "preparing"
+        },
+        "furnaceSaint": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "hollowAstronomer": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "ashheartDragon": {
+            "smash": "attack-01",
+            "attack": "attack-02",
+            "counter": "stance-counter",
+            "sweep": "sweep-01",
+            "defend": "block-01",
+            "preparing": "magic-01"
+        },
+        "brackenTusker": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "fenwickToad": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "reedpipePoacher": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "wickerTitheman": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "quarryRam": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "tollgateHookman": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "waxsealBailiff": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "kilnshellTortoise": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "slagtongImp": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "sootwingBat": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "siltCrownNewt": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "wickerHind": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "blackrushStork": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "pearlbackSnail": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "alderMaskHarvester": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "pallidOathCamel": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "inkveilNautilus": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "mirrorFanAbbess": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "saltChoirWalrus": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "rimewheelPenitent": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "brassThroatIbex": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "kilnbackTerrapin": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "slagwingHeron": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "ashSilkWeaver": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "ferrumVotary": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "woundwoodTusker": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "mireProcessional": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "veiledJusticiar": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "sixleggedHearse": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "crucibleNewt": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "carrionHeadsman": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        },
+        "knellcapSentinel": {
+            "smash": "stance-smash",
+            "attack": "stance-attack",
+            "counter": "stance-counter",
+            "sweep": "stance-sweep",
+            "defend": "stance-defend",
+            "preparing": "stance-preparing"
+        }
+    }
+}

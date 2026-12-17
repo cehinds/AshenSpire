@@ -3,8 +3,18 @@
 // not promote this budget: every ordinary face owes the same three lines.
 import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
+import { KeepReminders, SplitFaceBlocks, SplitPrefix } from './cardTextGrammar.js';
+import { balanceCardText } from './effectConfig.js';
 
 export const FACE_EFFECT_LINES = 3;
+// The keyword line and the reminder lines print on their own lines and never count against the clause budget.
+export const KEYWORD_CLAUSE_KIND = balanceCardText.faceKinds.keyword;
+export const REMINDER_CLAUSE_KIND = balanceCardText.faceKinds.reminder;
+const NO_HTML = '';
+export const UNBUDGETED_CLAUSE_KINDS = [KEYWORD_CLAUSE_KIND, REMINDER_CLAUSE_KIND];
+let openersKept = false;
+const COST_CLAUSE_KIND = 'cost';
+const EFFECT_CLAUSE_KIND = 'effect';
 // Owner, 2026-10-31: one to three lines, at most five words per line. A line
 // that cannot be said in five words stays whole in Information.
 export const FACE_EFFECT_CLAUSES = 3;
@@ -14,16 +24,18 @@ const COMPACT_BUDGET = { clauses: FACE_EFFECT_CLAUSES, characters: FACE_EFFECT_C
 
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot|#39);/g, 'x');
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const shorten = html => html.replace(/At the end of your turn, if this is in your hand, lose (\d+ HP)/g, 'In hand: lose $1')
+// `keepOpeners`: a line behind a tag prefix ("Power: ...") keeps its trigger sentence whole.
+const shortenLine = (html, keepOpeners) => html.replace(/At the end of your turn, if this is in your hand, lose (\d+ HP)/g, 'In hand: lose $1')
   // Triggers read as "On <event>: <effect>" so a whole trigger fits five words.
   .replace(/^(?:When|Whenever) you lose HP, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On HP loss: ${gain ? '+' + gain : ''}`)
-  .replace(/^(?:When|Whenever) you play an? (\w+), (?:gain (\d+ )|(?=\w))/, (match, type, gain) => `On ${type}: ${gain ? '+' + gain : ''}`)
+  .replace(/^(?:When|Whenever) you play an? (\w+)(?:,|:) (?:gain (\d+ )|(?=\w))/, (match, type, gain) => `On ${type}: ${gain ? '+' + gain : ''}`)
+  .replace(/^(?:When|Whenever) you take damage(?:,|:) (?:gain (\d+ )|(?=\w))/, (match, gain) => `On damage: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) you gain Starstone Charge, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On Charge: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) you heal, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On heal: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) an enemy dies, /, 'On kill: ')
   .replace(/to ALL\b/g, 'to all')
-  .replace(/At the start of your turn, /g, 'Turn start: ')
-  .replace(/At the end of your turn, /g, 'Turn end: ')
+  .replace(/At the start of your turn, /g, match => keepOpeners ? match : 'Turn start: ')
+  .replace(/At the end of your turn, /g, match => keepOpeners ? match : 'Turn end: ')
   .replace(/Whenever /g, 'When ').replace(/to the selected enemy/g, 'to target')
   .replace(/to ALL enemies/g, 'to all').replace(/to all enemies/g, 'to all').replace(/to a random enemy/g, 'to random enemy')
   .replace(/\b(Retreat|Close) (<span[^>]*>\d+<\/span>|\d+) bands? (?:away from|toward) (?:target|attacker)/g, '$1 $2 band')
@@ -42,6 +54,10 @@ const shorten = html => html.replace(/At the end of your turn, if this is in you
   .replace(/^(?:Deal )?((?:<span[^>]*>)?\d+(?:<\/span>)?) ([A-Za-z]+), ((?:<span[^>]*>)?\d+(?:<\/span>)?) ([A-Za-z]+) damage/, '$1 $2 + $3 $4')
   .replace(/^Remove all (\w+(?:, all \w+)+)/, (match, list) => 'Remove ' + list.replace(/all /g, ''))
   .replace(/^Your attacks apply (\d+ \w+) per stack/, 'Attacks: +$1 per stack').replace(/\(maximum (\d+)\)/g, '(max $1)').replace(/\.\s*$/, '').trim();
+const shorten = html => {
+  const { prefix, rest } = SplitPrefix(html);
+  return prefix + shortenLine(rest, openersKept || Boolean(prefix));
+};
 // A downside is never hidden or dropped for another line: it is listed first and kept (owner review, 2026-10-31).
 const COST_RE = /\b(?:take \d+ damage|lose \d+ HP|exhaust|one play per combat|discard|ethereal|cannot|unplayable)\b/i;
 // What a summary must never lose from the full text, by kind: a cost or downside, a discard, something consumed, a cap or
@@ -144,10 +160,10 @@ function authoredClauses(html) {
   const sentences = SplitAfter(html, /[.!?]\s+(?=[A-Z(])/), out = [];
   for (const sentence of sentences) {
     const previous = out.length ? plain(out[out.length - 1]).trim() : '';
-    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
+    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b|Up to \d+ times? per (?:turn|combat)\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
     else out.push(sentence);
   }
-  return out.map(html => ({ kind: 'effect', html: shorten(html) }));
+  return out.map(html => ({ kind: EFFECT_CLAUSE_KIND, html: shorten(html) }));
 }
 
 // Attach probability to its own status amount ("Weak 2 (50% chance)"). Null when a chance-based status is named but its
@@ -182,6 +198,35 @@ function withChance(html, effects, registries) {
  * before the face-line slice that bounds the compact face.
  */
 export function cardFaceProjection(def, opts = {}) {
+  const { keyword, body, reminders } = SplitFaceBlocks(opts.authoredHtml || NO_HTML);
+  if (!keyword && !reminders.length) return bodyFaceProjection(def, opts);
+  openersKept = Boolean(keyword);
+  try {
+    const projection = bodyFaceProjection(def, { ...opts, authoredHtml: body });
+    return withKeywordClauses(projection, keyword, reminders, opts.measuredReminders === true);
+  } finally {
+    openersKept = false;
+  }
+}
+
+// The keyword line leads and the reminder lines follow, in the compact reading and the roomy one.
+// `measured`: the caller measures the reminder on screen, so it is kept and fitted there.
+function withKeywordClauses(projection, keyword, reminders, measured) {
+  const lead = keyword ? [{ kind: KEYWORD_CLAUSE_KIND, html: keyword }] : [];
+  const blocks = [keyword, ...projection.clauses.map(clause => clause.html)].filter(Boolean);
+  const kept = KeepReminders(blocks.map(plain), reminders.map(plain), measured)
+    ? reminders
+    : [];
+  const tail = kept.map(html => ({ kind: REMINDER_CLAUSE_KIND, html }));
+  const wrap = clauses => [...lead, ...clauses, ...tail];
+  return {
+    ...projection,
+    clauses: wrap(projection.clauses),
+    ...(projection.roomy ? { roomy: { ...projection.roomy, clauses: wrap(projection.roomy.clauses) } } : {}),
+  };
+}
+
+function bodyFaceProjection(def, opts = {}) {
   const compact = compactFaceProjection(def, opts);
   const { roomy: budget, roomyLines = opts.lines ?? null, authoredHtml = '', registries = null, effects = def.effects || [] } = opts;
   if (!budget) return compact;
@@ -270,12 +315,29 @@ function computedFaceProjection(def, { lines, authoredHtml, registries, effects,
   // A payment cannot disappear while its payoff remains. Include authored
   // Ashen Blight payments too: those costs are intentionally outside effects.
   const authored = authoredClauses(authoredHtml);
-  const payments = candidates.filter(line => line.kind === 'cost' || /^(?:Pay|Offer) /.test(plain(line.html)));
+  const payments = candidates.filter(line => line.kind === COST_CLAUSE_KIND || /^(?:Pay|Offer) /.test(plain(line.html)));
   if (def.ashenBlightCost) for (const line of authored.filter(line => /^Pay .*Ashen Blight/.test(plain(line.html)))) {
-    if (!payments.some(payment => payment.html === line.html)) payments.push({ ...line, kind: 'cost' });
+    if (!payments.some(payment => payment.html === line.html)) payments.push({ ...line, kind: COST_CLAUSE_KIND });
   }
   candidates = [...payments, ...candidates.filter(line => !payments.some(payment => payment.html === line.html))];
   const fitted = candidates.map(line => ({ line, parts: clausesOf(line, { words: WORDS, split: !!lines || /^(?:One play|Exhaust|Ethereal)/.test(plain(line.html)) }) }));
+  if (!lines && def.triggers?.length) {
+    const triggerClauses = fitted
+      .filter(entry => plain(entry.line.html).length > 0)
+      .map(entry => ({
+        kind: payments.includes(entry.line) || COST_RE.test(plain(entry.line.html))
+          ? COST_CLAUSE_KIND
+          : EFFECT_CLAUSE_KIND,
+        html: entry.line.html,
+        ...(payments.includes(entry.line) || COST_RE.test(plain(entry.line.html)) ? { downside: true } : {}),
+      }));
+    return {
+      clauses: triggerClauses,
+      hiddenDownsides: [],
+      maxLines: Math.min(FACE_EFFECT_LINES + FACE_EFFECT_LINES, Math.max(FACE_EFFECT_LINES, triggerClauses.length)),
+      omitted: false,
+    };
+  }
   // Every downside (a payment, "take N damage", Exhaust, Ethereal, "cannot", ...) is reserved a place first and is never
   // dropped for another line. If the downsides alone cannot be said in three short clauses the face is the Inspect cue,
   // never a free-looking payoff.
@@ -315,6 +377,16 @@ function computedFaceProjection(def, { lines, authoredHtml, registries, effects,
   // A required downside the face could not carry (a long payment, a mandatory discard): a summary may replace the cue
   // only when it names that downside itself.
   const hiddenDownsides = reserved.filter(entry => !chosen.has(entry)).map(entry => plain(entry.line.html));
-  return { clauses, hiddenDownsides, maxLines: FACE_EFFECT_LINES,
-    omitted: !lines || shown < lines.length || candidates.length > shown };
+  const infoOnlyKinds = ['detail', 'tag'];
+  const nonInfoCount = lines
+    ? lines.filter(line => !infoOnlyKinds.includes(line.kind)).length
+    : 0;
+  const isOmitted = !lines || shown < nonInfoCount || candidates.length > shown;
+
+  return {
+    clauses,
+    hiddenDownsides,
+    maxLines: FACE_EFFECT_LINES,
+    omitted: isOmitted,
+  };
 }

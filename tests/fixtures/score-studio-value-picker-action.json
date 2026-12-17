@@ -1,0 +1,37 @@
+{
+  "$note": "The pinned action row of a value picker: its words, the fake DOM it runs in and what it must do.",
+  "name": "a value picker pins an action row that survives filtering and runs once",
+  "label": "Edit this rule",
+  "ran": "run",
+  "picked": "pick",
+  "frameId": "frame",
+  "noMatchQuery": "zzz",
+  "inputEvent": "input",
+  "tags": {
+    "box": "div",
+    "anchor": "button"
+  },
+  "choices": [
+    {
+      "value": 1,
+      "label": "One"
+    },
+    {
+      "value": 2,
+      "label": "Two"
+    }
+  ],
+  "selectors": {
+    "action": ".picker-action",
+    "label": ".picker-label",
+    "search": "input",
+    "choices": ".tag-list .mi",
+    "menu": ".value-picker"
+  },
+  "emptyValue": "",
+  "props": {
+    "value": "value",
+    "width": "offsetWidth",
+    "height": "offsetHeight"
+  }
+}

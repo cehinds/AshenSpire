@@ -1,0 +1,64 @@
+{
+  "$note": "Engine owners that keep a mechanic's saved reader after its code moves to src/model: the owner calls namespace.symbol from implementation. tools/lib/mechanics-readers.mjs reads this.",
+  "splitOwners": {
+    "$note": "keep true: a mechanic whose reader only moved into a split part (splitFrom in splitFromConfig) keeps its committed legacy owner, so the saved-runtime hash holds. keep false: the manifest names the part file the code now lives in.",
+    "keep": true,
+    "splitFromConfig": "tools/separation-guard.json"
+  },
+  "delegates": [
+    {
+      "file": "src/engine/gameProfileCombat.js",
+      "implementation": "src/model/profileDamageOffense.js",
+      "namespace": "Offense",
+      "symbols": {
+        "PhysicalDamageMultiplier": "PhysicalDamageMultiplier",
+        "SideDamageMultiplier": "SideDamageMultiplier",
+        "IsPacketHit": "IsPacketHit",
+        "PacketMagicMultiplier": "PacketMagicMultiplier",
+        "ProfileDamageOffense": "profileDamageReceiptCore",
+        "DamageIncoming": "profileDamageReceiptCore"
+      }
+    },
+    {
+      "file": "src/engine/elementIdentity.js",
+      "implementation": "src/model/elementReceiptStages.js",
+      "namespace": "ElementStages",
+      "symbols": {
+        "FireSpreads": "fireSpreads",
+        "ElementReceiptStages": "ElementReceiptStages"
+      }
+    },
+    {
+      "file": "src/engine/gearReceipt.js",
+      "implementation": "src/model/gearDamageRead.js",
+      "namespace": "GearRead",
+      "symbols": {
+        "GearGainBonus": "GearGainBonus",
+        "GearProps": "GearProps",
+        "GearState": "GearState",
+        "GearReceiptAdd": "GearReceiptAdd",
+        "GearMeleeHit": "GearMeleeHit"
+      }
+    },
+    {
+      "file": "src/engine/stanceBenefits.js",
+      "implementation": "src/model/stanceBenefitsRead.js",
+      "namespace": "StanceRead",
+      "symbols": {
+        "StanceBenefitRules": "StanceBenefitRules",
+        "HeldStance": "HeldStance",
+        "AttackDamageMultiplier": "AttackDamageMultiplier",
+        "HitRange": "HitRange",
+        "StanceWeaknessMultiplier": "StanceWeaknessMultiplier"
+      }
+    },
+    {
+      "file": "src/engine/counterReturn.js",
+      "implementation": "src/model/combatAttributes.js",
+      "namespace": "CombatAttributes",
+      "symbols": {
+        "CounterBaseEvasion": "CounterBaseEvasion"
+      }
+    }
+  ]
+}

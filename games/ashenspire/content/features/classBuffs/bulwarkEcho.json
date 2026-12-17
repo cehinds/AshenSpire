@@ -1,0 +1,70 @@
+{
+  "id": "bulwarkEcho",
+  "name": "Shieldwall Echo",
+  "extends": "classBuffBase",
+  "$note": "Shieldwall Echo gives its holder Block at the start of its next turn, then clears.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "bulwarkEcho",
+  "values": {
+    "blockPerStack": 4
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack at the start of its next turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Shieldwall Echo",
+      "icon": "shield",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "bulwarkEcho",
+                    "of": "owner"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "removeStatus",
+              "target": "owner",
+              "status": "bulwarkEcho"
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your next turn: gain {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        },
+        {
+          "method": "loseAllStacks"
+        }
+      ]
+    }
+  ]
+}

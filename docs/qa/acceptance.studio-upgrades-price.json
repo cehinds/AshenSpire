@@ -1,0 +1,413 @@
+{
+  "request": "Why isn't there an option to configure upgrades, or price? Card text doesn't match the card display. The score math doesn't check out: All enemies should be its own part. Let me drag the Properties sections into any order.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "price-shows-the-price",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "[data-node=\"E2\"] .add-link"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Price\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Price shows the rule and the price the game charges",
+          "selector": "[data-field=\"costRule\"] button.ctl",
+          "matches": "^Set \\(\\d+ SP, \\d+ MP\\)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Price shows a rule name without its price",
+          "selector": "[data-field=\"costRule\"] button.ctl",
+          "matches": "^(Formula|Set)(?! \\()"
+        }
+      ]
+    },
+    {
+      "name": "price-set-toggle-changes-price",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "[data-node=\"E2\"] .add-link"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Price\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "[data-field=\"costRule\"] button.ctl"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Formula\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Formula is now the chosen rule, with its price",
+          "selector": "[data-field=\"costRule\"] button.ctl",
+          "matches": "^Formula \\(\\d+ SP, \\d+ MP\\)"
+        },
+        {
+          "kind": "visible",
+          "label": "The SP cost field still shows the price",
+          "selector": "[data-field=\"spCost\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Price still reads Set",
+          "selector": "[data-field=\"costRule\"] button.ctl",
+          "matches": "^Set \\("
+        }
+      ]
+    },
+    {
+      "name": "card-upgrade-section-present",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Upgrades section is shown",
+          "selector": ".studio-sections .sub-section-label"
+        },
+        {
+          "kind": "text",
+          "label": "The Upgrades section is named",
+          "selector": ".studio-sections .sub-section-label",
+          "includes": "Upgrades"
+        },
+        {
+          "kind": "text",
+          "label": "Upgrade SP cost row is shown",
+          "selector": ".studio-sections .row .k",
+          "matches": "^SP cost$"
+        },
+        {
+          "kind": "text",
+          "label": "Upgrade MP cost row is shown",
+          "selector": ".studio-sections .row .k",
+          "matches": "^MP cost$"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Upgrades section",
+          "selector": ".studio-sections .sub-section-label",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "card-text-matches-the-face",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "[data-node=\"E5\"] .line-row .v"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "With Auto on, the Card text is what the face prints (to all)",
+          "selector": "[data-node=\"E5\"] .line-row",
+          "includes": "to all"
+        },
+        {
+          "kind": "text",
+          "label": "The row reads Auto",
+          "selector": "[data-node=\"E5\"] .line-row .v",
+          "matches": "^Auto$"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The Card text still shows ALL enemies",
+          "selector": "[data-node=\"E5\"] .line-row",
+          "includes": "ALL enemies"
+        }
+      ]
+    },
+    {
+      "name": "score-breakdown-area-is-its-own-part",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Score parts has an area part of its own",
+          "selector": ".studio-sections .row .k",
+          "matches": "^area$"
+        },
+        {
+          "kind": "text",
+          "label": "Score parts has the damage part",
+          "selector": ".studio-sections .row .k",
+          "matches": "^damage$"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Score parts rows are missing",
+          "selector": ".studio-sections .row .k",
+          "eq": 0
+        },
+        {
+          "kind": "text",
+          "label": "A zero modifier prints minus zero",
+          "selector": ".studio-sections",
+          "includes": "−0"
+        }
+      ]
+    },
+    {
+      "name": "properties-sections-have-grips",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.card-shape[data-tile-id=\"core.sweep\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Card basics has a draggable label",
+          "selector": "[data-node=\"E2\"] .section-label"
+        },
+        {
+          "kind": "count",
+          "label": "Every Properties section has a label to drag by",
+          "selector": "#props .section-label",
+          "eq": 9
+        },
+        {
+          "kind": "count",
+          "label": "The Studio sections say they can be dragged",
+          "selector": ".studio-sections .sub-section-label[title*=\"Drag to move\"]",
+          "eq": 5
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No section labels",
+          "selector": "#props .section-label",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "blank-card-has-upgrade-section",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile.new-tile:has-text(\"New card\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A brand-new blank card shows the Upgrades section",
+          "selector": ".studio-sections .sub-section-label"
+        },
+        {
+          "kind": "text",
+          "label": "Its upgrade SP cost row is shown",
+          "selector": ".studio-sections .row .k",
+          "matches": "^SP cost$"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Upgrades section on the blank card",
+          "selector": ".studio-sections .sub-section-label",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

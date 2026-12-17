@@ -1,0 +1,79 @@
+{
+  "components": {
+    "$note": "The card reward door and its pick confirmation: element ids, CSS classes, CSS properties and text keys the reward code reads.",
+    "ids": {
+      "$note": "Element ids on the reward door. Tests and saved QA scripts find the buttons by these.",
+      "confirm": "reward-card-confirm",
+      "inspect": "reward-inspect",
+      "editDeck": "reward-edit-deck",
+      "equipNow": "reward-equip-now",
+      "keep": "reward-keep",
+      "skip": "reward-continue"
+    },
+    "classes": {
+      "$note": "CSS classes on the reward door; each names a rule in styles/kit.css.",
+      "choiceStrip": "reward-row reward-choice-grid",
+      "note": "reward-note",
+      "pickPrompt": "reward-note reward-pick-prompt",
+      "status": "reward-confirm-status",
+      "confirm": "reward-confirm",
+      "editDeck": "reward-edit-deck",
+      "equipNow": "reward-equip-now",
+      "keep": "reward-keep",
+      "skip": "danger",
+      "primary": "primary",
+      "foot": "reward-foot reward-chooser-foot",
+      "choiceFace": "reward-choice-face",
+      "choiceButton": "class-pick reward-node reward-pick reward-choice-button",
+      "selected": "reward-selected",
+      "chosen": "is-chosen",
+      "pickConfirm": "reward-pick-confirm",
+      "pickConfirmCards": "reward-pick-confirm-cards",
+      "pickConfirmFace": "reward-pick-confirm-face",
+      "pickConfirmNote": "reward-pick-confirm-unused",
+      "inlinePanel": "reward-inline-confirm",
+      "inlineActions": "reward-inline-confirm-actions",
+      "nameList": "reward-pick-confirm-list",
+      "answerConfirm": "confirmation-confirm",
+      "answerAlternate": "confirmation-alternate"
+    },
+    "properties": {
+      "$note": "CSS custom properties the reward code sets on an element.",
+      "choiceCount": "--choice-count",
+      "pickCount": "--pick-count"
+    },
+    "inlineConfirm": {
+      "$note": "The value of balance.designChoices.rewardConfirmStyle that draws the answers inside the reward panel.",
+      "style": "inline"
+    },
+    "buttonOptions": {
+      "$note": "Button options the reward answers wear: the confirm weight and the role of Back.",
+      "primaryWeight": "primary",
+      "exitRole": "exit"
+    },
+    "textKeys": {
+      "$note": "uiStrings.csv ids the reward door shows.",
+      "confirm": "common.confirm",
+      "continue": "common.continue",
+      "back": "common.back",
+      "skip": "common.skip",
+      "inspect": "deckEditor.inspectAction",
+      "inspectNamed": "deckEditor.inspectNamed",
+      "editDeck": "reward.configured.editDeck",
+      "equipNow": "reward.configured.equipNow",
+      "addToDeck": "reward.configured.addToDeck",
+      "sendToLibrary": "reward.configured.sendToLibrary",
+      "noteBonus": "reward.configured.noteBonus",
+      "deckFull": "reward.configured.deckFull",
+      "deckLimit": "reward.configured.deckLimit",
+      "picksAria": "reward.picks.aria",
+      "picksFull": "reward.picks.full",
+      "picksTitle": "reward.picks.continue.title",
+      "picksMessage": "reward.picks.continue.message",
+      "picksNone": "reward.picks.continue.none",
+      "unusedOne": "reward.picks.continue.unusedOne",
+      "unusedMany": "reward.picks.continue.unusedMany",
+      "destinationDeckFull": "reward.picks.destination.deckFull"
+    }
+  }
+}

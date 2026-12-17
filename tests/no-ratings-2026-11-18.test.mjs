@@ -129,7 +129,7 @@ test('no player-facing card face or tag text names AR, DR or PR', async () => {
 
 test('a save from before the ruling loads: old rating rows are ignored and old picks are read as attributes', () => {
   // A ruleset-7 table carries ar, dr and pr rows; the one in this fixture even prices them at 9 per point.
-  const old = JSON.parse(readFileSync(new URL('../content/source/derivedStatRules.json', import.meta.url), 'utf8'));
+  const old = JSON.parse(readFileSync(new URL('../games/ashenspire/content/derivedStatRules.json', import.meta.url), 'utf8'));
   old.rulesetVersion = 7;
   old.rules.ar = { base: 0, strength: 9 };
   old.rules.dr = { base: 0, dexterity: 9 };
@@ -144,7 +144,7 @@ test('a save from before the ruling loads: old rating rows are ignored and old p
   assert.equal(deriveStat(table, 'dr', { attributes }).value, 3);
   assert.equal(resolvedRuleRow(table, 'pr').intelligence, 1);
   // An Advanced edit saved against a retired row is dropped, not thrown on, by a ruleset-8 table.
-  assert.doesNotThrow(() => resolveDerivedStatRules(JSON.parse(readFileSync(new URL('../content/source/derivedStatRules.json', import.meta.url), 'utf8')), { ...options, explicitOverride: { rules: { ar: { strength: 5 } } } }));
+  assert.doesNotThrow(() => resolveDerivedStatRules(JSON.parse(readFileSync(new URL('../games/ashenspire/content/derivedStatRules.json', import.meta.url), 'utf8')), { ...options, explicitOverride: { rules: { ar: { strength: 5 } } } }));
   // An item pick or property that granted `ar` / `dr` / `pr` stat points is the attribute now.
   assert.deepEqual([ChannelAttribute('ar'), ChannelAttribute('dr'), ChannelAttribute('pr'), ChannelAttribute('poise')], ['strength', 'dexterity', 'intelligence', 'poise']);
   const run = { itemUpgradePicks: { 'armament/straightSword': [{ id: 'ar', k: 'stat', stat: 'ar', n: 1 }, { id: 'dr', k: 'stat', stat: 'dr', n: 2 }] } };

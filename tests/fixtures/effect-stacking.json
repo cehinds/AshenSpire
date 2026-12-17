@@ -1,0 +1,262 @@
+{
+  "$note": "Three modifiers in mixed combine modes on one Smash card: add +1, multiply by 2, and a cap at most 10. The stack resolves them by priority, then by the configured order of the modes, and the breakdown names each step.",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "relics": [
+    {
+      "id": "fixture.stack.add",
+      "name": "fixture.stack.add",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.stack.add",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.stack.multiply",
+      "name": "fixture.stack.multiply",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.stack.multiply",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "combine": "multiply",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.stack.capLate",
+      "name": "fixture.stack.capLate",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.stack.capLate",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "combine": "min",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.stack.capEarly",
+      "name": "fixture.stack.capEarly",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.stack.capEarly",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "combine": "min",
+              "amount": 10,
+              "priority": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.stack.replace",
+      "name": "fixture.stack.replace",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.stack.replace",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "maneuver:smash"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "combine": "replace",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "strikeId": "fixture.guard.strike",
+  "target": "calc.outgoingDamage",
+  "baseDamage": 5,
+  "cases": [
+    {
+      "name": "add, multiply and a late cap resolve in the configured mode order",
+      "relics": [
+        "fixture.stack.capLate",
+        "fixture.stack.multiply",
+        "fixture.stack.add"
+      ],
+      "value": 10,
+      "steps": [
+        {
+          "mode": "add",
+          "amount": 1,
+          "source": "fixture.stack.add"
+        },
+        {
+          "mode": "multiply",
+          "amount": 2,
+          "source": "fixture.stack.multiply"
+        },
+        {
+          "mode": "min",
+          "amount": 10,
+          "source": "fixture.stack.capLate"
+        }
+      ],
+      "hitName": "add, multiply and a late cap resolve in the configured mode order: the hit lands at the resolved value"
+    },
+    {
+      "name": "a lower priority resolves first, whatever the mode",
+      "relics": [
+        "fixture.stack.multiply",
+        "fixture.stack.add",
+        "fixture.stack.capEarly"
+      ],
+      "value": 12,
+      "steps": [
+        {
+          "mode": "min",
+          "amount": 10,
+          "source": "fixture.stack.capEarly"
+        },
+        {
+          "mode": "add",
+          "amount": 1,
+          "source": "fixture.stack.add"
+        },
+        {
+          "mode": "multiply",
+          "amount": 2,
+          "source": "fixture.stack.multiply"
+        }
+      ],
+      "hitName": "a lower priority resolves first, whatever the mode: the hit lands at the resolved value"
+    },
+    {
+      "name": "replace resolves before add and multiply",
+      "relics": [
+        "fixture.stack.add",
+        "fixture.stack.replace",
+        "fixture.stack.multiply"
+      ],
+      "value": 8,
+      "steps": [
+        {
+          "mode": "replace",
+          "amount": 3,
+          "source": "fixture.stack.replace"
+        },
+        {
+          "mode": "add",
+          "amount": 1,
+          "source": "fixture.stack.add"
+        },
+        {
+          "mode": "multiply",
+          "amount": 2,
+          "source": "fixture.stack.multiply"
+        }
+      ],
+      "hitName": "replace resolves before add and multiply: the hit lands at the resolved value"
+    }
+  ],
+  "emptyName": "a card with no modifier has an empty breakdown"
+}

@@ -1,0 +1,508 @@
+{
+  "$note": "Cases for each checker template in tests/checkers/templates, run by tests/checker-templates.test.mjs. `results` lists every [name, ok] the template returns, in order; an `errors` case must throw with `errorIncludes` in its message. A `derive` block declares a test derive probe, the files it reads and a case that uses it.",
+  "configs": {
+    "sample": "tests/fixtures/checkers/templates/sample.json"
+  },
+  "cases": [
+    {
+      "name": "valuesMatch compares each item's fields exactly or within a tolerance",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": {
+          "probe": "json.keys",
+          "args": {
+            "config": "sample",
+            "path": "authored"
+          }
+        },
+        "name": "{item} › {field}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.cost"
+              }
+            },
+            "expected": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "authored.{item}.cost"
+              }
+            }
+          },
+          {
+            "name": "damage",
+            "compare": "within",
+            "tolerance": 0.25,
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.damage"
+              }
+            },
+            "expected": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "authored.{item}.damage"
+              }
+            }
+          }
+        ]
+      },
+      "results": [
+        [
+          "ember › cost",
+          true
+        ],
+        [
+          "ember › damage",
+          true
+        ],
+        [
+          "frost › cost",
+          false
+        ],
+        [
+          "frost › damage",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "valuesMatch checks every variant of each item",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "variants": [
+          1,
+          2
+        ],
+        "name": "{item} › level {variant}",
+        "fields": [
+          {
+            "name": "hp",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "levels.game.{item}.{variant}"
+              }
+            },
+            "expected": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "levels.authored.{item}.{variant}"
+              }
+            }
+          }
+        ]
+      },
+      "results": [
+        [
+          "ember › level 1",
+          true
+        ],
+        [
+          "ember › level 2",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "everyHas checks both ways when asked",
+      "template": "everyHas",
+      "criteria": {
+        "from": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "classes"
+          }
+        },
+        "in": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "decks"
+          }
+        },
+        "bothWays": true,
+        "names": {
+          "forward": "{key} has a deck",
+          "backward": "deck {key} has a class"
+        }
+      },
+      "results": [
+        [
+          "ember has a deck",
+          true
+        ],
+        [
+          "frost has a deck",
+          true
+        ],
+        [
+          "ash has a deck",
+          false
+        ],
+        [
+          "deck ember has a class",
+          true
+        ],
+        [
+          "deck frost has a class",
+          true
+        ],
+        [
+          "deck stone has a class",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "everyHas fails an item that carries a problem",
+      "template": "everyHas",
+      "criteria": {
+        "from": [
+          "ember",
+          {
+            "key": "cinder",
+            "problem": "cinder has no id"
+          }
+        ],
+        "in": [
+          "ember",
+          "cinder"
+        ],
+        "names": {
+          "forward": "{key}"
+        }
+      },
+      "results": [
+        [
+          "ember",
+          true
+        ],
+        [
+          "cinder",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "itemsObeyRule fails an item whose rule returns problems",
+      "template": "itemsObeyRule",
+      "criteria": {
+        "items": {
+          "probe": "json.keys",
+          "args": {
+            "config": "sample",
+            "path": "problems"
+          }
+        },
+        "rule": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "problems.{item}"
+          }
+        },
+        "name": "{item} keeps the effect limit"
+      },
+      "results": [
+        [
+          "ember keeps the effect limit",
+          true
+        ],
+        [
+          "frost keeps the effect limit",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "runEndsWithin fails a run that never ends or runs past a limit",
+      "template": "runEndsWithin",
+      "criteria": {
+        "items": [
+          "ember",
+          "frost"
+        ],
+        "seeds": [
+          1,
+          2
+        ],
+        "run": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "runs.{item}.{seed}"
+          }
+        },
+        "limits": {
+          "turns": 30,
+          "actions": 100
+        },
+        "name": "{item} › seed {seed}"
+      },
+      "results": [
+        [
+          "ember › seed 1",
+          true
+        ],
+        [
+          "ember › seed 2",
+          false
+        ],
+        [
+          "frost › seed 1",
+          false
+        ],
+        [
+          "frost › seed 2",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "commandSucceeds fails a command that exits non-zero and never runs an off one",
+      "template": "commandSucceeds",
+      "criteria": {
+        "detailLines": 1,
+        "commands": [
+          {
+            "name": "passes",
+            "argv": [
+              "--eval",
+              "process.exitCode = 0"
+            ]
+          },
+          {
+            "name": "fails",
+            "argv": [
+              "--eval",
+              "process.exitCode = 1"
+            ]
+          },
+          {
+            "name": "off",
+            "argv": [
+              "--eval",
+              "process.exitCode = 1"
+            ]
+          }
+        ],
+        "off": {
+          "off": "switched off by the template fixture"
+        }
+      },
+      "results": [
+        [
+          "passes",
+          true
+        ],
+        [
+          "fails",
+          false
+        ],
+        [
+          "off",
+          true
+        ]
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "name": "valuesMatch with an unknown comparison",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "name": "{item}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "roughly"
+          }
+        ]
+      },
+      "errorIncludes": "criteria.fields.0.compare"
+    },
+    {
+      "name": "valuesMatch within and no tolerance",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "name": "{item}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "within"
+          }
+        ]
+      },
+      "errorIncludes": "criteria.fields.0.tolerance"
+    },
+    {
+      "name": "an unknown probe",
+      "template": "itemsObeyRule",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "rule": {
+          "probe": "json.noSuchProbe"
+        },
+        "name": "{item}"
+      },
+      "errorIncludes": "unknown probe \"json.noSuchProbe\""
+    },
+    {
+      "name": "a path the config does not have",
+      "template": "itemsObeyRule",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "rule": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "missing.{item}"
+          }
+        },
+        "name": "{item}"
+      },
+      "errorIncludes": "has no value at \"missing.ember\""
+    },
+    {
+      "name": "everyHas both ways with no backward name",
+      "template": "everyHas",
+      "criteria": {
+        "from": [
+          "ember"
+        ],
+        "in": [
+          "ember"
+        ],
+        "bothWays": true,
+        "names": {
+          "forward": "{key}"
+        }
+      },
+      "errorIncludes": "criteria.names.backward"
+    },
+    {
+      "name": "runEndsWithin with no limit",
+      "template": "runEndsWithin",
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "seeds": [
+          1
+        ],
+        "run": {
+          "probe": "json.value"
+        },
+        "limits": {},
+        "name": "{item}"
+      },
+      "errorIncludes": "criteria.limits"
+    },
+    {
+      "name": "a list that is neither a list nor a probe call",
+      "template": "itemsObeyRule",
+      "criteria": {
+        "items": "ember",
+        "rule": {
+          "probe": "json.value"
+        },
+        "name": "{item}"
+      },
+      "errorIncludes": "criteria.items must be a list"
+    }
+  ],
+  "duplicateIds": [
+    [
+      "json",
+      "a.b"
+    ],
+    [
+      "json.a",
+      "b"
+    ]
+  ],
+  "memo": {
+    "probe": "json.counted",
+    "sameArgs": {
+      "config": "sample",
+      "path": "classes"
+    },
+    "otherArgs": {
+      "config": "sample",
+      "path": "decks"
+    }
+  },
+  "derive": {
+    "probe": "derive.authoredCost",
+    "reads": [
+      "tests/fixtures/checkers/templates/sample.json"
+    ],
+    "case": {
+      "name": "valuesMatch takes its expected value from a derive probe",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": [
+          "ember",
+          "frost"
+        ],
+        "name": "{item} › {field}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.cost"
+              }
+            },
+            "expected": {
+              "probe": "derive.authoredCost",
+              "args": {
+                "path": "authored.{item}.cost"
+              }
+            }
+          }
+        ]
+      },
+      "results": [
+        [
+          "ember › cost",
+          true
+        ],
+        [
+          "frost › cost",
+          false
+        ]
+      ]
+    }
+  }
+}

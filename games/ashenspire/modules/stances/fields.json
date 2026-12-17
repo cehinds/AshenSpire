@@ -1,0 +1,392 @@
+{
+  "$note": "Shared stance settings and stance-entry modal fields for Score Studio.",
+  "optionSources": {
+    "$note": "Reusable stance option sources; reads the legacy persisted `triangle` block.",
+    "activeStances": {
+      "firstNonEmpty": [
+        {
+          "entry": "triangle.include"
+        },
+        {
+          "file": "games/ashenspire/modules/stances/defaults.json",
+          "path": "triangle.include"
+        }
+      ]
+    },
+    "activeStancesOrByEffect": {
+      "any": [
+        {
+          "sourceRef": "activeStances"
+        },
+        {
+          "options": [
+            "byEffect"
+          ]
+        }
+      ]
+    },
+    "activeStancePairs": {
+      "pairs": {
+        "from": {
+          "sourceRef": "activeStances"
+        },
+        "separator": ">"
+      }
+    }
+  },
+  "fields": [
+    {
+      "path": "ruleset",
+      "label": "Stance rules",
+      "type": "select",
+      "options": [
+        "maneuvers",
+        "triangle"
+      ],
+      "optionWords": {
+        "maneuvers": "6 maneuvers (legacy)",
+        "triangle": "Custom stances & matchups"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "ruleset"
+      },
+      "hint": "Which stance ruleset the game plays: custom configurable stances & matchups, or the 6 legacy maneuvers."
+    },
+    {
+      "path": "builtInBenefits",
+      "label": "Stance bonuses",
+      "type": "boolean",
+      "default": true,
+      "hint": "Each stance gives its own built-in bonus."
+    },
+    {
+      "path": "sameStanceDiscount",
+      "label": "Same stance discount",
+      "type": "boolean",
+      "default": true,
+      "hint": "A card in the stance you are already in costs less."
+    },
+    {
+      "path": "triangle.winnerMultiplier",
+      "label": "Winner multiplier",
+      "type": "number",
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.winnerMultiplier"
+      },
+      "hint": "Custom stances only. Default multiplier on the winner's damage or Block; the loser is unchanged."
+    },
+    {
+      "path": "triangle",
+      "label": "Matchups",
+      "type": "pairGrid",
+      "adapter": "stanceMatchups",
+      "cornerKey": "matchupCorner",
+      "diagonal": {
+        "labelKey": "matchupDiagonal"
+      },
+      "toggle": {
+        "cellKey": "beats",
+        "dataKey": "beats",
+        "labelKey": "matchupBeats"
+      },
+      "partSets": {
+        "effect": [
+          {
+            "part": "type",
+            "control": "select",
+            "optionsFrom": "bonusTypes",
+            "labelKey": "matchupTypeLabel"
+          },
+          {
+            "part": "amount",
+            "control": "number",
+            "labelKey": "matchupAmountLabel"
+          },
+          {
+            "part": "status",
+            "control": "select",
+            "optionsFrom": "from",
+            "blankOption": true,
+            "labelKey": "matchupStatusLabel",
+            "showWhen": {
+              "part": "type",
+              "equals": "stacks"
+            }
+          }
+        ]
+      },
+      "sides": [
+        {
+          "id": "bonus",
+          "partSet": "effect"
+        },
+        {
+          "id": "penalty",
+          "partSet": "effect",
+          "optional": {
+            "cellKey": "hasPenalty",
+            "dataKey": "loser-toggle",
+            "labelKey": "matchupLoserToggle"
+          }
+        }
+      ],
+      "bonusTypes": [
+        "multiplier",
+        "flat",
+        "stacks"
+      ],
+      "from": {
+        "file": "games/ashenspire/content/statuses.json"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle"
+      },
+      "hint": "Custom stances only. Row beats column: check a cell to set the winner bonus (multiplier, flat, or stacks) and an optional loser penalty."
+    },
+    {
+      "path": "triangle.map",
+      "label": "Old maneuver to stance",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "sourceRef": "activeStancesOrByEffect"
+      },
+      "keySuggest": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.map"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.map"
+      },
+      "hint": "Custom stances only. Maps each legacy maneuver to an active stance, or byEffect to inspect card effects."
+    },
+    {
+      "path": "triangle.overrides",
+      "label": "Card stance fixes",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "sourceRef": "activeStances"
+      },
+      "keySuggest": {
+        "section": "cards"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.overrides"
+      },
+      "hint": "Custom stances only. Pins a specific card id to a stance regardless of its maneuver or effects."
+    },
+    {
+      "path": "triangle.noManeuver",
+      "label": "No maneuver",
+      "type": "select",
+      "from": {
+        "sourceRef": "activeStancesOrByEffect"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.noManeuver"
+      },
+      "hint": "Custom stances only. Stance played by a card with no maneuver; byEffect inspects its effects."
+    },
+    {
+      "path": "triangle.byEffect.fallback",
+      "label": "By effect fallback",
+      "type": "select",
+      "from": {
+        "sourceRef": "activeStances"
+      },
+      "defaultFrom": {
+        "file": "games/ashenspire/modules/stances/defaults.json",
+        "path": "triangle.byEffect.fallback"
+      },
+      "hint": "Custom stances only. Fallback stance when a byEffect card matches no effect rule."
+    },
+    {
+      "path": "triangle.defensiveFamily.members",
+      "label": "Defensive family",
+      "type": "list",
+      "itemType": "text",
+      "omitEmpty": true,
+      "suggest": {
+        "any": [
+          {
+            "file": "games/ashenspire/modules/stances/defaults.json",
+            "path": "triangle.map"
+          },
+          {
+            "options": [
+              "counter",
+              "sweep",
+              "prepared",
+              "casting",
+              "evade"
+            ]
+          }
+        ]
+      },
+      "hint": "Custom stances only. Maneuvers grouped together as one defensive family for Adept discounts."
+    },
+    {
+      "path": "triangle.defensiveFamily.held",
+      "label": "Family stance",
+      "type": "select",
+      "from": {
+        "sourceRef": "activeStances"
+      },
+      "allowEmpty": true,
+      "hint": "Custom stances only. Stance held to trigger the defensive family cut. Blank removes the key."
+    },
+    {
+      "path": "triangle.reads",
+      "label": "Reads",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "sourceRef": "activeStances"
+      },
+      "keySuggest": {
+        "options": [
+          "attacking",
+          "defending",
+          "casting",
+          "preparing"
+        ]
+      },
+      "hint": "Presentation only. Stance whose label each read family displays.",
+      "$note": "Read family to active stance id."
+    },
+    {
+      "path": "triangle.predictionStances",
+      "label": "Prediction stances",
+      "type": "map",
+      "valueType": "json",
+      "keySuggest": {
+        "options": [
+          "Attack",
+          "Ranged",
+          "Sweep",
+          "Smash",
+          "Defend",
+          "Counter"
+        ]
+      },
+      "hint": "Presentation only. Maps each prediction category to { \"stance\": id, \"tag\": optional tag id }.",
+      "$note": "Prediction category to { stance, tag }; ids must exist in the stance list."
+    }
+  ],
+  "stanceEntry": {
+    "$note": "Fields of one stance or stance-tag entry in the modal; `kinds` restricts a field to stance or tag.",
+    "list": "triangle.stances",
+    "idPattern": "^[a-z][a-zA-Z0-9]*$",
+    "bonusesFile": "games/ashenspire/content/fixCoreMechanics.json",
+    "bonusesPath": "stanceBenefits",
+    "bonusesSkipKeys": [
+      "version"
+    ],
+    "fields": [
+      {
+        "path": "name",
+        "label": "Name",
+        "type": "text",
+        "hint": "The word the game shows for it."
+      },
+      {
+        "path": "id",
+        "label": "Id",
+        "type": "text",
+        "hint": "Keyword/id used in game files (lowercase letter followed by letters or digits)."
+      },
+      {
+        "path": "kind",
+        "label": "Kind",
+        "type": "select",
+        "options": [
+          "stance",
+          "tag"
+        ],
+        "optionWords": {
+          "stance": "Stance",
+          "tag": "Stance tag"
+        },
+        "hint": "Stance: a card or move plays it. Stance tag: a mark a stance card carries, like Counter or Sweep."
+      },
+      {
+        "path": "icon",
+        "label": "Icon",
+        "type": "select",
+        "options": [
+          "attack",
+          "defense",
+          "smash",
+          "skill",
+          "counter",
+          "sweep",
+          "spell",
+          "power"
+        ],
+        "allowEmpty": true,
+        "hint": "The action sigil shown on cards, intents, and the stance badge."
+      },
+      {
+        "path": "neutral",
+        "label": "Neutral",
+        "type": "boolean",
+        "default": false,
+        "kinds": [
+          "stance"
+        ],
+        "hint": "Never wins and never loses. Not Idle: no extra draw, no extra damage taken."
+      },
+      {
+        "path": "beats",
+        "label": "Beats",
+        "type": "list",
+        "itemType": "select",
+        "from": "stances",
+        "kinds": [
+          "stance"
+        ],
+        "hint": "The stances it beats."
+      },
+      {
+        "path": "maneuver",
+        "label": "Maneuver",
+        "type": "text",
+        "kinds": [
+          "tag"
+        ],
+        "hint": "The maneuver keyword that links cards to this tag."
+      },
+      {
+        "path": "bonusKey",
+        "label": "Bonus row",
+        "type": "bonusRow",
+        "hint": "The stanceBenefits row holding this entry's bonus numbers. Blank: none."
+      },
+      {
+        "path": "relatedTags",
+        "label": "Related tags",
+        "type": "tagChips",
+        "hint": "Card tags associated with this stance or tag (e.g. maneuver:smash)."
+      },
+      {
+        "path": "effects",
+        "label": "Effects",
+        "type": "combatEffects",
+        "hint": "Combat effects applied when entering this stance or playing this tag."
+      },
+      {
+        "path": "triggers",
+        "label": "Triggers",
+        "type": "triggers",
+        "hint": "Card-constructor triggers active while holding this stance or tag."
+      }
+    ]
+  }
+}

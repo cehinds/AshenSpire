@@ -1,0 +1,33 @@
+{
+  "$note": "Config for editing the calculator's numbers in place (calcInlineEdit.js): the classes and data keys of an editable number, where the words live, and the card parts the live total is written to.",
+  "classes": {
+    "part": "sys-calc-edit",
+    "input": "sys-calc-edit-input",
+    "formula": "stat-formula"
+  },
+  "dataKeys": {
+    "stat": "calc-stat",
+    "key": "calc-key"
+  },
+  "datasetNames": {
+    "stat": "calcStat",
+    "key": "calcKey"
+  },
+  "selectors": {
+    "part": ".sys-calc-edit",
+    "card": ".sys-stat-card",
+    "value": ".stat-value"
+  },
+  "textPath": "attributes.calculator",
+  "texts": {
+    "baseTip": "editBaseTip",
+    "weightTip": "editWeightTip"
+  },
+  "tokens": {
+    "label": "label"
+  },
+  "partJoin": " ",
+  "pathJoin": ".",
+  "unit": "px",
+  "widthPad": 6
+}

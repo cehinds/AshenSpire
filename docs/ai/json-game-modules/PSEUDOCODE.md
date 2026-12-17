@@ -6,7 +6,7 @@
 rules. Use the architecture document for the proposed tree: data-only Ashen bundle
 at `games/ashenspire/bundles/core`, Ashen definitions at
 `games/ashenspire/packs/core`, reusable mechanics at `engine/modules`, and gameplay
-foundation at `engine/foundation`. Do not collapse these into `engine/core/core.mjs`.
+foundation (descriptor in `engine/kernel/kernel.json`, turn policy in `engine/modules/turns`). Do not collapse these into `engine/core/core.mjs`.
 Class selection is core; optional character creation is off. Progression may keep
 run-level and profile-unlock subdomains under one module. Tags/groups resolve
 declared references without implicitly activating modules.
@@ -19,7 +19,7 @@ combat, progression, route, rest, reward and presentation specifications, includ
 pending decisions. Read that sibling before implementing a policy or filling in a
 number. The bundle declares feature modules and exact package pins explicitly;
 the generic kernel supplies infrastructure contracts, while always-installed
-engine/foundation supplies the minimal gameplay and technical fallback providers.
+The foundation supplies the minimal gameplay and technical fallback providers.
 
 The full profile defines four classes; a new player profile can select only Reaver.
 Complete runs unlock the other classes in CORE-SPEC order, on victory or defeat.

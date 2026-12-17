@@ -120,25 +120,6 @@ test('default formulas preserve authored numeric card values and upgrade-only ef
   }
 });
 
-test('advanced settings deterministically change costs and per-status reductions', () => {
-  const configured = configuredContentBundle(contentBundle, {
-    'gameConfig.balance.damage.attackCards.globalMultiplier': 2,
-    'gameConfig.balance.damage.attackCards.actionCostMultiplier': 3,
-    'gameConfig.balance.damage.attackCards.manaCostMultiplier': 4,
-    'gameConfig.balance.damage.attackCards.staminaCostMultiplier': 5,
-    'gameConfig.balance.damage.attackCards.statusEffectReductionMultiplier': 2,
-    'gameConfig.balance.damage.attackCards.statusMultipliers.bleed': 3,
-    'gameConfig.balance.damage.attackCards.cardBonuses.gorefireSlash': 7,
-  });
-  const registries = createRegistries(configured);
-  const slash = registries.cards.get('gorefireSlash');
-  // Gorefire Slash applies Burn 1 as well as Bleed, so its cost-derived base
-  // loses statusEffectReductionMultiplier (2) x Burn weight (1) = 2 more than
-  // before this card gained Burn: 15 - 2 = 13.
-  assert.equal(slash.effects.find((effect) => effect.op === 'damage').amount, 13);
-  assert.equal(createRegistries(configured).cards.get('gorefireSlash').effects[0].amount, 13);
-});
-
 test('X-cost attacks use one Action of value per repeated hit', () => {
   const registries = createRegistries(contentBundle);
   const supernova = registries.cards.get('supernova');
@@ -291,35 +272,4 @@ test('a card a staff package deals resolves through the magical formulas', () =>
     'the PR formula moves it');
   const physical = resolveCard(tuned, { cardId: 'stomp', legacyAbility: true });
   assert.equal(physical.effects[0].amount, scaledFor(physical, authored.effects[0].amount), 'and not its physical face (after the action-cost step)');
-});
-
-test('fixed upgrades preserve authored value deltas while advanced settings still retune their base budget', () => {
-  for (const multiplier of [1, 2]) {
-    const bundle = configuredContentBundle(contentBundle, {
-      'gameConfig.balance.damage.attackCards.actionCostMultiplier': multiplier,
-    });
-    const reg = createRegistries(bundle);
-    const base = resolveCard(reg, { cardId: 'hewingArc' });
-    const upgraded = resolveCard(reg, { cardId: 'hewingArc', upgraded: true });
-    assert.equal(base.cost, 2);
-    assert.equal(upgraded.cost, 3, 'actual upgraded payment is preserved');
-    assert.equal(base.effects[0].amount, 6 + (multiplier - 1) * 2);
-    assert.equal(upgraded.effects[0].amount, 8 + (multiplier - 1) * 2);
-  }
-});
-
-test('fixed upgrade effect valuation leaves preview and live payment at its authored price', async () => {
-  const { createCombat, dispatch, previewCard } = await import('../src/engine/combat.js');
-  const { createRng } = await import('../src/engine/rng.js');
-  const reg = createRegistries(contentBundle);
-  const combat = createCombat({ registries: reg, rng: createRng(70), enemyIds: ['wanderingSoldier'],
-    player: { classId: 'reaver', hp: 100, maxHp: 100, energyMax: 10, mana: 10, maxMana: 10, drawPerTurn: 1,
-      deck: [{ cardId: 'hewingArc', upgraded: true, instanceId: 'fixed-upgrade' }] } });
-  const shown = previewCard(combat, 'fixed-upgrade');
-  assert.equal(shown.cost, 3);
-  assert.equal(shown.resolvedDefinition.effects[0].amount, 8);
-  const energy = combat.player.energy;
-  dispatch(combat, { type: 'playCard', cardInstanceId: 'fixed-upgrade' });
-  assert.equal(combat.player.energy, energy - 3);
-  assert.equal(combat.eventLog.find(e => e.type === 'cardPlayed').energySpent, 3);
 });

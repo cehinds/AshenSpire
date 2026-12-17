@@ -1,0 +1,74 @@
+{
+  "$note": "A custom derived stat in a fight: read by the stat condition, re-derived on an attribute change, kept by a mid-fight save.",
+  "names": {
+    "conditionRead": "a custom stat is read by the stat condition",
+    "liveChange": "a custom stat follows an attribute change mid-fight",
+    "saveRoundTrip": "a mid-fight save carries the custom stat and restores it",
+    "collisions": "a custom id equal to an id of any stat table is refused",
+    "customOnly": "only enabled custom rows are stamped; a disabled one reads as absent"
+  },
+  "classId": "reaver",
+  "seed": 5,
+  "customId": "addedDamage",
+  "customRow": {
+    "base": 0,
+    "might": 1,
+    "perLevel": 0
+  },
+  "customPresentation": {
+    "label": "Added Damage",
+    "order": 20,
+    "disclosure": "reveal",
+    "sense": "Extra damage on every hit."
+  },
+  "boostAttribute": "might",
+  "boostAmount": 3,
+  "tableVersion": 10,
+  "conditionOf": "self",
+  "conditionFunction": "stat",
+  "restoreSeed": 5,
+  "derivedTable": "derivedStats",
+  "feeds": {
+    "$note": "A custom Added Damage of 2 feeding outgoing damage.",
+    "names": {
+      "strikeBonus": "a custom stat feeding outgoing damage raises a Strike hit, and the card face equals the hit",
+      "ownerOnly": "enemies and a table without feeds take no fed modifier",
+      "disabledNoFeed": "a disabled feeding row feeds nothing",
+      "poolLive": "a pool.hp feed raises max HP at once on a mid-fight attribute change, as after a reload",
+      "poolRepeat": "repeated boosts, a save between them and the fight-end restore keep a fed pool exact",
+      "poolPersist": "a pool feed applies once per fight: the run keeps the un-fed maximum between fights"
+    },
+    "row": {
+      "base": 2,
+      "might": 0,
+      "perLevel": 0,
+      "feeds": {
+        "target": "calc.outgoingDamage",
+        "per": 1
+      }
+    },
+    "bonus": 2,
+    "poolRow": {
+      "base": 0,
+      "might": 1,
+      "perLevel": 0,
+      "feeds": {
+        "target": "pool.hp",
+        "per": 1
+      }
+    },
+    "poolDamage": 5,
+    "fights": 3,
+    "enemyId": "wanderingSoldier",
+    "boostRounds": 2,
+    "cardPick": {
+      "type": "attack",
+      "op": "damage",
+      "target": "enemy",
+      "effectCount": 1,
+      "amountType": "number"
+    }
+  },
+  "wiredId": "hp",
+  "coreId": "ashen.core@2.0.0"
+}

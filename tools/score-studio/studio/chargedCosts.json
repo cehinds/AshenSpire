@@ -1,0 +1,48 @@
+{
+  "$note": "How Score Studio prices a card the way a fight charges it.",
+  "referenceFight": {
+    "$note": "The fight Studio prices cards in and opens its sandbox with. Default class and enemy ids come from studio/contentIds.js unless overridden here.",
+    "seed": 42
+  },
+  "priceCardInstancePrefix": "studio-price-card-",
+  "xCost": "X",
+  "pin": {
+    "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written. Un-pinning restores the fields and priceFields from the shipped card.",
+    "fields": {
+      "costRule": "fixed",
+      "manaAsWritten": true
+    },
+    "priceFields": [
+      "staminaCost",
+      "cost",
+      "manaCost"
+    ],
+    "releaseKeeps": [
+      "cost"
+    ],
+    "$note_releaseKeeps": "Choosing Formula drops the pin's fields and prices except these (the action price stays so the cost formula still prices the card), then puts back the prices of a shipped card that is formula-priced."
+  },
+  "costRuleText": {
+    "$note": "The card editor's Price control, in the element outputId names: a choice of values.formula (the cost formula prices the card) or values.set (the card's own SP and MP). The tips are the Studio text keys of its hover; {stamina} and {mana} in them are the price the game charges. texts name each choice; shown fills the chosen one with the price the game charges.",
+    "outputId": "edit-cost-rule",
+    "values": {
+      "formula": "formula",
+      "set": "set"
+    },
+    "tips": {
+      "formula": "cardsTab.basics.costRuleFormulaTip",
+      "set": "cardsTab.basics.costRuleSetTip",
+      "x": "cardsTab.basics.costRuleXTip"
+    },
+    "texts": {
+      "formula": "cardsTab.basics.costRuleFormula",
+      "set": "cardsTab.basics.costRuleSet"
+    },
+    "shown": "cardsTab.basics.costRuleShown"
+  },
+  "fixedByTypes": [
+    "curse",
+    "status"
+  ],
+  "$note_fixedByTypes": "Card types the game never prices by the formula (actionCosts.js FIXED_TYPES), so the Price control is disabled for them."
+}

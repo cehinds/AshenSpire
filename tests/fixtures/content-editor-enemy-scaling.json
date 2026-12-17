@@ -1,0 +1,21 @@
+{
+  "$note": "Cases for tests/content-editor-enemy-scaling.test.mjs: the Enemy scaling section over balanceLevels.enemyScaling of the progression settings file.",
+  "titles": {
+    "entries": "Enemy scaling lists one row per scaled stat and skips the note",
+    "edit": "editing a row's per-level value changes only that value"
+  },
+  "sectionId": "enemyScaling",
+  "file": "games/ashenspire/content/settings/progression.json#balanceLevels",
+  "entryKeys": [
+    "enemy: hp",
+    "enemy: damage",
+    "enemy: block",
+    "enemy: poise"
+  ],
+  "edit": {
+    "entry": "enemy: hp",
+    "path": "perLevel",
+    "value": 0
+  },
+  "repoRoot": "../"
+}

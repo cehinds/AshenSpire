@@ -1,0 +1,9 @@
+{
+  "$note": "Cases for the pane head's title rule: the title shows unless the pane's tab label already says it.",
+  "cases": [
+    { "name": "no tab shows the title", "title": "Attributes", "tabLabel": null, "expected": true },
+    { "name": "the same label hides it", "title": "Attributes", "tabLabel": "Attributes", "expected": false },
+    { "name": "case and spaces do not matter", "title": "Attributes", "tabLabel": " attributes ", "expected": false },
+    { "name": "a different label shows it", "title": "Attributes", "tabLabel": "Stats", "expected": true }
+  ]
+}

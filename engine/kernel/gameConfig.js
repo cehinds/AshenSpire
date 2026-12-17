@@ -1,4 +1,7 @@
 import { rewardGroupProblems } from './rewardPolicy.js';
+import { RouteFloorTypeProblems } from './routeFloorTypes.js';
+import { ClassCardAttributeBonus, EnemyClassCardRow } from './classCardBonus.js';
+import { GatedByLevelGrowth } from './levelGrowth.js';
 // Pure, host-neutral configuration resolution. No runtime code is evaluated.
 export class GameConfigError extends Error {
   constructor(path, message) { super(`${path}: ${message}`); this.name = 'GameConfigError'; this.path = path; }
@@ -142,7 +145,7 @@ function verifyContent(content) {
   if (classIDs.size !== content.classes.length) fail('$/content/classes', 'duplicate class ID');
   for (const row of content.classes) {
     const values = Object.values(row.attributes || {});
-    if (values.length !== 5 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== content.stats.attributePointTotal) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
+    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== (Number.isSafeInteger(row.attributePoints) ? row.attributePoints : content.stats.attributePointTotal)) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
     if (!Number.isSafeInteger(row.maxHp) || row.maxHp < 1) fail(`$/content/classes/${row.id}/maxHp`, 'expected positive HP');
   }
   for (const row of content.cards) {
@@ -173,8 +176,13 @@ function verifyContent(content) {
   }
   if (content.stats.maxOf !== undefined) {
     if (!record(content.stats.maxOf)) fail('$/content/stats/maxOf', 'expected pool map');
+    const knownAttrs = new Set([
+      ...Object.keys(content.stats.levelGains || {}),
+      ...(content.stats.handAttribute ? [content.stats.handAttribute] : []),
+      ...(content.classes || []).flatMap(row => Object.keys(row.attributes || {})),
+    ]);
     for (const [pool, ids] of Object.entries(content.stats.maxOf)) {
-      if (!['hp', 'mp', 'sp'].includes(pool) || !Array.isArray(ids) || ids.length < 2 || !ids.every(id => ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].includes(id))) fail(`$/content/stats/maxOf/${pool}`, 'expected hp, mp or sp and two or more attribute ids');
+      if (!['hp', 'mp', 'sp'].includes(pool) || !Array.isArray(ids) || ids.length < 2 || !ids.every(id => typeof id === 'string' && (knownAttrs.size === 0 || knownAttrs.has(id)))) fail(`$/content/stats/maxOf/${pool}`, 'expected hp, mp or sp and two or more attribute ids');
     }
   }
   if (content.stats.poolBasesByClass !== undefined) {
@@ -216,8 +224,15 @@ const verifyNames = (rows, base) => { for (const row of rows || []) if (row.name
 // else the sum of its tags' weights scaled by tag priority (gear-type tags such as
 // `greatsword` lead), else kind, then slot, then global. Largest remainder, deterministic.
 const GEAR_RATINGS = ['ar', 'dr', 'poise', 'hp', 'mp', 'sp', 'ward', 'evasion', 'precision'];
-const GEAR_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-const GEAR_KEYS = [...GEAR_RATINGS, ...GEAR_ATTRIBUTES];
+// Settings are always merged over the gear module's defaults, which list the live attributes.
+function gearAttributesFor(settings) {
+  const fromPointValues = Object.keys(settings?.pointValues || {}).filter(k => !GEAR_RATINGS.includes(k));
+  const fromGlobal = Object.keys(settings?.weights?.global?.bonus || {}).filter(k => !GEAR_RATINGS.includes(k));
+  return [...new Set([...fromPointValues, ...fromGlobal])];
+}
+function gearKeysFor(settings) {
+  return [...GEAR_RATINGS, ...gearAttributesFor(settings)];
+}
 function gearSplit(total, weights) {
   const keys = Object.keys(weights).filter(k => weights[k] > 0), out = Object.fromEntries(keys.map(k => [k, 0]));
   const sum = keys.reduce((s, k) => s + weights[k], 0);
@@ -249,11 +264,13 @@ export function armorBudgetFor(item, settings, rank = item.rank ?? 1) {
 // pool, rounded, and at least `poiseMin`. Tag costs are not charged; authored attribute and Poise points are kept.
 function resolveStatPointGear(item, settings, rank) {
   const rule = settings.statPoints;
-  const authored = Object.fromEntries(GEAR_KEYS.map(k => [k, item.points?.[k] || 0]));
-  const authoredAttributes = GEAR_ATTRIBUTES.reduce((s, k) => s + authored[k], 0);
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
+  const authored = Object.fromEntries(gearKeys.map(k => [k, item.points?.[k] || 0]));
+  const authoredAttributes = gearAttrs.reduce((s, k) => s + authored[k], 0);
   const found = Math.max(authoredAttributes, rule.attributes[item.rarity] ?? 0);
   const total = found + Math.max(0, rank - (item.rank ?? 1)) * (rule.perRank ?? 0);
-  const onlyAttributes = weights => Object.fromEntries(Object.entries(weights).filter(([k, v]) => GEAR_ATTRIBUTES.includes(k) && v > 0));
+  const onlyAttributes = weights => Object.fromEntries(Object.entries(weights).filter(([k, v]) => gearAttrs.includes(k) && v > 0));
   let bonusWeights = onlyAttributes(gearWeights(item, settings, 'bonus'));
   if (!Object.keys(bonusWeights).length) bonusWeights = onlyAttributes(settings.weights.global.bonus || {});
   const chosen = Object.entries(bonusWeights).sort((a, b) => b[1] - a[1]).slice(0, settings.maxAttributes);
@@ -268,8 +285,8 @@ function resolveStatPointGear(item, settings, rank) {
   const poiseFloor = budgetedAttributes && total > 0 ? 0 : (rule.poiseMin ?? 0);
   const poise = authored.poise || (poiseShare > 0 && (!budgetedAttributes || ratingsPool > 0)
     ? Math.max(poiseFloor, Math.round(ratingsPool * poiseShare)) : 0);
-  const points = Object.fromEntries(GEAR_KEYS.map(k => [k, GEAR_ATTRIBUTES.includes(k) ? authored[k] + (fill[k] || 0) : k === 'poise' ? poise : 0]));
-  const values = Object.fromEntries(GEAR_KEYS.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
+  const points = Object.fromEntries(gearKeys.map(k => [k, gearAttrs.includes(k) ? authored[k] + (fill[k] || 0) : k === 'poise' ? poise : 0]));
+  const values = Object.fromEntries(gearKeys.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
   const modifiers = (item.tags || []).map(t => settings.tags[t]).filter(r => r?.modifier).map(r => `${r.modifier}=${r.amount >= 0 ? '+' : ''}${r.amount}`);
   const size = pool => settings.poolSizes[pool][item.rarity] || { min: 0, max: 0 };
   return { id: item.id, rank, budget: null, points, values, tags: [...(item.tags || [])], modifiers, tagCost: 0, statPoints: { found, total, poise }, pools: { ratings: size('ratings'), bonus: size('bonus'), merged: settings.poolSizes.merged?.[item.rarity] || null, mode: 'statPoints' } };
@@ -277,24 +294,22 @@ function resolveStatPointGear(item, settings, rank) {
 export function resolveGearItem(item, settings, { rank = item.rank ?? 1 } = {}) {
   if (!Number.isSafeInteger(rank) || rank < 1) throw new Error('Gear rank must be a positive integer');
   if (settings.statPoints) return resolveStatPointGear(item, settings, rank);
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
   const armorBudget = item.kind === 'armor' && settings.armorBudget
     ? armorBudgetFor(item, settings, rank) : null;
   const size = pool => settings.poolSizes[pool][item.rarity] || { min: 0, max: 0 };
   const target = pool => settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? size(pool).min : size(pool).max;
-  const explicit = Object.fromEntries(GEAR_KEYS.map(k => [k, item.points?.[k] || 0]));
-  // Core Smith tiers (armor and shield): every tier's extra point is a DR point, not a weighted draw, so an
-  // upgrade always raises DR (and the Block of every card that reads it). It is taken from the same pool.
+  const explicit = Object.fromEntries(gearKeys.map(k => [k, item.points?.[k] || 0]));
   const tagCost = (item.tags || []).reduce((s, t) => s + (settings.tags[t]?.cost || 0), 0);
   const sum = keys => keys.reduce((s, k) => s + explicit[k], 0);
-  // Core policy (armorBudget.perRankStat: 'dr'): the tier DR point is taken only from budget the item has not already spent: authored points that use the
-  // allowance (rank 2, 4-point budget, 4 authored DR) are not topped up a second time.
   const tierPoints = (rank - 1) * (settings.armorBudget?.perRank ?? 0);
   if ((item.kind === 'armor' || item.kind === 'shield') && settings.armorBudget?.perRankStat === 'dr' && tierPoints > 0) {
     const merged0 = settings.poolSizes.merged?.[item.rarity];
     const whole0 = armorBudget ?? tierPoints + (merged0 ? (settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? merged0.min : merged0.max) : target('ratings') + target('bonus'));
-    explicit.dr += Math.max(0, Math.min(tierPoints, (settings.fillTo === 'none' ? 0 : whole0) - sum(GEAR_KEYS) - tagCost));
+    explicit.dr += Math.max(0, Math.min(tierPoints, (settings.fillTo === 'none' ? 0 : whole0) - sum(gearKeys) - tagCost));
   }
-  const attrKeys = GEAR_ATTRIBUTES;
+  const attrKeys = gearAttrs;
   // At most maxAttributes attributes: those the item set, then the heaviest-weighted.
   const limitAttributes = weights => {
     const chosen = attrKeys.filter(k => explicit[k] > 0);
@@ -306,23 +321,23 @@ export function resolveGearItem(item, settings, { rank = item.rank ?? 1 } = {}) 
   if (settings.pools === 'merged' || armorBudget !== null) {
     const norm = (w, share) => { const s = Object.values(w).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v / s * share])); };
     const merged = settings.poolSizes.merged?.[item.rarity];
-    // A shield has no armor budget, but each tier adds `perRank` points to its merged pool (parity with armor).
     const shieldTierPoints = item.kind === 'shield' && settings.armorBudget ? (rank - 1) * (settings.armorBudget.perRank ?? 0) : 0;
     const whole = armorBudget ?? shieldTierPoints + (merged ? (settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? merged.min : merged.max) : target('ratings') + target('bonus'));
-    const remaining = (settings.fillTo === 'none' ? 0 : whole) - sum(GEAR_KEYS) - tagCost;
-    // Share of the single pool by rarity (owner: most commons give AR/DR/Poise only).
+    const remaining = (settings.fillTo === 'none' ? 0 : whole) - sum(gearKeys) - tagCost;
     const share = settings.mergedShare[item.rarity] || settings.mergedShare.default;
     fill = gearSplit(remaining, { ...norm(ratingsW, share.ratings), ...norm(bonusW, share.bonus) });
   } else {
     fill = { ...gearSplit(target('ratings') - sum(GEAR_RATINGS), ratingsW), ...gearSplit(target('bonus') - sum(attrKeys) - tagCost, bonusW) };
   }
-  const points = Object.fromEntries(GEAR_KEYS.map(k => [k, explicit[k] + (fill[k] || 0)]));
-  const values = Object.fromEntries(GEAR_KEYS.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
+  const points = Object.fromEntries(gearKeys.map(k => [k, explicit[k] + (fill[k] || 0)]));
+  const values = Object.fromEntries(gearKeys.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
   const modifiers = (item.tags || []).map(t => settings.tags[t]).filter(r => r?.modifier).map(r => `${r.modifier}=${r.amount >= 0 ? '+' : ''}${r.amount}`);
   return { id: item.id, rank, budget: armorBudget, points, values, tags: [...(item.tags || [])], modifiers, tagCost, pools: { ratings: size('ratings'), bonus: size('bonus'), merged: settings.poolSizes.merged?.[item.rarity] || null, mode: settings.pools } };
 }
 function verifyGearContent(content, settings) {
   if (!settings) return;
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
   for (const [pool, byRarity] of Object.entries(settings.poolSizes || {})) for (const [rarity, range] of Object.entries(byRarity || {}))
     if (range && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min > range.max) fail(`$/modules/gear/poolSizes/${pool}/${rarity}`, `min ${range.min} exceeds max ${range.max}`);
   if (!content.gear) return;
@@ -343,12 +358,12 @@ function verifyGearContent(content, settings) {
         if (!Number.isSafeInteger(row.copies) || row.copies < 1) fail(`${at}/grantedCards/${i}/copies`, `expected positive integer copies for item ${item.id} row ${i}, got ${JSON.stringify(row.copies)}`);
       }
     }
-    for (const k of Object.keys(item.points || {})) if (!GEAR_KEYS.includes(k) || !Number.isSafeInteger(item.points[k]) || item.points[k] < 0) fail(`${at}/points/${k}`, 'expected known key and nonnegative integer');
+    for (const k of Object.keys(item.points || {})) if (!gearKeys.includes(k) || !Number.isSafeInteger(item.points[k]) || item.points[k] < 0) fail(`${at}/points/${k}`, 'expected known key and nonnegative integer');
     for (const [pool, weights] of Object.entries(item.weights || {})) {
       if (!['ratings','bonus'].includes(pool)) fail(`${at}/weights/${pool}`, 'unknown weight pool');
-      for (const [key, weight] of Object.entries(weights)) if (!(pool === 'ratings' ? GEAR_RATINGS : GEAR_ATTRIBUTES).includes(key) || !Number.isFinite(weight) || weight < 0) fail(`${at}/weights/${pool}/${key}`, 'expected a supported stat and nonnegative weight');
+      for (const [key, weight] of Object.entries(weights)) if (!(pool === 'ratings' ? GEAR_RATINGS : gearAttrs).includes(key) || !Number.isFinite(weight) || weight < 0) fail(`${at}/weights/${pool}/${key}`, 'expected a supported stat and nonnegative weight');
     }
-    const attrs = GEAR_ATTRIBUTES.filter(k => item.points?.[k] > 0);
+    const attrs = gearAttrs.filter(k => item.points?.[k] > 0);
     if (attrs.length > settings.maxAttributes) fail(`${at}/points`, `more than ${settings.maxAttributes} attributes`);
     const r = settings.poolSizes.ratings[item.rarity], b = settings.poolSizes.bonus[item.rarity];
     const setR = GEAR_RATINGS.reduce((s, k) => s + (item.points?.[k] || 0), 0), setB = attrs.reduce((s, k) => s + item.points[k], 0);
@@ -371,7 +386,10 @@ function verifyGearContent(content, settings) {
 // Enemies module (docs/plans/enemy-decks.md): enemies are characters with decks. Refuses unknown
 // card/gear/relic references, decks outside the configured bounds, attribute totals off the level budget
 // (SPEC §17), and any deck card the enemy's own pools can never pay for.
-const ENEMY_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+function enemyAttributesFor(settings) {
+  const fromPriority = settings?.attributeFill?.defaultPriority;
+  return Array.isArray(fromPriority) && fromPriority.length ? fromPriority : FALLBACK_ATTRIBUTES;
+}
 // Same shape as the player's derived-stat rows (src/content/derivedStats.js): base, plus each
 // attribute's contribution and the level term, each floored on its own (owner 2026-10-17:
 // HP, SP and MP from attributes and level via statRules).
@@ -399,8 +417,9 @@ export function enemyAttributeBudget(row, settings, level = enemyLevel(row, sett
 }
 // The lowest each own attribute may be: the larger of the configured floor and the authored points.
 function enemyAttributeMinimums(row, settings) {
-  const floor = settings.attributeFill?.floor ?? 0;
-  return Object.fromEntries(ENEMY_ATTRIBUTES.map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
+  const stated = Number.isSafeInteger(row.attributePoints);
+  const floor = stated ? 0 : settings.attributeFill?.floor ?? 0;
+  return Object.fromEntries(enemyAttributesFor(settings).map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
 }
 // Attribute caps: the fill's, then the tier's under enemyLevelScaling (owner, 2026-11-20: elite and boss Dex and Wis at most 4),
 // then the row's own. Points a cap holds back spill to the remaining priorities.
@@ -425,7 +444,8 @@ export function resolveEnemyAttributes(row, settings, seed = null) {
   // default priority first, then ENEMY_ATTRIBUTES order, one point each in turn: the total stays the budget while any
   // attribute has room (#EnemyLevelScaling review, 2026-11-20). Profiles without the table keep their old fill.
   if (settings.enemyLevelScaling) {
-    const spill = [...new Set([...(fill.defaultPriority || []), ...ENEMY_ATTRIBUTES])].filter(id => ENEMY_ATTRIBUTES.includes(id));
+    const enemyAttrs = enemyAttributesFor(settings);
+    const spill = [...new Set([...(fill.defaultPriority || []), ...enemyAttrs])].filter(id => enemyAttrs.includes(id));
     for (let room = spill.filter(id => caps[id] === undefined || out[id] < caps[id]); left > 0 && room.length; room = room.filter(id => caps[id] === undefined || out[id] < caps[id]))
       for (const id of room) { if (left <= 0) break; out[id]++; left--; }
   }
@@ -499,9 +519,45 @@ export function enemyLevel(row, settings) {
   const profile = row.levelProfile || {};
   return Math.max(1, settings.levelFrom === 'levelProfile.max' ? profile.max ?? 1 : profile.min ?? 1);
 }
+// Values of enemyLevelScaling.levelRange: how the act table and an enemy's levelProfile combine.
+export const EnemyLevelRange = Object.freeze({
+  clamp: 'clamp',
+  actTable: 'actTable',
+});
+// A snapshot saved before levelRange existed keeps the act table's level.
+const ENEMY_LEVEL_RANGE_ABSENT = EnemyLevelRange.actTable;
+const MINIMUM_ENEMY_LEVEL = 1;
+
+function rangeBound(value, fallback)
+{
+  return Number.isSafeInteger(value)
+    ? value
+    : fallback;
+}
+
+// Under levelRange clamp the table's level is held inside the row's levelProfile min-max.
+function enemyRangeLevel(row, scaling, tableLevel)
+{
+  const mode = scaling.levelRange ?? ENEMY_LEVEL_RANGE_ABSENT;
+  const profile = row.levelProfile;
+  if (mode !== EnemyLevelRange.clamp || !profile)
+  {
+    return tableLevel;
+  }
+  const low = rangeBound(profile.min, tableLevel);
+  const high = Math.max(low, rangeBound(profile.max, tableLevel));
+  return Math.min(high, Math.max(low, tableLevel));
+}
+
+function enemyTableLevel(row, scaling, tableLevel)
+{
+  return Math.max(MINIMUM_ENEMY_LEVEL, enemyRangeLevel(row, scaling, tableLevel));
+}
+
 // Owner, 2026-11-20 (characters `enemyLevelScaling`, SPEC §17): an enemy's level for one fight from its act, tier and floor step.
 // Step = floor((floor - 1) / floorsPerStep) on floors 1+, at most the tier's last table entry; a boss sits at `bossSteps`.
 // Past the last act the last act's row holds. No table, or no row for the tier: enemyLevel() at step 0.
+// levelRange then combines the table's level with the enemy's own levelProfile range.
 export function enemyFightLevel(row, settings, { act = 1, floor = 0 } = {}) {
   const scaling = settings?.enemyLevelScaling;
   const tier = enemyTierId(row);
@@ -509,10 +565,19 @@ export function enemyFightLevel(row, settings, { act = 1, floor = 0 } = {}) {
   const actIndex = Math.min(acts, Math.max(1, Number.isSafeInteger(act) ? act : 1));
   const levels = scaling?.levels?.[`act${actIndex}`]?.[tier];
   if (levels === undefined) return { level: enemyLevel(row, settings), step: 0 };
-  if (!Array.isArray(levels)) return { level: Math.max(1, levels), step: scaling.bossSteps || 0 };
+  if (!Array.isArray(levels))
+  {
+    return {
+      level: enemyTableLevel(row, scaling, levels),
+      step: scaling.bossSteps || 0,
+    };
+  }
   const climbed = Number.isSafeInteger(floor) && floor >= 1 ? Math.floor((floor - 1) / scaling.floorsPerStep) : 0;
   const step = Math.min(levels.length - 1, climbed);
-  return { level: Math.max(1, levels[step]), step };
+  return {
+    level: enemyTableLevel(row, scaling, levels[step]),
+    step,
+  };
 }
 // The HP factor a floor step gives an enemy on its rolled HP: 1 + hpPerStep × step for a tier with a stepped row; 1 for a boss
 // (one level per act, no HP step: its level-row HP and seat tier already scale it) or without the table.
@@ -522,27 +587,31 @@ export function enemyScalingHpFactor(row, settings, step) {
 }
 // Gear and relics grant attribute points only (owner 2026-10-17): `self.<attribute>=+N`,
 // 0-5 points across at most 3 attributes per item. Returns the summed bonus for one enemy.
-const ITEM_MODIFIER = /^self\.(strength|dexterity|constitution|wisdom|intelligence|sp|mp|hp)=([+-]\d+)$/;
+const ITEM_MODIFIER = /^self\.([a-z][A-Za-z0-9_]*)=([+-]\d+)$/;
 const ENEMY_POOL_MODS = ['sp', 'mp', 'hp'];
-// Gear is the player's gear (content.gear, resolved by the gear module) so it can be looted;
-// relics are enemy relics (content.enemyRelics) with attribute modifiers.
-// An enemy's default loadout (owner 2026-10-17): defaultDeck (card ids, copies allowed), defaultGear and
-// defaultRelics ({ key, id } entries; key unique per enemy, e.g. mainHand, so a module can swap one slot).
 export const enemyDeck = row => row.defaultDeck || [];
 export const enemyGearIds = row => (row.defaultGear || []).map(entry => entry.id);
 export const enemyRelicIds = row => (row.defaultRelics || []).map(entry => entry.id);
-export function enemyItemBonuses(row, content = {}, gearSettings = null) {
-  const bonus = Object.fromEntries([...new Set([...ENEMY_ATTRIBUTES, ...ENEMY_POOL_MODS, ...GEAR_KEYS])].map(id => [id, 0]));
+// `classCards` may give { cardTypes, cardOf }: the live registries' categories and card rows, which a class card needs.
+export function enemyItemBonuses(row, content = {}, gearSettings = null, classCards = {}) {
+  const gearAttrs = gearAttributesFor(gearSettings);
+  const gearKeys = gearKeysFor(gearSettings);
+  const extraAttrs = Object.keys(row?.attributes || {});
+  const bonus = Object.fromEntries([...new Set([...gearAttrs, ...extraAttrs, ...ENEMY_POOL_MODS, ...gearKeys])].map(id => [id, 0]));
   const gear = new Map((content.gear || []).map(item => [item.id, item]));
   for (const id of enemyGearIds(row)) {
     const item = gear.get(id);
-    if (item && gearSettings) { const resolved = resolveGearItem(item, gearSettings); for (const a of (gearSettings.armorBudget ? GEAR_KEYS : ENEMY_ATTRIBUTES)) bonus[a] += gearSettings.armorBudget ? resolved.values[a] : resolved.points[a]; }
+    if (item && gearSettings) { const resolved = resolveGearItem(item, gearSettings); for (const a of (gearSettings.armorBudget ? gearKeys : gearAttrs)) bonus[a] += gearSettings.armorBudget ? resolved.values[a] : resolved.points[a]; }
   }
   const relics = new Map((content.enemyRelics || []).map(item => [item.id, item]));
   for (const id of enemyRelicIds(row)) for (const modifier of relics.get(id)?.modifiers || []) {
     const match = ITEM_MODIFIER.exec(modifier);
-    if (match) bonus[match[1]] += Number(match[2]);
+    if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
+  // An enemy that shares a class holds its passive class card too.
+  const contentCardOf = id => (content.cards || []).find(card => card.id === id);
+  const classBonus = ClassCardAttributeBonus(EnemyClassCardRow(row), classCards.cardOf ?? contentCardOf, classCards.cardTypes);
+  for (const [id, points] of Object.entries(classBonus)) bonus[id] = (bonus[id] || 0) + points;
   return bonus;
 }
 // Authored `attributeOffset` (owner, 2026-10-25): added to each enemy attribute AFTER gear and relic bonuses, floored at 0.
@@ -555,12 +624,13 @@ export function enemyAttributeTotal(row, settings, id, own, bonus = null) {
 export function enemyPools(row, settings, level = enemyLevel(row, settings), bonus = null) {
   const tier = characterRule(row, settings), round = settings.rounding === 'up' ? Math.ceil : settings.rounding === 'nearest' ? Math.round : Math.floor;
   const base = { hp: tier.pools.hp, sp: tier.pools.sp, mp: tier.pools.mp, hand: tier.hand };
+  const enemyAttrs = enemyAttributesFor(settings);
   const own = row.resolvedAttributes || resolveEnemyAttributes(row, settings);
-  const attributes = Object.fromEntries(ENEMY_ATTRIBUTES.map(id => [id, enemyAttributeTotal(row, settings, id, own[id], bonus)]));
+  const attributes = Object.fromEntries(enemyAttrs.map(id => [id, enemyAttributeTotal(row, settings, id, own[id], bonus)]));
   const pools = {};
   for (const [stat, rule] of Object.entries(settings.statRules)) {
     let value = base[stat] ?? 0;
-    for (const id of ENEMY_ATTRIBUTES) if (rule[id]) value += round((attributes[id] || 0) * rule[id]);
+    for (const id of enemyAttrs) if (rule[id]) value += round((attributes[id] || 0) * rule[id]);
     if (rule.perLevel) value += round((level - 1) * rule.perLevel);
     // Pool penalties floor at penaltyFloor (SP = max(SP - x, 1)); bonuses add freely.
     const mod = ENEMY_POOL_MODS.includes(stat) ? bonus?.[stat] || 0 : 0, floor = settings.penaltyFloor?.[stat] ?? 0;
@@ -634,6 +704,9 @@ export function deckCopyLimit(cardId, row, content = {}, settings = {}, gearSett
 // A missing module leaves its field null, and that feature is off.
 export function characterSettings(modules) {
   if (!modules.enemies && !modules.characters) return null;
+  return GatedByLevelGrowth(modules, () => characterSettingsView(modules));
+}
+function characterSettingsView(modules) {
   return { ...(modules.enemies || {}), ...(modules.characters || {}),
     healRules: modules['heal-rules'] || null, stagger: modules.stagger || null, visibility: modules['enemy-visibility'] || null,
     equipment: modules['enemy-relics']?.equipment || null, variance: modules['attribute-variance'] || null,
@@ -686,7 +759,7 @@ function deriveCharacterContent(content, modules) {
     const pools = enemyPools({ ...c, resolvedAttributes: attributes }, settings, enemyLevel(c, settings), enemyItemBonuses(c, content, modules.gear));
     const deck = resolveCharacterDeck(c, content, modules.gear, settings.cardPoolRules), cards = new Set((content.cards || []).map(card => card.id));
     for (const id of deck) if (!cards.has(id)) fail(`$/content/characters/${c.id}/defaultDeck`, `unresolved card '${id}'`);
-    return { id: c.id, name: row.displayName || displayName(c.name), attributes, defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, maxHp: pools.hp, ...(row.description ? { description: row.description } : {}) };
+    return { id: c.id, name: row.displayName || displayName(c.name), attributes, ...(Number.isSafeInteger(c.attributePoints) ? { attributePoints: c.attributePoints } : {}), defaultDeck: deck, loadout: { rightHand: gear.mainHand ?? null, leftHand: gear.offHand ?? null }, specialCardId: row.specialCardId, ...(row.specialCardPassive === true ? { specialCardPassive: true } : {}), maxHp: pools.hp, ...(row.description ? { description: row.description } : {}), ...(row.enabled !== undefined ? { enabled: row.enabled } : {}) };
   });
   if (Array.isArray(content.enemyCards) && !content.enemyCardsMerged) {
     const existing = new Set((content.cards || []).map(card => card.id));
@@ -707,7 +780,8 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
     for (const row of rows) {
       const at = `$/content/${kind}/${row.id}/modifiers`, rules = settings.equipment;
       if (!Array.isArray(row.modifiers) || row.modifiers.some(m => typeof m !== 'string' || !ITEM_MODIFIER.test(m))) fail(at, 'expected self.<attribute|sp|mp|hp>=±N modifiers');
-      const parsed = row.modifiers.map(m => ITEM_MODIFIER.exec(m)), attrs = parsed.filter(p => ENEMY_ATTRIBUTES.includes(p[1]));
+      const enemyAttrs = enemyAttributesFor(settings);
+      const parsed = row.modifiers.map(m => ITEM_MODIFIER.exec(m)), attrs = parsed.filter(p => p && enemyAttrs.includes(p[1]));
       // Bonuses are capped; penalties (negative values) are free and not counted.
       const stats = attrs.map(p => p[1]), points = attrs.reduce((sum, p) => sum + Math.max(0, Number(p[2])), 0);
       if (new Set(stats).size !== stats.length) fail(at, 'duplicate attribute');
@@ -747,8 +821,9 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
     ids.add(row.id);
     const tier = characterRule(row, settings);
     if (!settings.include.includes(row.tier)) fail(`${at}/tier`, 'unknown or excluded tier');
-    if (row.attributes !== undefined && (!record(row.attributes) || Object.keys(row.attributes).some(k => !ENEMY_ATTRIBUTES.includes(k)) || Object.values(row.attributes).some(n => !Number.isSafeInteger(n) || n < 0))) fail(`${at}/attributes`, 'expected nonnegative integer attributes');
-    for (const id of row.attributePriority || []) if (!ENEMY_ATTRIBUTES.includes(id)) fail(`${at}/attributePriority`, `unknown attribute '${id}'`);
+    const enemyAttrs = enemyAttributesFor(settings);
+    if (row.attributes !== undefined && (!record(row.attributes) || Object.keys(row.attributes).some(k => !enemyAttrs.includes(k)) || Object.values(row.attributes).some(n => !Number.isSafeInteger(n) || n < 0))) fail(`${at}/attributes`, 'expected nonnegative integer attributes');
+    for (const id of row.attributePriority || []) if (!enemyAttrs.includes(id)) fail(`${at}/attributePriority`, `unknown attribute '${id}'`);
     const total = Object.values(resolveEnemyAttributes(row, settings)).reduce((a, b) => a + b, 0), budget = enemyAttributeBudget(row, settings);
     if (total !== budget) fail(`${at}/attributes`, `total ${total} outside level ${enemyLevel(row, settings)} budget ${budget}`);
     if (!Array.isArray(row.defaultDeck)) fail(`${at}/defaultDeck`, 'expected defaultDeck array');
@@ -769,7 +844,7 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
       if (card && ((card.staminaCost || 0) > pools.sp || (card.manaCost || 0) > pools.mp)) fail(`${at}/defaultDeck`, `'${id}' costs ${card.staminaCost || 0} SP/${card.manaCost || 0} MP; enemy has ${pools.sp} SP/${pools.mp} MP`);
     }
     for (const id of enemyGearIds(row)) if (!gear.has(id)) fail(`${at}/defaultGear`, `unresolved gear '${id}'`);
-    for (const id of enemyRelicIds(row)) if (!relics.has(id)) fail(`${at}/defaultRelics`, `unresolved relic '${id}'`);
+    for (const entry of row.defaultRelics || []) if (!entry.catalog && !relics.has(entry.id)) fail(`${at}/defaultRelics`, `unresolved relic '${entry.id}'`);
   }
   // Level cards (characters.enemyLevelScaling, owner 2026-11-20): { enemyId: [{ id, name, move }] }, each move an enemy
   // move that names its own SP; a fight adds the first levelStep of them to that enemy's move set.
@@ -820,6 +895,20 @@ function verifyRouteFirstFloor(modules, content) {
   const alternatives = [...new Set([...(content.routes.hiddenTypes || []), ...(content.routes.visibleTypes || [])])].filter(type => !['rest', 'boss'].includes(type));
   if (!alternatives.includes(firstFloor) || (restFloors.includes(1) && !(routes.startRestFromAct > 1)) || (firstFloor === 'elite' && minimumThreatFloor > 1)) fail('$/modules/routes/firstFloor', 'must be a non-rest, non-boss route node type, depth 1 cannot be a rest floor, and an elite needs minimumThreatFloor of 1');
 }
+// floorTypes is checked here too, by the rules the map build applies (routeFloorTypes.js).
+function verifyRouteFloorTypes(modules, content)
+{
+  const routes = modules.routes;
+  if (routes?.mode !== 'configured' || !record(content?.routes))
+  {
+    return;
+  }
+  const problems = RouteFloorTypeProblems(routes, content.routes, routes.routeShape);
+  for (const problem of problems)
+  {
+    fail('$/modules/routes/floorTypes', problem);
+  }
+}
 function verifyRewardGroups(modules, content) {
   if (modules.rewards?.mode !== 'configured' || !content.rewards) return;
   for (const message of rewardGroupProblems(modules.rewards.rewardGroups || [], content.rewards.categories || [])) fail('$/modules/rewards/rewardGroups', message);
@@ -827,6 +916,16 @@ function verifyRewardGroups(modules, content) {
 export function resolveGameAuthor(author, catalog) {
   const source = dataClone(author);
   if (!record(source)) fail('$', 'expected author object');
+  // The flow (entry, scenes), host keys, tool keys and pins (engine) belong to engine/core/scenes,
+  // engine/host, the tools (Score Studio) and the build, not the rules profile or its hash.
+  const flowKeys = catalog.contracts?.flowKeys ?? [];
+  const hostKeys = catalog.contracts?.hostKeys ?? [];
+  const toolKeys = catalog.contracts?.toolKeys ?? [];
+  const pinKeys = catalog.contracts?.pinKeys ?? [];
+  for (const key of [...flowKeys, ...hostKeys, ...toolKeys, ...pinKeys])
+  {
+    delete source[key];
+  }
   for (const key of Object.keys(source)) if (!['formatVersion','core','modules'].includes(key)) fail(`$/${key}`, 'unknown author property');
   if (source.formatVersion !== 1) fail('$/formatVersion', 'expected 1');
   if (!record(source.modules)) fail('$/modules', 'expected module map');
@@ -881,11 +980,13 @@ export function resolveGameAuthor(author, catalog) {
   }
   verifySettings(modules, instances);
   verifyRouteFirstFloor(modules, content);
+  verifyRouteFloorTypes(modules, content);
   verifyRewardGroups(modules, content);
   verifyContent(content); verifyGearContent(content, modules.gear); verifyEnemyContent(content, modules.enemies ? characterSettings(modules) : null, modules.gear);
   if (content.classes) {
     content.classAttributes = Object.fromEntries(content.classes.map(row => [row.id, row.attributes]));
-    content.startingHands = Object.fromEntries(content.classes.map(row => [row.id, content.stats.handBase + Math.floor(row.attributes.intelligence / Math.max(1, content.stats.handPointsPerIncrease || 1))]));
+    const handAttr = content.stats.handAttribute;
+    content.startingHands = Object.fromEntries(content.classes.map(row => [row.id, content.stats.handBase + Math.floor((Number(row.attributes?.[handAttr]) || 0) / Math.max(1, content.stats.handPointsPerIncrease || 1))]));
   }
   const artifacts = [...catalog.runtimeArtifacts, ...bundle.artifacts,
     ...Object.entries(modules).filter(([,v]) => v).flatMap(([id]) => catalog.modules[id].artifacts),
@@ -907,7 +1008,14 @@ export function validateResolvedGameProfile(snapshot, supportedRuntimeHash) {
     if (!value.schemas[id]) fail(`$/modules/${id}`, 'missing pinned settings schema');
     validateGameSchema(settings,value.schemas[id],`$/modules/${id}`);
   }
-  verifySettings(value.modules, value.instances); verifyRouteFirstFloor(value.modules, value.content); verifyRewardGroups(value.modules, value.content); verifyContent(value.content); verifyGearContent(value.content, value.modules.gear); verifyEnemyContent(value.content, value.modules.enemies ? characterSettings(value.modules) : null, value.modules.gear);
+  verifySettings(value.modules, value.instances);
+  verifyRouteFirstFloor(value.modules, value.content);
+  verifyRouteFloorTypes(value.modules, value.content);
+  verifyRewardGroups(value.modules, value.content);
+  verifyContent(value.content);
+  verifyGearContent(value.content, value.modules.gear);
+  const enemySettings = value.modules.enemies ? characterSettings(value.modules) : null;
+  verifyEnemyContent(value.content, enemySettings, value.modules.gear);
   return freezeGameData({...value,hash});
 }
 

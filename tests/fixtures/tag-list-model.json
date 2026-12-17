@@ -1,0 +1,63 @@
+{
+  "$note": "Cases for the Card Tag list: tags only, de-duplicated without regard to case, with a count, never a card name or id.",
+  "titles": {
+    "counts": "tags are counted once per card and merged without regard to case",
+    "custom": "a custom tag keeps its spelling and shows even on no card",
+    "noCards": "card ids and names never appear",
+    "join": ": "
+  },
+  "cards": [
+    {
+      "id": "ash_opener",
+      "name": "Ash Opener",
+      "tags": [
+        "Ash",
+        "fire",
+        "fire"
+      ]
+    },
+    {
+      "id": "mercy_in_ash",
+      "name": "Mercy in Ash",
+      "tags": [
+        "ash",
+        "maneuver:smash"
+      ]
+    }
+  ],
+  "customTags": [
+    {
+      "id": "Ember",
+      "name": "Ember Tag"
+    },
+    {
+      "id": "fire",
+      "name": "Fire"
+    }
+  ],
+  "expected": [
+    {
+      "id": "Ash",
+      "count": 2
+    },
+    {
+      "id": "Ember",
+      "count": 0
+    },
+    {
+      "id": "fire",
+      "count": 1
+    },
+    {
+      "id": "maneuver:smash",
+      "count": 1
+    }
+  ],
+  "forbidden": [
+    "ash_opener",
+    "Ash Opener",
+    "mercy_in_ash",
+    "Mercy in Ash",
+    "Ember Tag"
+  ]
+}

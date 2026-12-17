@@ -1,0 +1,18 @@
+{
+    "historyWindow": 2,
+    "useEncounterWeights": true,
+    "includeFinalTierGuest": true,
+    "shuffleBosses": true,
+    "excludedBossIdsBySeat": {
+        "weald": [],
+        "marches": [],
+        "reach": []
+    },
+    "$note": {
+        "historyWindow": "Number of recent normal encounters skipped when alternatives exist. Zero allows repeats.",
+        "useEncounterWeights": "Turn off for an equal chance among eligible encounters.",
+        "includeFinalTierGuest": "Include the shared boss on the last tier. Saved maps retain their resolved bosses.",
+        "shuffleBosses": "Randomize boss picks by seed. Disable to use the first eligible rows in content order.",
+        "excludedBossIdsBySeat": "List boss encounter IDs to remove from each seat before new destinations are chosen. Leave at least one eligible boss."
+    }
+}

@@ -1,0 +1,88 @@
+[
+  {
+    "path": "statusSymbols",
+    "label": "Status symbols",
+    "type": "tagArt",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusSymbolAssets"
+    },
+    "hint": "Choose an object for a status. On a skill the symbol can be the main object. On a stance it appears beside the weapon or shield.",
+    "tagGroups": [
+      {
+        "label": "Statuses",
+        "source": {
+          "module": "src/content/statuses.js",
+          "export": "statuses",
+          "prefix": "status:"
+        },
+        "labelKey": "name"
+      },
+      {
+        "label": "Base card statuses",
+        "source": {
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "path": "statuses",
+          "prefix": "status:"
+        },
+        "labelKey": "name"
+      }
+    ]
+  },
+  {
+    "path": "statusTreatments",
+    "label": "Layer recipes",
+    "type": "json",
+    "hint": "Each status tag names a recipe with back, focal and front layers. Select its entry in the list to change the cutouts, lighting and placement."
+  },
+  {
+    "path": "statusSymbolLayout.width",
+    "label": "Symbol width",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.height",
+    "label": "Symbol height",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.opacity",
+    "label": "Symbol opacity",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.filter",
+    "label": "Symbol lighting filter",
+    "type": "text"
+  },
+  {
+    "path": "statusSymbolLayout.positions.0.x",
+    "label": "First symbol center X",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.positions.0.y",
+    "label": "First symbol center Y",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.positions.1.x",
+    "label": "Second symbol center X",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.positions.1.y",
+    "label": "Second symbol center Y",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.positions.2.x",
+    "label": "Third symbol center X",
+    "type": "number"
+  },
+  {
+    "path": "statusSymbolLayout.positions.2.y",
+    "label": "Third symbol center Y",
+    "type": "number"
+  }
+]

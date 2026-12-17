@@ -1,0 +1,439 @@
+{
+  "$note": "Pipeline settings for npm run play, check, ship and sync (docs/OWNER-EDITING.md). Words live in ownerText.json, change wording in ownerDiff.json.",
+  "git": {
+    "remote": "origin",
+    "baseBranch": "dev",
+    "branchPrefix": "feature/Owner",
+    "repositoryUrl": "https://github.com/cehinds/AshenSpire",
+    "workBranch": "owner/editing",
+    "openPullLimit": 200,
+    "githubProgram": "gh"
+  },
+  "flags": {
+    "quick": "--quick",
+    "dryRun": "--dry-run",
+    "local": "--local",
+    "full": "--full",
+    "prefix": "--"
+  },
+  "files": {
+    "backupFolder": ".owner-backup",
+    "patchFile": ".owner-tools.patch",
+    "worktreePrefix": "ashenspire-owner-"
+  },
+  "limits": {
+    "maxOutputBytes": 67108864,
+    "outputTailLines": 25,
+    "branchTitleLimit": 40,
+    "receiptSummaryLines": 2,
+    "stepTimeoutMs": 180000,
+    "stepKillSignal": "SIGKILL"
+  },
+  "editableRoots": [
+    "games/ashenspire/content/",
+    "content/config/",
+    "games/ashenspire/",
+    "tools/score-studio/studio/config/",
+    "tools/score-studio/studioText/"
+  ],
+  "editableFiles": [
+    "src/content/styleColors.json",
+    "src/content/uiColors.json",
+    "content/framework/confirmationPolicies.json",
+    "content/framework/terms.json",
+    "content/framework/theme.json",
+    "content/hud-layout/desktop.json",
+    "content/hud-layout/mobile.json",
+    "content/hud-layout/tablet.json",
+    "content/hud-layout/widescreen.json",
+    "engine/mechanics/combat.accuracy/mechanic.json",
+    "engine/mechanics/combat.accuracy/model.schema.json",
+    "engine/mechanics/combat.accuracy/service.json",
+    "engine/mechanics/combat.actionCosts/mechanic.json",
+    "engine/mechanics/combat.actionCosts/model.schema.json",
+    "engine/mechanics/combat.actionCosts/service.json",
+    "engine/mechanics/combat.perception/mechanic.json",
+    "engine/mechanics/combat.perception/model.schema.json",
+    "engine/mechanics/combat.perception/service.json",
+    "engine/mechanics/combat.stance/mechanic.json",
+    "engine/mechanics/combat.stance/model.schema.json",
+    "engine/mechanics/combat.stance/service.json",
+    "engine/mechanics/combat.statuses/mechanic.json",
+    "engine/mechanics/combat.statuses/model.schema.json",
+    "engine/mechanics/combat.statuses/service.json",
+    "engine/mechanics/cost.stamina/mechanic.json",
+    "engine/mechanics/cost.stamina/model.schema.json",
+    "engine/mechanics/cost.stamina/service.json",
+    "engine/mechanics/defense.poiseProtection/mechanic.json",
+    "engine/mechanics/defense.poiseProtection/model.schema.json",
+    "engine/mechanics/defense.poiseProtection/service.json",
+    "engine/mechanics/defense.wardProtection/mechanic.json",
+    "engine/mechanics/defense.wardProtection/model.schema.json",
+    "engine/mechanics/defense.wardProtection/service.json",
+    "engine/mechanics/fx_heal/mechanic.json",
+    "engine/mechanics/fx_heal/model.schema.json",
+    "engine/mechanics/fx_heal/service.json",
+    "engine/mechanics/lifecycle.exhaust/mechanic.json",
+    "engine/mechanics/lifecycle.exhaust/model.schema.json",
+    "engine/mechanics/lifecycle.exhaust/service.json",
+    "engine/mechanics/mechanic.stagger/mechanic.json",
+    "engine/mechanics/mechanic.stagger/model.schema.json",
+    "engine/mechanics/mechanic.stagger/service.json",
+    "engine/mechanics/stance.staggered/mechanic.json",
+    "engine/mechanics/stance.staggered/model.schema.json",
+    "engine/mechanics/stance.staggered/service.json",
+    "engine/modules/advanced-ui/defaults.json",
+    "engine/modules/animation/defaults.json",
+    "engine/modules/art/defaults.json",
+    "engine/modules/audio/defaults.json",
+    "engine/modules/cards/defaults.json",
+    "engine/modules/character-creation/defaults.json",
+    "engine/modules/class-selection/defaults.json",
+    "engine/modules/combat-stats/defaults.json",
+    "engine/modules/damage-types/defaults.json",
+    "engine/modules/defenses/defaults.json",
+    "engine/modules/dialogue/defaults.json",
+    "engine/modules/dungeons/defaults.json",
+    "engine/modules/effects/defaults.json",
+    "engine/modules/enemies/defaults.json",
+    "engine/modules/enemies/templates/enemy.template.json",
+    "engine/modules/enemies/templates/enemyCard.template.json",
+    "engine/modules/enemies/templates/enemyHealCard.template.json",
+    "engine/modules/enemies/templates/enemyRelic.template.json",
+    "engine/modules/enemies/templates/tier.template.json",
+    "engine/modules/equipment/defaults.json",
+    "engine/modules/formation/defaults.json",
+    "engine/modules/gear/defaults.json",
+    "engine/modules/gear/templates/gearEffectTag.template.json",
+    "engine/modules/gear/templates/gearItem.template.json",
+    "engine/modules/gear/templates/gearTypeTag.template.json",
+    "engine/modules/gear/templates/poolSizes.template.json",
+    "engine/modules/grid/defaults.json",
+    "engine/modules/grid/gridConfig.json",
+    "engine/modules/intent/defaults.json",
+    "engine/modules/physics-lite/defaults.json",
+    "engine/modules/physics-lite/physicsConfig.json",
+    "engine/modules/progression/defaults.json",
+    "engine/modules/quests/defaults.json",
+    "engine/modules/reactions/defaults.json",
+    "engine/modules/resources/defaults.json",
+    "engine/modules/rest/defaults.json",
+    "engine/modules/rewards/defaults.json",
+    "engine/modules/routes/defaults.json",
+    "engine/modules/shops/defaults.json",
+    "engine/modules/stats/defaults.json",
+    "engine/modules/statuses/defaults.json",
+    "engine/modules/transform/defaults.json",
+    "engine/modules/transform/transformConfig.json",
+    "engine/modules/turns/defaults.json",
+    "engine/modules/zones/defaults.json",
+    "music/score/_motifs.json",
+    "music/score/boss.json",
+    "music/score/combat.json",
+    "music/score/elite.json",
+    "music/score/map-ashen-crown.json",
+    "music/score/map-cinder-reach.json",
+    "music/score/map-drowned-coast.json",
+    "music/score/map-hollow-weald.json",
+    "music/score/map-pale-marches.json",
+    "music/score/map.json",
+    "music/score/rest.json",
+    "music/score/shop.json",
+    "music/score/title.json",
+    "music/score/victory.json",
+    "src/content/audioRouting.json",
+    "src/content/card-layout.json",
+    "src/content/cardEffectComponents.json",
+    "tests/registry.json",
+    "engine/modules/characters/defaults.json",
+    "games/ashenspire/modules/stances/defaults.json",
+    "tools/score-studio/deckRules.json",
+    "tools/score-studio/studio/workspace/config/labelParents.json"
+  ],
+  "editableExtensions": [
+    ".json",
+    ".csv"
+  ],
+  "generatedNames": [
+    "game.lock.json",
+    "_reference.json",
+    "_reference.md",
+    "enemyLevelCards.json",
+    "build.summary.json"
+  ],
+  "neverCommit": [
+    "buildordinal.json",
+    ".html"
+  ],
+  "generatedFiles": [
+    "styles/hud-layout.generated.css",
+    "src/content/cardComponents.generated.js",
+    "games/ashenspire/game.lock.json",
+    "games/ashenspire/build.summary.json",
+    "games/ashenspire/runtime-history.json"
+  ],
+  "generatedLocations": [
+    "src/content/generated/",
+    "src/config/generated/",
+    "src/framework/data/",
+    "games/ashenspire/derived/",
+    "engine/ui/index.json",
+    "README.md"
+  ],
+  "generatedSuffixes": [
+    ".generated.js",
+    ".generated.css",
+    "game.lock.json",
+    "_reference.json",
+    "_reference.md",
+    "enemyLevelCards.json",
+    "build.summary.json"
+  ],
+  "rebuiltContentFiles": [
+    "games/ashenspire/packs/core/characters.json"
+  ],
+  "buildSteps": [
+    {
+      "label": "Build enemy sheets",
+      "args": [
+        "tools/character-sheets.mjs",
+        "--write"
+      ]
+    },
+    {
+      "label": "Build interface config",
+      "args": [
+        "tools/config-build.mjs"
+      ]
+    },
+    {
+      "label": "Build token styles",
+      "args": [
+        "tools/tokens-css.mjs",
+        "--write"
+      ]
+    },
+    {
+      "label": "Build framework data",
+      "args": [
+        "tools/framework-data-build.mjs"
+      ]
+    },
+    {
+      "label": "Build HUD layout",
+      "args": [
+        "tools/hud-layout-css.mjs"
+      ]
+    },
+    {
+      "label": "Build card components",
+      "args": [
+        "tools/card-components.mjs"
+      ]
+    },
+    {
+      "label": "Build content tables",
+      "args": [
+        "tools/content-build.mjs"
+      ]
+    },
+    {
+      "label": "Build enemy level cards",
+      "args": [
+        "tools/enemy-level-cards.mjs",
+        "--write"
+      ]
+    },
+    {
+      "label": "Build game packs",
+      "args": [
+        "tools/game-config.mjs",
+        "build"
+      ]
+    },
+    {
+      "label": "Build game summary",
+      "args": [
+        "tools/build-game.mjs"
+      ]
+    },
+    {
+      "label": "Build combat power table",
+      "args": [
+        "tools/combat-power-report.mjs"
+      ]
+    },
+    {
+      "label": "Build level lists",
+      "args": [
+        "tools/level-lists.mjs"
+      ]
+    },
+    {
+      "label": "Build derived tables",
+      "args": [
+        "tools/derived-tables.mjs"
+      ]
+    },
+    {
+      "label": "Build active catalog",
+      "args": [
+        "tools/active-catalog.mjs",
+        "--write"
+      ]
+    },
+    {
+      "label": "Build interface index",
+      "args": [
+        "tools/ui-validate.mjs"
+      ]
+    },
+    {
+      "label": "Build README tables",
+      "args": [
+        "tools/readme-sync.mjs",
+        "--write"
+      ]
+    }
+  ],
+  "checkSteps": [
+    {
+      "label": "Check enemy sheets",
+      "args": [
+        "tools/character-sheets.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check interface config",
+      "args": [
+        "tools/config-build.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check token styles",
+      "args": [
+        "tools/tokens-css.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check content tables",
+      "args": [
+        "tools/content-build.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check enemy level cards",
+      "args": [
+        "tools/enemy-level-cards.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check game packs",
+      "args": [
+        "tools/game-config.mjs",
+        "check"
+      ]
+    },
+    {
+      "label": "Check game summary",
+      "args": [
+        "tools/build-game.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check combat power table",
+      "args": [
+        "tools/combat-power-report.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check level lists",
+      "args": [
+        "tools/level-lists.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check derived tables",
+      "args": [
+        "tools/derived-tables.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check active catalog",
+      "args": [
+        "tools/active-catalog.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check interface index",
+      "args": [
+        "tools/ui-validate.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check README tables",
+      "args": [
+        "tools/readme-sync.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check card limits",
+      "args": [
+        "tools/card-limits.mjs",
+        "--check"
+      ]
+    }
+  ],
+  "testSteps": [
+    {
+      "label": "Core tests",
+      "timeoutMs": 900000,
+      "args": [
+        "tests/run-node.mjs",
+        "--no-selftests",
+        "--no-discovered"
+      ]
+    }
+  ],
+  "changelog": {
+    "$note": "A pull request's receipt is its own fragment file; build-stamp folds it into CHANGELOG.md after merge.",
+    "fragmentDir": "changelog.d",
+    "fragmentExtension": ".md",
+    "fragmentPath": "{dir}/{pull}{extension}",
+    "newline": "\n",
+    "checkArgs": [
+      "tools/changelog-fragments.mjs",
+      "--check"
+    ],
+    "buildOrdinalFile": "buildordinal.json"
+  },
+  "play": {
+    "serverArgs": [
+      "tools/serve.mjs",
+      "--watch",
+      "--editor-write",
+      "--host",
+      "localhost"
+    ],
+    "enemySheetFolder": "games/ashenspire/packs/core/characters",
+    "rebuildDelayMs": 200,
+    "enemySheetStep": "Build enemy sheets",
+    "enemySheetExtension": ".json",
+    "generatedSheetPrefix": "_"
+  },
+  "generatedFolders": [
+    "games/ashenspire/derived/"
+  ]
+}

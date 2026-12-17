@@ -1,0 +1,4 @@
+{
+  "$note": "The kind a list field names to be drawn as tag chips (tagChipsField.js).",
+  "kind": "tags"
+}

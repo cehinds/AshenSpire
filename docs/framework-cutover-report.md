@@ -1,5 +1,8 @@
 # Data-Driven Property Framework — replacement candidate & cutover report
 
+> **Engine authority:** [ADR-001](architecture/ADR-001-engine-authority.md) makes `engine/runtime`
+> the rules authority. This framework is frozen (fixes only) and folds into `engine/core` (MG-F12.3).
+
 Status: **complete replacement candidate delivered; cutover NOT performed.**
 Per the framework contract's own failure path (`One-shot replacement and atomic
 cutover`): when any required gate is not PASS, the current runtime is preserved

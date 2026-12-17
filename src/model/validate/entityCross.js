@@ -13,14 +13,23 @@ import { validateSigils } from './sigilRows.js';
 import { UPGRADE_OPTION_KINDS } from '../cardUpgradeSteps.js';
 import { ITEM_PROPERTIES } from '../../content/itemProperties.js';
 
+const cardPath = (card) => `cards.${card.id}`;
+
+// A card naming a class the game lacks. Off with character creation: the fight's class is fixed.
+export function cardClassProblems(b, err, ctx) {
+  for (const card of b.cards || []) {
+    const known = card.class === 'colorless' || ctx.ids.classes.has(card.class);
+    if (typeof card.class === 'string' && !known) {
+      err(`${cardPath(card)}.class`, `class '${card.class}' is neither a class id nor 'colorless'`);
+    }
+  }
+}
+
 export function entityCrossProblems(b, err, ctx) {
   const { ids, vctx } = ctx;
   // ---- entity-specific cross checks ----------------------------------------
   for (const card of b.cards || []) {
-    const path = `cards.${card.id}`;
-    if (typeof card.class === 'string' && card.class !== 'colorless' && !ids.classes.has(card.class)) {
-      err(`${path}.class`, `class '${card.class}' is neither a class id nor 'colorless'`);
-    }
+    const path = cardPath(card);
     validateCardTemplates(card, path, err);
     validateCardRamp(card, path, err);
     validateCardContest(card, path, err);
@@ -44,13 +53,13 @@ export function entityCrossProblems(b, err, ctx) {
   for (const relic of b.relics || []) {
     validateRelicTemplate(relic, `relics.${relic.id}`, err, propertyRulesByTag, relicTagsByRelic, b);
     if (Array.isArray(relic.triggers) && relic.triggers.length) {
-      err(`relics.${relic.id}.triggers`, `authors triggers on the relic, which no longer reads them — a relic's triggers are its property rule now: register a '${relic.id}' tag in content/source/tags.csv with domain 'property', move these to content/source/propertyRuleEffects.json under that tag, and add 'relic,,${relic.id},${relic.id}' to content/source/tagging.csv`);
+      err(`relics.${relic.id}.triggers`, `authors triggers on the relic, which no longer reads them — a relic's triggers are its property rule now: register a '${relic.id}' tag in games/ashenspire/content/tags.csv with domain 'property', move these to games/ashenspire/content/propertyRuleEffects.json under that tag, and add 'relic,,${relic.id},${relic.id}' to games/ashenspire/content/tagging.csv`);
     }
     const poiseAdd = relic && relic.passives && relic.passives.poiseThresholdAdd;
     if (poiseAdd != null && (!Number.isFinite(poiseAdd) || !Number.isInteger(poiseAdd) || poiseAdd < 0)) {
       err(`relics.${relic.id}.passives.poiseThresholdAdd`, `must be a finite non-negative integer, got ${JSON.stringify(poiseAdd)}`);
     }
-    // A relic's authored item properties must name rows of content/source/itemProperties.json.
+    // A relic's authored item properties must name rows of games/ashenspire/content/itemProperties.json.
     for (const [index, id] of (Array.isArray(relic.properties) ? relic.properties : []).entries()) {
       if (!ITEM_PROPERTIES.some((row) => row.id === id)) err(`relics.${relic.id}.properties[${index}]`, `names no item property: '${id}'`);
     }

@@ -1,0 +1,32 @@
+{
+  "$note": "How the Playtest toolbar opens the game straight in a fight: the game's own ?shot=combat entry, which deals the deployed deck.",
+  "params": {
+    "shot": "combat"
+  },
+  "classParam": "shotClass",
+  "$note_classParam": "The game reads this to pick the class; the deployed class's own list, else the reference fight's class.",
+  "deckKind": "deck",
+  "storageName": "ashenspire:scoreStudioPlayFight:v1",
+  "$note_storageName": "Where this browser remembers the Start in a fight on reload choice.",
+  "onValue": "on",
+  "buttonId": "btn-play-fight",
+  "toggleId": "chk-play-fight",
+  "queryJoin": "?",
+  "ampersand": "&",
+  "hashJoin": "#",
+  "bindings": [
+    {
+      "$note": "Optional, as the Playtest toolbar can omit either control; idPath is a path into this file.",
+      "idPath": "toggleId",
+      "event": "change",
+      "action": "rememberChoice",
+      "optional": true
+    },
+    {
+      "idPath": "buttonId",
+      "event": "click",
+      "action": "startFight",
+      "optional": true
+    }
+  ]
+}

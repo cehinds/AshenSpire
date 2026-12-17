@@ -324,14 +324,14 @@ Formula, relation and value keys follow the README conventions.
 - **Ruling 3 (verbatim):**
   > Evade tag is unique in the sense that weight class affects efficacy
 - **Where it lands:** a separate PR after TagRefactor reaches `dev`. It is not on
-  this branch. `content/source/tagging.csv` is not changed by this decision.
+  this branch. `games/ashenspire/content/tagging.csv` is not changed by this decision.
 - **Ruling 4 (verbatim):**
   > Armor cap on dex works with feats reducing this penalty
   - Superseded for the cap values by ruling 6 and the cap-source decision below.
     There is no separate per-class multiplier.
   - Feats can reduce the penalty, which raises the effective DEX cap.
   - New open item for the Evade PR: which feats reduce the penalty, and by how much.
-    No such feat exists in `content/source/nodes.csv` on dev, so the owner must name
+    No such feat exists in `games/ashenspire/content/nodes.csv` on dev, so the owner must name
     them.
 - **Ruling 5 (verbatim):**
   > Base evasion x stacks + min( dex, amor dex cap) + other bonuses that add evasion such ass evasion stance
@@ -371,12 +371,12 @@ Formula, relation and value keys follow the README conventions.
   - A generic shield bonus does not enter the Evade formula. Closed for the Evade PR.
   - **Separate feature (owner, 2026-10-13).** The buckler's counter and evasion tags, and
     their bonuses, are not part of the Evade PR and not part of this branch. Pick-up
-    notes: the buckler is defined at `content/source/weapons.csv:39`; its tags are at
-    `content/source/tagging.csv:226-228` (`item:shield`, `guard`, `flourish`), `:959`,
+    notes: the buckler is defined at `games/ashenspire/content/weapons.csv:39`; its tags are at
+    `games/ashenspire/content/tagging.csv:226-228` (`item:shield`, `guard`, `flourish`), `:959`,
     `:1097-1099` and `:1589`. Its combat expansion entry is at
     `src/content/combatExpansionEquipment.js:35` (flat piercing 1, traits conductive).
     Candidate tag ids for the pick-up: `counter:melee` (the counter family, as on
-    `guardCounter`) and `utility.evasion` (`content/source/nodes.csv:299`). Bonus amounts
+    `guardCounter`) and `utility.evasion` (`games/ashenspire/content/nodes.csv:299`). Bonus amounts
     are owner to set in that feature.
 
 - **Ruling 10 (owner tuning, 2026-10-13). Per-rank cap step and the stance bonus.**
@@ -483,7 +483,7 @@ Formula, relation and value keys follow the README conventions.
 The thirteen Evade-family cards carry two different maneuver statements on
 `origin/dev`, at two layers. Neither is a conflict:
 
-- **Base layer.** `content/source/tagging.csv` tags each of the thirteen as
+- **Base layer.** `games/ashenspire/content/tagging.csv` tags each of the thirteen as
   `maneuver:defend`.
 - **Combat expansion (v2) layer.** The expansion remaps the Evade cards at runtime.
   `src/content/combatExpansionMartial.js:10` puts `evasiveGuard`, `dodgeRoll`,
@@ -548,7 +548,7 @@ expansion `counter` group plus the `EVADES` set.
     through `accuracy.tagBonus` (section 11). Precision stacks are a new tag
     bonus term beside it, not an extra value inside `accuracy.tagBonus`.
   - Precision already exists as live tags. `precision` (card) says "presentation
-    only" (`content/source/nodes.csv:60`). `fx:precision` says "no combat
+    only" (`games/ashenspire/content/nodes.csv:60`). `fx:precision` says "no combat
     modifier" (`nodes.csv:92`). `technique:precision` says "effects are authored
     separately" (`nodes.csv:124`). On `origin/dev`,
     `src/engine/combatMatchups.js:425` uses Precision as a technique rider joined
@@ -626,7 +626,7 @@ expansion `counter` group plus the `EVADES` set.
     `damage.piercing`), `tables/tags.csv` row `meta.combat.damage.physical.weapon-piercing`.
   - `meta.combat.technique.pierce` (`technique.pierce`, live `pierce`),
     `tables/tags.csv` row `meta.combat.technique.pierce`.
-  - `content/source/nodes.csv` line 115 (`damage:piercing`): "Bypasses up to 2
+  - `games/ashenspire/content/nodes.csv` line 115 (`damage:piercing`): "Bypasses up to 2
     Guard; bypasses melee Counter."
   - `tables/relations.csv` line 5: `physical.pierce` BYPASSES `stance.counter`
     (melee only).
@@ -666,7 +666,7 @@ expansion `counter` group plus the `EVADES` set.
 
 ## Open: round-trip differences
 
-Every live node in `content/source/nodes.csv` (448) now maps to exactly one tag
+Every live node in `games/ashenspire/content/nodes.csv` (448) now maps to exactly one tag
 through `liveId`, with no collisions. The compile report still lists 92 field
 differences (section 3 of `compile-report.md`), down from 181: 108 were chip
 fields the model left empty, and they now carry the live glyph and colour. The

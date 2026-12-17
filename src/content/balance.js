@@ -1,13 +1,15 @@
+import { ApplyWorldPreset, WorldTables } from '../config/worldPresets.js';
 // src/content/balance.js — every global tuning constant (SPEC §3.1(4))
 //
 // Code never embeds a balance number; a balance change is a one-file diff.
 //
-// THE NUMBERS ARE JSON. Each top-level key of `balance` is
-// content/source/balance<Key>.json (the small scalars share balanceCore.json);
+// THE NUMBERS ARE JSON. Each top-level key of `balance` is one key (balance<Key>) of a module
+// file in games/ashenspire/content/settings/ (see games/ashenspire/settingsMap.json; the small
+// scalars share balanceCore);
 // tools/content-build.mjs compiles them to ./generated/balance<Key>.js, and this
 // module reassembles `balance` from those parts in the original key order. The
 // comments that sat beside the numbers, and how a `[NOTE]` is written, are in
-// content/source/CONTENT-NOTES.md under "Balance". A `"$note"` key in a JSON file
+// games/ashenspire/content/CONTENT-NOTES.md under "Balance". A `"$note"` key in a JSON file
 // is the NOTE symbol below (src/content/noteKeys.js withNotes turns it back).
 //
 // WHAT STAYS HERE is code, not data: the parts that come from other modules
@@ -30,15 +32,24 @@ import { balanceSigils } from './generated/balanceSigils.js';
 import { balancePowers } from './generated/balancePowers.js';
 import { balanceClassTree } from './generated/balanceClassTree.js';
 import { balanceCosts } from './generated/balanceCosts.js';
+import { balanceCardCharge } from './generated/balanceCardCharge.js';
 import { balanceBossTiers } from './generated/balanceBossTiers.js';
 import { balanceSeatTiers } from './generated/balanceSeatTiers.js';
 import { balanceEndless } from './generated/balanceEndless.js';
 import { balanceGauntlet } from './generated/balanceGauntlet.js';
+import { balanceSaveUpgrades } from './generated/balanceSaveUpgrades.js';
 import { balanceLevelUp } from './generated/balanceLevelUp.js';
 import { balanceXp } from './generated/balanceXp.js';
 import { balanceLevels } from './generated/balanceLevels.js';
 import { balanceSmithing } from './generated/balanceSmithing.js';
+import { balanceCardUpgrades } from './generated/balanceCardUpgrades.js';
 import { balanceRest } from './generated/balanceRest.js';
+import { balanceCombatRules } from './generated/balanceCombatRules.js';
+import { balanceRecovery } from './generated/balanceRecovery.js';
+import { balanceHudBars } from './generated/balanceHudBars.js';
+import { balanceHandRules } from './generated/balanceHandRules.js';
+import { balanceClassLevelBonus } from './generated/balanceClassLevelBonus.js';
+import { balanceStaminaOrb } from './generated/balanceStaminaOrb.js';
 import { balanceShop } from './generated/balanceShop.js';
 import { balanceRewards } from './generated/balanceRewards.js';
 import { balanceTagMechanics } from './generated/balanceTagMechanics.js';
@@ -52,6 +63,19 @@ import { balanceExposure } from './generated/balanceExposure.js';
 import { balanceArcaneExposure } from './generated/balanceArcaneExposure.js';
 import { balanceProgressionRelics } from './generated/balanceProgressionRelics.js';
 import { balanceCore } from './generated/balanceCore.js';
+import { balanceBlockBreakFace } from './generated/balanceBlockBreakFace.js';
+import { balanceStanceDefense } from './generated/balanceStanceDefense.js';
+import { balanceDesignChoices } from './generated/balanceDesignChoices.js';
+import { balanceStanceReading } from './generated/balanceStanceReading.js';
+import { balanceCardArt } from './generated/balanceCardArt.js';
+import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
+import { balanceCardIconRail } from './generated/balanceCardIconRail.js';
+import { balanceIllustratedCard } from './generated/balanceIllustratedCard.js';
+import { balanceHandFeel } from './generated/balanceHandFeel.js';
+import { balanceCardViews } from './generated/balanceCardViews.js';
+import { balanceCardTypes } from './generated/balanceCardTypes.js';
+import { balanceRarities } from './generated/balanceRarities.js';
+import { balanceCustomTags } from './generated/balanceCustomTags.js';
 
 // The symbol key a sentence about a number sits under: `Object.keys`, JSON and structuredClone skip it,
 // so the engine still reads plain numbers. `Symbol.for`, so a second copy of this module shares it.
@@ -62,7 +86,7 @@ export const NOTE = Symbol.for('ashenspire.balance.note');
 export const balanceWords = Object.freeze({
   newRun: 'Applies to a new run.',
   // What a relic's or a talent's variable NAMES — one vocabulary, because the
-  // nodes that read these rows (content/source/nodeEffects.json) share it.
+  // nodes that read these rows (games/ashenspire/content/nodeEffects.json) share it.
   effects: Object.freeze({
     block: 'how much Block it grants',
     draw: 'how many cards it draws',
@@ -256,10 +280,17 @@ export const balance = {
   classMastery: balanceClassMastery,
   skill: balanceSkill,
   tagMechanics: balanceTagMechanics,
-  rewards: balanceRewards,
-  shop: balanceShop,
+  rewards: ApplyWorldPreset(WorldTables.rewards, balanceRewards),
+  shop: ApplyWorldPreset(WorldTables.shop, balanceShop),
   rest: balanceRest,
+  combatRules: balanceCombatRules,
+  recovery: balanceRecovery,
+  hudBars: balanceHudBars,
+  handRules: balanceHandRules,
+  classLevelBonus: ApplyWorldPreset(WorldTables.bonus, balanceClassLevelBonus),
+  staminaOrb: balanceStaminaOrb,
   smithing: balanceSmithing,
+  cardUpgrades: balanceCardUpgrades,
   levels: balanceLevels,
   level: balanceCore.level,
   xp: balanceXp,
@@ -267,6 +298,7 @@ export const balance = {
   graceRefill: balanceCore.graceRefill,
   graceRefillAtRunStart: balanceCore.graceRefillAtRunStart,
   gauntlet: balanceGauntlet,
+  saveUpgrades: balanceSaveUpgrades,
   endless: balanceEndless,
   seatTiers: balanceSeatTiers,
   bossTiers: balanceBossTiers,
@@ -281,9 +313,23 @@ export const balance = {
   },
 
   costs: balanceCosts,
+  cardCharge: balanceCardCharge,
   classTree: balanceClassTree,
   powers: balancePowers,
   sigils: balanceSigils,
   equipment: balanceEquipment,
   progressionFeats: balanceProgressionFeats,
+  blockBreakFace: balanceBlockBreakFace,
+  stanceDefense: balanceStanceDefense,
+  designChoices: balanceDesignChoices,
+  stanceReading: balanceStanceReading,
+  counterReturn: balanceCounterReturn,
+  cardIconRail: balanceCardIconRail,
+  cardArt: balanceCardArt,
+  illustratedCard: balanceIllustratedCard,
+  handFeel: balanceHandFeel,
+  cardViews: balanceCardViews,
+  cardTypes: balanceCardTypes,
+  rarities: balanceRarities,
+  customTags: balanceCustomTags,
 };

@@ -10,8 +10,8 @@
 :root[data-form-factor='tablet'] header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] { --shared-hud-quick-rise: -10px; }
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true']::before {
   content: ''; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none;
-  background-color: #201b15;
-  mask-image: linear-gradient(#000 65%,transparent); -webkit-mask-image: linear-gradient(#000 65%,transparent);
+  background-color: var(--paint-sharedRunHud-hudSharedChromeTrueBeforeBackgroundColor,#201b15);
+  mask-image: linear-gradient(var(--paint-sharedRunHud-hudSharedChromeTrueBeforeMaskImage,#000) 65%,transparent); -webkit-mask-image: linear-gradient(var(--paint-sharedRunHud-hudSharedChromeTrueBeforeWebkitMaskImage,#000) 65%,transparent);
 }
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] > .hud-top {
   display: grid; width: 100%; height: auto; min-width: 0;
@@ -46,7 +46,7 @@
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-control-grid {
   grid-area: actions; align-self: start; translate: 0 calc(var(--shared-hud-quick-rise) / var(--ui-zoom,1));
 }
-:root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-actions > button { border: 1px solid #000; }
+:root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-actions > button { border: 1px solid var(--paint-sharedRunHud-chromeTrueHudActionsButtonBorder,#000); }
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-info-row.hud-cinders-strip {
   grid-area: purse; position: static; transform: none; translate: 0 calc(var(--shared-hud-quick-rise) / var(--ui-zoom,1));
   display: flex; align-self: start; justify-content: center; max-width: none; width: auto; min-height: 0;
@@ -59,15 +59,15 @@
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-cinders-strip > .hud-center { position: relative; top: 0; }
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .hud-cinders-strip :is(.ck,.cv,.hud-cinders) {
   color: var(--parchment); font-size: calc(12px / var(--ui-zoom,1)); line-height: calc(12px / var(--ui-zoom,1));
-  text-shadow: -1px -1px #000,1px -1px #000,-1px 1px #000,1px 1px #000;
+  text-shadow: -1px -1px var(--paint-sharedRunHud-trueHudCindersStripCkTextShadow,#000),1px -1px var(--paint-sharedRunHud-trueHudCindersStripCkTextShadow2,#000),-1px 1px var(--paint-sharedRunHud-trueHudCindersStripCkTextShadow3,#000),1px 1px var(--paint-sharedRunHud-trueHudCindersStripCkTextShadow4,#000);
 }
 :root header.topbar.combat-hud.shared-hud[data-shared-chrome='true'] .act-route-strip { grid-area: route; }
 
 /* D15: the Armoury outline glows blue while it holds an item the player has not looked at (black otherwise, as drawn). */
-:root { --armoury-new-glow: rgb(117, 191, 255); }
+:root { --armoury-new-glow: var(--paint-sharedRunHud-armouryNewGlow,rgb(117, 191, 255)); }
 :root .topbar-btn[data-armoury-new='true'] {
   border-radius: 6px; outline: 2px solid var(--armoury-new-glow); outline-offset: -1px;
-  box-shadow: 0 0 6px 2px var(--armoury-new-glow), 0 0 16px 5px rgba(74, 163, 255, 0.65);
+  box-shadow: 0 0 6px 2px var(--armoury-new-glow), 0 0 16px 5px var(--paint-sharedRunHud-topbarBtnArmouryNewTrueBoxShadow,rgba(74, 163, 255, 0.65));
 }
 :root .topbar-btn[data-armoury-new='true'] .illustrated-hud-icon { filter: drop-shadow(0 0 3px var(--armoury-new-glow)); }
 /* D15: deck and equipment buttons read as disabled until the fight resolves. */

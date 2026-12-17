@@ -1,0 +1,73 @@
+{
+  "$note": "Shared context menu markup, events, ARIA, keys, touch, and placement config.",
+  "menu": {
+    "$note": "Popup CSS classes, caret glyph, and open-dialog layer selector.",
+    "menuClass": "studio-context-menu",
+    "itemClass": "menu-item studio-context-item",
+    "separatorClass": "studio-context-sep",
+    "headingClass": "studio-context-heading",
+    "submenuClass": "studio-context-submenu",
+    "hasSubmenuClass": "has-submenu",
+    "openClass": "is-open",
+    "caretClass": "studio-context-caret",
+    "caret": "▸",
+    "layerSelector": "dialog[open]",
+    "labelClass": "studio-context-label",
+    "shortcutClass": "studio-context-shortcut",
+    "iconClass": "studio-context-icon",
+    "dangerClass": "is-danger"
+  },
+  "icon": {
+    "$note": "The SVG an item with an iconPath gets: a 24-unit box drawn small by the icon class.",
+    "namespace": "http://www.w3.org/2000/svg",
+    "svgTag": "svg",
+    "pathTag": "path",
+    "viewBox": "0 0 24 24",
+    "viewBoxAttribute": "viewBox",
+    "classAttribute": "class",
+    "pathAttribute": "d"
+  },
+  "attributes": {
+    "$note": "ARIA attributes and roles the menu sets.",
+    "role": "role",
+    "menu": "menu",
+    "menuItem": "menuitem",
+    "separator": "separator",
+    "popup": "aria-haspopup",
+    "expanded": "aria-expanded",
+    "orientation": "aria-orientation",
+    "vertical": "vertical",
+    "truthy": "true",
+    "falsy": "false"
+  },
+  "keys": {
+    "$note": "KeyboardEvent.key values the menu reacts to.",
+    "escape": "Escape",
+    "down": "ArrowDown",
+    "up": "ArrowUp",
+    "right": "ArrowRight",
+    "left": "ArrowLeft",
+    "home": "Home",
+    "end": "End",
+    "tab": "Tab"
+  },
+  "touch": {
+    "$note": "A press that stays within moveTolerancePx for longPressMs opens the menu. pointerTypes lists the devices that long-press.",
+    "pointerTypes": [
+      "touch",
+      "pen"
+    ],
+    "longPressMs": 500,
+    "moveTolerancePx": 10
+  },
+  "scroll": {
+    "$note": "A scroll closes an open menu, except one in the first graceMs after it opened: the page settling after the press (a gallery scrolling to the pressed tile) is not the person scrolling.",
+    "graceMs": 250
+  },
+  "placement": {
+    "$note": "edgeMarginPx keeps a menu off the window edge; submenuGapPx is the overlap between a submenu and its parent.",
+    "edgeMarginPx": 6,
+    "submenuGapPx": -2
+  },
+  "keepNativeModifier": "shiftKey"
+}

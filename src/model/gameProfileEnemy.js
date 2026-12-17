@@ -1,5 +1,7 @@
 import { characterSettings,resolveEnemyAttributes,enemyItemBonuses,enemyPools,enemyLevel,enemyAttributeTotal,enemyEffectiveLevel,enemyScalingHpFactor } from '../../engine/kernel/gameConfig.js';
 import { fixCoreEnabled } from './fixCoreMechanics.js';
+import { EnemyHpOverride } from './enemyHpOverride.js';
+import { FINESSE_CHANNEL, PHYSICAL_CHANNEL, PrimaryChannelAttribute } from './attributeCatalog.js';
 import { LevelCardsFor, LevelCardMoves, LevelMoveId } from './enemyLevelCards.js';
 // Project only the configured enemy's actual held gear. The source catalog is
 // the pinned profile, and the kernel resolves the same points as player gear.
@@ -21,18 +23,21 @@ export function gameProfileEnemyRatings(ctx,enemy,{actLevelled=false,levelStep=n
   // HP: the level row for an elite or boss under effectiveLevelHp (it climbs with level); else the rolled range, plus hpPerStep a step.
   const levelHp=effective && levelHpTier && settings.effectiveLevelHp;
   const allocated=resolveEnemyAttributes(effective ? {...definition,level} : definition,settings,`${ctx.rng.seed}/${enemy.id}`);
-  const bonus=enemyItemBonuses(definition,content,ctx.gameProfile.modules.gear);
+  const bonus=enemyItemBonuses(definition,content,ctx.gameProfile.modules.gear,{cardTypes:ctx.registries?.balance?.cardTypes,cardOf:id=>ctx.registries?.cards?.get?.(id)});
   const attributes=Object.fromEntries(Object.entries(allocated).map(([id,value])=>[id,enemyAttributeTotal(definition,settings,id,value,bonus)]));
   const pools=enemyPools({...definition,resolvedAttributes:allocated},settings,level,bonus);
+  // An authored HP override replaces the level row's HP; the fight's multipliers still apply.
+  const levelMaxHp=EnemyHpOverride(definition) ?? pools.hp;
   const attributeBonuses=Object.fromEntries(Object.keys(allocated).map(id=>[id,bonus[id] || 0]));
   return {attributes,ownAttributes:allocated,attributeBonuses,level,maxStamina:pools.sp,stamina:pools.sp,maxMana:pools.mp,mana:pools.mp,baseEvasionBonus:bonus.evasion || 0,basePrecisionBonus:bonus.precision || 0,
     // Owner, 2026-11-18: AR and DR are not stats. An enemy's physical damage channel is its STR and its Block channel its DEX (the
     // attribute totals above, gear points included): the numbers the retired `statRules.ar` (STR x 1) and `statRules.dr` (DEX x 1)
     // rows gave, so no enemy's damage or Block moves. Its PR stays 0 in data: enemies keep the STR channel for their spells.
-    ratings:{ar:(attributes.strength || 0)+gearStep.ar,dr:(attributes.dexterity || 0)+gearStep.dr,pr:0,
+    ratings:{ar:(attributes[PrimaryChannelAttribute(PHYSICAL_CHANNEL,ctx.registries)] || 0)+gearStep.ar,
+      dr:(attributes[PrimaryChannelAttribute(FINESSE_CHANNEL,ctx.registries)] || 0)+gearStep.dr,pr:0,
       poise:(enemy.ratings?.poise || 0)+(bonus.poise || 0),ward:(enemy.ratings?.ward || 0)+(bonus.ward || 0)},
     // Its HP is the characters module's HP row at that level instead of the authored range (effectiveLevelHp).
-    ...(levelHp ? {effectiveMaxHp:pools.hp} : {}),
+    ...(levelHp ? {effectiveMaxHp:levelMaxHp} : {}),
     ...(scaling && !levelHp && enemyScalingHpFactor(definition,settings,step)!==1 ? {hpStepScale:enemyScalingHpFactor(definition,settings,step)} : {}),
     // The floor step, for the level-card wiring (owner, 2026-11-20); absent on profiles without the table.
     // Either HP is then scaled by its tier (enemies.hpScaleByTier, #2820 review balance pass).

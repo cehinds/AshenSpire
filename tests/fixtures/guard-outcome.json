@@ -1,0 +1,186 @@
+{
+  "$note": "Cards for the guard outcome test: a Strike, and watchers whose trigger reads whether the hit broke or met the guard.",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    },
+    {
+      "id": "fixture.guard.onBroken",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ],
+      "damageSchool": "physical",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "broken"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "vulnerable",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.guard.onHeld",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 0
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:defend",
+        "classification.skill"
+      ],
+      "damageSchool": "physical",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "guardOutcome",
+                "outcome": "held"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "weak",
+              "stacks": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "strikeId": "fixture.guard.strike",
+  "scenarios": [
+    {
+      "name": "a hit that takes the Block to nothing breaks the guard",
+      "watchId": "fixture.guard.onBroken",
+      "enemyBlock": 3,
+      "status": "vulnerable",
+      "expectStacks": 1
+    },
+    {
+      "name": "a hit that leaves Block standing does not break the guard",
+      "watchId": "fixture.guard.onBroken",
+      "enemyBlock": 20,
+      "status": "vulnerable",
+      "expectStacks": 0
+    },
+    {
+      "name": "a hit that leaves Block standing meets the guard",
+      "watchId": "fixture.guard.onHeld",
+      "enemyBlock": 20,
+      "status": "weak",
+      "expectStacks": 1
+    },
+    {
+      "name": "a hit on no Block neither breaks nor meets the guard",
+      "watchId": "fixture.guard.onHeld",
+      "enemyBlock": 0,
+      "status": "weak",
+      "expectStacks": 0
+    }
+  ]
+}

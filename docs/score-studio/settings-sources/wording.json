@@ -1,0 +1,9 @@
+{
+    "src/ui#copy sites": [
+        "games/ashenspire/ui/wording.json",
+        "games/ashenspire/content/uiStrings.csv"
+    ],
+    "src/model#player text": [
+        "games/ashenspire/ui/wording.json"
+    ]
+}

@@ -1,0 +1,159 @@
+{
+  "$note": "Cases for the Studio On column model. The catalog is a small stand-in with one stat of each mode; custom stats are any id the catalog does not list.",
+  "catalog": {
+    "wired": {
+      "hp": {
+        "disable": "locked"
+      },
+      "energy": {
+        "disable": "hidden"
+      },
+      "ward": {
+        "disable": "base"
+      },
+      "poise": {
+        "disable": "feature",
+        "feature": "poise"
+      }
+    },
+    "disableModes": {
+      "locked": "locked",
+      "hidden": "hidden",
+      "base": "base",
+      "feature": "feature"
+    }
+  },
+  "table": {
+    "rules": {
+      "hp": {
+        "base": 10
+      },
+      "energy": {
+        "base": 3
+      },
+      "ward": {
+        "base": 1,
+        "mgt": 2
+      },
+      "poise": {
+        "base": 4
+      },
+      "mystic": {
+        "base": 0,
+        "enabled": false
+      }
+    }
+  },
+  "featureSwitches": {
+    "poise": false
+  },
+  "modes": {
+    "hp": "locked",
+    "energy": "hidden",
+    "ward": "base",
+    "poise": "feature",
+    "mystic": "custom"
+  },
+  "switchable": {
+    "locked": false,
+    "hidden": false,
+    "base": true,
+    "feature": true,
+    "custom": true
+  },
+  "on": {
+    "hp": true,
+    "energy": true,
+    "ward": true,
+    "poise": false,
+    "mystic": false
+  },
+  "toggles": [
+    {
+      "name": "a base row switched off gains enabled false and keeps its weights",
+      "statId": "ward",
+      "isOn": false,
+      "expected": {
+        "rules": {
+          "ward": {
+            "base": 1,
+            "mgt": 2,
+            "enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "a custom row switched on loses the enabled field",
+      "statId": "mystic",
+      "isOn": true,
+      "expected": {
+        "rules": {
+          "mystic": {
+            "base": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "a feature row flips its feature switch, not its row",
+      "statId": "poise",
+      "isOn": true,
+      "expected": {
+        "featureSwitches": {
+          "poise": true
+        }
+      }
+    },
+    {
+      "name": "a locked row changes nothing",
+      "statId": "hp",
+      "isOn": false,
+      "expected": {}
+    },
+    {
+      "name": "a hidden row changes nothing",
+      "statId": "energy",
+      "isOn": false,
+      "expected": {}
+    }
+  ],
+  "names": {
+    "modes": "each stat has the mode its catalog entry names, custom when unlisted",
+    "switchable": "only base, feature and custom modes have a toggle",
+    "on": "a stat is on unless its row says enabled false or its feature is off",
+    "pure": "a toggle never changes the table it reads",
+    "shipped": "every shipped feature-mode stat names a feature switch the server allows",
+    "fromCatalog": "the offline switches are read from the feature catalog",
+    "section": "a feature switch flip makes the formulas section dirty, saves with it and resets with it"
+  },
+  "featureCatalog": {
+    "features": {
+      "poise": {
+        "enabled": true
+      }
+    }
+  },
+  "catalogSwitches": {
+    "poise": true
+  },
+  "section": {
+    "saved": {
+      "derivedStatRules": {
+        "rules": {}
+      },
+      "featureSwitches": {
+        "poise": false
+      }
+    },
+    "draftOn": {
+      "derivedStatRules": {
+        "rules": {}
+      },
+      "featureSwitches": {
+        "poise": true
+      }
+    },
+    "formulas": "formulas"
+  }
+}

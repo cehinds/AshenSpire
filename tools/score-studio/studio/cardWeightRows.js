@@ -1,0 +1,200 @@
+// The weight rows a card is most edited by, for the Weights view beside the card.
+import { ParseUpgradeTag, UpgradeTagLabel } from '../../../src/model/combatPower.js';
+import { state } from './studioState.js';
+import { EFFECT_SCORE_KEYS } from './featureText.js';
+import {
+    EffectRowKey,
+    NamedWeightKey,
+} from './featureWeightKeys.js';
+import { CardKindOf, ScoreCardEntry } from './cardModel.js';
+import {
+    CATEGORY_KEYS,
+    WeightEntryIn,
+    WeightGroup,
+    WeightKey,
+    WEIGHT_KEY_SEPARATOR,
+} from './weightRows.js';
+import { BuildWeightRow } from './weightRow.js';
+import { WeightGroupsShown } from './weightsPanel.js';
+import { EscapeHtml } from './studioCore.js';
+import { TextGroup } from './kit/text.js';
+import weightRowsConfig from './cardWeightRows.json' with { type: 'json' };
+
+const SCORE_PART_EFFECT_WEIGHTS = Object.freeze(weightRowsConfig.scorePartEffectWeights);
+const CATEGORY_PART_PREFIX = weightRowsConfig.categoryPartPrefix;
+const CONTEXT_FEATURE_ROWS = weightRowsConfig.contextFeatureRows;
+const headText = TextGroup(weightRowsConfig.headTextGroup);
+const SENTENCE_CLASS = weightRowsConfig.sentenceClass;
+const CONTEXT_HEAD_CLASS = weightRowsConfig.contextHeadClass;
+const CONTEXT_HEAD_SELECTOR = weightRowsConfig.contextHeadSelector;
+const HEAD_ELEMENT = weightRowsConfig.headElement;
+const ARIA_HIDDEN = weightRowsConfig.ariaHidden;
+const ARIA_HIDDEN_ON = weightRowsConfig.ariaHiddenOn;
+const CostPart = Object.freeze(weightRowsConfig.costPart);
+const CountPart = Object.freeze(weightRowsConfig.countPart);
+const EffectOp = Object.freeze(weightRowsConfig.effectOp);
+const CostId = Object.freeze(weightRowsConfig.costId);
+
+function upgradeWeightKey(def, part)
+{
+    const tags = def.tags || [];
+    const upgrade = tags
+        .map(ParseUpgradeTag)
+        .find((parsed, index) => parsed && UpgradeTagLabel(def.tags[index]) === part);
+    return upgrade
+        ? WeightKey(WeightGroup.upgradeTags, upgrade.family)
+        : null;
+}
+
+// The weight row a ScoreCard part is scored by; upgrade parts are named by the card's tags.
+function scorePartWeightKey(def, part)
+{
+    if (part === CostPart.sp || part === CostPart.mp)
+    {
+        return WeightKey(WeightGroup.costs, part.toLowerCase());
+    }
+    if (part.startsWith(CATEGORY_PART_PREFIX))
+    {
+        return WeightKey(WeightGroup.categories, part.slice(CATEGORY_PART_PREFIX.length));
+    }
+    if (Object.hasOwn(CountPart, part))
+    {
+        return WeightKey(WeightGroup.rank, CountPart[part]);
+    }
+    if (state.scoring.statuses?.[part])
+    {
+        return WeightKey(WeightGroup.statuses, part);
+    }
+    const effectKeys = Object.values(EFFECT_SCORE_KEYS).find((keys) => keys.part === part);
+    const effect = SCORE_PART_EFFECT_WEIGHTS[part] || effectKeys?.weight;
+    if (effect)
+    {
+        return WeightKey(WeightGroup.effects, effect);
+    }
+    return NamedWeightKey(part) ?? upgradeWeightKey(def, part);
+}
+
+// Too few feature rows are topped up with the card's largest other score parts.
+function topUpFromScoreParts(
+    def,
+    head,
+    features,
+)
+{
+    const parts = Object.entries(ScoreCardEntry(def).parts || {})
+        .filter(([, value]) => value)
+        .sort((first, second) => Math.abs(second[1]) - Math.abs(first[1]));
+    for (const [part] of parts)
+    {
+        if (features.length >= CONTEXT_FEATURE_ROWS)
+        {
+            break;
+        }
+        const key = scorePartWeightKey(def, part);
+        if (key && !head.includes(key) && !features.includes(key))
+        {
+            features.push(key);
+        }
+    }
+}
+
+function headCellHtml(textEntry, tipEntry)
+{
+    const tip = EscapeHtml(tipEntry());
+    return `<span title="${tip}">${EscapeHtml(textEntry())}</span>`;
+}
+
+// The column header: the feature cell, then the points, scalar and surcharge cells.
+function contextHeadHtml()
+{
+    const columns = [
+        headCellHtml(headText.points, headText.pointsTip),
+        headCellHtml(headText.scalar, headText.scalarTip),
+        headCellHtml(headText.surcharge, headText.surchargeTip),
+    ].join('');
+    return headCellHtml(headText.feature, headText.featureTip)
+        + `<span class="${SENTENCE_CLASS}">${columns}<span></span></span>`;
+}
+
+function weightContextHead()
+{
+    const head = document.createElement(HEAD_ELEMENT);
+    head.className = CONTEXT_HEAD_CLASS;
+    head.setAttribute(ARIA_HIDDEN, ARIA_HIDDEN_ON);
+    head.innerHTML = contextHeadHtml();
+    return head;
+}
+
+// The weights most edited for one card: SP and MP cost, its card type, then damage.
+// Then come the weights of its own effects and statuses, in effect order.
+export function CardWeightKeys(def)
+{
+    const head = [
+        WeightKey(WeightGroup.costs, CostId.sp),
+        WeightKey(WeightGroup.costs, CostId.mp),
+    ];
+    const kind = CardKindOf(def);
+    if (CATEGORY_KEYS.includes(kind))
+    {
+        head.push(WeightKey(WeightGroup.categories, kind));
+    }
+    const features = [];
+    const effects = def.effects || [];
+    if (effects.some((effect) => effect.op === EffectOp.damage))
+    {
+        features.push(WeightKey(WeightGroup.effects, EffectOp.damage));
+    }
+    for (const effect of effects)
+    {
+        const key = EffectRowKey(effect);
+        if (key && !features.includes(key))
+        {
+            features.push(key);
+        }
+    }
+    if (features.length < CONTEXT_FEATURE_ROWS)
+    {
+        topUpFromScoreParts(
+            def,
+            head,
+            features,
+        );
+    }
+    return [
+        ...head,
+        ...features,
+    ];
+}
+
+// The Weights view's rows beside the card: the main list's rows, staged and synced with them.
+export function RenderCardWeightFields(container, def)
+{
+    const { appliedGroups, groups } = WeightGroupsShown();
+    container.replaceChildren();
+    for (const key of CardWeightKeys(def))
+    {
+        const split = key.indexOf(WEIGHT_KEY_SEPARATOR);
+        const group = groups.find((candidate) => candidate.key === key.slice(0, split));
+        const entry = group && WeightEntryIn(
+            groups,
+            group.key,
+            key.slice(split + 1),
+        );
+        if (!entry)
+        {
+            continue;
+        }
+        // One small header over the toggle columns, before the first row that is not a cost.
+        if (group.key !== WeightGroup.costs && !container.querySelector(CONTEXT_HEAD_SELECTOR))
+        {
+            container.append(weightContextHead());
+        }
+        container.append(BuildWeightRow(
+            group,
+            entry,
+            appliedGroups,
+            { compact: weightRowsConfig.compactRow },
+        ));
+    }
+    return container.children.length > 0;
+}

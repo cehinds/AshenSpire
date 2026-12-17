@@ -71,7 +71,7 @@ test('the tag rail aligns its icons to the right edge, so a range chip never shi
   const rule = css.match(/:root \.illustrated-card-face \.card-tag-rail \{[^}]*\}/)?.[0] ?? '';
   assert.match(rule, /align-items:\s*flex-end/);
   assert.doesNotMatch(rule, /align-items:\s*center/);
-  assert.match(rule, /right:\s*9%/);
+  assert.match(rule, /right:\s*var\(--rail-offset-x,\s*9%\)/);
 });
 
 // Renders one hand face. The combat definition is passed as the hand passes it

@@ -88,7 +88,7 @@ export function propertyRuleProblems(b, vctx) {
     }
     byTag.set(rule.tag, rule);
     if (!propertyTags.has(rule.tag)) {
-      err(path, `'${rule.tag}' is not a property tag — register it as a node under the property root in content/source/nodes.csv, or delete this rule`);
+      err(path, `'${rule.tag}' is not a property tag — register it as a node under the property root in games/ashenspire/content/nodes.csv, or delete this rule`);
     }
     for (const field of ['requires', 'excludes']) {
       for (const ref of Array.isArray(rule[field]) ? rule[field] : []) {

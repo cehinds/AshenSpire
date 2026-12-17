@@ -1,24 +1,61 @@
 import { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes } from './gameProfileGear.js';
 export { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes };
-import { deriveStat } from './derivedStats.js';
+import { PoiseEnabled } from './simpleCombatFlags.js';
+export { PoiseEnabled };
+import { DYNAMIC_ATTRIBUTE_RULESET_VERSION, deriveStat } from './derivedStats.js';
 // Profile-selected run policies. Legacy profiles never enter these branches.
 import { gameModule, gameContent } from './gameProfile.js';
 import { PrAttributeView } from './fixCoreMechanics.js';
 import { upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
-
-const STAT_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+import { AttributeIdsOf } from './attributeIds.js';
+import { MigrateRetiredAllocation, MigrateRetiredRuleRows } from './attributes.js';
+import { attributeRules } from '../content/generated/attributeRules.js';
+import {
+  CombatRatingsEnabled,
+  CONTENT_KEYS,
+  PerLevelGrowthEnabled,
+  POISE_RATING_ID,
+} from './simpleCombatFlags.js';
+import { CardEntersPlace, CardPlaces } from './cardPlaces.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
-export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
+// A profile pinned before the four-attribute change carries its class allocations on retired seats.
+export function gameProfileAttributes(subject, classId)
+{
+  const authored = gameContent(subject, 'classAttributes')?.[classId];
+  return MigrateRetiredAllocation(authored, { attributeRules });
+}
+
+function isExplicitlyDisabled(flag) {
+  return flag !== undefined && !flag;
+}
+
+export function IsClassDisabled(subject, classId) {
+  const rules = gameContent(subject, CONTENT_KEYS.classUnlocks);
+  if (Array.isArray(rules?.disabled) && rules.disabled.includes(classId)) return true;
+  const cls = (gameContent(subject, CONTENT_KEYS.classes) || []).find(row => row?.id === classId);
+  if (isExplicitlyDisabled(cls?.enabled)) return true;
+  const ch = (gameContent(subject, CONTENT_KEYS.characters) || []).find(row => row?.id === classId);
+  return isExplicitlyDisabled(ch?.player?.enabled);
+}
 
 export function gameProfileClassAvailable(subject, meta = {}, classId) {
+  if (IsClassDisabled(subject, classId)) return false;
   const rules = gameContent(subject, 'classUnlocks');
   if (gameModule(subject, 'class-selection')?.mode !== 'configured' || !rules) return true;
   const state = meta.gameProfileUnlocks?.[unlockKey(subject)];
-  return [...rules.initial, ...rules.sequence.slice(0, state?.completedRunIds?.length || 0)].includes(classId);
+  const activeSequence = (rules.sequence || []).filter(id => !IsClassDisabled(subject, id));
+  return [...rules.initial, ...activeSequence.slice(0, state?.completedRunIds?.length || 0)].includes(classId);
 }
 const unlockKey = (subject) => (subject.gameProfile || subject).id;
+
+// The class a new run opens with: the profile's first unlocked class, as New Game picks it
+// (the authored starting classes first, then the class list's order), or null when none is open.
+export function StartingClassId(subject, classIds, meta = {}) {
+  const initial = gameContent(subject, CONTENT_KEYS.classUnlocks)?.initial ?? [];
+  return [...initial, ...classIds].find(id => classIds.includes(id) && gameProfileClassAvailable(subject, meta, id)) ?? null;
+}
 
 export function gameProfileCompletedRunMeta(subject, meta, result) {
   const rules = gameContent(subject, 'classUnlocks');
@@ -34,7 +71,8 @@ export function gameProfileCompletedRunMeta(subject, meta, result) {
   if (!rules.qualifyingOutcomes.includes(outcome)) return { meta, unlocked: [] };
   const count = ledger.completedRunIds.length;
   ledger.completedRunIds.push(result.finishId);
-  return { meta: next, unlocked: rules.sequence[count] ? [rules.sequence[count]] : [] };
+  const activeSequence = (rules.sequence || []).filter(id => !IsClassDisabled(subject, id));
+  return { meta: next, unlocked: activeSequence[count] ? [activeSequence[count]] : [] };
 }
 
 export function gameProfileStarterDeck(subject, classId) {
@@ -50,9 +88,45 @@ export function gameProfileStarterDeck(subject, classId) {
 }
 
 // Replace primary weights, retaining secondary terms and authored bounds/bases.
+// Under DYNAMIC_ATTRIBUTE_RULESET_VERSION, derivedStatRules.json is authoritative unless
+// packs/core/stats.json explicitly opts into overrideDerivedStatRules.
 export function gameProfileStatOptions(subject, options = {}, classId = subject?.class) {
   if (gameModule(subject, 'stats')?.mode !== 'configured') return options;
   const stats = gameContent(subject, 'stats');
+  const rulesetVersion = subject?.derivedStatRuleSnapshot?.rulesetVersion
+    ?? options?.derivedStatRuleSnapshot?.rulesetVersion
+    ?? 0;
+  const preferDerivedRules = rulesetVersion >= DYNAMIC_ATTRIBUTE_RULESET_VERSION
+    && stats?.overrideDerivedStatRules !== true;
+  if (preferDerivedRules) {
+    const rows = {};
+    for (const [id, base] of Object.entries(stats.poolBasesByClass?.[classId] || {})) {
+      rows[id] = { ...(rows[id] || {}), base };
+    }
+    if (stats.handAttribute === null && Number.isFinite(stats.handBase)) {
+      const handStep = Math.max(1, stats.handPointsPerIncrease || 1);
+      for (const id of ['openingHand', 'draw']) {
+        rows[id] = {
+          ...(rows[id] || {}),
+          base: stats.handBase,
+          attributeBaseline: 0,
+          pointsPerIncrease: handStep,
+          byClass: {},
+        };
+      }
+    }
+    if (!Object.keys(rows).length) return options;
+    return {
+      ...options,
+      explicitOverride: {
+        ...(options.explicitOverride || {}),
+        rules: {
+          ...(options.explicitOverride?.rules || {}),
+          ...rows,
+        },
+      },
+    };
+  }
   const rows = {};
   const aliases = { mp: 'mana', sp: 'stamina' };
   for (const [attribute, benefits] of Object.entries(stats.levelGains)) {
@@ -60,6 +134,8 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
       ...(rows[aliases[name] || name] || {}), [attribute]: amount,
     };
   }
+  // A profile pinned before the four-attribute change names retired seats: carry them to heirs.
+  MigrateRetiredRuleRows(rows, { attributeRules });
   // Select only this run's authored class base. A base-only byClass row
   // would replace (not merge) all attribute weights and erase WIS growth.
   for (const [id, base] of Object.entries(stats.poolBasesByClass?.[classId] || {})) rows[id] = {
@@ -68,7 +144,8 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
   // Owner, 2026-11-17: under `secondaryPolicy: "primaryOnly"` a row levelGains names reads only the attributes it lists
   // (Stamina from DEX, HP from CON, Mana from WIS); every other attribute weight of that row is zeroed.
   if (stats.secondaryPolicy === 'primaryOnly') {
-    for (const row of Object.values(rows)) for (const attribute of STAT_ATTRIBUTES) if (!Object.hasOwn(row, attribute)) row[attribute] = 0;
+    const statAttributes = AttributeIdsOf(options.attributeIds ? options : subject);
+    for (const row of Object.values(rows)) for (const attribute of statAttributes) if (!Object.hasOwn(row, attribute)) row[attribute] = 0;
   }
   // How many attribute points one +1 of a pool costs, the points it counts from, and the attributes it reads the highest of
   // (owner, 2026-11-17: SP = 3 + floor((DEX - 1) / 3), MP = 1 + floor((max(INT, WIS) - 1) / 3)).
@@ -84,15 +161,18 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
     const id = aliases[name] || name;
     rows[id] = { ...(rows[id] || {}), maxOf: [...ids] };
   }
+  const handAttr = stats.handAttribute;
   for (const id of ['openingHand', 'draw']) rows[id] = {
-    ...(rows[id] || {}), base: stats.handBase, intelligence: 1, attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
+    ...(rows[id] || {}), base: stats.handBase, ...(handAttr ? { [handAttr]: 1 } : {}), attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
     byClass: {},
   };
+  // The hand attribute a pinned profile names may be retired too.
+  MigrateRetiredRuleRows(rows, { attributeRules });
   // Every class's pool base and per-level growth (owner, 2026-11-17: HP = 30 + 5 x (CON + level) is base 35, CON 5 and 5 per level
   // after the first). A run layer, not the explicit override, so a relic's flat bonus still adds to the base.
   const pools = {};
   for (const [id, base] of Object.entries(stats.poolBases || {})) pools[id] = { ...(pools[id] || {}), base };
-  for (const [id, perLevel] of Object.entries(stats.levelGrowth || {})) pools[id] = { ...(pools[id] || {}), perLevel };
+  for (const [id, perLevel] of Object.entries(PerLevelGrowthEnabled(subject) ? stats.levelGrowth || {} : {})) pools[id] = { ...(pools[id] || {}), perLevel };
   const runModifiers = Array.isArray(options.runModifiers) ? options.runModifiers : options.runModifiers ? [options.runModifiers] : [];
   return { ...options,
     ...(Object.keys(pools).length ? { runModifiers: [...runModifiers, { rules: pools }] } : {}),
@@ -113,7 +193,8 @@ export function initializeGameProfileRun(registries, run, { profileMeta = {} } =
     return;
   }
   for (const id of ids) if (!registries.cards.has(id)) throw new Error(`starterDeck: unknown card '${id}'`);
-  run.deck = ids.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
+  const dealt = ids.filter(id => CardEntersPlace(registries, id, CardPlaces.deck));
+  run.deck = dealt.map((cardId, i) => ({ instanceId: `gp${i + 1}`, cardId, upgraded: false }));
   run.sideboard = [];
   run.equipmentAttackSlotCount = 0;
   run.skills = {};
@@ -140,7 +221,10 @@ export function gameProfileRatingReceipt(registries, run) {
   const gear = gameProfileEquipmentReceipt(registries,run);
   const attributes = gameProfileEffectiveAttributes(registries,run);
   const stats = gameModule(run,'stats')?.mode === 'configured';
+  const ratingsOn = CombatRatingsEnabled(run);
   if (stats) for (const id of ids) {
+    // Poise stays derived; the Poise switch gates where it is used, not what it reads.
+    if (id !== POISE_RATING_ID && !ratingsOn) continue;
     const table = run.derivedStatRuleSnapshot?.rules || registries.derivedStatRules;
     const receipt = deriveStat(table,id,{attributes: id === 'pr' ? PrAttributeView(run,attributes) : attributes,classDef:registries.classes.get(run.class),level:run.level?.level || 1});
     attributeReceipts[id] = receipt; totals[id] = receipt.value;

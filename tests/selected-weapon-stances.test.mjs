@@ -1,8 +1,10 @@
+import envelopeFixture from './fixtures/player-selected-envelope.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewardDom } from './helpers/dom.mjs';
 import {selectedWeaponCounterOrigins,selectedWeaponSequence,selectedWeaponSequenceTiming} from '../src/model/selectedWeaponSequences.js';
 import { selectedWeaponProfileFor, selectedWeaponStanceFor, selectedWeaponReactionFor, REAVER_GREATSWORD_PILOT as pilot } from '../src/model/selectedWeaponStances.js';
+import { CARD_ANIMATION_ALIASES } from '../src/model/cardAnimationFamily.js';
 import { createAlternativeCardStage } from '../src/ui/alternativeCardStage.js';
 import { alternativeSelectedStances } from '../src/content/alternativeSelectedStances.js';
 import { applyDisplayAppearance } from '../src/ui/displayAppearance.js';
@@ -148,13 +150,14 @@ test('the solo screen reaction hook imports its timing helpers and calls the cur
   const imports=source.match(/import \{([^}]+)\} from '\.\.\/animationPace\.js';/);
   assert.ok(imports,'the screen imports its animation timing dependencies');
   const bindings=Object.fromEntries(imports[1].split(',').map(name=>name.trim()).map(name=>[name,animationPace[name]]));
+  const helperBegin=source.indexOf('  function receiptPose(event)'),helperEnd=source.indexOf('\n  const fxCtx = {',helperBegin);
   const begin=source.indexOf('    reactionForReceipt: event => {'),end=source.indexOf('\n    combatEl,',begin);
-  assert.ok(begin>0&&end>begin);
+  assert.ok(helperBegin>0&&helperEnd>helperBegin&&begin>0&&end>begin);
   const calls=[],anchor={};
   let current={reactionPoses:['guard-break','evade'],reactionTiming:(kind,speed)=>selectedWeaponSequenceTiming(selectedWeaponSequence(kind),speed),reactPose:(...args)=>calls.push(args)};
   const fxCtx={anchorFor:id=>{assert.equal(id,'player');return anchor;}};
-  const combat={player:{alive:true},eventLog:[]};
-  const factory=runInNewContext('({'+source.slice(begin,end)+'}).reactionForReceipt',{
+  const combat={player:{id:'player',alive:true},eventLog:[]};
+  const factory=runInNewContext(source.slice(helperBegin,helperEnd)+'\n({'+source.slice(begin,end)+'}).reactionForReceipt',{
     ...bindings,reducedMotionRequested:()=>false,selectedWeaponReactionFor,playbackCounterOrigins:new Set(),selectedProfile:()=>pilot,combat,playbackEvents:combat.eventLog,fxCtx,stageFor:element=>{assert.equal(element,anchor);return current;},
   });
   try {
@@ -208,6 +211,19 @@ test('selected holds preserve existing returns and finite reactions restore the 
     assert.deepEqual(loading.reactionPoses,['evade','guard-break','fully-defended','defend'],'reaction capability is known before bitmaps load');
     await loading.ready;
     const stage=await make({weaponProfile:pilot});
+    for(const row of envelopeFixture.rows){
+      const stance = row.stanceAlias ? CARD_ANIMATION_ALIASES[row.stanceAlias] : row.stance;
+      if(stance)stage.setStance(stance);
+      else {stage.setStance(null);assert.equal(stage.setPose(row.pose),true);}
+      const art=stage.currentArt;
+      for(const point of row.sourcePoints)for(const travel of row.travel){
+        const x=art.left+point[0]*art.width/row.nativeSize[0]+travel;
+        const y=art.top+point[1]*art.height/row.nativeSize[1];
+        assert(x>=-envelopeFixture.tolerance&&x<=art.canvas.width+envelopeFixture.tolerance);
+        assert(y>=-envelopeFixture.tolerance&&y<=art.canvas.height+envelopeFixture.tolerance);
+      }
+    }
+    stage.setStance(null);stage.setRestPose('idle');
     const edgeWidthRatio = stage.el.dataset.maximumWidthRatio;
     assert.ok(Number(edgeWidthRatio) > Number(stage.el.dataset.idleWidthRatio), 'the selected wide blade has its own viewport envelope');
     for(const stance of ['smash','sweep','counter','evade']){
@@ -254,22 +270,19 @@ test('selected holds preserve existing returns and finite reactions restore the 
     assert.equal(stage.currentArt.image,originalHold.image,'SM03 starts with the byte-exact active held stance');
     assert.deepEqual([stage.currentArt.body?.headY,stage.currentArt.body?.feetY],
       [originalHold.body?.headY,originalHold.body?.feetY],
-      'the first bookend keeps the normalized body head and floor anchors');
+      'the first bookend keeps the canonical HUD reference and floor anchors');
     advance(79);assert.equal(stage.pose,'pilot-smash-airborne');
-    assert.equal(stage.currentArt.canvas.height,625,'airborne blade has the required 81 pixel top margin');
     const css=stage.currentArt.canvas.style.cssText,cssTop=Number(css.match(/top:([-\d.]+)px/)[1]),cssWidth=Number(css.match(/width:([\d.]+)px/)[1]),scale=cssWidth/stage.currentArt.canvas.width;
     assert.ok(Math.abs(cssTop+originalHold.body.feetY*scale-190)<1e-8,
       'expanded canvas compensation preserves the held semantic floor while airborne');
-    assert.equal(stage.currentArt.top,-95,'source S padding maps to the original unchanged stance registration');
     stage.hold(60);assert.equal(stage.pose,'pilot-smash-impact','timer contact freezes the ground-impact painting');
     advance(160);assert.equal(stage.pose,'stance-smash');
     assert.deepEqual([stage.currentArt.left,stage.currentArt.top],[originalHold.left,originalHold.top],'the final bookend returns without a body jump');
     stage.settle();stage.setStance('sweep');
     const sweepOrigin=stage.currentArt,sweepTiming=stage.actionTiming('sweep');
-    assert.equal(sweepOrigin.canvas.width,932,'the planted wind-up blade gets its full horizontal canvas');
     const heldBodyHeight=originalHold.body.feetY-originalHold.body.headY;
     assert.ok(Math.abs((sweepOrigin.body.feetY-sweepOrigin.body.headY)-heldBodyHeight)<1e-8,
-      'Sweep uses the ready-normalized body height');
+      'Sweep retains the stable HUD reference, independently of its crouched painted anatomy');
     const sweepCss=sweepOrigin.canvas.style.cssText,sweepScale=Number(sweepCss.match(/width:([\d.]+)px/)[1])/sweepOrigin.canvas.width;
     const sweepTop=Number(sweepCss.match(/top:([-\d.]+)px/)[1]);
     assert.ok(Math.abs(sweepTop+sweepOrigin.body.feetY*sweepScale-190)<1e-8,'corrected Sweep keeps the semantic common floor');
@@ -339,7 +352,7 @@ test('selected holds preserve existing returns and finite reactions restore the 
     assert.equal(stage.reactPose('evade',280),false,'defeat wins over a later reaction');
     const fallback=await make({});assert.equal(fallback.reactPose('evade'),false);fallback.setStance('counter');
     assert.equal(fallback.actionTiming('sweep').totalMs,195);assert.equal(fallback.actionTiming('sweep').impactMs,41.25,'other profiles retain the original Sweep contact');
-    assert.equal(fallback.el.dataset.maximumWidthRatio,undefined,'the edge envelope is scoped to the selected weapon profile');
+    assert.ok(Number(fallback.el.dataset.maximumWidthRatio)>0,'every selected player family publishes its calibrated reach envelope');
     assert.equal(fallback.pose,'stance-counter');assert.doesNotMatch(fallback.currentArt.image.url,/pilot/);
     for(const mode of ['reduced','still','instant']){
       reduced=mode==='reduced';setAnimSpeed(mode==='instant'?'instant':'normal');

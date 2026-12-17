@@ -1,0 +1,26 @@
+{
+    "titles": {
+        "pretty": "pretty project JSON stays readable under the UTF-8 transfer limit",
+        "boundary": "formatting alone cannot break transfer of an exact-limit multibyte project",
+        "backup": "one byte over the limit is a recoverable local backup, never a portable export",
+        "dismissal": "invalid unapplied JSON guards bridge dismissal, unload and dialog cancellation",
+        "apply": "restoring the opened JSON or applying it clears only the code buffer guard"
+    },
+    "project": {
+        "id": "utf8",
+        "name": "Test",
+        "module": "story",
+        "field": "scenes"
+    },
+    "size": {
+        "multibyte": "雲",
+        "padding": "a",
+        "failure": "Oversized file decoded"
+    },
+    "buffer": {
+        "original": "{}",
+        "invalid": "{",
+        "reformatted": "{ }",
+        "edited": "{\"name\":\"Changed\"}"
+    }
+}

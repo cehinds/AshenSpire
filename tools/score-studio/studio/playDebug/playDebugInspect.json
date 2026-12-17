@@ -1,0 +1,66 @@
+{
+  "$note": "What Studio does with a game object found by inspect: which Studio record it opens, the right-click menu, and how the outline and tip are drawn. Words are in studioText workspaceHosted.inspect. The messages are src/dev/studioDebugProtocol.json (inspectMessages).",
+  "kinds": {
+    "$note": "Which kind of Solution Explorer record a game object opens. null means Studio has no record of that kind yet; its menu entries then say so. Give the kind its record here and its entries come alive.",
+    "card": { "studioKind": "card" },
+    "enemy": { "studioKind": null },
+    "player": { "studioKind": null },
+    "status": { "studioKind": null },
+    "intent": { "studioKind": null },
+    "relic": { "studioKind": null },
+    "potion": { "studioKind": null },
+    "hud": { "studioKind": null }
+  },
+  "menu": [
+    "openInspector",
+    "openCode",
+    "findReferences",
+    "-",
+    "copyLabel"
+  ],
+  "$note_menu": "The entries of the right-click menu in order; '-' is a separator.",
+  "separator": "-",
+  "panes": {
+    "$note": "The panes the menu brings forward: the Inspector's and the Code view's.",
+    "inspector": "P",
+    "code": "K"
+  },
+  "references": {
+    "$note": "Find references writes one Output row per record whose JSON names the id, at most maxRows.",
+    "maxRows": 20,
+    "skipKinds": ["save"],
+    "level": "info",
+    "source": "debug",
+    "quote": "\""
+  },
+  "overlay": {
+    "$note": "The outline and tip Studio draws over the game while inspecting.",
+    "outlineClass": "play-inspect-outline",
+    "tipClass": "play-inspect-tip",
+    "tipTitleClass": "play-inspect-title",
+    "tipIdClass": "play-inspect-id",
+    "tipRowClass": "play-inspect-row",
+    "tipLabelClass": "play-inspect-label",
+    "tags": {
+      "box": "div",
+      "text": "span"
+    },
+    "tipOffsetPx": 16,
+    "marginPx": 8,
+    "unit": "px"
+  },
+  "selection": {
+    "$note": "Selection sync: a press on a game object selects its record in Studio and shows its Watch row; a record selected in Studio is outlined in the fight. The Link selection button turns it off while the game needs the keyboard and pointer to itself.",
+    "storageKey": "ashenspire:scoreStudioLinkSelection:v1",
+    "defaultLinked": true,
+    "revealInspector": true,
+    "$note_revealInspector": "True also brings the Inspector forward on a pick; off, the Inspector shows the record where it already is, so the game keeps the screen.",
+    "storedOn": "on",
+    "storedOff": "off",
+    "pressedAttribute": "aria-pressed"
+  },
+  "button": {
+    "$note": "The Inspect button in the Playtest tool row: the attribute that says it is pressed. It is lit with the same class as Pause (playDebug.json classes.pausedOn).",
+    "pressedAttribute": "aria-pressed"
+  }
+}

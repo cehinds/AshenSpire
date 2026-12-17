@@ -5,7 +5,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRng } from '../src/engine/rng.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { handRulesDefaults } from '../src/content/handRules.js';
+import { balance } from '../src/content/balance.js';
 import { handRulesRows, resolveHandRules, handRow, scaledCards, scaledCardsReceipt, HAND_RULES_PREFIX as prefix } from '../src/model/handRules.js';
 import { handStatRows, statRow } from '../src/model/statRows.js';
 import { resolvedRuleRow, statRowValue } from '../src/model/derivedStats.js';
@@ -13,6 +13,7 @@ import { discardChoicePlan, endTurnCardFate } from '../src/engine/handRules.js';
 import { drawCards } from '../src/engine/actions.js';
 import { advancedConfigExport, parseAdvancedConfigFile } from '../src/model/advancedConfig.js';
 
+const handRulesDefaults = balance.handRules;
 const registries = createRegistries(contentBundle);
 // The rules these mechanic tests were written against: fill to a flat ten,
 // keep overflow, open on 3 + INT/10. The shipped defaults changed (owner's

@@ -1,0 +1,67 @@
+{
+    "rename": {
+        "title": "Rename",
+        "icon": "✎",
+        "key": "F2",
+        "confirm": "Save name",
+        "cancel": "Cancel rename",
+        "name": "New name",
+        "missing": "Enter a name.",
+        "save": "✓",
+        "discard": "×",
+        "builtins": [
+            "card",
+            "item",
+            "character"
+        ]
+    },
+    "weights": {
+        "edit": "Edit weight",
+        "title": "Signed weight",
+        "description": "Negative values subtract. Positive values add.",
+        "cancel": "Cancel",
+        "confirm": "Use value",
+        "shortcut": "Alt+Enter",
+        "stale": "The value has changed. Reopen this editor."
+    },
+    "formula": {
+        "expand": "Expand formula",
+        "collapse": "Collapse formula",
+        "more": "⤢",
+        "less": "⤡",
+        "shortcut": "Alt+Enter"
+    },
+    "picker": {
+        "min": 6,
+        "placeholder": "Search choices",
+        "skip": "select[multiple], select[size], select:disabled, option:disabled, option[hidden], optgroup:disabled, optgroup[hidden]",
+        "filter": "select:not([multiple]):not([size])"
+    },
+    "classes": {
+        "rename": "sq-rename",
+        "editing": "sq-renaming",
+        "button": "sq-action",
+        "toggle": "sq-expand",
+        "form": "sq-editor",
+        "header": "sq-header",
+        "note": "sq-note",
+        "actions": "sq-actions",
+        "weight": "sq-weight",
+        "expanded": "sq-expanded",
+        "value": "sq-value"
+    },
+    "aria": {
+        "expanded": "aria-expanded",
+        "shortcut": "aria-keyshortcuts",
+        "dialog": "dialog",
+        "popup": "aria-haspopup"
+    },
+    "selectors": {
+        "layer": "dialog[open]",
+        "local": ".sq-rename, .sq-editor"
+    },
+    "symbols": {
+        "weight": "⋯",
+        "label": " · "
+    }
+}

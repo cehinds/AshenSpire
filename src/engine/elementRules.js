@@ -4,8 +4,15 @@
 import { mechanics } from '../framework/data/mechanics.js';
 import { equippedIn } from '../model/loadout.js';
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
+import {
+    ElementRules as elementRules,
+    OwnElementAmount as ownElementAmount,
+    AffinityTags as affinityTags,
+} from '../model/elementAffinity.js';
+export { elementRules };
+export { ownElementAmount };
+export { affinityTags };
 
-export const elementRules = () => mechanics.elements;
 export const lightningRules = () => mechanics.elements.lightning;
 
 const stacksOf = (entity, id) => {
@@ -43,13 +50,6 @@ export function carrierElement(carrier) {
   return tag ? tag.split(':')[1] : null;
 }
 
-/** Own-element bonus: an enemy using an ability of its own element multiplies an amount by 1.25 and floors it, never below the printed amount. */
-export function ownElementAmount(amount, userElement, abilityElement) {
-  const base = Number(amount);
-  if (!(base > 0) || !userElement || userElement !== abilityElement) return amount;
-  return Math.max(base, Math.floor(base * elementRules().ownElementMult));
-}
-
 /** The pieces an entity wears (the player's or a seat's loadout). Enemies carry no loadout. */
 export function wornPieces(ctx, entity) {
   const key = ctx.playerIdForEntity?.(entity);
@@ -69,18 +69,6 @@ export function wearsMetal(ctx, entity) {
 
 /** +1 Precision on a lightning hit whose target uses metal equipment; 0 otherwise. */
 export const lightningPrecisionBonus = (ctx, target, carrier) => (fixCoreEnabled(ctx) && isLightning(carrier) && wearsMetal(ctx, target) ? lightningRules().metalPrecision : 0);
-
-
-/**
- * Elemental affinity (SPEC 4.7): an armament with `affinity: { element, count }` adds `count` element tags
- * (`element:<element>`, one per count, not deduplicated) to its card. An enemy's attuned weapon gets floor(count x 1.25).
- */
-export function affinityTags(piece, { enemy = false } = {}) {
-  const row = piece?.affinity;
-  if (!row?.element || !(Number(row.count) > 0)) return [];
-  const count = enemy ? ownElementAmount(Math.floor(Number(row.count)), row.element, row.element) : Math.floor(Number(row.count));
-  return Array.from({ length: count }, () => `element:${row.element}`);
-}
 /** Infuse an element into an armament: a copy of the piece with the affinity set (a repeat of the same element adds to its count). */
 export function withAffinity(piece, element, count = 1) {
   const prior = piece?.affinity?.element === element ? Number(piece.affinity.count) || 0 : 0;

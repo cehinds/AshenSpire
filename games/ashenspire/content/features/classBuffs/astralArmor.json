@@ -1,0 +1,62 @@
+{
+  "id": "astralArmor",
+  "name": "Astral Armour",
+  "extends": "classBuffBase",
+  "$note": "Astral Armour gives its holder Block at the end of each turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "astralArmor",
+  "values": {
+    "blockPerStack": 4
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack at the end of each turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Astral Armour",
+      "icon": "progression",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnEnd",
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "astralArmor",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the end of your turn, gain {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnEnd",
+      "do": [
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}

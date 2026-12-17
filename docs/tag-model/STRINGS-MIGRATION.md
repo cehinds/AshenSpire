@@ -7,7 +7,7 @@ keys and targets are derived there, so this page explains them and the order.
 ## Counts
 
 The counts below are the inventory as it was extracted. Steps 9 and 10 have
-since moved their text into `content/source/uiStrings.csv` in code; the
+since moved their text into `games/ashenspire/content/uiStrings.csv` in code; the
 **Progress** section at the end says which rows, and the extracted inventory is
 not regenerated on this branch, so the 570 rows still read as hardcoded here.
 
@@ -30,7 +30,7 @@ not regenerated on this branch, so the 570 rows still read as hardcoded here.
 
 ## Where the strings go
 
-**Shared table: `content/source/uiStrings.csv`** (`migrateTo` on every
+**Shared table: `games/ashenspire/content/uiStrings.csv`** (`migrateTo` on every
 hardcoded row). The brief said "under src/"; the table itself is in `content/`,
 and the lookup that reads it is `src/ui/strings.js` (`strings.resolve(id)`).
 The table is compiled to `src/content/generated/uiStrings.js` by

@@ -1,3 +1,4 @@
+import runMenu from '../../../games/ashenspire/ui/settings/runMenu.json' with { type: 'json' };
 // src/ui/components/menuComponents.js — the two menus, drawn from the kit.
 //
 // THE QUICK MENU IS THE KIT'S POPOVER: an Eyebrow cap and hairline-grouped Rows
@@ -75,6 +76,39 @@ export function renderQuickMenu(model, { onActivate }) {
   return { veil, panel };
 }
 
+function overlayFooter(model)
+{
+    const { actions, note, size } = runMenu.footer;
+    const secondary = [];
+    let primary;
+    for (const control of model.children)
+    {
+        const descriptor = actions.find(action => UI[action.control] === control.component);
+        const label = control.accessibility.label;
+        const id = control.component === UI.saveGameControl ? 'ov-save' : 'ov-quit';
+        const primaryAction = descriptor.primary && !primary;
+        const node = primaryAction
+            ? button({ label, id, weight: 'primary' })
+            : button({ label, id, className: 'subtle' });
+        markUiComponent(node, control.component);
+        if (primaryAction)
+        {
+            primary = node;
+        }
+        else
+        {
+            secondary.push(node);
+        }
+    }
+    return modalFooter({
+        note,
+        secondary,
+        primary,
+        className: 'overlay-footer',
+        size,
+    });
+}
+
 export function renderMenuOverlay(model) {
   const stripModel = ChildModel(model, UI.menuTabStrip);
   const footerModel = ChildModel(model, UI.menuFooter);
@@ -118,9 +152,7 @@ export function renderMenuOverlay(model) {
 
   const body = el('div', { class: 'modal-body overlay-body', role: 'tabpanel' });
 
-  const quit = button({ label: 'Save and Quit', id: 'ov-quit', className: 'subtle' });
-  const save = button({ label: 'Save Game', id: 'ov-save', weight: 'primary' });
-  const footer = modalFooter({ note: 'Progress saves to the active slot.', secondary: [quit], primary: save, className: 'overlay-footer', size: 'medium' });
+  const footer = overlayFooter(footerModel);
   footer.querySelector('.modal-foot-note')?.classList.add('overlay-footer-note');
   footer.querySelector('.modal-foot-actions').classList.add('overlay-footer-actions');
 
@@ -131,8 +163,6 @@ export function renderMenuOverlay(model) {
   markUiComponent(strip, stripModel.component, stripModel.variant);
   markUiComponent(body, UI.menuPanel, model.properties.activeId);
   markUiComponent(footer, footerModel.component, footerModel.variant);
-  markUiComponent(save, ChildModel(footerModel, UI.saveGameControl).component);
-  markUiComponent(quit, ChildModel(footerModel, UI.saveQuitControl).component);
   return { veil, overlay, strip, body };
 }
 

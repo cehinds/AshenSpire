@@ -1,0 +1,5 @@
+{
+  "$note": "The auto-growing textarea: the CSS height that lets it measure its text, and the unit of the cap.",
+  "measureHeight": "auto",
+  "pixelUnit": "px"
+}

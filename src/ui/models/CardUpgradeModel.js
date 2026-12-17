@@ -10,6 +10,8 @@ import { cardRank, OwnCardRank, VisibleCardRank } from '../../model/cardRank.js'
 import { combatCardRange, combatProfileFor } from '../../model/combatCardProfile.js';
 import { upgradeChoiceCount, RestUpgradeRule } from '../../model/cardUpgradeLimits.js';
 import { rampParts, playsEverOf } from '../../model/cardRamp.js';
+import { CardChargeRules, StaminaCostOf } from '../../model/chargedCost.js';
+import { AttributeHeir, AttributeShortLabel } from '../../model/attributeCatalog.js';
 import { staticTokens } from '../components/card.js';
 import { playingCardArtwork } from '../cardArtwork.js';
 import { t, has as hasString } from '../strings.js';
@@ -39,8 +41,11 @@ const statusText = (registries, stacks) => (stacks.size
 const cap = (word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : '');
 
 // The attributes the face abbreviates ("+2 STR this turn"); any other stat keeps its own name.
-const SHORT_ATTRIBUTES = freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
-const attributeWord = (id) => (SHORT_ATTRIBUTES.includes(id) ? t(`combat.attr.short.${id}`) : cap(id));
+function attributeWord(registries, id)
+{
+  const attributeId = AttributeHeir(id, registries);
+  return attributeId ? AttributeShortLabel(attributeId, registries) : cap(id);
+}
 // A count the face prints as a number; a formula amount reads without one ("Draw").
 const countWord = (key, amount) => t(key, { n: Number.isFinite(amount) ? amount : '' }).trim();
 const COUNTED_OPS = freeze({ draw: 'cardUpgrade.fx.draw', discard: 'cardUpgrade.fx.discard', exhaust: 'cardUpgrade.fx.exhaust', retain: 'cardUpgrade.fx.retain' });
@@ -62,7 +67,7 @@ function effectPhrase(registries, def, effect) {
   }
   if (effect.op === 'changeAttribute') {
     const span = effect.thisTurn ? 'turn' : 'fight';
-    return [`${span}:${effect.attribute}`, effect.amount, (n) => t(`cardUpgrade.fx.${span}`, { n: n ?? '', stat: attributeWord(effect.attribute) })];
+    return [`${span}:${effect.attribute}`, effect.amount, (n) => t(`cardUpgrade.fx.${span}`, { n: n ?? '', stat: attributeWord(registries, effect.attribute) })];
   }
   if (effect.op === 'damage' && (effect.target === 'randomEnemy' || effect.target === 'otherEnemy')) {
     const key = effect.target === 'randomEnemy' ? 'randomTarget' : 'otherTarget';
@@ -90,7 +95,7 @@ function effectPhrases(registries, def) {
     phrases.set(key, { total, say });
   }
   for (const [stat, n] of Object.entries(def?.runAttributeBonus || {})) {
-    phrases.set(`run:${stat}`, { total: n, say: (amount) => t('cardUpgrade.fx.run', { n: amount ?? '', stat: attributeWord(stat) }) });
+    phrases.set(`run:${stat}`, { total: n, say: (amount) => t('cardUpgrade.fx.run', { n: amount ?? '', stat: attributeWord(registries, stat) }) });
   }
   return phrases;
 }
@@ -191,7 +196,10 @@ function changesFromFaces(registries, before, after, playsEver, maxRange, read) 
   stat('damage', 'damage', 'DAMAGE');
   stat('block', 'block', 'BLOCK');
   push('HITS', hitsOf(before), hitsOf(after));
-  push('STAMINA', num(before.staminaCost), num(after.staminaCost));
+  const chargeRules = CardChargeRules(registries);
+  const staminaBefore = num(StaminaCostOf(before, chargeRules));
+  const staminaAfter = num(StaminaCostOf(after, chargeRules));
+  push('STAMINA', staminaBefore, staminaAfter);
   push('MANA', num(before.manaCost), num(after.manaCost));
   const poise = (def) => (def?.effects || []).filter((e) => e.op === 'poiseDamage' && Number.isFinite(e.amount)).reduce((sum, e) => sum + e.amount, 0);
   push(t('cardUpgrade.change.poise'), poise(before), poise(after));
@@ -308,8 +316,8 @@ export function cardUpgradeModel(registries, run, selectedInstanceId = null, { b
     const entries = quote ? owned : owned.filter(({ instance }) => instance && registries.cards.has(instance.cardId));
     // Blacksmith: 2 or 3 options. Rest: 1 up to the third upgrade, then 2, some with two effects.
     const ruleFor = (instance) => blacksmith
-      ? { choices: upgradeChoiceCount(registries.cards.get(instance.cardId), instance, { blacksmith, run }), combos: false, vendor: 'blacksmith' }
-      : RestUpgradeRule(instance);
+      ? { choices: upgradeChoiceCount(registries.cards.get(instance.cardId), instance, { blacksmith, run, registries }), combos: false, vendor: 'blacksmith' }
+      : RestUpgradeRule(instance, registries);
     const plans = quote ? null : PlanCardUpgradeBatch(run, registries,
       entries.map(({ instance }) => ({ ...ruleFor(instance), instanceId: instance.instanceId })));
     let planIndex = 0;
@@ -395,7 +403,7 @@ export function RankUpUpgradeModel(registries, run, skillId, selectedInstanceId 
     const inDeck = (run.deck || []).includes(instance);
     const base = registries.cards.get(instance.cardId);
     const rank = OwnCardRank(instance); // an unranked card reads 0 and rises to Rank 1 (owner, 2026-11-23)
-    const blocked = RankUpBlock(run, instance); // the full-upgrade rule: shown, disabled, with its reason
+    const blocked = RankUpBlock(run, instance, registries); // the full-upgrade rule: shown, disabled, with its reason
     const before = faceOf(instance);
     const raised = faceOf({ ...instance, rank: rank + 1 });
     const bonus = rankUpBonusOptions(registries, run, instance);

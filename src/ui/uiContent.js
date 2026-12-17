@@ -19,7 +19,6 @@ import { statusLifecycleText } from './statusLifecycle.js';
 // a number nothing synced.
 const { components, behavior } = uiConfig.presentation.uiContent;
 const copy = components.copy;
-
 /** Fill `{token}` holes from a bag — the idiom statusTooltipText already uses. */
 const fill = (template, values) => Object.entries(values)
   .reduce((text, [token, v]) => text.split(`{${token}}`).join(String(v)), template);
@@ -93,8 +92,8 @@ export function statusInstanceSemanticAttrs(presentation) {
 // ---- map node types ---------------------------------------------------------
 export const NODE_TYPES = thaw(components.nodeTypes);
 export const nodeIcon = (type) => (NODE_TYPES[type] || {}).icon || copy.nodeIconFallback;
-export const nodeName = (type) => (NODE_TYPES[type] || {}).name || String(type);
-export const nodeBlurb = (type) => (NODE_TYPES[type] || {}).blurb || '';
+export const nodeName = (type, types = NODE_TYPES) => (types[type] || {}).name || String(type);
+export const nodeBlurb = (type, types = NODE_TYPES) => (types[type] || {}).blurb || '';
 
 // Tints for the map glyphs. Here rather than in the map's markup for the reason
 // this file already claims in its header — one source, or they diverge.
@@ -115,10 +114,10 @@ export const NODE_TINT = thaw(components.nodeTint);
  *
  * Aliases (monster/fight, event/unknown) collapse to one row by glyph.
  */
-export function legendEntries() {
+export function legendEntries(types = NODE_TYPES) {
   const seen = new Set();
   const out = [];
-  for (const [type, def] of Object.entries(NODE_TYPES)) {
+  for (const [type, def] of Object.entries(types)) {
     if (seen.has(def.icon)) continue;
     seen.add(def.icon);
     out.push({ icon: def.icon, name: def.name, tint: NODE_TINT[type] || '' });
@@ -141,12 +140,12 @@ const TIER_NUMERALS = thaw(components.tierNumerals);
  * MARCHES`; without one (a snapshot that carries no seat) the authored table
  * above still answers, so nothing that never had seats changes its title.
  */
-export function actTitle(actNumber, seatName = null) {
+export function actTitle(actNumber, seatName = null, names = ACT_NAMES) {
   const loop = Math.floor((actNumber - 1) / ACT_NAME_COUNT);
   const plate = actPlate(actNumber, ACT_NAME_COUNT);
   const base = seatName
     ? fill(copy.actTitle.tiered, { tier: TIER_NUMERALS[plate - 1] || plate, seat: String(seatName).toUpperCase() })
-    : (ACT_NAMES[plate] || fill(copy.actTitle.numbered, { act: actNumber }));
+    : (names[plate] || fill(copy.actTitle.numbered, { act: actNumber }));
   return loop > 0 ? `${base}${fill(copy.actTitle.cycleSuffix, { cycle: loop + 1 })}` : base;
 }
 

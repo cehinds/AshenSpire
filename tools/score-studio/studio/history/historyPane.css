@@ -1,0 +1,16 @@
+/* The History pane: a column of entries, the current state raised, redo states dimmed. */
+.history-pane { height: 100%; overflow: auto; background: var(--st-surface); }
+.history-list { display: flex; flex-direction: column; }
+.history-row {
+  text-align: left;
+  padding: 3px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.history-row:hover { background: var(--st-bg); }
+.history-row.is-current { border-left-color: var(--st-accent, #5b9cf5); background: var(--st-bg); }
+.history-row.is-future { opacity: 0.55; }

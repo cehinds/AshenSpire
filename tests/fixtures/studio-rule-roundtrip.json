@@ -1,0 +1,182 @@
+{
+  "$note": "Rules the Studio reads and writes back with no change in how they fire (ReadClauses, WriteClauses): the same steps give the same effects before and after.",
+  "rules": [
+    {
+      "name": "a never condition stays never",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": []
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "a never inside an all stays never",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "cardType": "attack"
+            },
+            {
+              "any": []
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "an old limit beside a limits list both bind",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "once": true
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 2
+          }
+        ],
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "odds spelled chancePct still roll",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 50
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.99
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.1
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "name": "odds in a list of numbers and chancePct entries still roll",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          50,
+          {
+            "chancePct": 50
+          }
+        ],
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.1,
+            0.99
+          ],
+          "effects": [],
+          "rollsUsed": 2
+        }
+      ]
+    }
+  ]
+}

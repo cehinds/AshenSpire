@@ -11,19 +11,37 @@
 
 import { el, openModal, button, logBox, flavour, prose, titleS, blocker } from '../kit/index.js';
 import { registerDebugChrome, logText, MAX_ENTRIES } from '../debuglog.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { consoleRecorder, consoleLogText } from '../consoleLog.js';
 import { BUILD_STAMP_TEXT } from '../../buildversion.js';
 import { saveTextFile } from '../services/saveTextFile.js';
 
-/** The failure banner: the kit's Blocker with a Title·S, Prose and the one Button. */
+/** The failure banner: the kit's Blocker with a Title·S, Prose, Copy and Command log buttons. */
 function banner({ title, body, onOpen }) {
   const head = titleS(title, { tag: 'div' });
+  const copy = button({ label: t('common.copy'), className: 'vb-copy' });
   const open = button({ label: t('settings.row.commandLog'), className: 'vb-log' });
   open.addEventListener('click', onOpen);
+  const actions = el('div', { class: 'vb-actions' }, [copy, open]);
   const node = blocker('', { attrs: { class: 'validation-banner', role: 'alert' } });
-  node.append(head, ...String(body).split('\n').map((line) => prose(line)), open);
-  return { el: node, head, open, more: () => { const m = flavour(''); node.insertBefore(m, open); return m; } };
+  node.append(head, ...String(body).split('\n').map((line) => prose(line)), actions);
+  copy.addEventListener('click', async () => {
+    const text = `${title}\n${body}`;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const sel = getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    copy.textContent = ok ? t('common.copied') : t('common.copy');
+    if (ok) setTimeout(() => { copy.textContent = t('common.copy'); }, 1500);
+  });
+  return { el: node, head, open, copy, more: () => { const m = flavour(''); node.insertBefore(m, actions); return m; } };
 }
 
 /** The log viewer: a lg door through openModal, the log as the kit's LogBox. */
@@ -93,7 +111,7 @@ function consoleDoor({ opener = document.activeElement, onClose = null } = {}) {
     queueMicrotask(() => { queued = false; if (!closed && !manual) fill(); });
   });
   const modal = openModal({ size: 'lg', className: 'console-modal', title: t('debugChrome.console'), opener,
-    body: el('div', { class: 'console-log-pane' }, [flavour(tFull('debugChrome.consoleOutput')), body, status]),
+    body: el('div', { class: 'console-log-pane' }, [flavour(UiFullText('debugChrome.consoleOutput')), body, status]),
     secondary: [copy, download], primary: close, footSize: 'short',
     onClose: () => { closed = true; unsubscribe(); onClose?.(); },
   });
@@ -112,7 +130,7 @@ function consoleDoor({ opener = document.activeElement, onClose = null } = {}) {
       body.value = snapshot;
       body.focus();
       body.select();
-      status.textContent = tFull('debugChrome.consoleManualCopy');
+      status.textContent = UiFullText('debugChrome.consoleManualCopy');
     }
   });
   download.addEventListener('click', async () => {
@@ -121,7 +139,7 @@ function consoleDoor({ opener = document.activeElement, onClose = null } = {}) {
     if (closed) return;
     download.disabled = false;
     status.textContent = result.ok ? result.method === 'share' ? t('debugChrome.consoleShared') : t('debugChrome.consoleDownloaded')
-      : result.method === 'cancelled' ? t('debugChrome.consoleExportCancelled') : tFull('debugChrome.consoleExportUnavailable');
+      : result.method === 'cancelled' ? t('debugChrome.consoleExportCancelled') : UiFullText('debugChrome.consoleExportUnavailable');
   });
   close.addEventListener('click', modal.close);
   return modal;

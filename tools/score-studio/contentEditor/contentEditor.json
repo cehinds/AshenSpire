@@ -1,0 +1,3788 @@
+{
+  "$note": "Sections of the Score Studio Game content tab. Add a section or field here; no code change needed. A `$include` names a file under sections/ or fieldSets/ that holds a long section or field set.",
+  "folderFilters": {
+    "$note": "Folders whose sheets are of more than one kind: every reader of the folder through the content store lists only the files that pass. A file passes when the dotted field equals `equals`, or is a list holding `includes`; `templates` names the templates kind the sheets may extend, so the field is read after inheritance.",
+    "games/ashenspire/packs/core/characters": {
+      "field": "tags",
+      "includes": "character.enemy",
+      "templates": "enemies"
+    }
+  },
+  "configFiles": {
+    "ui": "contentEditorUi.json",
+    "api": "contentApi.json",
+    "whereUsed": "whereUsed.json",
+    "impact": "balanceImpact.json",
+    "ship": "changeListUi.json"
+  },
+  "templates": {
+    "$note": "Starting points for New in a section that names a templates kind.",
+    "file": "games/ashenspire/templates.json"
+  },
+  "sectionTemplates": {
+    "arrayFile": {
+      "entries": [
+        {
+          "each": ""
+        }
+      ],
+      "keyField": "id",
+      "labelField": "name"
+    },
+    "cardFile": {
+      "extends": "arrayFile",
+      "listValue": "{type} {cost}",
+      "cardLimits": true,
+      "fieldSet": "card",
+      "formulaPricing": {
+        "$note": "Cost fields of a formula-priced card show what this fight charges; typing one pins the card.",
+        "pin": {
+          "path": "costRule",
+          "value": "fixed"
+        },
+        "keeps": {
+          "staminaCost": "stamina",
+          "cost": "stamina",
+          "manaCost": "mana"
+        },
+        "gradedBy": {
+          "$note": "A card the game prices by ability grade keeps the grade's price; its cost fields only show it.",
+          "key": "gradeProfiles",
+          "file": "games/ashenspire/content/progressionLessonRecipes.json",
+          "note": "Set by its ability grade in {file}. Change the price there.",
+          "noteClass": "ce-template-note"
+        },
+        "referenceFight": {
+          "classId": "reaver",
+          "enemyId": "wanderingSoldier",
+          "seed": 42,
+          "instanceId": "content-price",
+          "upgraded": false
+        }
+      }
+    },
+    "mechanicsFolder": {
+      "keyField": "id",
+      "labelField": "name",
+      "listValue": "{enabled} {extends}",
+      "listWords": {
+        "enabled": {
+          "false": "off",
+          "default": "on"
+        }
+      },
+      "featurePanels": true,
+      "fieldChecks": [
+        "featureCatalog",
+        "featureSaveStep"
+      ],
+      "featureFiles": {
+        "parent": "games/ashenspire/content/features/features.json",
+        "templates": "games/ashenspire/content/features/templates.json",
+        "methods": "games/ashenspire/content/features/methods.json",
+        "statusRows": "games/ashenspire/content/statuses.json"
+      },
+      "featuresFolder": "games/ashenspire/content/features",
+      "warningCodes": [
+        "requirementOff"
+      ],
+      "newIdPattern": "^[a-z][A-Za-z0-9]*$",
+      "fileExtension": ".json",
+      "statusKey": "statusId",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "enabled",
+          "label": "On",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off switches this feature off, and every feature that needs it."
+        },
+        {
+          "path": "$note",
+          "label": "Description",
+          "type": "wording",
+          "multiline": true,
+          "preview": false
+        },
+        {
+          "path": "requires",
+          "label": "Needs",
+          "type": "list",
+          "itemType": "select",
+          "from": {
+            "folder": "games/ashenspire/content/features"
+          },
+          "hint": "Features that must be on for this one to work."
+        },
+        {
+          "path": "values",
+          "label": "Values",
+          "type": "featureValues",
+          "specsPath": "fields",
+          "hint": "The numbers this feature is tuned by. Hover a line for what it does."
+        },
+        {
+          "path": "parts",
+          "label": "Engine parts",
+          "type": "featureParts",
+          "specsPath": "fields",
+          "hint": "The engine settings this feature names in its fields."
+        },
+        {
+          "path": "rules",
+          "label": "Rules",
+          "type": "featureRules",
+          "hint": "When something happens, the steps this feature takes.",
+          "events": {
+            "file": "games/ashenspire/content/features/features.json",
+            "path": "events"
+          },
+          "methods": {
+            "file": "games/ashenspire/content/features/methods.json",
+            "path": "methods",
+            "labelKey": "label"
+          },
+          "paramInputs": {
+            "number": {
+              "type": "numberOrToken",
+              "tokens": {
+                "any": [
+                  {
+                    "entry": "values",
+                    "prefix": "{values.",
+                    "suffix": "}"
+                  },
+                  {
+                    "entry": "derived",
+                    "prefix": "{derived.",
+                    "suffix": "}"
+                  }
+                ]
+              }
+            },
+            "featureId": {
+              "type": "select",
+              "from": {
+                "any": [
+                  {
+                    "file": "games/ashenspire/content/statuses.json"
+                  },
+                  {
+                    "folder": "games/ashenspire/content/features"
+                  }
+                ]
+              }
+            },
+            "cardType": {
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
+                "path": "cardTypes"
+              }
+            },
+            "entity": {
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/features/methods.json",
+                "path": "entities"
+              }
+            },
+            "quantity": {
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/features/methods.json",
+                "path": "quantities"
+              }
+            },
+            "modelField": {
+              "type": "select",
+              "from": {
+                "entry": "model"
+              }
+            }
+          },
+          "defaultParamInput": {
+            "type": "text"
+          }
+        }
+      ]
+    },
+    "sourceCardFile": {
+      "extends": "cardFile",
+      "listDetail": "{textTemplate}"
+    }
+  },
+  "fieldSets": {
+    "statusTreatment": {
+      "$include": "fieldSets/statusTreatment.json"
+    },
+    "$include": "fieldSets/suites.json",
+    "deckList": [
+      {
+        "path": "",
+        "label": "Cards",
+        "type": "objects",
+        "fields": [
+          {
+            "path": "card",
+            "label": "Card",
+            "type": "text",
+            "suggest": {
+              "file": "games/ashenspire/packs/core/cards.json"
+            }
+          },
+          {
+            "path": "copies",
+            "label": "Copies",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "deckSettings": [
+      {
+        "path": "classSpecificCopies",
+        "label": "Class card copies",
+        "type": "number"
+      },
+      {
+        "path": "weaponArtRank",
+        "label": "Weapon art rank",
+        "type": "number"
+      },
+      {
+        "path": "classSpecials",
+        "label": "Class specials",
+        "type": "map",
+        "valueType": "text",
+        "suggest": {
+          "file": "games/ashenspire/packs/core/cards.json"
+        }
+      }
+    ],
+    "card": [
+      {
+        "path": "name",
+        "label": "Name",
+        "type": "text"
+      },
+      {
+        "path": "class",
+        "label": "Class",
+        "type": "select",
+        "options": [
+          "colorless",
+          "reaver",
+          "rogue",
+          "starseer",
+          "herald"
+        ]
+      },
+      {
+        "path": "allowedClasses",
+        "label": "Allowed classes",
+        "type": "list",
+        "itemType": "text",
+        "suggest": {
+          "options": [
+            "reaver",
+            "rogue",
+            "starseer",
+            "herald"
+          ]
+        }
+      },
+      {
+        "path": "rarity",
+        "label": "Rarity",
+        "type": "select",
+        "options": [
+          "starter",
+          "common",
+          "uncommon",
+          "rare",
+          "special"
+        ]
+      },
+      {
+        "path": "type",
+        "label": "Type",
+        "type": "select",
+        "options": [
+          "attack",
+          "skill",
+          "power",
+          "status",
+          "curse"
+        ]
+      },
+      {
+        "path": "target",
+        "label": "Target",
+        "type": "select",
+        "omitEmpty": true,
+        "options": [
+          "enemy",
+          "allEnemies",
+          "randomEnemy",
+          "self",
+          "ally",
+          "allAllies"
+        ]
+      },
+      {
+        "path": "combatProfile.damageType",
+        "label": "Damage type",
+        "type": "text",
+        "omitEmpty": true,
+        "suggest": {
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+          "path": "damageTypes"
+        }
+      },
+      {
+        "path": "combatProfile.school",
+        "label": "School",
+        "type": "text",
+        "omitEmpty": true,
+        "suggest": {
+          "options": [
+            "martial",
+            "magic",
+            "arcane",
+            "divine",
+            "nature"
+          ]
+        }
+      },
+      {
+        "chargedCost": {
+          "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge"
+        },
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A formula-priced card shows the SP charged outside Prepared; typing an SP pins it.",
+          "label": "SP (formula, outside Prepared)",
+          "charge": "stamina"
+        }
+      },
+      {
+        "path": "costRule",
+        "label": "Price",
+        "type": "select",
+        "options": [
+          "fixed"
+        ],
+        "omitEmpty": true,
+        "emptyText": "formula",
+        "clearsWhenEmpty": [
+          "staminaCost"
+        ],
+        "restoresWhenEmpty": [
+          "cost",
+          "manaCost"
+        ],
+        "redrawsForm": true,
+        "hint": "Fixed keeps the SP you typed. Formula puts back the card's own cost and prices it again."
+      },
+      {
+        "path": "manaCost",
+        "label": "Mana",
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A formula-priced card shows the Mana charged outside Prepared; typing one pins it.",
+          "label": "Mana (formula, outside Prepared)",
+          "charge": "mana"
+        }
+      },
+      {
+        "path": "keywords",
+        "label": "Keywords",
+        "type": "list",
+        "itemType": "text",
+        "suggest": {
+          "options": [
+            "exhaust",
+            "ethereal",
+            "retain",
+            "innate",
+            "unplayable"
+          ]
+        }
+      },
+      {
+        "path": "tags",
+        "label": "Tags",
+        "type": "list",
+        "itemType": "text",
+        "omitEmpty": true
+      },
+      {
+        "path": "textTemplate",
+        "label": "Text",
+        "type": "text",
+        "multiline": true
+      },
+      {
+        "path": "flavor",
+        "label": "Flavor",
+        "type": "text",
+        "multiline": true,
+        "omitEmpty": true
+      },
+      {
+        "path": "effects",
+        "label": "Effects",
+        "type": "objects",
+        "fields": [
+          {
+            "path": "op",
+            "label": "Op",
+            "type": "text",
+            "suggest": {
+              "options": [
+                "damage",
+                "block",
+                "applyStatus",
+                "removeStatus",
+                "draw",
+                "heal",
+                "loseHp",
+                "addCard",
+                "poiseDamage",
+                "gainBarrier",
+                "applyReflect",
+                "restoreStamina",
+                "restoreMana",
+                "restorePoise",
+                "moveEngagement",
+                "pullEnemy",
+                "swapRows"
+              ]
+            }
+          },
+          {
+            "path": "target",
+            "label": "Target",
+            "type": "text",
+            "suggest": {
+              "options": [
+                "enemy",
+                "allEnemies",
+                "randomEnemy",
+                "self",
+                "ally",
+                "allAllies"
+              ]
+            }
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "type": "number"
+          },
+          {
+            "path": "damageType",
+            "label": "Damage type",
+            "type": "text",
+            "suggest": {
+              "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+              "path": "damageTypes"
+            }
+          },
+          {
+            "path": "status",
+            "label": "Status",
+            "type": "select",
+            "from": {
+              "module": "src/content/statuses.js",
+              "export": "statuses"
+            }
+          },
+          {
+            "path": "stacks",
+            "label": "Stacks",
+            "type": "number"
+          },
+          {
+            "path": "hits",
+            "label": "Hits",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "path": "modifiers",
+        "label": "Modifiers",
+        "type": "modifiers",
+        "omitEmpty": true,
+        "hint": "Passive or conditional stat, pool, block, and damage modifiers."
+      },
+      {
+        "path": "triggers",
+        "label": "Triggers",
+        "type": "triggers",
+        "omitEmpty": true,
+        "hint": "Combat event triggers with WHEN / IF / THEN pickers."
+      }
+    ],
+    "combatDamageType": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of a hit that is magic. 0 is all physical, 1 all magic."
+      },
+      {
+        "path": "physical",
+        "label": "Physical",
+        "type": "boolean",
+        "hint": "Armour cuts this damage type."
+      },
+      {
+        "path": "tag",
+        "label": "Tag",
+        "type": "text",
+        "hint": "The damage tag cards and weapons carry."
+      }
+    ],
+    "combatSchool": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of the school's damage that is magic. 0 makes it physical."
+      },
+      {
+        "path": "magicType",
+        "label": "Magic type",
+        "type": "select",
+        "from": {
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+          "path": "damageTypes"
+        },
+        "hint": "The damage type the magic part deals."
+      },
+      {
+        "path": "physicalType",
+        "label": "Physical type",
+        "type": "select",
+        "from": {
+          "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+          "path": "damageTypes"
+        },
+        "omitEmpty": true,
+        "hint": "The damage type the physical part deals. Blank: the card's own."
+      }
+    ],
+    "combatSettings": [
+      {
+        "path": "magicSplit.meleeSpell",
+        "label": "Melee spell magic share",
+        "type": "number",
+        "hint": "Magic share of a melee spell's own damage. The rest is physical."
+      },
+      {
+        "path": "magicSplit.technique",
+        "label": "Technique magic share",
+        "type": "number",
+        "hint": "Magic share of a martial technique's own damage. The rest is physical."
+      },
+      {
+        "path": "armor.scale",
+        "label": "Armour scale",
+        "type": "number",
+        "hint": "Armour is read against this many points."
+      },
+      {
+        "path": "armor.cap",
+        "label": "Armour cap",
+        "type": "number",
+        "hint": "Most of a hit armour can cut, as a share of 1."
+      },
+      {
+        "path": "resistanceCap",
+        "label": "Resistance cap",
+        "type": "number",
+        "hint": "Most of a hit a resistance can cut, as a share of 1."
+      },
+      {
+        "path": "vulnerabilityCap",
+        "label": "Vulnerability cap",
+        "type": "number",
+        "hint": "Largest damage multiplier a vulnerability can reach."
+      },
+      {
+        "path": "impact.family",
+        "label": "Impact by family",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact a weapon of each family deals per point of weight."
+      },
+      {
+        "path": "impact.grip",
+        "label": "Impact by grip",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for each grip."
+      },
+      {
+        "path": "impact.delivery",
+        "label": "Impact by delivery",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for a physical or magical hit."
+      },
+      {
+        "path": "impact.minimum",
+        "label": "Least impact",
+        "type": "number",
+        "hint": "Least impact a hit that lands deals."
+      },
+      {
+        "path": "impact.protectionTurns",
+        "label": "Impact protection turns",
+        "type": "number",
+        "hint": "Turns of impact protection."
+      },
+      {
+        "path": "dodge.stamina",
+        "label": "Dodge stamina",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Stamina a dodge costs in each armour weight class."
+      },
+      {
+        "path": "dodge.actions",
+        "label": "Dodge actions",
+        "type": "number",
+        "hint": "Actions a dodge costs."
+      },
+      {
+        "path": "dodge.charges",
+        "label": "Dodge charges",
+        "type": "number",
+        "hint": "Dodge charges a fighter holds."
+      },
+      {
+        "path": "dodge.usesPerTurn",
+        "label": "Dodges per turn",
+        "type": "number",
+        "hint": "Most dodges a fighter can use in one turn."
+      },
+      {
+        "path": "recovery.staminaPerTurn",
+        "label": "Stamina per turn",
+        "type": "number",
+        "hint": "Stamina recovered at the start of each turn."
+      },
+      {
+        "path": "recovery.manaPerTurn",
+        "label": "Mana per turn",
+        "type": "number",
+        "hint": "Mana recovered at the start of each turn."
+      },
+      {
+        "path": "triggers.maxEvents",
+        "label": "Trigger events",
+        "type": "number",
+        "hint": "Most trigger events one action may queue."
+      },
+      {
+        "path": "triggers.maxDepth",
+        "label": "Trigger depth",
+        "type": "number",
+        "hint": "Deepest a trigger may nest inside another."
+      },
+      {
+        "path": "triggers.limitPerAction",
+        "label": "Trigger limit per action",
+        "type": "number",
+        "hint": "Most times one trigger may fire in one action."
+      },
+      {
+        "path": "triggers.chance",
+        "label": "Trigger chance",
+        "type": "number",
+        "hint": "Default chance a trigger fires, as a share of 1."
+      },
+      {
+        "path": "stacking.cap",
+        "label": "Stack cap",
+        "type": "number",
+        "hint": "Most stacks one status can hold."
+      }
+    ],
+    "hudReferenceMax": [
+      {
+        "path": "hp",
+        "label": "HP",
+        "type": "number",
+        "hint": "HP that fills the whole bar."
+      },
+      {
+        "path": "mana",
+        "label": "Mana",
+        "type": "number",
+        "hint": "Mana that fills the whole bar."
+      },
+      {
+        "path": "stamina",
+        "label": "Stamina",
+        "type": "number",
+        "hint": "Stamina that fills the whole bar."
+      }
+    ],
+    "hudBarRow": [
+      {
+        "path": "name",
+        "label": "Name",
+        "type": "text",
+        "hint": "The label the player reads."
+      },
+      {
+        "path": "glyph",
+        "label": "Glyph",
+        "type": "text",
+        "hint": "The mark shown when the bar is too short for words."
+      },
+      {
+        "path": "tint",
+        "label": "Tint",
+        "type": "text",
+        "hint": "The fill colour, a hex or a var()."
+      },
+      {
+        "path": "weight",
+        "label": "Weight",
+        "type": "select",
+        "options": [
+          "normal",
+          "skinny"
+        ],
+        "hint": "skinny draws a thin bar."
+      },
+      {
+        "path": "order",
+        "label": "Order",
+        "type": "number",
+        "hint": "Top-to-bottom place on its surface. Lower is higher."
+      },
+      {
+        "path": "surfaces",
+        "label": "Surfaces",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "options": [
+            "main",
+            "model"
+          ]
+        },
+        "hint": "main: the top HUD. model: under the character models."
+      }
+    ],
+    "suite.studioCostsMatchFight": [],
+    "studioSettings.text": [
+      {
+        "path": "source",
+        "label": "Words from",
+        "type": "select",
+        "options": [
+          "studioText",
+          "uiStrings"
+        ]
+      },
+      {
+        "path": "uiStringsPrefix",
+        "label": "uiStrings id prefix",
+        "type": "text"
+      },
+      {
+        "path": "uiStringsForm",
+        "label": "uiStrings form",
+        "type": "select",
+        "options": [
+          "short",
+          "full",
+          "tip"
+        ]
+      }
+    ],
+    "studioSettings.timing": [
+      {
+        "path": "toastVisibleMs",
+        "label": "Toast time (ms)",
+        "type": "number"
+      },
+      {
+        "path": "draftSaveDelayMs",
+        "label": "Draft delay (ms)",
+        "type": "number"
+      },
+      {
+        "path": "textEditBurstMs",
+        "label": "Edit burst (ms)",
+        "type": "number"
+      },
+      {
+        "path": "generatePaintDelayMs",
+        "label": "Generator paint delay (ms)",
+        "type": "number"
+      }
+    ],
+    "studioSettings.history": [
+      {
+        "path": "undoDepth",
+        "label": "Undo depth",
+        "type": "number"
+      }
+    ],
+    "studioSettings.limits": [
+      {
+        "path": "sandboxLogLines",
+        "label": "Sandbox log lines",
+        "type": "number"
+      },
+      {
+        "path": "assetGalleryItems",
+        "label": "Art assets listed",
+        "type": "number"
+      },
+      {
+        "path": "rankShiftRows",
+        "label": "Rank shifts listed",
+        "type": "number"
+      },
+      {
+        "path": "pinnedNames",
+        "label": "Pinned names listed",
+        "type": "number"
+      },
+      {
+        "path": "diffPreviewLines",
+        "label": "Diff preview lines",
+        "type": "number"
+      },
+      {
+        "path": "generatorSampleNames",
+        "label": "Generator sample names",
+        "type": "number"
+      }
+    ],
+    "studioSettings.sandbox": [
+      {
+        "path": "seed",
+        "label": "Sandbox seed",
+        "type": "number"
+      }
+    ],
+    "studioSettings.generator": [
+      {
+        "path": "fitStepLimit",
+        "label": "Fit step limit",
+        "type": "number"
+      },
+      {
+        "path": "fitProbeStep",
+        "label": "Fit probe step",
+        "type": "number"
+      },
+      {
+        "path": "minPrimaryAmount",
+        "label": "Smallest main amount",
+        "type": "number"
+      }
+    ],
+    "studioSettings.override": [
+      {
+        "path": "rank.round",
+        "label": "Round rank",
+        "type": "boolean"
+      },
+      {
+        "path": "rank.min",
+        "label": "Lowest rank",
+        "type": "number",
+        "blankIs": null
+      },
+      {
+        "path": "cp.round",
+        "label": "Round CP",
+        "type": "boolean"
+      },
+      {
+        "path": "cp.min",
+        "label": "Lowest CP",
+        "type": "number",
+        "blankIs": null
+      }
+    ],
+    "staminaOrbRing": [
+      {
+        "path": "radius",
+        "label": "Radius",
+        "type": "number",
+        "hint": "Radius of the mana gem ring, in percent of the orb."
+      },
+      {
+        "path": "gemSize",
+        "label": "Gem size",
+        "type": "number",
+        "hint": "Largest mana gem. Gems shrink when many must fit."
+      },
+      {
+        "path": "rotation",
+        "label": "Rotation",
+        "type": "number",
+        "hint": "Degrees the first gem turns clockwise from the top."
+      }
+    ],
+    "staminaOrbLayer": [
+      {
+        "path": "visible",
+        "label": "Visible",
+        "type": "boolean",
+        "hint": "Off hides this layer."
+      },
+      {
+        "path": "size",
+        "label": "Size",
+        "type": "number",
+        "hint": "Size in percent of the layer's base size."
+      },
+      {
+        "path": "x",
+        "label": "X",
+        "type": "number",
+        "hint": "Sideways offset in percent of the orb. Positive is right."
+      },
+      {
+        "path": "y",
+        "label": "Y",
+        "type": "number",
+        "hint": "Up-down offset in percent of the orb. Positive is down."
+      },
+      {
+        "path": "opacity",
+        "label": "Opacity",
+        "type": "number",
+        "hint": "Opacity, 0 to 100."
+      },
+      {
+        "path": "hue",
+        "label": "Hue",
+        "type": "number",
+        "hint": "Hue turn in degrees."
+      }
+    ],
+    "combatFeelSizes": [
+      {
+        "path": "bigHitShare",
+        "label": "Big hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of the target's max HP counts as big (0.2 = 20%)."
+      },
+      {
+        "path": "hugeHitShare",
+        "label": "Huge hit share",
+        "type": "number",
+        "hint": "A hit that takes this share of max HP counts as huge (0.35 = 35%)."
+      }
+    ],
+    "hitBlockDefaults": [
+      {
+        "path": "ms",
+        "label": "Reaction length (ms)",
+        "type": "number",
+        "hint": "How long a reaction lasts when no rule sets its length, in milliseconds."
+      }
+    ],
+    "hitBlockKind": [
+      {
+        "path": "label",
+        "label": "Name",
+        "type": "text",
+        "hint": "The name the block list shows for this kind."
+      },
+      {
+        "path": "hint",
+        "label": "What it does",
+        "type": "text",
+        "hint": "The sentence that explains the kind."
+      },
+      {
+        "path": "phase",
+        "label": "Phase",
+        "type": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.phases"
+        },
+        "hint": "When in the hit the kind plays: contact, reaction or numbers."
+      },
+      {
+        "path": "combine",
+        "label": "More than one",
+        "type": "select",
+        "options": [
+          "single",
+          "stack"
+        ],
+        "hint": "single: a later block replaces an earlier one. stack: every block plays."
+      },
+      {
+        "path": "gates",
+        "label": "Switched off by",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "file": "content/config/ui/presentation/hitReactionBlocks.json",
+          "path": "components.gates"
+        },
+        "hint": "The player settings that switch this kind off."
+      },
+      {
+        "path": "params",
+        "label": "Settings",
+        "type": "map",
+        "valueType": "json",
+        "fixedKeys": true,
+        "hint": "Each setting: its input type, label, hint, min, max and the default a new block starts at.",
+        "skipKeys": [
+          "$note"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "$include": "sections/playerSourceSelections.json"
+    },
+    {
+      "$include": "sections/playerCalibrationFamilies.json"
+    },
+    {
+      "$include": "sections/playerCalibrationFrames.json"
+    },
+    {
+      "$include": "sections/rogueTrail.json"
+    },
+    {
+      "$include": "sections/stances.json"
+    },
+    {
+      "$include": "sections/cardTypeDefaults.json"
+    },
+    {
+      "$include": "sections/cardTypes.json"
+    },
+    {
+      "$include": "sections/sigils.json"
+    },
+    {
+      "$include": "sections/footerMarks.json"
+    },
+    {
+      "$include": "sections/railMarks.json"
+    },
+    {
+      "$include": "sections/cardViews.json"
+    },
+    {
+      "$include": "sections/rarities.json"
+    },
+    {
+      "$include": "sections/customTags.json"
+    },
+    {
+      "$include": "sections/tags.json"
+    },
+    {
+      "$include": "sections/schools.json"
+    },
+    {
+      "id": "starterDecks",
+      "label": "Starting decks",
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "entries": [
+        {
+          "path": "shared",
+          "label": "Shared"
+        },
+        {
+          "each": "classDecks"
+        },
+        {
+          "path": "",
+          "label": "Settings",
+          "fieldSet": "deckSettings"
+        }
+      ],
+      "listValue": "{sum:copies}",
+      "fieldSet": "deckList"
+    },
+    {
+      "id": "cardPools",
+      "label": "Card pools",
+      "file": "games/ashenspire/packs/core/cardPools.json",
+      "entries": [
+        {
+          "each": ""
+        }
+      ],
+      "listValue": "{slot}",
+      "fields": [
+        {
+          "path": "slot",
+          "label": "Slot",
+          "type": "text",
+          "suggest": {
+            "options": [
+              "mainHand",
+              "offHand"
+            ]
+          }
+        },
+        {
+          "path": "fallbackSlot",
+          "label": "Fallback slot",
+          "type": "text",
+          "suggest": {
+            "options": [
+              "mainHand",
+              "offHand"
+            ]
+          }
+        },
+        {
+          "path": "byTag",
+          "label": "By tag",
+          "type": "map",
+          "valueType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        },
+        {
+          "path": "byClass",
+          "label": "By class",
+          "type": "json"
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "extends": "cardFile",
+      "label": "Cards",
+      "templates": "cards",
+      "file": "games/ashenspire/packs/core/cards.json",
+      "listDetail": "{textTemplate}"
+    },
+    {
+      "id": "enemies",
+      "kind": "enemies",
+      "label": "Enemies",
+      "templates": "enemies",
+      "folder": "games/ashenspire/packs/core/characters",
+      "labelField": "name",
+      "listValue": "Lv {stats.levelProfile.min}-{stats.levelProfile.max}",
+      "listDetail": "Poise {stats.poiseMax}, deck {count:deck}",
+      "lockedKeys": [
+        "derived"
+      ],
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "stats.levelProfile.min",
+          "label": "Level min",
+          "type": "number"
+        },
+        {
+          "path": "stats.levelProfile.max",
+          "label": "Level max",
+          "type": "number"
+        },
+        {
+          "path": "stats.attributePriority",
+          "label": "Attribute order",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/content/attributes.json"
+          }
+        },
+        {
+          "path": "stats.poiseMax",
+          "label": "Poise max",
+          "type": "number"
+        },
+        {
+          "path": "stats.hp",
+          "label": "HP override",
+          "type": "number",
+          "omitEmpty": true,
+          "hint": "Empty uses the level and attributes."
+        },
+        {
+          "path": "deck",
+          "label": "Deck",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/enemyCards.json",
+            "prefix": "card:"
+          }
+        }
+      ],
+      "keyField": "id"
+    },
+    {
+      "$include": "sections/enemyLevels.json"
+    },
+    {
+      "$include": "sections/enemyScaling.json"
+    },
+    {
+      "$include": "sections/fightSetups.json"
+    },
+    {
+      "id": "enemyCards",
+      "extends": "cardFile",
+      "label": "Enemy cards",
+      "file": "games/ashenspire/packs/core/enemyCards.json",
+      "listDetail": "{id}: {textTemplate}"
+    },
+    {
+      "id": "sourceCards",
+      "extends": "sourceCardFile",
+      "label": "Cards: {name}",
+      "filesIn": "games/ashenspire/content/cards",
+      "fileSuffix": "Cards.json"
+    },
+    {
+      "$include": "sections/relics.json"
+    },
+    {
+      "$include": "sections/flasks.json"
+    },
+    {
+      "id": "statuses",
+      "extends": "arrayFile",
+      "label": "Statuses",
+      "file": "games/ashenspire/content/statuses.json",
+      "listValue": "{part}",
+      "code": [
+        {
+          "file": "src/engine/statuses.js",
+          "find": "applyStatus"
+        },
+        {
+          "file": "src/engine/statuses.js",
+          "find": "removeStatus"
+        }
+      ],
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text",
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true,
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "$feature",
+          "label": "Feature",
+          "type": "select",
+          "from": {
+            "sectionsWith": "featurePanels",
+            "whereSet": "parts.{part}",
+            "filledFrom": "featurePanels"
+          },
+          "hint": "The mechanics feature this status comes from. The link is engine content, so it is shown but not edited here.",
+          "shownWhen": "$feature",
+          "readOnly": true
+        },
+        {
+          "path": "part",
+          "label": "Feature part",
+          "type": "select",
+          "hint": "Which part of the feature this row is.",
+          "options": [
+            "status"
+          ],
+          "shownWhen": "$feature",
+          "readOnly": true
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$feature",
+        "part"
+      ],
+      "fieldChecks": [
+        "featureLinks"
+      ],
+      "featureLinks": "featurePanels"
+    },
+    {
+      "id": "keywords",
+      "extends": "arrayFile",
+      "label": "Keywords",
+      "file": "games/ashenspire/content/keywords.json",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true
+        }
+      ],
+      "fixedEntries": true
+    },
+    {
+      "id": "mapRules",
+      "label": "Map rules",
+      "file": "games/ashenspire/packs/core/routes.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Map rules"
+        }
+      ],
+      "listValue": "{acts} acts",
+      "fields": [
+        {
+          "path": "typeWeights",
+          "label": "Room odds",
+          "type": "map",
+          "valueType": "number"
+        },
+        {
+          "path": "restFloors",
+          "label": "Rest floors",
+          "type": "list",
+          "itemType": "number"
+        },
+        {
+          "path": "acts",
+          "label": "Acts",
+          "type": "number"
+        },
+        {
+          "path": "prebossNodes",
+          "label": "Floors before the boss",
+          "type": "number"
+        },
+        {
+          "path": "restsPerAct",
+          "label": "Rests per act",
+          "type": "number"
+        },
+        {
+          "path": "branchColumns",
+          "label": "Branch columns",
+          "type": "number"
+        },
+        {
+          "path": "maxBranches",
+          "label": "Max branches",
+          "type": "number"
+        },
+        {
+          "path": "shopShare",
+          "label": "Shop share",
+          "type": "number"
+        },
+        {
+          "path": "shopsPerBranch",
+          "label": "Shops per branch",
+          "type": "number"
+        },
+        {
+          "path": "forkPercent",
+          "label": "Fork percent",
+          "type": "number"
+        },
+        {
+          "path": "crossLinkPercent",
+          "label": "Cross link percent",
+          "type": "number"
+        },
+        {
+          "path": "narrowPercent",
+          "label": "Narrow percent",
+          "type": "number"
+        },
+        {
+          "path": "openingBranchWidthPercent",
+          "label": "Opening branch width percent",
+          "type": "number"
+        },
+        {
+          "path": "minimumThreatFloor",
+          "label": "Minimum threat floor",
+          "type": "number"
+        },
+        {
+          "path": "startRestFromAct",
+          "label": "Rests start in act",
+          "type": "number"
+        },
+        {
+          "path": "restGap.min",
+          "label": "Rest gap min",
+          "type": "number"
+        },
+        {
+          "path": "restGap.max",
+          "label": "Rest gap max",
+          "type": "number"
+        },
+        {
+          "path": "restFloorSpread",
+          "label": "Rest floor spread",
+          "type": "number"
+        },
+        {
+          "path": "branchSpread",
+          "label": "Branch spread",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "rewardRules",
+      "label": "Rewards",
+      "file": "games/ashenspire/packs/core/rewards.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Reward rules"
+        }
+      ],
+      "listValue": "{classPools.mode}",
+      "fields": [
+        {
+          "path": "classPools.enabled",
+          "label": "Class pool filtering",
+          "type": "boolean"
+        },
+        {
+          "path": "classPools.mode",
+          "label": "Class card pool mode",
+          "type": "select",
+          "options": [
+            "classDeckList",
+            "classAndColorless"
+          ]
+        },
+        {
+          "path": "classPools.includeColorlessFallback",
+          "label": "Include colorless fallback",
+          "type": "boolean"
+        },
+        {
+          "path": "classPools.restrictWeaponsToClassTheme",
+          "label": "Restrict weapons to class theme",
+          "type": "boolean"
+        },
+        {
+          "path": "classPools.cardLists.reaver",
+          "label": "Reaver reward deck list",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        },
+        {
+          "path": "classPools.cardLists.rogue",
+          "label": "Rogue reward deck list",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        },
+        {
+          "path": "classPools.cardLists.starseer",
+          "label": "Starseer reward deck list",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        },
+        {
+          "path": "classPools.cardLists.herald",
+          "label": "Herald reward deck list",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shopRules",
+      "label": "Shops",
+      "file": "games/ashenspire/packs/core/shops.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Shop rules"
+        }
+      ],
+      "listValue": "Offer {offerCount}",
+      "fields": [
+        {
+          "path": "classFilter.enabled",
+          "label": "Shop class filtering",
+          "type": "boolean"
+        },
+        {
+          "path": "classFilter.weapons",
+          "label": "Filter shop weapons by class",
+          "type": "boolean"
+        },
+        {
+          "path": "classFilter.combatCards",
+          "label": "Filter shop cards by class",
+          "type": "boolean"
+        },
+        {
+          "path": "blacksmithChance",
+          "label": "Blacksmith chance (%)",
+          "type": "number"
+        },
+        {
+          "path": "trader.smithChance",
+          "label": "Trader smith chance (%)",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "designChoices",
+      "label": "Design choices",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceDesignChoices",
+      "entries": [
+        {
+          "path": "",
+          "label": "Design choices"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "listValue": "{rewardConfirmStyle}",
+      "fields": [
+        {
+          "path": "deckViewOwnStanceBonus",
+          "label": "View Deck shows own stance bonus",
+          "type": "boolean",
+          "hint": "On: View Deck adds the stance bonus a card gives itself, so it matches the hand."
+        },
+        {
+          "path": "rewardConfirmStyle",
+          "label": "Reward pick confirmation",
+          "type": "select",
+          "options": [
+            "modal",
+            "inline"
+          ],
+          "hint": "modal: a confirmation window. inline: the answers inside the reward panel."
+        }
+      ]
+    },
+    {
+      "id": "settingsDefaults",
+      "label": "Settings defaults",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceUi",
+      "entries": [
+        {
+          "path": "effects",
+          "label": "Effects"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "default",
+          "label": "Effects on for a new player",
+          "type": "boolean",
+          "default": false,
+          "hint": "On: combat flash tint, screen shake and sparks play until the player turns Effects off. A saved choice always wins."
+        }
+      ]
+    },
+    {
+      "$include": "sections/preventionRules.json"
+    },
+    {
+      "$include": "sections/counterEvadedHits.json"
+    },
+    {
+      "$include": "sections/counterStacks.json"
+    },
+    {
+      "$include": "sections/effectCount.json"
+    },
+    {
+      "$include": "sections/costRules.json"
+    },
+    {
+      "$include": "sections/cardLimits.json"
+    },
+    {
+      "$include": "sections/contentChecks.json"
+    },
+    {
+      "$include": "sections/creationChecks.json"
+    },
+    {
+      "$include": "sections/identityConflicts.json"
+    },
+    {
+      "id": "combatRules",
+      "label": "Combat rules",
+      "file": "games/ashenspire/content/settings/effects.json#balanceCombatRules",
+      "entries": [
+        {
+          "each": "damageTypes",
+          "fieldSet": "combatDamageType"
+        },
+        {
+          "each": "schools",
+          "keyPrefix": "school: ",
+          "fieldSet": "combatSchool"
+        },
+        {
+          "path": "",
+          "label": "Settings",
+          "fieldSet": "combatSettings"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "listValue": "{magicShare}"
+    },
+    {
+      "$include": "sections/combatFeel.json"
+    },
+    {
+      "$include": "sections/hitReactionBlocks.json"
+    },
+    {
+      "id": "hitSounds",
+      "extends": "arrayFile",
+      "label": "Hit sounds",
+      "file": "games/ashenspire/content/sfxHitTiers.json",
+      "keyField": "tier",
+      "labelField": "tier",
+      "listValue": "from {min} HP",
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "tier",
+          "label": "Tier",
+          "type": "text",
+          "readOnly": true,
+          "hint": "The hit sound this tier plays (hit_light, hit_medium, hit_heavy)."
+        },
+        {
+          "path": "min",
+          "label": "From HP",
+          "type": "number",
+          "hint": "A hit that takes at least this much HP plays this tier. The highest tier reached wins."
+        }
+      ]
+    },
+    {
+      "id": "hitSoundPitch",
+      "label": "Hit sound pitch",
+      "file": "games/ashenspire/content/sfxVariance.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Pitch"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "spread",
+          "label": "Pitch spread",
+          "type": "number",
+          "hint": "How much each sound's pitch wanders. 0.04 = plus or minus 4%."
+        }
+      ]
+    },
+    {
+      "id": "recoveryRules",
+      "label": "Recovery",
+      "file": "games/ashenspire/content/settings/rest.json#balanceRecovery",
+      "entries": [
+        {
+          "path": "defaults",
+          "label": "Recovery"
+        }
+      ],
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "hp.afterCombat",
+          "label": "HP after combat",
+          "type": "number",
+          "hint": "Percent of max HP restored when a fight is won."
+        },
+        {
+          "path": "hp.atRest",
+          "label": "HP at rest",
+          "type": "number",
+          "hint": "Percent of max HP restored at every Rest, on top of the place."
+        },
+        {
+          "path": "stamina.afterCombat",
+          "label": "Stamina after combat",
+          "type": "number",
+          "hint": "Percent of max Stamina restored when a fight is won."
+        },
+        {
+          "path": "stamina.atRest",
+          "label": "Stamina at rest",
+          "type": "number",
+          "hint": "Percent of max Stamina restored at every Rest, on top of the place."
+        },
+        {
+          "path": "mana.afterCombat",
+          "label": "Mana after combat",
+          "type": "number",
+          "hint": "Percent of max Mana restored when a fight is won."
+        },
+        {
+          "path": "mana.atRest",
+          "label": "Mana at rest",
+          "type": "number",
+          "hint": "Percent of max Mana restored at every Rest, on top of the place."
+        }
+      ]
+    },
+    {
+      "id": "saves",
+      "label": "Saves",
+      "file": "games/ashenspire/content/settings/progression.json#balanceSaveUpgrades",
+      "entries": [
+        {
+          "path": "",
+          "label": "Old runs on load"
+        }
+      ],
+      "fixedEntries": true,
+      "fieldChecks": [
+        "saveUpgrades"
+      ],
+      "fields": [
+        {
+          "path": "repinOldRuns",
+          "label": "Update old runs",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: a saved run with no fight in progress moves onto today's game when it loads. Off: every run keeps the rules it was saved with."
+        },
+        {
+          "path": "ruleGroups",
+          "label": "Rule groups",
+          "type": "choiceLines",
+          "from": {
+            "entry": "choices"
+          },
+          "optionWords": "choices",
+          "valueKey": "onLoad",
+          "labelKey": "label",
+          "hintKey": "hint",
+          "hint": "For each group, whether a moved run takes today's rules or keeps its own. Hover a line for what it covers."
+        }
+      ]
+    },
+    {
+      "id": "hudBars",
+      "label": "HUD bars",
+      "file": "games/ashenspire/content/settings/advanced-ui.json#balanceHudBars",
+      "keyField": "id",
+      "labelField": "name",
+      "entries": [
+        {
+          "path": "referenceMax",
+          "label": "Reference max",
+          "fieldSet": "hudReferenceMax"
+        },
+        {
+          "each": "rows",
+          "fieldSet": "hudBarRow"
+        }
+      ],
+      "fixedEntries": true,
+      "listValue": "{order}"
+    },
+    {
+      "id": "mechanicsDefense",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Defense",
+      "folder": "games/ashenspire/content/features/defense"
+    },
+    {
+      "id": "mechanicsModifiers",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Modifiers",
+      "folder": "games/ashenspire/content/features/modifiers"
+    },
+    {
+      "$include": "sections/mechanics.json"
+    },
+    {
+      "id": "mechanicsGuard",
+      "label": "Mechanics: Guard",
+      "file": "games/ashenspire/content/mechanics/guardInteraction.json",
+      "entries": [
+        {
+          "path": "blockBreak",
+          "label": "Block break"
+        }
+      ],
+      "listValue": "{mode}",
+      "fields": [
+        {
+          "path": "enabled",
+          "label": "On",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off: no hit breaks Block before its damage."
+        },
+        {
+          "path": "requiresPoise",
+          "label": "Needs Poise",
+          "type": "boolean",
+          "default": false,
+          "hint": "On: a Smash's Block-break bonus applies only while Poise is on."
+        },
+        {
+          "path": "blockBreakRatio",
+          "label": "Break share",
+          "type": "number",
+          "hint": "The share of the hit a flat-break Smash removes from Block."
+        },
+        {
+          "path": "damageScale",
+          "label": "Damage scale",
+          "type": "number",
+          "hint": "The share of its damage a flat-break Smash still deals."
+        }
+      ]
+    },
+    {
+      "id": "mechanicsDamageOverTime",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Damage over time",
+      "folder": "games/ashenspire/content/features/damageOverTime"
+    },
+    {
+      "id": "mechanicsControl",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Control",
+      "folder": "games/ashenspire/content/features/control"
+    },
+    {
+      "id": "mechanicsBuildup",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Build-up",
+      "folder": "games/ashenspire/content/features/buildup"
+    },
+    {
+      "id": "mechanicsClassBuffs",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Class buffs",
+      "folder": "games/ashenspire/content/features/classBuffs"
+    },
+    {
+      "id": "wording",
+      "kind": "wording",
+      "label": "Wording",
+      "file": "games/ashenspire/content/uiStrings.csv",
+      "code": [
+        {
+          "file": "src/model/cardFaceText.js",
+          "find": "uiStrings"
+        },
+        {
+          "file": "src/model/blacksmithConfig.js",
+          "find": "uiStrings"
+        }
+      ],
+      "config": "wording.json"
+    },
+    {
+      "id": "studioSettings",
+      "label": "Studio settings",
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "entries": [
+        {
+          "path": "text",
+          "label": "Text source",
+          "fieldSet": "studioSettings.text"
+        },
+        {
+          "path": "timing",
+          "label": "Timing",
+          "fieldSet": "studioSettings.timing"
+        },
+        {
+          "path": "history",
+          "label": "Undo",
+          "fieldSet": "studioSettings.history"
+        },
+        {
+          "path": "limits",
+          "label": "List limits",
+          "fieldSet": "studioSettings.limits"
+        },
+        {
+          "path": "sandbox",
+          "label": "Sandbox",
+          "fieldSet": "studioSettings.sandbox"
+        },
+        {
+          "path": "generator",
+          "label": "Pool generator",
+          "fieldSet": "studioSettings.generator"
+        },
+        {
+          "path": "overrides.card",
+          "label": "Card override",
+          "fieldSet": "studioSettings.override"
+        },
+        {
+          "path": "overrides.item",
+          "label": "Item override",
+          "fieldSet": "studioSettings.override"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "file": "tests/registry.json",
+      "entries": [
+        {
+          "each": "files"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "category",
+        "$note"
+      ],
+      "listValues": [
+        "testSwitches"
+      ],
+      "listValue": "{category} · {testsOn}/{testsTotal} on",
+      "fields": [
+        {
+          "path": "on",
+          "label": "File on",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off skips every test in this file."
+        },
+        {
+          "path": "reason",
+          "label": "Why off",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "path": "tests",
+          "label": "Tests",
+          "type": "map",
+          "valueType": "boolean",
+          "fixedKeys": true,
+          "hint": "Untick a test to switch it off; give the reason below."
+        },
+        {
+          "path": "reasons",
+          "label": "Why each test is off",
+          "type": "map",
+          "valueType": "text",
+          "keySuggest": {
+            "entry": "tests"
+          }
+        }
+      ]
+    },
+    {
+      "id": "testCategories",
+      "label": "Test categories",
+      "file": "tests/registry.json",
+      "entries": [
+        {
+          "each": "categories"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "id",
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "on",
+          "label": "Category on",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off skips every test file in this category."
+        },
+        {
+          "path": "reason",
+          "label": "Why off",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "path": "prefixes",
+          "label": "File name starts",
+          "type": "list",
+          "itemType": "text"
+        },
+        {
+          "path": "folders",
+          "label": "Folders",
+          "type": "list",
+          "itemType": "text"
+        },
+        {
+          "path": "files",
+          "label": "Files",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "tests/registry.json",
+            "path": "files"
+          }
+        }
+      ]
+    },
+    {
+      "$include": "sections/testSuites.json"
+    },
+    {
+      "id": "studioWords",
+      "label": "Studio words",
+      "folder": "tools/score-studio/studioText",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "",
+          "label": "Words",
+          "type": "map",
+          "valueType": "wording",
+          "groupType": "map",
+          "fixedKeys": true,
+          "skipKeys": [
+            "$note"
+          ],
+          "noteKey": "$note",
+          "preview": false,
+          "hint": "Score Studio's own words. Keep each {token} as it is."
+        }
+      ]
+    },
+    {
+      "id": "cardArtByTag",
+      "label": "Card art by tag",
+      "file": "games/ashenspire/content/settings/art.json#balanceCardArt",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card art by tag"
+        },
+        {
+          "each": "statusTreatments",
+          "fieldSet": "statusTreatment"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note",
+        "layers"
+      ],
+      "fields": [
+        {
+          "$include": "fieldSets/statusSymbols.json"
+        },
+        {
+          "path": "tagArt.background",
+          "label": "Background",
+          "type": "tagArt",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtBackgroundAssets"
+          },
+          "hint": "Tag to art asset for the background layer. A card with the tag uses it unless the card sets its own art.",
+          "tagGroups": [
+            {
+              "label": "Tags",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv"
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph",
+              "excludeParents": [
+                "",
+                "maneuver"
+              ]
+            },
+            {
+              "label": "Statuses",
+              "source": {
+                "file": "games/ashenspire/content/statuses.json",
+                "prefix": "status:"
+              },
+              "labelKey": "id"
+            },
+            {
+              "label": "Keywords",
+              "source": {
+                "file": "games/ashenspire/content/keywords.json",
+                "prefix": "keyword:"
+              },
+              "labelKey": "name"
+            },
+            {
+              "label": "Maneuvers",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv",
+                "whereIn": {
+                  "parentId": [
+                    "maneuver"
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph"
+            }
+          ]
+        },
+        {
+          "path": "tagArt.backEffect",
+          "label": "Back effect",
+          "type": "tagArt",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtEffectAssets"
+          },
+          "hint": "Tag to art asset for the back effect layer. A card with the tag uses it unless the card sets its own art.",
+          "tagGroups": [
+            {
+              "label": "Tags",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv"
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph",
+              "excludeParents": [
+                "",
+                "maneuver"
+              ]
+            },
+            {
+              "label": "Statuses",
+              "source": {
+                "file": "games/ashenspire/content/statuses.json",
+                "prefix": "status:"
+              },
+              "labelKey": "id"
+            },
+            {
+              "label": "Keywords",
+              "source": {
+                "file": "games/ashenspire/content/keywords.json",
+                "prefix": "keyword:"
+              },
+              "labelKey": "name"
+            },
+            {
+              "label": "Maneuvers",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv",
+                "whereIn": {
+                  "parentId": [
+                    "maneuver"
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph"
+            }
+          ]
+        },
+        {
+          "path": "tagArt.object",
+          "label": "Object",
+          "type": "tagArt",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtObjectAssets"
+          },
+          "hint": "Tag to art asset for the object layer. A card with the tag uses it unless the card sets its own art.",
+          "tagGroups": [
+            {
+              "label": "Tags",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv"
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph",
+              "excludeParents": [
+                "",
+                "maneuver"
+              ]
+            },
+            {
+              "label": "Statuses",
+              "source": {
+                "file": "games/ashenspire/content/statuses.json",
+                "prefix": "status:"
+              },
+              "labelKey": "id"
+            },
+            {
+              "label": "Keywords",
+              "source": {
+                "file": "games/ashenspire/content/keywords.json",
+                "prefix": "keyword:"
+              },
+              "labelKey": "name"
+            },
+            {
+              "label": "Maneuvers",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv",
+                "whereIn": {
+                  "parentId": [
+                    "maneuver"
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph"
+            }
+          ]
+        },
+        {
+          "path": "tagArt.secondaryObject",
+          "label": "Second object",
+          "type": "tagArt",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtObjectAssets"
+          },
+          "hint": "Tag to art asset for the second object layer. A card with the tag uses it unless the card sets its own art.",
+          "tagGroups": [
+            {
+              "label": "Tags",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv"
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph",
+              "excludeParents": [
+                "",
+                "maneuver"
+              ]
+            },
+            {
+              "label": "Statuses",
+              "source": {
+                "file": "games/ashenspire/content/statuses.json",
+                "prefix": "status:"
+              },
+              "labelKey": "id"
+            },
+            {
+              "label": "Keywords",
+              "source": {
+                "file": "games/ashenspire/content/keywords.json",
+                "prefix": "keyword:"
+              },
+              "labelKey": "name"
+            },
+            {
+              "label": "Maneuvers",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv",
+                "whereIn": {
+                  "parentId": [
+                    "maneuver"
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph"
+            }
+          ]
+        },
+        {
+          "path": "tagArt.foreground",
+          "label": "Foreground effect",
+          "type": "tagArt",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtEffectAssets"
+          },
+          "hint": "Tag to art asset for the foreground effect layer. A card with the tag uses it unless the card sets its own art.",
+          "tagGroups": [
+            {
+              "label": "Tags",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv"
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph",
+              "excludeParents": [
+                "",
+                "maneuver"
+              ]
+            },
+            {
+              "label": "Statuses",
+              "source": {
+                "file": "games/ashenspire/content/statuses.json",
+                "prefix": "status:"
+              },
+              "labelKey": "id"
+            },
+            {
+              "label": "Keywords",
+              "source": {
+                "file": "games/ashenspire/content/keywords.json",
+                "prefix": "keyword:"
+              },
+              "labelKey": "name"
+            },
+            {
+              "label": "Maneuvers",
+              "source": {
+                "file": "games/ashenspire/content/nodes.csv",
+                "whereIn": {
+                  "parentId": [
+                    "maneuver"
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "colorKey": "color",
+              "glyphKey": "glyph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cardWording",
+      "label": "Card wording",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardText",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card wording"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "prefixTags",
+          "label": "Prefix tags",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "A card with one of these tags starts its text with the tag's label, such as Power."
+        },
+        {
+          "path": "keywordLine.format",
+          "label": "Keyword line",
+          "type": "text",
+          "hint": "The first line of a card's text, as in Magic. {keywords} are the card's prefix tags, such as Power."
+        },
+        {
+          "path": "keywordLine.separator",
+          "label": "Between keywords",
+          "type": "text",
+          "hint": "Joins two keywords on the keyword line, such as a comma and a space."
+        },
+        {
+          "path": "keywordLine.blockBreak",
+          "label": "Line break between blocks",
+          "type": "text",
+          "hint": "What ends the keyword line and separates the ability line from the reminder line. Write \\n for a new line."
+        },
+        {
+          "path": "keywordLine.plainBreak",
+          "label": "Line break in plain text",
+          "type": "text",
+          "hint": "What a screen reader and the card's label read in place of the line break."
+        },
+        {
+          "path": "keywordRule.show",
+          "label": "Line under the keyword line",
+          "type": "boolean",
+          "hint": "On draws a thin line between the keyword line and the ability, only when the card has a keyword line and text after it."
+        },
+        {
+          "path": "keywordRule.color",
+          "label": "Keyword line colour",
+          "type": "text",
+          "hint": "Any CSS colour, or currentColor for the card text colour."
+        },
+        {
+          "path": "keywordRule.thicknessCqw",
+          "label": "Keyword line thickness",
+          "type": "number",
+          "hint": "Card widths out of 100, such as 0.25."
+        },
+        {
+          "path": "keywordRule.marginCqw",
+          "label": "Keyword line space",
+          "type": "number",
+          "hint": "Card widths out of 100 kept above and below the line."
+        },
+        {
+          "path": "keywordRule.width",
+          "label": "Keyword line width",
+          "type": "select",
+          "options": [
+            "box",
+            "text"
+          ],
+          "hint": "box: as wide as the text box. text: as wide as the keyword line. The line sits under the last wrapped line either way."
+        },
+        {
+          "path": "reminder.fill",
+          "label": "Add reminder text",
+          "type": "select",
+          "options": [
+            "always",
+            "whenRoom",
+            "never"
+          ],
+          "hint": "always adds it to every card with a reminder, never leaves it off, whenRoom adds it only when the keyword line, ability and reminder fit in the lines below."
+        },
+        {
+          "path": "reminder.maxLines",
+          "label": "Reminder text: most lines",
+          "type": "number",
+          "hint": "With whenRoom: the most lines the keyword line, the ability and the reminder may take together. A card over it loses the reminder."
+        },
+        {
+          "path": "reminder.charsPerLine",
+          "label": "Characters per line",
+          "type": "number",
+          "hint": "How many characters count as one line when the lines are added up, such as 22."
+        },
+        {
+          "path": "reminder.show.default",
+          "label": "Show reminder text",
+          "type": "boolean",
+          "hint": "On: a keyword's reminder prints under the ability. Off: never, unless a card type below turns it on."
+        },
+        {
+          "path": "reminder.show.byCardType",
+          "label": "Reminder by card type",
+          "type": "map",
+          "valueType": "boolean",
+          "keySuggest": {
+            "section": "cardTypes"
+          },
+          "hint": "A card type here overrides Show reminder text: tick to show, untick to hide."
+        },
+        {
+          "path": "reminder.format",
+          "label": "Reminder format",
+          "type": "text",
+          "hint": "How a reminder prints. {text} is the tag's reminder, usually inside parentheses."
+        },
+        {
+          "path": "reminder.texts",
+          "label": "Reminder text by tag",
+          "type": "map",
+          "valueType": "text",
+          "keySuggest": {
+            "file": "games/ashenspire/content/nodes.csv"
+          },
+          "hint": "One short line per tag, such as Triggers when you play the same stance twice in a row. No dashes."
+        },
+        {
+          "path": "tokens.chipLook.tag.showsGlyph",
+          "label": "Tag token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.tag.color",
+          "label": "Tag token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.chipLook.stance.showsGlyph",
+          "label": "Stance token shows its mark",
+          "type": "boolean",
+          "hint": "On: a {token} in card text prints its glyph or mark before its name. Off: the name alone."
+        },
+        {
+          "path": "tokens.chipLook.stance.color",
+          "label": "Stance token colour",
+          "type": "select",
+          "from": {
+            "file": "content/config/ui/tokens.json",
+            "path": "color.palette"
+          },
+          "allowEmpty": true,
+          "hint": "A design token colour for the token's name. Blank keeps the card text colour."
+        },
+        {
+          "path": "tokens.keywordChipLook.tag.showsGlyph",
+          "label": "Keyword line tag icon",
+          "type": "boolean",
+          "hint": "On puts the tag glyph before a tag in the keyword line. Off prints the plain word."
+        },
+        {
+          "path": "tokens.keywordChipLook.stance.showsGlyph",
+          "label": "Keyword line stance icon",
+          "type": "boolean",
+          "hint": "On puts the stance icon before a stance in the keyword line (the icon before Attack Chain). Off prints the plain word."
+        },
+        {
+          "path": "tokens.stanceFormat",
+          "label": "Stance with a tag",
+          "type": "text",
+          "hint": "How a tag limited to one stance prints, such as Attack Chain. {tag} is the tag, {stance} the stance."
+        },
+        {
+          "path": "foldTags.trait:chain.template",
+          "label": "Chain sentence in the ability line",
+          "type": "text",
+          "hint": "Used when the folded tag goes in the ability line, such as Attack Chain: Gain 1 Block. {prefix} the keyword line, {lead} the stance and Chain, {effect} what happens, {stancePlural} the plural for reminders."
+        },
+        {
+          "path": "foldTags.trait:chain.keywordTemplate",
+          "label": "Chain sentence with the tag in the keyword line",
+          "type": "text",
+          "hint": "Used when the folded tag goes in the keyword line, such as Gain 1 Block. after Power, Attack Chain. The same tokens as the ability line sentence."
+        },
+        {
+          "path": "keywordLine.foldPlacement",
+          "label": "Folded keyword goes in",
+          "type": "select",
+          "options": [
+            "keywordLine",
+            "abilityLine"
+          ],
+          "hint": "keywordLine: Power, Attack Chain then Gain 1 Block. abilityLine: Power, then Attack Chain: Gain 1 Block."
+        },
+        {
+          "path": "abilityJoin.mode",
+          "label": "Ability on keyword line",
+          "type": "select",
+          "options": [
+            "never",
+            "whenTight",
+            "always"
+          ],
+          "hint": "never: the ability starts on its own line. whenTight: it joins the keyword line when the text would not fit the box or would lose its reminder. always: it always joins."
+        },
+        {
+          "path": "abilityJoin.joiner",
+          "label": "Keyword to ability joiner",
+          "type": "text",
+          "hint": "The text between the keyword line and the ability when they share a line, such as a colon and a space."
+        },
+        {
+          "path": "foldTags.trait:chain.capitalEffect",
+          "label": "Chain effect starts with a capital",
+          "type": "boolean",
+          "hint": "On: the effect after the colon starts with a capital letter."
+        },
+        {
+          "path": "foldTags.trait:chain.pluralFormat",
+          "label": "Stance plural",
+          "type": "text",
+          "hint": "Makes a stance plural. {label} is the stance's name. A stance row with a plural field uses that instead."
+        },
+        {
+          "path": "foldTags.trait:chain.anyPlural",
+          "label": "Any stance plural",
+          "type": "text",
+          "hint": "Said when the chain names no stance, such as plays."
+        },
+        {
+          "path": "foldTags.trait:chain.railSigils",
+          "label": "Chain right-edge marks",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "keysFrom": {
+            "firstNonEmpty": [
+              {
+                "records": "stances"
+              },
+              {
+                "file": "games/ashenspire/modules/stances/defaults.json",
+                "path": "triangle.stances"
+              }
+            ]
+          },
+          "extraKeys": [
+            "any"
+          ],
+          "from": {
+            "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+            "path": "marks"
+          },
+          "allowEmpty": true,
+          "hint": "The sigil on the card's right edge for a Chain limited to each stance. any: a chain with no stance. Blank uses the Chain tag's own Right-edge mark (Game rules > Tags)."
+        },
+        {
+          "path": "templates",
+          "label": "Sentence order",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "Write the order of a sentence with {prefix} {duration} {when} {effect} {if}. Keep each {token} as it is."
+        },
+        {
+          "path": "durations",
+          "label": "Frequency words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "How often a trigger may fire, said before the event."
+        },
+        {
+          "path": "parts",
+          "label": "Joining words",
+          "type": "map",
+          "valueType": "wording",
+          "fixedKeys": true,
+          "preview": false,
+          "hint": "The small words the sentences are joined with."
+        },
+        {
+          "path": "eventDefault",
+          "label": "Event with no phrase",
+          "type": "text",
+          "hint": "{words} is the event's vocabulary words."
+        }
+      ]
+    },
+    {
+      "id": "eventWording",
+      "label": "Event wording",
+      "file": "{gameRoot}/rules/vocab/events.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "when",
+          "label": "Card text says",
+          "type": "text",
+          "omitEmpty": true,
+          "hint": "The words that open a trigger sentence, lower case: 'when you play a card'. Empty reads 'when' plus the event's words."
+        }
+      ]
+    },
+    {
+      "id": "conditionWording",
+      "label": "Condition wording",
+      "file": "{gameRoot}/rules/vocab/conditions.json",
+      "entries": [
+        {
+          "each": "entries"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "words",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "form",
+          "label": "Reads as",
+          "type": "select",
+          "options": [
+            "if",
+            "qualifier"
+          ],
+          "omitEmpty": true,
+          "hint": "qualifier folds into the event ('when you play a card of the same stance as your last'). if trails the effect ('gain 1 Block if ...')."
+        },
+        {
+          "path": "qualifier",
+          "label": "Qualifier by event",
+          "type": "map",
+          "valueType": "text",
+          "omitEmpty": true,
+          "keySuggest": {
+            "file": "{gameRoot}/rules/vocab/events.json",
+            "path": "entries"
+          },
+          "hint": "For each event, the words that follow it. Events with none read as an if."
+        }
+      ]
+    },
+    {
+      "id": "classLevelBonus",
+      "label": "Class level bonus",
+      "file": "games/ashenspire/content/settings/progression.json#balanceClassLevelBonus",
+      "entries": [
+        {
+          "path": "",
+          "label": "Class level bonus"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "fromLevel",
+          "label": "First level",
+          "type": "number",
+          "hint": "First level with a class bonus. Every odd level after it has one too."
+        },
+        {
+          "path": "amount",
+          "label": "Points",
+          "type": "number",
+          "hint": "Points the class attribute gains at each bonus level."
+        },
+        {
+          "path": "attributeByClass",
+          "label": "Attribute by class",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "from": {
+            "file": "games/ashenspire/content/attributes.json",
+            "path": ""
+          },
+          "hint": "The attribute each class raises."
+        }
+      ]
+    },
+    {
+      "id": "staminaOrb",
+      "label": "Stamina orb",
+      "file": "games/ashenspire/content/settings/art.json#balanceStaminaOrb",
+      "entries": [
+        {
+          "path": "",
+          "label": "Orb",
+          "fieldSet": "staminaOrbRing"
+        },
+        {
+          "each": "layers",
+          "keyPrefix": "layer: ",
+          "fieldSet": "staminaOrbLayer"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ]
+    },
+    {
+      "id": "cardTextBox",
+      "label": "Text layout",
+      "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Text layout"
+        }
+      ],
+      "fields": [
+        {
+          "path": "rules.textBox.autoScale",
+          "label": "Auto scale text",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: the text resizes with its box, shrinking to fit (or as the fit behaviour says). Off: the text keeps one size when the box is scaled, and overflow clips."
+        },
+        {
+          "path": "rules.textBox.fitBehaviour",
+          "label": "Fit behaviour",
+          "type": "searchSelect",
+          "offLabel": "Shrink to fit",
+          "options": [
+            {
+              "id": "shrink",
+              "label": "Shrink to fit (default)",
+              "hint": "The text keeps its set size and only gets smaller when it would overflow, down to the smallest size."
+            },
+            {
+              "id": "grow",
+              "label": "Grow and shrink (older look)",
+              "hint": "The text may also grow up to the largest size to fill its box."
+            }
+          ],
+          "hint": "How the rules text fits its box while Auto scale text is on.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.mode",
+          "label": "Text size mode",
+          "type": "select",
+          "options": [
+            "auto",
+            "fixed"
+          ],
+          "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.fontScale",
+          "label": "Text size",
+          "type": "number",
+          "hint": "Multiplies the rules font size and its fit bounds. 1 is today's size; 0.9 is slightly smaller and holds more characters per line."
+        },
+        {
+          "path": "rules.textBox.fixedCqw",
+          "label": "Fixed size",
+          "type": "number",
+          "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
+        },
+        {
+          "path": "rules.textBox.minScale",
+          "label": "Smallest scale",
+          "type": "number",
+          "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.maxScale",
+          "label": "Largest scale",
+          "type": "number",
+          "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size.",
+          "advanced": true
+        },
+        {
+          "path": "rules.textBox.minSizePt",
+          "label": "Smallest size (pt)",
+          "type": "sizeSelect",
+          "hint": "The smallest the rules text may shrink to, in pt. Blank uses the smallest scale of the set size."
+        },
+        {
+          "path": "rules.textBox.maxSizePt",
+          "label": "Largest size (pt)",
+          "type": "sizeSelect",
+          "showWhen": {
+            "path": "rules.textBox.fitBehaviour",
+            "in": [
+              "grow"
+            ]
+          },
+          "hint": "The largest the rules text may grow to, in pt. Only with Grow and shrink."
+        },
+        {
+          "path": "rules.textBox.clampMinCqw",
+          "advanced": true,
+          "label": "Clamp min (%)",
+          "type": "number",
+          "hint": "The smallest size in % of card width. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxCqw",
+          "advanced": true,
+          "label": "Clamp max (%)",
+          "type": "number",
+          "hint": "The largest size in % of card width. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMinPx",
+          "advanced": true,
+          "label": "Clamp min (px)",
+          "type": "number",
+          "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+        },
+        {
+          "path": "rules.textBox.clampMaxPx",
+          "advanced": true,
+          "label": "Clamp max (px)",
+          "type": "number",
+          "hint": "An absolute largest size in pixels. Blank for none."
+        },
+        {
+          "path": "rules.textBox.boundedBy",
+          "advanced": true,
+          "label": "Bounded by",
+          "type": "select",
+          "options": [
+            "textBox",
+            "card",
+            "panel",
+            "art",
+            "none"
+          ],
+          "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+        },
+        {
+          "path": "rules.textBox.lineHeight",
+          "label": "Line height",
+          "type": "number",
+          "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+        },
+        {
+          "path": "rules.textBox.verticalAlign",
+          "label": "Text sits",
+          "type": "select",
+          "options": [
+            "default",
+            "top",
+            "center",
+            "bottom"
+          ],
+          "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+        },
+        {
+          "path": "rules.textBox.horizontalAlign",
+          "label": "Align across",
+          "type": "select",
+          "options": [
+            "default",
+            "left",
+            "center",
+            "right",
+            "justify"
+          ],
+          "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+        },
+        {
+          "path": "rules.textBox.lineWrap",
+          "label": "Line wrapping",
+          "type": "select",
+          "options": [
+            "wrap",
+            "balance",
+            "pretty"
+          ],
+          "hint": "wrap: a line breaks only when the next word will not fit the full width. balance evens the lines out, which breaks them early. pretty avoids a lone last word."
+        },
+        {
+          "path": "rules.textBox.partGap",
+          "label": "Gap between parts",
+          "type": "number",
+          "hint": "The smallest space, in % of card width, kept between parts that sit in different places in the box. Only used when a rule sets Sits in box."
+        },
+        {
+          "path": "rules.textBox.anchor",
+          "label": "Anchor (text point)",
+          "type": "searchSelect",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+          "offLabel": "Off"
+        },
+        {
+          "path": "rules.textBox.anchorAt",
+          "label": "Anchor at (box point)",
+          "type": "searchSelect",
+          "rows": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "columns": [
+            "left",
+            "center",
+            "right"
+          ],
+          "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+          "offLabel": "Off"
+        },
+        {
+          "path": "rules.textBox.anchorAt.yPercent",
+          "advanced": true,
+          "label": "Anchor at, down %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent down the box (0 top, 100 bottom). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.anchorAt.xPercent",
+          "advanced": true,
+          "label": "Anchor at, across %",
+          "type": "number",
+          "hint": "Optional: the pinned point as a percent across the box (0 left, 100 right). Beats the picker."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withBadge",
+          "label": "Room above (badge)",
+          "type": "number",
+          "hint": "Room above, for a card with a rank badge: how far the parchment and text box grow upward to make room for the rank badge, as a share of their height. Only a card that shows the badge gets it."
+        },
+        {
+          "path": "rules.textBox.boxGrow.withoutBadge",
+          "label": "Room above (no badge)",
+          "type": "number",
+          "hint": "Room above, for a card without a badge: growth for every card with no rank badge. 0 means the text box starts where the layout puts it."
+        },
+        {
+          "path": "rules.textBox.edgeClearancePx",
+          "advanced": true,
+          "label": "Edge clearance (px)",
+          "type": "number",
+          "hint": "Pixels kept clear between the text and the box edge on every side so a line is not clipped. 0 puts the first line on the edge. 1 is today's look."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.pin.to",
+          "label": "Pin to",
+          "type": "searchSelect",
+          "offLabel": "None",
+          "options": [
+            {
+              "id": "panel",
+              "label": "Parchment (panel)",
+              "hint": "Fill the parchment, pulled in by the inset."
+            }
+          ],
+          "hint": "The layer this box is pinned to. Each pinned edge follows that layer by its offset. Blank: not pinned."
+        },
+        {
+          "path": "rules.textBox",
+          "label": "Spacing",
+          "type": "boxModel",
+          "sides": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "layers": [
+            {
+              "id": "margin",
+              "label": "margin",
+              "path": "margin",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
+            },
+            {
+              "id": "padding",
+              "label": "padding",
+              "path": "padding",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
+            },
+            {
+              "id": "inset",
+              "label": "inset",
+              "path": "layerFit.layers.rules.pin.edges",
+              "showWhen": "layerFit.layers.rules.pin.to",
+              "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 40%, transparent)"
+            }
+          ],
+          "hint": "Margin, padding and the inset from the layer it fits to, in % of card width. Click a value to edit it; click a box name to set all four sides."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.x",
+          "label": "X (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.y",
+          "label": "Y (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.w",
+          "label": "W (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (width). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "rules.textBox.layerFit.layers.rules.frame.h",
+          "label": "H (%)",
+          "type": "number",
+          "hint": "Frame value in % of the card (height). Blank keeps the layout value; a pinned edge ignores it."
+        },
+        {
+          "path": "textRules.global.fontFamily",
+          "label": "Global font",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+            "key": "id"
+          },
+          "hint": "The font family. Blank keeps the one it inherits."
+        },
+        {
+          "path": "textRules.global.fontWeight",
+          "label": "Global weight",
+          "type": "select",
+          "allowEmpty": true,
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.weights"
+          },
+          "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+        },
+        {
+          "path": "textRules.global.italic",
+          "label": "Global italic",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.italic"
+          },
+          "hint": "on, off, or inherit."
+        },
+        {
+          "path": "textRules.global.caps",
+          "label": "Global caps",
+          "type": "select",
+          "from": {
+            "file": "games/ashenspire/content/settings/art.json",
+            "path": "balanceIllustratedCard.textRules.options.caps"
+          },
+          "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+        },
+        {
+          "path": "textRules.sizeUnits.unit",
+          "label": "Size unit",
+          "type": "searchSelect",
+          "offLabel": "pt",
+          "options": [
+            {
+              "id": "pt",
+              "label": "pt (points)",
+              "hint": "Sizes are points; 12 pt draws 16 px on a 360 px wide card."
+            },
+            {
+              "id": "px",
+              "label": "px (pixels)",
+              "hint": "Sizes are pixels on a 360 px wide card. Changing the unit keeps the numbers as typed."
+            }
+          ],
+          "hint": "The unit every text size is set in."
+        },
+        {
+          "path": "textRules.global.sizePt",
+          "label": "Global size (pt)",
+          "type": "sizeSelect",
+          "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
+        },
+        {
+          "path": "textRules.global.letterSpacingEm",
+          "label": "Letter spacing (em)",
+          "type": "number",
+          "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+        },
+        {
+          "path": "textRules.global.colorToken",
+          "label": "Global colour token",
+          "type": "text",
+          "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+        },
+        {
+          "path": "textRules.rules",
+          "label": "Styles",
+          "type": "objects",
+          "hint": "Each style is a named look for text: set typography for the sections it targets, narrowed to card types or to single cards. Specificity: a card beats a card type, which beats a section, which beats global. A blank field inherits.",
+          "fields": [
+            {
+              "path": "label",
+              "label": "Style name",
+              "type": "text",
+              "hint": "The style name, such as Effect or Flavor. Blank names it after its sections."
+            },
+            {
+              "path": "targets.sections",
+              "label": "Sections",
+              "type": "searchSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.sections",
+                "key": "id",
+                "whereIn": {
+                  "active": [
+                    true
+                  ]
+                }
+              },
+              "labelKey": "label",
+              "hintKey": "note",
+              "hint": "The text sections this rule applies to.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "targets.cardTypes",
+              "label": "Card types",
+              "type": "searchSelect",
+              "from": {
+                "file": "games/ashenspire/content/settings/cards.json",
+                "path": "balanceCardTypes.types",
+                "key": "id"
+              },
+              "labelKey": "id",
+              "hint": "Only these card types. Blank is every type; naming types makes the rule more specific than a section-only rule.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "targets.cardIds",
+              "label": "Cards",
+              "type": "searchSelect",
+              "from": {
+                "file": "{gameRoot}/packs/core/cards.json",
+                "key": "id"
+              },
+              "labelKey": "name",
+              "hint": "Only these cards. Blank is every card; naming cards makes the style more specific than a card type.",
+              "multi": true,
+              "offLabel": "All"
+            },
+            {
+              "path": "fontFamily",
+              "label": "Font",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.fontFamilies",
+                "key": "id"
+              },
+              "hint": "The font family. Blank keeps the one it inherits."
+            },
+            {
+              "path": "fontWeight",
+              "label": "Weight",
+              "type": "select",
+              "allowEmpty": true,
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.weights"
+              },
+              "hint": "Font weight, 400 normal to 800 extra bold. Blank inherits."
+            },
+            {
+              "path": "italic",
+              "label": "Italic",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.italic"
+              },
+              "hint": "on, off, or inherit."
+            },
+            {
+              "path": "caps",
+              "label": "Caps",
+              "type": "select",
+              "from": {
+                "file": "games/ashenspire/content/settings/art.json",
+                "path": "balanceIllustratedCard.textRules.options.caps"
+              },
+              "hint": "none, uppercase, small-caps or capitalize; inherit keeps the one it inherits."
+            },
+            {
+              "path": "sizePt",
+              "label": "Size (pt)",
+              "type": "sizeSelect",
+              "hint": "The size in the project unit (pt), such as 12. Pick one or type any number. Blank inherits. Applies to the keyword line, effect and reminder; the text keeps this size unless the fit has to shrink it."
+            },
+            {
+              "path": "offsetYCqw",
+              "label": "Offset Y (cqw)",
+              "type": "number",
+              "hint": "Moves the section up (negative) or down (positive) in card widths out of 100. Blank leaves it where it sits. Drag the section on the card to set it."
+            },
+            {
+              "path": "letterSpacingEm",
+              "label": "Letter spacing (em)",
+              "type": "number",
+              "hint": "Extra space between letters in em, such as 0.05. Blank inherits."
+            },
+            {
+              "path": "colorToken",
+              "label": "Colour token",
+              "type": "text",
+              "hint": "A colour token name such as gold or card-ink, written as var(--name). Blank inherits."
+            },
+            {
+              "path": "sitsIn",
+              "label": "Sits in box",
+              "type": "select",
+              "options": [
+                "",
+                "flow",
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "hint": "Where this part sits in the rules box: top, middle or bottom, or flow (today's stacking). Parts keep their gaps and push each other instead of overlapping. Blank is flow."
+            },
+            {
+              "path": "fit.autoScale",
+              "label": "Auto scale text",
+              "type": "select",
+              "options": [
+                "",
+                "on",
+                "off"
+              ],
+              "hint": "Whether this text keeps one size when its box is scaled. Blank follows the rules text box; off keeps one size; on lets it resize."
+            },
+            {
+              "path": "fit.mode",
+              "label": "Fit: text size mode",
+              "type": "select",
+              "options": [
+                "auto",
+                "fixed"
+              ],
+              "hint": "auto: the text grows or shrinks to fit its box between the min and max scale. fixed: one size, shrunk only if it would overflow."
+            },
+            {
+              "path": "fit.fixedCqw",
+              "label": "Fit: fixed size",
+              "type": "number",
+              "hint": "The size in fixed mode, in % of card width. Blank keeps the authored size."
+            },
+            {
+              "path": "fit.minScale",
+              "label": "Fit: smallest scale",
+              "type": "number",
+              "hint": "Auto: the smallest the text shrinks to, as a share of its base size, such as 0.5."
+            },
+            {
+              "path": "fit.maxScale",
+              "label": "Fit: largest scale",
+              "type": "number",
+              "hint": "Auto: the largest the text grows to, as a share of its base size. 1 never grows past the authored size."
+            },
+            {
+              "path": "fit.clampMinCqw",
+              "label": "Fit: clamp min (%)",
+              "type": "number",
+              "hint": "The smallest size in % of card width. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxCqw",
+              "label": "Fit: clamp max (%)",
+              "type": "number",
+              "hint": "The largest size in % of card width. Blank for none."
+            },
+            {
+              "path": "fit.clampMinPx",
+              "label": "Fit: clamp min (px)",
+              "type": "number",
+              "hint": "An absolute smallest size in pixels, for readability on small screens. Blank for none."
+            },
+            {
+              "path": "fit.clampMaxPx",
+              "label": "Fit: clamp max (px)",
+              "type": "number",
+              "hint": "An absolute largest size in pixels. Blank for none."
+            },
+            {
+              "path": "fit.boundedBy",
+              "label": "Fit: bounded by",
+              "type": "select",
+              "options": [
+                "textBox",
+                "card",
+                "panel",
+                "art",
+                "none"
+              ],
+              "hint": "What limits the text size: the text box (today), the whole card, the panel or art layer, or none (only the mode and clamp; text may overflow). The list is rules.textBox.bounds in art.json."
+            },
+            {
+              "path": "fit.lineHeight",
+              "label": "Fit: line height",
+              "type": "number",
+              "hint": "The rules line height as a multiple of the font size, such as 1.1. Blank keeps the fit's own."
+            },
+            {
+              "path": "fit.verticalAlign",
+              "label": "Fit: text sits",
+              "type": "select",
+              "options": [
+                "default",
+                "top",
+                "center",
+                "bottom"
+              ],
+              "hint": "Where the rules text sits in its parchment box. Default keeps the stylesheet's own placement."
+            },
+            {
+              "path": "fit.horizontalAlign",
+              "label": "Fit: align across",
+              "type": "select",
+              "options": [
+                "default",
+                "left",
+                "center",
+                "right",
+                "justify"
+              ],
+              "hint": "How the rules text lines up across the box. Default keeps the layer's own."
+            },
+            {
+              "path": "fit.anchor",
+              "label": "Fit: anchor (text point)",
+              "type": "searchSelect",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the text block is pinned. Off keeps the text where it is. Pair it with the box point below.",
+              "offLabel": "Off"
+            },
+            {
+              "path": "fit.anchorAt",
+              "label": "Fit: anchor at (box point)",
+              "type": "searchSelect",
+              "rows": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "columns": [
+                "left",
+                "center",
+                "right"
+              ],
+              "hint": "Which point of the box the anchor is pinned to. Top of the text at the box centre makes the text hang down from the middle; bottom of the text at the centre grows upward.",
+              "offLabel": "Off"
+            },
+            {
+              "path": "fit",
+              "label": "Fit spacing",
+              "type": "boxModel",
+              "sides": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "layers": [
+                {
+                  "id": "margin",
+                  "label": "margin",
+                  "path": "margin",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 14%, transparent)"
+                },
+                {
+                  "id": "padding",
+                  "label": "padding",
+                  "path": "padding",
+                  "tint": "color-mix(in srgb, var(--st-accent, #d6bd85) 26%, transparent)"
+                }
+              ],
+              "hint": "Padding and margin for this rule, in % of card width. Blank sides follow the global values."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "textPart",
+      "label": "Selected text",
+      "file": "{gameRoot}/content/settings/art.json#balanceIllustratedCard",
+      "entries": [
+        {
+          "path": "",
+          "label": "Selected text"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "handFeel",
+      "label": "Hand feel",
+      "file": "games/ashenspire/content/settings/art.json#balanceHandFeel",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand feel"
+        }
+      ],
+      "fields": [
+        {
+          "path": "hoverScale",
+          "label": "Hover scale",
+          "type": "number",
+          "hint": "How much a card grows under the pointer. 1 is its resting size."
+        },
+        {
+          "path": "selectedScale",
+          "label": "Selected scale",
+          "type": "number",
+          "hint": "How much the selected card grows. 1 is its resting size."
+        },
+        {
+          "path": "extraLiftCardHeights",
+          "label": "Extra lift",
+          "type": "number",
+          "hint": "Extra rise of the selected card in card heights, on top of the layout's own lift. 0 is today's lift."
+        },
+        {
+          "path": "transformMs",
+          "label": "Ease (ms)",
+          "type": "number",
+          "hint": "Milliseconds a card takes to ease between resting, hover and selected. 0 jumps at once."
+        },
+        {
+          "path": "selectedZ",
+          "label": "Selected stacking",
+          "type": "number",
+          "hint": "Stacking level of the selected card, so it draws over its neighbours."
+        }
+      ]
+    },
+    {
+      "id": "cardCharge",
+      "label": "Card costs",
+      "file": "games/ashenspire/content/settings/cards.json#balanceCardCharge",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card costs"
+        }
+      ],
+      "fields": [
+        {
+          "path": "chargedCostField.sp",
+          "label": "Game charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "fallbackCostField",
+          "label": "If missing, charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "actionCostField",
+          "label": "Action price field",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "costFields",
+          "label": "Cost fields",
+          "type": "map",
+          "valueType": "text"
+        }
+      ]
+    },
+    {
+      "$include": "sections/attributes.json"
+    },
+    {
+      "$include": "sections/derivedStats.json"
+    },
+    {
+      "$include": "sections/handRules.json"
+    },
+    {
+      "$include": "sections/coreStats.json"
+    },
+    {
+      "$include": "sections/features.json"
+    },
+    {
+      "$include": "sections/systemModules.json"
+    },
+    {
+      "$include": "sections/playerClasses.json"
+    },
+    {
+      "$include": "sections/classUnlocks.json"
+    },
+    {
+      "$include": "sections/weapons.json"
+    },
+    {
+      "$include": "sections/armour.json"
+    },
+    {
+      "$include": "sections/classes.json"
+    },
+    {
+      "$include": "sections/tuning/balance.json"
+    },
+    {
+      "$include": "sections/tuning/engine.json"
+    },
+    {
+      "$include": "sections/tuning/encounters.json"
+    },
+    {
+      "$include": "sections/tuning/audio.json"
+    },
+    {
+      "$include": "sections/tuning/theme.json"
+    },
+    {
+      "$include": "sections/tuning/controls.json"
+    },
+    {
+      "$include": "sections/tuning/presentation.json"
+    },
+    {
+      "$include": "sections/tuning/scenes.json"
+    },
+    {
+      "$include": "sections/tuning/screens.json"
+    },
+    {
+      "$include": "sections/tuning/enemies.json"
+    },
+    {
+      "$include": "sections/tuning/core.json"
+    },
+    {
+      "$include": "sections/tuning/modules.json"
+    },
+    {
+      "$include": "sections/tuning/progression.json"
+    },
+    {
+      "$include": "sections/tuning/art.json"
+    },
+    {
+      "$include": "sections/tuning/cards.json"
+    },
+    {
+      "$include": "sections/tuning/combat.json"
+    },
+    {
+      "$include": "sections/tuning/world.json"
+    },
+    {
+      "$include": "sections/tuning/story.json"
+    },
+    {
+      "$include": "sections/tuning/unlocks.json"
+    },
+    {
+      "$include": "sections/tuning/equipment.json"
+    },
+    {
+      "$include": "sections/tuning/rules.json"
+    },
+    {
+      "$include": "sections/tuning/sound.json"
+    }
+  ]
+}

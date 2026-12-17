@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { live as cappedLive } from './helpers/fixcore-combat-rules.mjs';
 import { uncappedCombat } from './helpers/uncapped-range.mjs';
-const live = () => uncappedCombat(cappedLive());
+// Paid Counter replies need a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const live = () => uncappedCombat(cappedLive({ reactions: true }));
 import { dispatch,previewCard } from '../src/engine/combat.js';
 import { quoteRangeActions } from '../src/engine/combatEngagement.js';
 import { rangePairKey } from '../src/model/combatEngagement.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
-const strike=ctx=>ctx.piles.hand.find(row=>row.cardId==='core.strike');
+import { HandStrike } from './helpers/starter-strikes.mjs';
+const strike=HandStrike;
 function mount(ctx,triggers){ctx.propertyMounts={player:{fixture:{id:'fixture',kind:'property',rules:[{triggers}]}}};}
 function second(ctx){const row={...structuredClone(ctx.enemies[0]),id:'e2',rangeActorKey:'enemy:e2'};ctx.enemies.push(row);ctx.rangeState.engagements[rangePairKey('player:player','enemy:e2')]=2;return row;}
 function played(ctx,card){return dispatch(ctx,{type:'playCard',cardInstanceId:card.instanceId,targetId:'e1'});}

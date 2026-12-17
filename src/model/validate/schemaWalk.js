@@ -3,6 +3,8 @@
 
 import { SFX_LAYER_KINDS, SFX_LAYER_SCHEMAS, MUSIC_SILENCE_WORD, MUSIC_BED_SCHEMA } from '../schemas.js';
 import { describe, isPlainObject } from './shared.js';
+import { ValidateTriggerRule } from './triggerRuleShape.js';
+import { triggerRuleShapeConfig } from '../../content/generated/triggerRuleShapeConfig.js';
 import { validateEffects, validateTriggers, validatePredicate, validateFormula } from './effectGrammar.js';
 
 /**
@@ -241,13 +243,16 @@ export function walkSchema(value, node, path, vctx) {
       validateEffects(value, path, vctx);
       return;
     case 'triggers':
-      validateTriggers(value, path, vctx);
+      validateTriggers(value, path, vctx, node.excludeEvents, node.refuseChoices);
       return;
     case 'predicate':
       validatePredicate(value, path, vctx);
       return;
     case 'formulaOrNum':
       validateFormula(value, path, vctx);
+      return;
+    case triggerRuleShapeConfig.kindName:
+      ValidateTriggerRule(value, path, vctx);
       return;
     default:
       err(path, `Internal: unknown schema kind '${node.k}'`);

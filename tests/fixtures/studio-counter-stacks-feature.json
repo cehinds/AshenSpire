@@ -1,0 +1,24 @@
+{
+  "$note": "The Counter stacks feature: the effect op, its chip, and a card whose face must score the stacks.",
+  "op": "gainCounterStacks",
+  "addFeatureValue": "effect:gainCounterStacks",
+  "card": {
+    "id": "testCounterStacks",
+    "name": "Test Counter Stacks",
+    "type": "skill",
+    "tags": [
+      "classification.skill"
+    ],
+    "cost": {
+      "stamina": 1
+    },
+    "effects": [
+      {
+        "op": "gainCounterStacks",
+        "target": "self",
+        "amount": 3
+      }
+    ]
+  },
+  "expectedFaceCounter": 3
+}

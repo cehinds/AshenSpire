@@ -1,8 +1,10 @@
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { relicPropertyRules } from '../../model/registries.js';
-import { resources as resourceTable } from '../../content/resources.js';
+import { WeaponArtsOn } from '../../model/equipmentCompare.js';
+import { balance } from '../../content/balance.js';
+import { HudBarRows } from '../../content/hudBarRows.js';
 import { statuses as statusTable } from '../../content/statuses.js';
-import { t, tFull, has } from '../strings.js';
+import { t, UiFullText, has } from '../strings.js';
 
 // WC2a1–WC2c3 possession sub-variants. One poker canvas draws every possession
 // card; this model decides which wireframe rows each of its regions carries,
@@ -15,6 +17,7 @@ import { t, tFull, has } from '../strings.js';
 // with both passive modifiers and triggers is WC2b1 AND WC2b2; a potion whose
 // effects heal and restore mana would be WC2c1 AND WC2c2.
 
+const resourceTable = HudBarRows(balance.hudBars);
 const KINDS = Object.freeze(['equipment', 'relic', 'potion']);
 const PURPOSE_FAMILY = Object.freeze({ healing: 'WC2c1', resource: 'WC2c2', utility: 'WC2c3' });
 
@@ -29,7 +32,7 @@ const unique = (list) => [...new Set(list)];
 const signed = (n) => `${n >= 0 ? '+' : ''}${n}`;
 const line = (id, text, explanation, extra = {}) => ({ id, text, explanation: explanation || text, ...extra });
 const copy = (id, tokens) => t(id, tokens);
-const fullCopy = (id, tokens) => (has(id, 'full') ? tFull(id, tokens) : null);
+const fullCopy = (id, tokens) => (has(id, 'full') ? UiFullText(id, tokens) : null);
 
 function faceCount(value, name) {
   if (!Number.isInteger(value) || value < 1) throw new Error(`possession: ${name} must be a positive whole number`);
@@ -117,7 +120,9 @@ function equipmentRows(registries, item, { bonuses, attributeRequirement }, omit
     else if (attributeRequirement) omit('WC2a1.body.detail2', `The hand (${hand}) gives way to the authored attribute requirement on row one.`, 'hand');
     omit('WC2a1.body.detail1', 'No per-weapon attribute scaling is authored; the row shows intrinsic Attack, Defense and Weight.', 'scaling');
     const art = [];
-    const artIds = item.weaponCardPackage?.weaponArtDefaults || [];
+    const artIds = WeaponArtsOn(registries)
+      ? item.weaponCardPackage?.weaponArtDefaults || []
+      : [];
     if (!item.weaponCardPackage) omit('WC2a1.body.detail3', 'No card package is authored for this armament.', 'weapon art');
     for (const cardId of artIds) {
       const name = registries?.cards?.get?.(cardId)?.name;
@@ -189,11 +194,37 @@ function passiveSummary(registries, passives, omit) {
   return { values: unique(values), stats: unique(stats) };
 }
 
-function triggerGate(trigger) {
-  const gates = [];
-  if (trigger.once) gates.push(copy('possession.limit.once'));
-  if (Number.isInteger(trigger.limitPerTurn)) gates.push(copy('possession.limit.perTurn', { count: trigger.limitPerTurn }));
-  return gates.length ? gates.join(' · ') : copy('possession.limit.none');
+const GATE_SEPARATOR = ' · ';
+
+function triggerGate(trigger)
+{
+    const gates = [];
+    const hasCombat = Number.isInteger(trigger.limitPerCombat) && trigger.limitPerCombat >= 1;
+    const combatLimit = hasCombat
+        ? (trigger.once
+            ? Math.min(1, trigger.limitPerCombat)
+            : trigger.limitPerCombat)
+        : (trigger.once
+            ? 1
+            : null);
+    const turnLimit = Number.isInteger(trigger.limitPerTurn) && trigger.limitPerTurn >= 1
+        ? trigger.limitPerTurn
+        : null;
+    if (combatLimit === 1)
+    {
+        gates.push(copy('possession.limit.once'));
+    }
+    else if (combatLimit !== null)
+    {
+        gates.push(copy('possession.limit.perCombat', { count: combatLimit }));
+    }
+    if (turnLimit !== null && (combatLimit === null || combatLimit > turnLimit))
+    {
+        gates.push(copy('possession.limit.perTurn', { count: turnLimit }));
+    }
+    return gates.length
+        ? gates.join(GATE_SEPARATOR)
+        : copy('possession.limit.none');
 }
 
 function relicRows(registries, relic, omit) {
@@ -204,9 +235,9 @@ function relicRows(registries, relic, omit) {
   if (modes.includes('passive')) {
     families.push('WC2b1');
     const { values, stats } = passiveSummary(registries, relic.passives || {}, omit);
-    if (values.length) first.push(line('WC2b1.body.detail1', copy('possession.relic.passive', { list: values.join(' · ') }), fullCopy('possession.relic.passive', {})));
+    if (values.length) first.push(line('WC2b1.body.detail1', copy('possession.relic.passive', { list: values.join(GATE_SEPARATOR) }), fullCopy('possession.relic.passive', {})));
     else omit('WC2b1.body.detail1', 'The passive keys carry no number to state; the relic effect row states them.');
-    if (stats.length) second.push(line('WC2b1.body.detail2', copy('possession.relic.affects', { list: stats.join(' · ') }), fullCopy('possession.relic.affects', {})));
+    if (stats.length) second.push(line('WC2b1.body.detail2', copy('possession.relic.affects', { list: stats.join(GATE_SEPARATOR) }), fullCopy('possession.relic.affects', {})));
   }
   if (modes.includes('triggered')) {
     families.push('WC2b2');

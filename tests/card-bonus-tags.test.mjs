@@ -13,8 +13,10 @@ import { withKitDom } from './helpers/dom.mjs';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
 import { legacyRules } from './legacyHitRules.mjs';
 import { stanceEntryBonuses } from '../src/model/stanceRules.js';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
+import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES } });
 const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const legacy = createRegistries(contentBundle);
 const definition = id => playingCardDefinition(core, { cardId: id });
@@ -49,7 +51,7 @@ test('Core Evade retains its short body and one unquantified keyword tag', () =>
   assert.equal(tag.count, undefined);assert.equal(tag.countFormula, undefined);
   assert.match(tag.blurb, /Gain 1 Evade/);assert.match(tag.blurb, /The next attack against you misses\./);assert.doesNotMatch(tag.blurb, /fixed Evasion/);assert.doesNotMatch(tag.blurb, /Evasion/);assert.doesNotMatch(tag.blurb, /On changing stance/);
   assert.deepEqual(tag.representedEffects, []);
-  assert.equal(text(faceWith(def, [tag])), 'Gain 1 Evade.', 'the shared face supplies the whole compact body');
+  assert.equal(text(faceWith(def, [tag])), 'Gain 1 Evade. | Wither 3 | +1 SP each time you play this card this fight (max +3)', 'the shared face supplies the whole compact body');
   const preview = { values: [{ op: 'applyStatus', status: 'evade', value: 7 }] };
   assert.match(cardBonusTags(def, preview, core)[0].blurb, /Gain 7 Evade/);
 });
@@ -157,14 +159,22 @@ test('movement faces state direction, band count and selected target without inv
 
 
 test('a visible Core Smash tag explains the standard matchup without repeating it on printed faces', () => {
+  // Owner 2026-11-28 ships the Smash multipliers neutral; this fixture sets them for the sentence.
+  const smashRules = FixCoreFactorRules(fixCoreMechanics, 'smashVsDefensive');
+  const smashCore = { ...core, fixCoreRules: smashRules };
+  const rule = /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage/;
   const def = definition('core.reaverSpecial');
-  const tags = cardSideTags(playingCardModel(core, { cardId: def.id }), def, core);
+  const tags = cardSideTags(playingCardModel(smashCore, { cardId: def.id }), def, smashCore);
   const smash = tags.find(tag => tag.id === 'maneuver:smash');
-  assert.match(smash.blurb, /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage\. Add a quarter of their Block; half of the total breaks Poise/);
+  assert.match(smash.blurb, rule);
+  assert.match(smash.blurb, /It breaks Poise for half of the total/);
   assert.match(cardTagRailHtml([smash]), /tabindex="0".*data-tip="Smash/);
-  assert.deepEqual(faceWith(def, tags).map(line => line.kind), ['damage']);
-  assert.doesNotMatch(text(faceWith(def, tags)), /Defend|Prepared|Poise|Precision/);
-  assert.match(text(cardFaceLines(def, null, core)), /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage/, 'without a represented tag the complete headless face keeps the rule');
+  const printed = faceWith(def, tags, null, smashCore);
+  assert.deepEqual(printed.map(line => line.kind), ['damage', 'damage']);
+  assert.doesNotMatch(text(printed), /Defend|Prepared|Poise|Precision/);
+  const headless = text(cardFaceLines(def, null, smashCore));
+  // Without a represented tag the complete headless face keeps the rule.
+  assert.match(headless, rule);
   assert.ok(!cardSideTags(playingCardModel(core, { cardId: 'core.strike' }), definition('core.strike'), core).some(tag => tag.id === 'maneuver:smash'));
   assert.ok(!cardSideTags(playingCardModel(core, { cardId: def.id }), def, legacy).some(tag => tag.id === 'maneuver:smash'));
 });
@@ -176,7 +186,9 @@ test('visible status tags carry definitions while the face keeps authored grants
     const tag = tags.find(tag => tag.id === `status:${status}`);
     const explanation = legacy.statuses.get(status).tooltip.replace(/\.$/, '');
     assert.ok(tag?.representedRules.includes(`status:${status}`), id);
-    assert.ok(cardTagRailHtml(tags).includes(`data-tag-id="status:${status}"`), id);
+    // A status that shares a mark with another tag is explained by that mark's merged tooltip.
+    const rail = cardTagRailHtml(tags);
+    assert.ok(rail.includes(`data-tag-id="status:${status}"`) || rail.includes(explanation), id);
     assert.ok(tag.blurb.includes(explanation), id);
     const full = text(faceWith(def, [], null, legacy));
     const compact = text(faceWith(def, tags, null, legacy));

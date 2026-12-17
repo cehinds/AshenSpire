@@ -244,7 +244,8 @@ test('status stacks count: with no cap (the default), every stack adds the statu
 
 // Owner decisions of 2026-10-13: "basic ones are 2sp" (a smash or sweep at rank 0 costs at least 2 SP; a higher rank has
 // no floor), "poise and base damage ... for smashes and AoE for sweeps but normal damage", "All smashes deal poise damage".
-const maneuverFaces = (tag) => registries.cards.all().filter((card) => !isCostOptOut(card) && (card.tags || []).includes(tag))
+const maneuverFaces = (tag, source = registries) => source.cards.all()
+  .filter((card) => !isCostOptOut(card) && (card.tags || []).includes(tag))
   .flatMap((card) => (Array.isArray(card.gradeProfiles)
     ? [0, 1, 2, 3].map((abilityRank) => ({ card, ref: { cardId: card.id, abilityRank }, rank: abilityRank }))
     : [1, 2, 3, 4].map((r) => ({ card, ref: { cardId: card.id, rank: r }, rank: r - 1 }))));
@@ -263,13 +264,36 @@ test('every base (rank 0) smash and sweep costs at least 2 SP; a higher rank has
   assert.equal(applyActionCosts({ ...light, cost: 0 }, light, { rank: 0 }).cost, 1, 'an authored upgrade that lowers the cost lowers the floor');
 });
 
+// Shipped smashes keep a fixed price, so this fixture lets the formula price them again.
+const SMASH_TAG = 'maneuver:smash';
+const MIN_SMASH_FACES = 30;
+
+const smashIds = new Set(registries.cards.all()
+  .filter((card) => (card.tags || []).includes(SMASH_TAG))
+  .map((card) => card.id));
+
+function formulaPriced(card)
+{
+  if (!smashIds.has(card.id))
+  {
+    return card;
+  }
+  const { costRule, ...priced } = card;
+  return priced;
+}
+
+const formulaSmashRegistries = createRegistries({
+  ...contentBundle,
+  cards: contentBundle.cards.map(formulaPriced),
+});
+
 test('all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it', () => {
   const base = COST_BUDGET.smashPoiseBase;
   assert.ok(base > 0);
-  const faces = maneuverFaces('maneuver:smash');
-  assert.ok(faces.length >= 30, 'fixture: every smash at ranks 0-3');
+  const faces = maneuverFaces(SMASH_TAG, formulaSmashRegistries);
+  assert.ok(faces.length >= MIN_SMASH_FACES, 'fixture: every smash at ranks 0-3');
   for (const { card, ref } of faces) {
-    const def = resolveCard(registries, ref);
+    const def = resolveCard(formulaSmashRegistries, ref);
     const poise = def.effects.filter((e) => e.op === 'poiseDamage' && typeof e.amount === 'number').reduce((sum, e) => sum + e.amount, 0);
     assert.ok(poise > 0, `${card.id} ${JSON.stringify(ref)} retains positive authored or fallback Poise`);
     assert.match(def.textTemplate, /\{poiseDamage\}/, `${card.id}: the face names its Poise damage`);

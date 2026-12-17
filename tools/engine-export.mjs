@@ -2,7 +2,7 @@
 // tools/engine-export.mjs — the game's data as engine-ready JSON.
 //
 // Writes every content table the game reads (the composed content bundle, the
-// authored content/source files, the framework JSON, the compiled UI config)
+// authored games/ashenspire/content files, the framework JSON, the compiled UI config)
 // plus the art manifests, the Core profile system (profile.profiles, module.modules,
 // module.settings.<id>, hudLayout.*, baseCards.*; the manifest's gameLock carries the
 // hashes of games/ashenspire/game.lock.json and the lock is copied to lock/), in a shape Unity and Unreal Engine import without
@@ -39,7 +39,9 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { holdForCli } from './lib/build-lock.mjs';
+import { ReadComposedSource } from './lib/featureSources.mjs';
 import { createStepRunner, stopStepsOnSignal } from './lib/build-steps.mjs';
+import { GameContentDir, ModuleFolder } from './lib/gamePaths.mjs';
 
 export const FORMAT = 'ashenspire.engine-export/1';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -183,7 +185,7 @@ function shape(id, value, sink, depth = 0) {
 // ---------------------------------------------------------------------------
 
 // The CSV dialect of tools/content-build.mjs (kept in step with its
-// splitCsvLine/coerce/parseCsv; that tool is the authority on content/source).
+// splitCsvLine/coerce/parseCsv; that tool is the authority on games/ashenspire/content).
 function splitCsvLine(line) {
   const out = [];
   let cur = '';
@@ -317,7 +319,7 @@ export async function collectProfiles() {
 /** First prose line of a module's guide.md (its one-sentence purpose). */
 function guideSummary(id) {
   try {
-    const text = readFileSync(join(ROOT, 'engine', 'modules', id, 'guide.md'), 'utf8');
+    const text = readFileSync(join(ROOT, ModuleFolder(ROOT, id), 'guide.md'), 'utf8');
     return text.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith('#')) ?? '';
   } catch {
     return '';
@@ -408,10 +410,13 @@ async function collect() {
     if (key === 'version') continue;
     raw.push([`content.${key}`, contentBundle[key]]);
   }
-  const sourceDir = join(ROOT, 'content', 'source');
+  const sourceDir = GameContentDir(ROOT);
   for (const file of listDir(sourceDir, /\.(csv|json)$/)) {
     const text = readFileSync(join(sourceDir, file), 'utf8');
-    raw.push([`source.${basename(file, extname(file))}`, file.endsWith('.csv') ? parseCsv(text) : JSON.parse(text)]);
+    const data = file.endsWith('.csv')
+      ? parseCsv(text)
+      : ReadComposedSource(sourceDir, file);
+    raw.push([`source.${basename(file, extname(file))}`, data]);
   }
   const frameworkDir = join(ROOT, 'content', 'framework');
   for (const file of listDir(frameworkDir, /\.json$/)) {

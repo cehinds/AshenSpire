@@ -1,0 +1,5 @@
+{
+    "$note": "The engine's own version. A game pins a range of its major in game.json (engine); raise the major when a change breaks games built for the old one.",
+    "id": "ashen.engine",
+    "version": "2.0.0"
+}

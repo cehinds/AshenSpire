@@ -1,0 +1,1567 @@
+{
+  "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
+  "storageKey": "scoreStudio.workspace.inspector",
+  "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
+  "header": {
+    "$note": "The Inspector header's controls. showDesignButton: false leaves the view dropdown (Properties, Design, Game rules) as the only way to Design.",
+    "showDesignButton": false,
+    "headerId": "inspector",
+    "followMessage": "workspaceInspector.header.followEdit",
+    "parts": {
+      "$note": "The ids of the header's parts. Each part's element carries its id in data-header-part.",
+      "menu": "menu",
+      "name": "name",
+      "view": "view",
+      "lock": "lock",
+      "cost": "cost",
+      "type": "type",
+      "class": "class"
+    }
+  },
+  "classes": {
+    "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
+    "dHead": "d-head",
+    "tight": "tight",
+    "dCard": "d-card",
+    "dSep": "caret d-sep",
+    "dView": "ctl d-view",
+    "dRight": "group d-right",
+    "dPage": "d-page",
+    "dPageRows": "d-page rows",
+    "nameEdit": "ctl name-edit",
+    "cp": "cp",
+    "caret": "caret",
+    "lock": "ctl icon ghost lock",
+    "lockOn": "on",
+    "rows": "rows",
+    "row": "row",
+    "key": "k",
+    "muted": "mt",
+    "grow": "grow",
+    "empty": "empty",
+    "lineRow": "line-row",
+    "lineValue": "v",
+    "sectionLabel": "section-label",
+    "fieldCell": "field-cell",
+    "inherited": "inherited",
+    "sourceDot": "source-dot",
+    "remove": "x",
+    "noFold": "no-fold",
+    "addLink": "no-fold add-link",
+    "sectionTools": "no-fold section-tools",
+    "toolButton": "ctl ghost mini",
+    "toolSave": "save",
+    "toolIcon": "tool-icon",
+    "toolWord": "tool-word",
+    "sectionPencil": "ctl icon ghost no-fold sec-edit",
+    "sectionCode": "ctl icon ghost no-fold sec-edit sec-code",
+    "sectionMore": "no-fold sec-more sec-edit",
+    "ctl": "ctl",
+    "group": "group",
+    "dropdown": "dropdown",
+    "effectRow": "line-row effect-row",
+    "effectWrap": "effect-wrap",
+    "effectDetails": "effect-details",
+    "effectField": "effect-field",
+    "effectMath": "effect-math mt",
+    "open": "open",
+    "pts": "pts",
+    "chips": "chips",
+    "chip": "chip",
+    "weight": "w",
+    "tagPicker": "menu tag-picker",
+    "tagList": "tag-list",
+    "head": "head",
+    "menuItem": "mi",
+    "hint": "hint",
+    "active": "active",
+    "searchInput": "ctl"
+  },
+  "attributes": {
+    "$note": "Data and aria attributes the inspector sets.",
+    "menu": "menu",
+    "menuValue": "1",
+    "field": "field",
+    "source": "source",
+    "dataLabel": "lbl",
+    "node": "node",
+    "effect": "effect",
+    "trigger": "trigger",
+    "tag": "tag",
+    "keyword": "keyword",
+    "fieldCols": "--field-cols",
+    "fieldLabel": "--field-label"
+  },
+  "selectors": {
+    "$note": "Where the header and the sections live inside a drawn node.",
+    "custom": ".custom",
+    "nodeBody": ":scope > .node-body",
+    "rows": ":scope > .rows",
+    "label": ":scope > .section-label",
+    "labelName": ":scope > .section-label > span",
+    "eSection": ":scope > .e-section",
+    "dCard": ".d-card",
+    "pin": ":scope > .pin",
+    "menuItems": ".mi",
+    "labelTitle": "span"
+  },
+  "record": {
+    "$note": "The Inspector's view of a class, deck or loadout: the row layout, the section panes a kind's sections fill in order, and the attribute that marks a pane hidden for it.",
+    "inspectedKind": "record",
+    "columns": 1,
+    "labelWidth": 110,
+    "paneOrder": ["E1", "E2", "E3", "E4", "E5", "E6"],
+    "hiddenAttribute": "data-record-hidden",
+    "kindLabelClasses": "ctl val ghost",
+    "hiddenMenuActions": ["edit"]
+  },
+  "ids": {
+    "$note": "Pane ids the inspector fills.",
+    "properties": "D",
+    "layers": "E1",
+    "basics": "E2",
+    "effects": "E3",
+    "tags": "E4",
+    "text": "E5",
+    "triggers": "E6"
+  },
+  "glyphs": {
+    "view": "▾",
+    "separator": "·",
+    "remove": "×",
+    "pencil": "✎",
+    "code": "</>",
+    "undo": "↶",
+    "apply": "✓",
+    "backToApplied": "↺",
+    "fieldIcon": "◆",
+    "autoName": "✦"
+  },
+  "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
+  "views": {
+    "$note": "The D header's view menu, in order. persistent: the element stays in the page's persistent layer and is placed over the page, so it is never re-parented (a game frame would reload). mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it. returnsOnSelect: choosing another card or record switches back to Properties.",
+    "default": "properties",
+    "persistentMinHeight": "360px",
+    "$note_persistentMinHeight": "The room a persistent view's page keeps, since its element sits over the page instead of inside it.",
+    "mountedStyle": {
+      "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
+      "display": "flex",
+      "flex-direction": "column",
+      "height": "auto",
+      "overflow": "visible"
+    },
+    "list": [
+      {
+        "id": "properties",
+        "icon": "☰"
+      },
+      {
+        "id": "design",
+        "icon": "◐",
+        "openPane": "X:design",
+        "pane": "X:design"
+      },
+      {
+        "id": "weights",
+        "icon": "⚖",
+        "mount": { "selector": "#tab-weights" },
+        "start": "renderWeights",
+        "pane": "X:weights"
+      },
+      {
+        "id": "rules",
+        "icon": "§",
+        "returnsOnSelect": true,
+        "mount": { "selector": "#tab-content" },
+        "start": "openRules",
+        "pane": "X:rules"
+      },
+      {
+        "id": "play",
+        "icon": "▶",
+        "mount": { "selector": "#play-game-host" },
+        "persistent": true,
+        "start": "loadPlay",
+        "pane": "J"
+      },
+      {
+        "id": "decks",
+        "icon": "▤",
+        "mount": { "handle": "deckListPanelUi" },
+        "start": "refreshDecks"
+      }
+    ]
+  },
+  "fit": {
+    "$note": "The header's narrow state: the class and type buttons move into the card menu when the name has no room.",
+    "overlapSlackPx": 1
+  },
+  "menu": {
+    "$note": "How the card menu shows Studio's own actions: an icon per action (by its studioText key), the danger ones, and the ones the workspace has no use for.",
+    "defaultIcon": "◆",
+    "icons": {
+      "editorDock.cardMenu.duplicate": "⧉",
+      "editorDock.cardMenu.saveTemplate": "⤓",
+      "editorDock.cardMenu.delete": "🗑",
+      "editorDock.cardMenu.reset": "↺",
+      "editorDock.deckFields.addPrompt": "+",
+      "editorDock.cardMenu.removeFromDeck": "−",
+      "editorDock.cardMenu.rebalance": "⚖",
+      "editorDock.cardMenu.editArt": "◐",
+      "editorDock.cardMenu.viewJson": "{}",
+      "editorDock.cardMenu.exportJson": "⤓"
+    },
+    "dangerKeys": [
+      "editorDock.cardMenu.delete"
+    ],
+    "confirms": {
+      "$note": "The actions that ask in a modal before they run, by their studioText label key; each names the keys of the title, the text and the confirm button. {name} is the card.",
+      "editorDock.cardMenu.delete": {
+        "title": "editorDock.paneActions.confirmDelete.heading",
+        "text": "editorDock.paneActions.confirmDelete.note",
+        "confirm": "editorDock.paneActions.confirmDelete.confirm"
+      },
+      "editorDock.cardMenu.reset": {
+        "title": "workspaceInspector.menu.confirmReset.heading",
+        "text": "workspaceInspector.menu.confirmReset.note",
+        "confirm": "workspaceInspector.menu.confirmReset.confirm"
+      }
+    },
+    "confirmNameToken": "name",
+    "autoName": {
+      "$note": "The Auto-name row of the card menu: studioText keys for its words. on is the state the card is in now: hint shows it, toast says what the click did.",
+      "label": "workspaceInspector.menu.autoName.label",
+      "tip": "workspaceInspector.menu.autoName.tip",
+      "on": {
+        "hint": "workspaceInspector.menu.autoName.on",
+        "toast": "workspaceInspector.menu.autoName.toastOff"
+      },
+      "off": {
+        "hint": "workspaceInspector.menu.autoName.off",
+        "toast": "workspaceInspector.menu.autoName.toastOn"
+      }
+    },
+    "skipKeys": [
+      "editorDock.cardMenu.resetSectionOrder",
+      "editorDock.pane.undock"
+    ],
+    "deckMenu": {
+      "$note": "Add to deck, Remove from deck and Apply template open a pick menu instead of a dialog. labelKey names the menu entry, action the pane action run with the row's id, rowsFact the pane fact that lists the rows, headKey the heading and noneKey the line when no row fits; heldMark shows beside a deck that already holds the card; after names the Studio action an entry that is not one of its own goes under.",
+      "heldMark": "✓",
+      "directions": {
+        "add": {
+          "labelKey": "editorDock.deckFields.addPrompt",
+          "action": "addToDeck",
+          "rowsFact": "decksToAdd",
+          "icon": "+",
+          "headKey": "workspaceInspector.menu.deck.addHead",
+          "noneKey": "workspaceInspector.menu.deck.none"
+        },
+        "remove": {
+          "labelKey": "editorDock.cardMenu.removeFromDeck",
+          "action": "removeFromDeck",
+          "rowsFact": "decksHolding",
+          "icon": "−",
+          "headKey": "workspaceInspector.menu.deck.removeHead",
+          "noneKey": "workspaceInspector.menu.deck.none"
+        },
+        "apply": {
+          "labelKey": "workspaceInspector.menu.applyTemplate",
+          "action": "applyTemplate",
+          "rowsFact": "templates",
+          "icon": "▤",
+          "headKey": "editorDock.paneActions.applyHeading",
+          "noneKey": "editorDock.paneActions.noTemplates",
+          "after": "editorDock.cardMenu.saveTemplate"
+        }
+      }
+    },
+    "tightFields": ["class", "type"],
+    "tightLabels": {
+      "$note": "The header buttons the narrow state hides: the mockup's CSS finds them by this data label.",
+      "class": "D6",
+      "type": "D7"
+    }
+  },
+  "basics": {
+    "$note": "The Card basics fields. derived names the value sectionTools.json memory.derived keeps for a field whose value lives in the card's effects. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
+    "defaultColumns": 2,
+    "defaultLabelWidth": 56,
+    "minLabelWidth": 24,
+    "numberRange": { "$note": "What a typed number field takes: whole numbers from min to max. The pick list shows 0 to the field's max.", "min": 0, "max": 99, "whole": true },
+    "fields": [
+      { "id": "class", "keys": ["class"], "kind": "list", "select": "edit-class" },
+      { "id": "school", "keys": ["tags"], "kind": "list" },
+      { "id": "type", "keys": ["cardType","type"], "kind": "list" },
+      { "id": "rarity", "keys": ["rarity"], "kind": "list", "select": "edit-rarity" },
+      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target", "derived": "target" },
+      { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
+      { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
+      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10, "derived": "hpCost" },
+      { "id": "costRule", "keys": ["costRule"], "kind": "list" },
+      { "id": "powerDuration", "keys": ["powerDuration"], "kind": "list", "showWhen": "power" }
+    ],
+    "schools": ["martial", "magic", "both"],
+    "costRules": ["formula", "set"],
+    "defaults": {
+      "class": "colorless",
+      "rarity": "common"
+    },
+    "ownSource": "own",
+    "editedSource": "edited",
+    "defaultSource": "default",
+    "sourceSlugs": {
+      "$note": "The mockup's data-source slug per source: its CSS colours the dot (blue own, green local edit, grey default).",
+      "own": "card-s-own-values",
+      "edited": "deploy-overlay-local-lists",
+      "default": "defaults"
+    },
+    "sourceTipKeys": {
+      "own": "sourceOwn",
+      "edited": "sourceEdited",
+      "default": "sourceDefault"
+    },
+    "weightKeys": {
+      "$note": "The Weights row a field's chip shows, by its fixed key. Type, rarity and school pick theirs from the card: weightKinds names how (the group is in fieldMenuData.json weightKinds).",
+      "spCost": "costs:sp",
+      "mpCost": "costs:mp",
+      "hpCost": "effects:loseHp"
+    },
+    "weightKinds": {
+      "type": "cardKind",
+      "rarity": "rarity",
+      "school": "school"
+    },
+    "dot": {
+      "$note": "The source dot shows only on a field changed since the last Apply or Save (the blue slug); every other row keeps its place but hides the dot.",
+      "changedSlug": "card-s-own-values",
+      "hiddenStyle": { "visibility": "hidden" }
+    },
+    "valueText": {
+      "$note": "The value inside a field's dropdown shrinks and ends in an ellipsis, so the caret stays flush right on every row.",
+      "style": {
+        "flex": "1 1 auto",
+        "minWidth": "0",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "textAlign": "left"
+      }
+    },
+    "weightColumn": {
+      "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
+      "style": { "minWidth": "24px", "textAlign": "right", "flex": "none" }
+    },
+    "weightChip": {
+      "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
+      "zeroSign": "±",
+      "plusSign": "+",
+      "multiplierGlyph": "×"
+    },
+    "resetIds": {
+      "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
+      "class": "class",
+      "school": "school",
+      "type": "type",
+      "rarity": "rarity",
+      "target": "target",
+      "spCost": "sp",
+      "mpCost": "mp"
+    }
+  },
+  "addList": {
+    "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
+    "entry": { "value": 0, "label": 1 },
+    "recentHintKey": "workspaceInspector.header.recentHint"
+  },
+  "warningChip": {
+    "$note": "The chip beside a feature the engine cannot play (Studio's audit in featureBlocks.json): its classes and colour. The words are the audit's.",
+    "classes": "chip feature-warn-chip",
+    "color": "var(--amber)"
+  },
+  "effects": {
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is the HP cost, also edited in Card basics; nonlethalOps get a Needs HP toggle; dropWhenFalse fields are removed, not stored as false. The words for names come from the Studio keys named here.",
+    "hpCostOp": "loseHp",
+    "nonlethalOps": ["loseHp"],
+    "dropWhenFalse": ["thisTurn", "random", "self", "recurring", "nonlethal"],
+    "statusOp": "applyStatus",
+    "stacksField": "stacks",
+    "amountField": "amount",
+    "kinds": { "status": "status", "effect": "effect" },
+    "opNamePrefix": "editorDock.addFeature.effects.",
+    "multiplierGlyph": "×",
+    "separator": "·",
+    "countMax": 20,
+    "fixedDetails": ["duration", "trigger", "condition"],
+    "ranges": {
+      "$note": "What a typed effect count takes, by the count's field: stacks are at least 1, an amount may be 0.",
+      "stacks": { "min": 1, "max": 99, "whole": true },
+      "amount": { "min": 0, "max": 99, "whole": true }
+    },
+    "keySeparator": "#",
+    "addPrefixes": ["effect:", "status:"],
+    "statusAddPrefix": "status:",
+    "alwaysShowAdd": true,
+    "$note_alwaysShowAdd": "When true, keeps the Effects header + Add button visible without hovering.",
+    "classes": {
+      "alwaysVisible": "always-visible",
+      "durationToggle": "effect-duration-toggle",
+      "recurringToggle": "effect-recurring-toggle",
+      "nonlethalToggle": "effect-nonlethal-toggle",
+      "exhaustModePick": "effect-exhaust-mode",
+      "attrPick": "effect-attr-pick",
+      "unifiedRow": "is-unified-effect",
+      "unifiedMain": "effect-main",
+      "unifiedMultiplier": "effect-mult",
+      "triggeredGroup": "effects-triggered-group",
+      "triggeredHead": "effects-triggered-head",
+      "triggeredRow": "line-row effect-row effect-triggered-row",
+      "triggeredBadge": "effect-trigger-badge",
+      "triggeredPulse": "is-trigger-pulse"
+    },
+    "effectAddPrefix": "effect:",
+    "kindSeparator": ":",
+    "buttonType": "button",
+    "interactiveSelector": "button, input",
+    "textPath": "workspaceInspector.effects",
+    "parts": {
+      "target": "target",
+      "multiplier": "multiplier",
+      "points": "points"
+    },
+    "subPaths": {
+      "details": "details",
+      "fixed": "fixed",
+      "targets": "targets"
+    },
+    "fixedKindSuffixes": {
+      "status": "Status",
+      "effect": "Effect"
+    },
+    "fixedTipSuffix": "Tip",
+    "wordIds": {
+      "target": "target",
+      "searchTarget": "searchTarget",
+      "status": "status",
+      "searchStatus": "searchStatus",
+      "formulaTip": "formulaTip",
+      "stacksTip": "stacksTip",
+      "amountTip": "amountTip",
+      "multiplierTip": "multiplierTip",
+      "pointsTip": "pointsTip",
+      "removeTip": "removeTip",
+      "removed": "removed",
+      "targetTip": "targetTip",
+      "added": "added",
+      "searchAdd": "searchAdd",
+      "add": "add",
+      "addTip": "addTip",
+      "none": "none",
+      "formula": "formula",
+      "shared": "shared",
+      "sharedTip": "sharedTip",
+      "perStack": "perStack",
+      "recurringOn": "recurringOn",
+      "recurringOff": "recurringOff",
+      "recurringTip": "recurringTip",
+      "recurringChanged": "recurringChanged",
+      "nonlethalOn": "nonlethalOn",
+      "nonlethalOff": "nonlethalOff",
+      "nonlethalTip": "nonlethalTip",
+      "triggeredHead": "triggeredHead",
+      "triggeredTip": "triggeredTip"
+    },
+    "noCardText": "workspaceInspector.basics.noCard",
+    "modifiesSource": "modifierTargets",
+    "fields": {
+      "attribute": "attribute",
+      "modifies": "modifies",
+      "duration": "duration",
+      "stance": "stance",
+      "card": "card",
+      "pile": "pile",
+      "random": "random",
+      "self": "self",
+      "recurring": "recurring",
+      "nonlethal": "nonlethal",
+      "thisTurn": "thisTurn",
+      "count": "count",
+      "bands": "bands",
+      "signedAmount": "signedAmount",
+      "hits": "hits"
+    },
+    "defaults": {
+      "target": "self",
+      "pile": "discard",
+      "hits": 1,
+      "multiplier": 1,
+      "noCount": 0
+    },
+    "opGroups": {
+      "$note": "Shared effect op classifications used by Effects and Triggers view-models and edits.",
+      "changeAttribute": "changeAttribute",
+      "modifier": "modifier",
+      "modifierAttributeTarget": "attribute",
+      "enterStance": "enterStance",
+      "moveEngagement": "moveEngagement",
+      "damage": "damage",
+      "exhaust": "exhaust",
+      "exhaustSelfKey": "exhaustSelf",
+      "statusParam": ["removeStatus", "buildup"],
+      "cardRef": ["addCard", "addBurden", "castLinkedSpell"],
+      "cardCount": ["addCard", "addBurden"],
+      "randomFlag": ["discard"],
+      "unscaled": [
+        "changeAttribute",
+        "addCard",
+        "addBurden",
+        "moveEngagement",
+        "draw",
+        "discard",
+        "exhaust",
+        "retain",
+        "restoreMana",
+        "restoreStamina",
+        "gainEnergy"
+      ]
+    },
+    "exhaustModes": {
+      "hand": "hand",
+      "random": "random",
+      "self": "self"
+    },
+    "triggerPulseMs": 900,
+    "triggerBlockSelector": ".trigger-block",
+    "triggerScrollOptions": {
+      "behavior": "smooth",
+      "block": "nearest"
+    },
+    "stepper": {
+      "$note": "Inline numeric stepper glyphs, classes, and input attributes shared by Effects and Triggers.",
+      "minusGlyph": "−",
+      "plusGlyph": "+",
+      "space": " ",
+      "stepMinusSuffix": "(−1)",
+      "stepPlusSuffix": "(+1)",
+      "wrapClass": "inline-stepper",
+      "btnClass": "inline-step-btn",
+      "inputClass": "inline-step-input",
+      "readonlyClass": "inline-step-readonly",
+      "inputType": "text",
+      "inputMode": "numeric",
+      "defaultAriaLabel": "Amount"
+    }
+  },
+  "triggersSection": {
+    "$note": "The Triggers section (E6): structured WHEN / IF / LIMIT / DO blocks per trigger. + Add trigger picks an event, then an effect from the full grouped engine catalog.",
+    "addPrefixes": ["effect:", "status:"],
+    "hiddenFlagPath": "flags.hiddenInTriggerPicker",
+    "$note_hiddenFlagPath": "The actions-vocabulary flag that hides an effect from + Add on a trigger.",
+    "combatScopePath": "scope",
+    "combatScopeValue": "combat",
+    "effectGroupsPath": "effectGroups",
+    "internalHiddenOps": ["completeCombatAction"],
+    "presetEffects": [
+      {
+        "value": "effect:exhaustSelf",
+        "groupId": "cards",
+        "labelKey": "editorDock.addFeature.effects.exhaustSelf",
+        "tipKey": "workspaceInspector.triggers.exhaustSelfTip"
+      }
+    ],
+    "ranges": {
+      "$note": "What a typed trigger amount takes, by the effect's count field.",
+      "stacks": { "min": 1, "max": 99, "whole": true },
+      "amount": { "min": 0, "max": 99, "whole": true },
+      "amountRangeByOp": {
+        "$note": "Ops whose amount may go below 0, with the range key they use.",
+        "modifier": "signedAmount"
+      },
+      "signedAmount": { "min": -20, "max": 99, "whole": true },
+      "count": { "min": 1, "max": 10, "whole": true },
+      "hits": { "min": 1, "max": 10, "whole": true },
+      "bands": { "min": -3, "max": 3, "whole": true },
+      "limit": { "min": 1, "max": 99, "whole": true },
+      "times": { "min": 1, "max": 20, "whole": true },
+      "pct": { "min": 1, "max": 100, "whole": true }
+    },
+    "countValues": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    "signedCountValues": [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10],
+    "bandsValues": [-2, -1, 1, 2],
+    "piles": ["draw", "hand", "discard", "exhaust"],
+    "$note_countValues": "The numbers the amount picker lists; each field's range cuts the list.",
+    "effectGroups": [
+      {
+        "id": "damage",
+        "ops": ["damage", "poiseDamage", "wardDamage", "stagger", "loseHp", "arcaneBuildup"]
+      },
+      {
+        "id": "defense",
+        "ops": ["block", "gainWard", "gainPoise", "restorePoise", "gainBarrier", "gainCounterStacks", "applyReflect", "dodgeRoll"]
+      },
+      {
+        "id": "attributes",
+        "ops": ["changeAttribute"]
+      },
+      {
+        "id": "resources",
+        "ops": ["heal", "restoreMana", "restoreStamina", "gainEnergy"]
+      },
+      {
+        "id": "statuses",
+        "ops": ["removeStatus", "buildup"],
+        "includeStatuses": true
+      },
+      {
+        "id": "cards",
+        "ops": ["draw", "discard", "exhaust", "exhaustSelf", "retain", "addCard", "addBurden", "shuffleDiscardIntoDraw", "grantCardCharge", "castLinkedSpell"]
+      },
+      {
+        "id": "stances",
+        "ops": ["enterStance"]
+      },
+      {
+        "id": "compose",
+        "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"]
+      },
+      {
+        "id": "utility",
+        "ops": ["moveEngagement", "pullEnemy", "swapRows", "revealIntent", "grantRollMode"],
+        "fallback": true
+      }
+    ],
+    "conditionPresets": [
+      { "id": "firstCardThisTurn", "predicate": { "p": "firstCardThisTurn" } },
+      { "id": "firstAttackThisCombat", "predicate": { "p": "firstAttackThisCombat" } },
+      { "id": "hasBlockSelf", "predicate": { "p": "hasBlock", "of": "owner" } },
+      { "id": "cardTypeAttack", "predicate": { "p": "cardTypeIs", "type": "attack" } },
+      { "id": "cardTypeSkill", "predicate": { "p": "cardTypeIs", "type": "skill" } },
+      { "id": "cardTypePower", "predicate": { "p": "cardTypeIs", "type": "power" } },
+      { "id": "cardTargetsAllEnemies", "predicate": { "p": "cardTargetsAllEnemies" } }
+    ],
+    "onClass": "on",
+    "textPath": "workspaceInspector.triggers",
+    "noCardText": "workspaceInspector.basics.noCard",
+    "pathSeparator": ".",
+    "wordIds": {
+      "changed": "changed",
+      "added": "added",
+      "removed": "removed",
+      "duplicated": "duplicated",
+      "reordered": "reordered",
+      "effectAdded": "effectAdded",
+      "effectChanged": "effectChanged",
+      "effectRemoved": "effectRemoved",
+      "searchEffect": "searchEffect",
+      "searchEvent": "searchEvent",
+      "searchStatus": "searchStatus",
+      "searchTarget": "searchTarget",
+      "searchAttribute": "searchAttribute",
+      "searchStance": "searchStance",
+      "searchCard": "searchCard",
+      "searchPile": "searchPile",
+      "searchDuration": "searchDuration",
+      "searchCadence": "searchCadence",
+      "searchCondition": "searchCondition",
+      "typeNumber": "typeNumber",
+      "eventTip": "eventTip",
+      "effectTip": "effectTip",
+      "stacksTip": "stacksTip",
+      "amountTip": "amountTip",
+      "signedAmountTip": "signedAmountTip",
+      "targetTip": "targetTip",
+      "attributeTip": "attributeTip",
+      "modifiesTip": "modifiesTip",
+      "durationTip": "durationTip",
+      "stanceTip": "stanceTip",
+      "cardTip": "cardTip",
+      "pileTip": "pileTip",
+      "bandsTip": "bandsTip",
+      "hitsTip": "hitsTip",
+      "randomTip": "randomTip",
+      "removeTip": "removeTip",
+      "removeEffectTip": "removeEffectTip",
+      "duplicateTip": "duplicateTip",
+      "duplicateEffectTip": "duplicateEffectTip",
+      "moveUpTip": "moveUpTip",
+      "moveDownTip": "moveDownTip",
+      "onceLabel": "onceLabel",
+      "onceTip": "onceTip",
+      "perTurnLabel": "perTurnLabel",
+      "perTurnTip": "perTurnTip",
+      "whenLabel": "whenLabel",
+      "ifLabel": "ifLabel",
+      "limitLabel": "limitLabel",
+      "doLabel": "doLabel",
+      "cadenceTip": "cadenceTip",
+      "cadenceUnlimited": "cadenceUnlimited",
+      "cadencePerTurn": "cadencePerTurn",
+      "cadencePerCombat": "cadencePerCombat",
+      "cadenceBoth": "cadenceBoth",
+      "maxPerTurnPrefix": "maxPerTurnPrefix",
+      "maxPerTurnSuffix": "maxPerTurnSuffix",
+      "maxPerCombatPrefix": "maxPerCombatPrefix",
+      "maxPerCombatSuffix": "maxPerCombatSuffix",
+      "limitPerTurnAria": "limitPerTurnAria",
+      "limitPerCombatAria": "limitPerCombatAria",
+      "durationCombat": "durationCombat",
+      "durationTurn": "durationTurn",
+      "durationSwitchTip": "durationSwitchTip",
+      "randomOn": "randomOn",
+      "randomOff": "randomOff",
+      "exhaustModeTip": "exhaustModeTip",
+      "searchExhaustMode": "searchExhaustMode",
+      "exhaustModeHand": "exhaustModeHand",
+      "exhaustModeRandom": "exhaustModeRandom",
+      "exhaustModeSelf": "exhaustModeSelf",
+      "exhaustSelfTip": "exhaustSelfTip",
+      "hitsFormat": "hitsFormat",
+      "add": "add",
+      "addTip": "addTip",
+      "addEffect": "addEffect",
+      "addEffectTip": "addEffectTip",
+      "addCondition": "addCondition",
+      "addConditionTip": "addConditionTip",
+      "noEffects": "noEffects",
+      "none": "none",
+      "addFilter": "addFilter",
+      "addFilterTip": "addFilterTip",
+      "searchFilterKind": "searchFilterKind",
+      "searchTag": "searchTag",
+      "removeFilterTip": "removeFilterTip",
+      "removeConditionTip": "removeConditionTip",
+      "pickAttribute": "pickAttribute",
+      "pickModifies": "pickModifies",
+      "searchModifies": "searchModifies",
+      "pickStance": "pickStance",
+      "pickCard": "pickCard",
+      "templatesLabel": "templatesLabel",
+      "templatesTip": "templatesTip",
+      "searchTemplates": "searchTemplates",
+      "customTextNotice": "customTextNotice",
+      "switchToAuto": "switchToAuto",
+      "switchToAutoTip": "switchToAutoTip",
+      "switchedToAuto": "switchedToAuto",
+      "expandTrigger": "expandTrigger",
+      "collapseTrigger": "collapseTrigger",
+      "effectCountOne": "effectCountOne",
+      "effectCountMany": "effectCountMany",
+      "summaryIf": "summaryIf",
+      "summaryAny": "summaryAny",
+      "summaryAll": "summaryAll",
+      "summaryChance": "summaryChance",
+      "summaryUnlimited": "summaryUnlimited",
+      "summaryPerTurn": "summaryPerTurn",
+      "summaryPerCombat": "summaryPerCombat",
+      "summaryBoth": "summaryBoth",
+      "summarySeparator": "summarySeparator",
+      "cpBadgeText": "cpBadgeText",
+      "cpBadgeTip": "cpBadgeTip",
+      "previewFooterTip": "previewFooterTip",
+      "everyNthLabel": "everyNthLabel",
+      "pctLabel": "pctLabel",
+      "stackMinLabel": "stackMinLabel",
+      "stackMinCompact": "stackMinCompact"
+    },
+    "subPaths": {
+      "conditions": "conditions",
+      "piles": "piles",
+      "chipLabels": "chipLabels",
+      "warnings": "warnings",
+      "conditionGroups": "conditionGroups",
+      "conditionBuilders": "conditionBuilders",
+      "cardTypes": "cardTypes",
+      "conditionPlaceholders": "conditionPlaceholders",
+      "chipUi": "chipUi",
+      "advancedUi": "advancedUi"
+    },
+    "chipLabelIds": {
+      "cardIs": "cardIs",
+      "statusMinSuffix": "statusMinSuffix",
+      "targetHasStatus": "targetHasStatus",
+      "ownerHasStatus": "ownerHasStatus",
+      "inStance": "inStance",
+      "targetHpBelow": "targetHpBelow",
+      "ownerHpBelow": "ownerHpBelow",
+      "everyNth": "everyNth"
+    },
+    "conditionGroupIds": {
+      "quick": "quick",
+      "parameterized": "parameterized"
+    },
+    "conditionPlaceholderIds": {
+      "hpPct": "hpPct",
+      "hpPctShort": "hpPctShort",
+      "everyNth": "everyNth",
+      "everyNthShort": "everyNthShort",
+      "minStacks": "minStacks"
+    },
+    "chipUiIds": {
+      "changeTagTip": "changeTagTip",
+      "targetHas": "targetHas",
+      "youHave": "youHave",
+      "changeStatusTip": "changeStatusTip",
+      "changeMinStacksTip": "changeMinStacksTip",
+      "inPrefix": "inPrefix",
+      "changeStanceTip": "changeStanceTip",
+      "targetHpPrefix": "targetHpPrefix",
+      "yourHpPrefix": "yourHpPrefix",
+      "changeHpPctTip": "changeHpPctTip",
+      "everyPrefix": "everyPrefix",
+      "cardsSuffix": "cardsSuffix",
+      "changeIntervalTip": "changeIntervalTip",
+      "cardIsPrefix": "cardIsPrefix",
+      "changeCardTypeTip": "changeCardTypeTip",
+      "notLabel": "notLabel",
+      "notOnTip": "notOnTip",
+      "notOffTip": "notOffTip",
+      "matchAny": "matchAny",
+      "matchAll": "matchAll",
+      "combinatorTip": "combinatorTip"
+    },
+    "advancedUiIds": {
+      "chanceLabel": "chanceLabel",
+      "chanceTip": "chanceTip",
+      "chanceAria": "chanceAria",
+      "perActionLabel": "perActionLabel",
+      "perActionTip": "perActionTip",
+      "perActionAria": "perActionAria",
+      "priorityLabel": "priorityLabel",
+      "priorityTip": "priorityTip",
+      "priorityAria": "priorityAria",
+      "highlightLabel": "highlightLabel",
+      "highlightTip": "highlightTip",
+      "nameLabel": "nameLabel",
+      "nameTip": "nameTip",
+      "textLabel": "textLabel",
+      "textTip": "textTip",
+      "toggleShort": "toggleShort",
+      "toggleTip": "toggleTip"
+    },
+    "$note_wordIds": "The ids of the Triggers words in studioText/workspaceInspector.json (triggers group).",
+    "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
+    "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
+    "filterLabelJoin": ": ",
+    "summaryListJoin": ", ",
+    "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" },
+    "glyphs": {
+      "moveUp": "↑",
+      "moveDown": "↓",
+      "duplicate": "⧉",
+      "collapsed": "▸",
+      "expanded": "▾",
+      "warning": "⚠",
+      "advanced": "⚙",
+      "plus": "+"
+    },
+    "presetChoices": {
+      "hpPct": [25, 40, 50, 60, 75],
+      "everyNth": [2, 3, 4, 5, 6],
+      "stackMin": [1, 2, 3, 4, 5, 6, 8, 10]
+    },
+    "cardTypes": ["attack", "skill", "power"],
+    "conditionPrefixes": {
+      "preset": "preset:",
+      "builder": "builder:",
+      "catalogue": "catalogue:"
+    },
+    "conditionPredicates": {
+      "hasStatus": "hasStatus",
+      "inStance": "inStance",
+      "hpBelowPct": "hpBelowPct",
+      "everyNthCardThisCombat": "everyNthCardThisCombat",
+      "cardTypeIs": "cardTypeIs",
+      "owner": "owner",
+      "target": "target"
+    },
+    "conditionBuilders": [
+      { "id": "ownerStatus", "kind": "status", "predicate": "hasStatus", "of": "owner" },
+      { "id": "targetStatus", "kind": "status", "predicate": "hasStatus", "of": "target" },
+      { "id": "inStance", "kind": "stance", "predicate": "inStance", "of": "owner" },
+      { "id": "hpBelowOwner", "kind": "hpPct", "predicate": "hpBelowPct", "of": "owner" },
+      { "id": "hpBelowTarget", "kind": "hpPct", "predicate": "hpBelowPct", "of": "target" },
+      { "id": "everyNth", "kind": "everyNth", "predicate": "everyNthCardThisCombat" }
+    ],
+    "conditionRanges": {
+      "hpPct": { "min": 1, "max": 99, "whole": true, "default": 50 },
+      "everyNth": { "min": 2, "max": 20, "whole": true, "default": 3 },
+      "minStacks": { "min": 1, "max": 99, "whole": true, "default": 1 }
+    },
+    "combinatorMinConditions": 2,
+    "limitInput": {
+      "type": "number",
+      "step": "1",
+      "rangeKey": "limit",
+      "dataField": "limitField"
+    },
+    "advancedControls": {
+      "chance": { "field": "chance", "min": 5, "max": 100 },
+      "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
+      "priority": { "field": "priority", "min": -10, "max": 10 },
+      "highlight": { "field": "highlight" },
+      "name": { "field": "name" },
+      "textInputType": "text",
+      "text": { "field": "textTemplate" }
+    },
+    "fallbackRecordId": "record",
+    "dataKeys": {
+      "triggerEffect": "triggerEffect",
+      "limitField": "limitField"
+    },
+    "eventTargetEvents": {
+      "$note": "Targets read from the firing event (balance combatRules.eventTargets), and the events whose payload carries that entity: only those rows offer the target.",
+      "attacker": ["hpLost", "damageDealt"]
+    },
+    "untargetedEvents": [
+      "playerTurnStart",
+      "playerTurnEnd",
+      "ownerTurnStart",
+      "ownerTurnEnd",
+      "enemyTurnStart",
+      "enemyTurnEnd",
+      "blockGained",
+      "healed",
+      "manaRestored",
+      "staminaRestored",
+      "stanceEntered",
+      "stanceExited",
+      "cardDiscarded",
+      "cardExhausted",
+      "cardDrawn"
+    ],
+    "warningConfig": {
+      "codes": {
+        "emptyEffects": "emptyEffects",
+        "untargetedEnemy": "untargetedEnemy",
+        "missingAttribute": "missingAttribute",
+        "missingStance": "missingStance"
+      },
+      "wordIds": {
+        "emptyEffects": "emptyEffects",
+        "emptyEffectsFix": "emptyEffectsFix",
+        "untargetedEnemy": "untargetedEnemy",
+        "untargetedEnemyFix": "untargetedEnemyFix",
+        "missingAttribute": "missingAttribute",
+        "missingAttributeEmpty": "missingAttributeEmpty",
+        "missingAttributeFix": "missingAttributeFix",
+        "missingStance": "missingStance",
+        "missingStanceEmpty": "missingStanceEmpty",
+        "missingStanceFix": "missingStanceFix"
+      },
+      "actions": {
+        "addEffect": "addEffect",
+        "setTarget": "setTarget",
+        "setField": "setField"
+      },
+      "defaultEffect": "effect:block",
+      "enemyTarget": "enemy",
+      "fallbackEnemyTarget": "randomEnemy",
+      "attributeField": "attribute",
+      "stanceField": "stance"
+    },
+    "compose": {
+      "$note": "The effects that hold other effects (if/else, for each, repeat, chance, choose one): which ops they are, the argument types that make a nested list or a condition, and the words the editor prints for them.",
+      "ops": ["ifElse", "forEach", "repeat", "chance", "chooseOne"],
+      "countFields": { "repeat": "times", "chance": "pct" },
+      "ifField": "if",
+      "listType": "effects",
+      "conditionType": "predicate",
+      "optionsField": "options",
+      "optionNameField": "name",
+      "optionIdField": "id",
+      "listField": "do",
+      "overOp": "forEach",
+      "overField": "over",
+      "textPath": "compose",
+      "listWords": { "then": "then", "else": "else", "do": "do" },
+      "conditionWords": { "when": "when", "where": "where" },
+      "noCondition": "noCondition",
+      "sourceWords": "sources",
+      "classes": {
+        "group": "trigger-effect-group",
+        "children": "trigger-effect-children",
+        "child": "trigger-effect-child",
+        "childHead": "trigger-effect-child-head",
+        "childLabel": "trigger-effect-child-label"
+      }
+    },
+    "classes": {
+      "block": "trigger-block",
+      "collapsed": "is-collapsed",
+      "warnings": "trigger-warnings",
+      "warningRow": "trigger-warning-row",
+      "warningText": "trigger-warning-text",
+      "warningFix": "trigger-warning-fix",
+      "previewLine": "trigger-preview-line",
+      "footerBar": "trigger-footer-bar",
+      "addFooter": "trigger-add-footer",
+      "templatesBtn": "trigger-templates-btn",
+      "ctl": "trigger-ctl",
+      "customTextNotice": "trigger-custom-text-notice",
+      "customTextMsg": "trigger-custom-text-msg",
+      "customTextBtn": "trigger-custom-text-btn",
+      "cpBadge": "trigger-cp-badge",
+      "collapsedMeta": "trigger-collapsed-meta",
+      "durationPick": "trigger-duration-pick",
+      "badge": "trigger-badge",
+      "iconBtn": "trigger-icon-btn",
+      "danger": "is-danger",
+      "eventPick": "trigger-event-pick",
+      "rowActions": "trigger-row-actions",
+      "sectionWhen": "trigger-section trigger-when",
+      "whenLead": "trigger-when-lead",
+      "whenMain": "trigger-when-main",
+      "collapseBtn": "trigger-collapse-btn",
+      "toneWhen": "is-when",
+      "chipParam": "trigger-chip-param",
+      "chipPrefix": "trigger-chip-prefix",
+      "chipLabel": "trigger-chip-label",
+      "chip": "trigger-chip",
+      "chipNegated": "is-negated",
+      "chipNot": "trigger-chip-not",
+      "chipRemove": "trigger-chip-x",
+      "addChip": "trigger-add-chip",
+      "combinatorBtn": "trigger-combinator-btn",
+      "sectionIf": "trigger-section trigger-if",
+      "chipList": "trigger-chip-list",
+      "toneIf": "is-if",
+      "limitField": "trigger-limit-field",
+      "limitInput": "ctl trigger-limit-input",
+      "limitText": "trigger-limit-text",
+      "advancedDrawer": "trigger-advanced-drawer",
+      "advField": "trigger-adv-field",
+      "advText": "ctl trigger-adv-text",
+      "sectionLimit": "trigger-section trigger-limit",
+      "cadencePick": "trigger-cadence-pick",
+      "limitControls": "trigger-limit-controls",
+      "advToggle": "trigger-adv-toggle",
+      "limitBody": "trigger-limit-body",
+      "toneLimit": "is-limit",
+      "addEffect": "trigger-add-effect",
+      "sectionDo": "trigger-section trigger-do",
+      "doHead": "trigger-do-head",
+      "effectsList": "trigger-effects-list",
+      "toneDo": "is-do",
+      "effectRow": "trigger-effect-row",
+      "effectParams": "trigger-effect-params",
+      "effectPick": "trigger-effect-pick",
+      "attrPick": "trigger-attr-pick",
+      "targetPick": "trigger-target-pick",
+      "exhaustModePick": "trigger-exhaust-mode"
+    }
+  },
+  "tagsSection": {
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",
+    "addPrefixes": ["kw:", "tag:"],
+    "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
+    "keywordFamily": "keyword",
+    "familySplit": "[:.]",
+    "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
+    "weightStyle": { "cursor": "pointer" },
+    "weightDecimals": 2,
+    "plusSign": "+",
+    "foldScope": "tags",
+    "openHeads": ["keyword"],
+    "creators": [
+      {
+        "$note": "A row the picker offers when the search text names nothing yet. id picks the handler in tagsSection.js; textKey and tipKey are studioText keys under workspaceInspector.tags; {text} is the typed text.",
+        "id": "tag",
+        "textKey": "createTag",
+        "tipKey": "createTagTip",
+        "doneKey": "created"
+      },
+      {
+        "id": "mechanic",
+        "textKey": "createMechanic",
+        "tipKey": "createMechanicTip",
+        "doneKey": "createdMechanic"
+      }
+    ],
+    "createAttribute": "create",
+    "emptyKeys": {
+      "searched": "noMatch",
+      "idle": "allOnCard"
+    }
+  },
+  "studioSections": {
+    "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",
+    "hostId": "D",
+    "nodeId": "studio",
+    "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "upgradesId": "upgrades",
+    "artId": "art",
+    "textPath": "workspaceInspector.studio",
+    "pathSeparator": ".",
+    "pixelUnit": "px",
+    "sectionSubPaths": {
+      "sections": "sections",
+      "upgrade": "upgrade",
+      "override": "override"
+    },
+    "noneWordId": "none",
+    "typeNumberWordKey": "upgrade.typeNumber",
+    "overrideKeys": {
+      "enabled": "enabled",
+      "rank": "rank",
+      "cp": "cp"
+    },
+    "rowIdPrefixes": {
+      "effect": "effect:",
+      "cost": "cost:",
+      "starter": "starter:",
+      "layer": "layer:"
+    },
+    "rowIds": {
+      "decks": "decks",
+      "pools": "pools",
+      "artReset": "art:reset"
+    },
+    "actions": {
+      "upgradeValue": "upgradeValue",
+      "upgradeCost": "upgradeCost",
+      "starterCopies": "starterCopies",
+      "artShown": "artShown",
+      "artReset": "artReset",
+      "override": "override"
+    },
+    "wordKeys": {
+      "upgradeValueTip": "upgrade.valueTip",
+      "upgradeChanged": "upgrade.changed",
+      "upgradeCostTip": "upgrade.costTip",
+      "upgradeSame": "upgrade.same",
+      "appearancesNone": "appearances.none",
+      "appearancesDeckCopies": "appearances.deckCopies",
+      "appearancesPoolEntry": "appearances.poolEntry",
+      "appearancesStarter": "appearances.starter",
+      "appearancesStarterTip": "appearances.starterTip",
+      "appearancesChanged": "appearances.changed",
+      "appearancesDecks": "appearances.decks",
+      "appearancesDecksTip": "appearances.decksTip",
+      "appearancesPools": "appearances.pools",
+      "appearancesPoolsTip": "appearances.poolsTip",
+      "artTip": "art.tip",
+      "artLockedTip": "art.lockedTip",
+      "artShown": "art.shown",
+      "artHidden": "art.hidden",
+      "artChanged": "art.changed",
+      "artGripFixedTip": "art.gripFixedTip",
+      "artGripTip": "art.gripTip",
+      "artAssetTip": "art.assetTip",
+      "artAssetChanged": "art.assetChanged",
+      "artResetLabel": "art.resetLabel",
+      "artReset": "art.reset",
+      "artResetTip": "art.resetTip",
+      "artResetOffTip": "art.resetOffTip",
+      "artResetDone": "art.resetDone",
+      "overrideAuto": "override.auto",
+      "overrideOn": "override.on",
+      "overrideOff": "override.off",
+      "tipSuffix": "Tip"
+    },
+    "labelWidth": 96,
+    "columns": 1,
+    "countMax": 20,
+    "signedChoiceMin": -5,
+    "limitMin": 1,
+    "costMax": 10,
+    "copiesMax": 10,
+    "booleanChoiceLimit": 2,
+    "changeAttributeOp": "changeAttribute",
+    "triggerUpgrade": {
+      "$note": "Row id templates, actions, word keys, and limit field names for trigger upgrade rows.",
+      "prefix": "trigger:",
+      "doSegment": ":do:",
+      "limitSeparator": ":",
+      "valueAction": "upgradeTriggerValue",
+      "limitAction": "upgradeTriggerLimit",
+      "changedKey": "upgrade.changed",
+      "wordIds": {
+        "effectLabel": "upgrade.triggerEffectLabel",
+        "effectTip": "upgrade.triggerEffectTip",
+        "limitCombatLabel": "upgrade.triggerLimitCombatLabel",
+        "limitTurnLabel": "upgrade.triggerLimitTurnLabel",
+        "limitCombatTip": "upgrade.triggerLimitCombatTip",
+        "limitTurnTip": "upgrade.triggerLimitTurnTip",
+        "unlimited": "upgrade.unlimited"
+      },
+      "limitFields": {
+        "perCombat": "limitPerCombat",
+        "perTurn": "limitPerTurn"
+      }
+    },
+    "starter": {
+      "$note": "A starter copies row's studio words (under workspaceInspector.studio): its toast for one copy, and the title, text and button of the modal asked before it writes the starter deck file.",
+      "changedOne": "appearances.changedOne",
+      "confirm": {
+        "title": "appearances.confirm.title",
+        "text": "appearances.confirm.text",
+        "confirm": "appearances.confirm.confirm"
+      }
+    },
+    "valueFields": ["amount", "stacks", "count"],
+    "costPools": ["sp", "mp"],
+    "targetRow": {
+      "$note": "An upgraded effect's target row: its id prefix, the edit action it runs and the studio words (under workspaceInspector.studio) for its label, tip and toast.",
+      "idPrefix": "target:",
+      "action": "upgradeTarget",
+      "labelKey": "upgrade.targetLabel",
+      "tipKey": "upgrade.targetTip",
+      "changedKey": "upgrade.targetChanged"
+    },
+    "poolSeparator": ", ",
+    "none": "-",
+    "scoreRowIds": {
+      "cp": "cp",
+      "rank": "rank",
+      "scored": "scored",
+      "rarity": "rarity",
+      "rounding": "rounding"
+    },
+    "upgradeExtras": {
+      "$note": "What the Upgrades section adds to the numbers: the ids of its text, Auto and Preview rows, the prefixes of the + Add choices (effect or status) and the preview face's inline style (the ported CSS has no rule for it).",
+      "textPath": "workspaceInspector.studio.upgrade",
+      "wordIds": {
+        "on": "on",
+        "off": "off",
+        "textLabel": "textLabel",
+        "textTip": "textTip",
+        "textEmpty": "textEmpty",
+        "autoLabel": "autoLabel",
+        "autoTip": "autoTip",
+        "auto": "auto",
+        "custom": "custom",
+        "previewLabel": "previewLabel",
+        "previewTip": "previewTip",
+        "added": "added",
+        "syncLabel": "syncLabel",
+        "syncTip": "syncTip",
+        "synced": "synced",
+        "add": "add",
+        "addTip": "addTip",
+        "searchAdd": "searchAdd",
+        "removeTip": "removeTip",
+        "removed": "removed",
+        "textEditTitle": "textEditTitle",
+        "textApply": "textApply",
+        "textChanged": "textChanged"
+      },
+      "ids": {
+        "text": "upgrade:text",
+        "auto": "upgrade:auto",
+        "preview": "upgrade:preview"
+      },
+      "effectPrefix": "effect:",
+      "statusPrefix": "status:",
+      "searchable": {
+        "auto": false,
+        "preview": false
+      },
+      "actions": {
+        "auto": "upgradeAuto",
+        "preview": "upgradePreview"
+      },
+      "changedKey": "upgrade.changed",
+      "classes": {
+        "syncLink": "upgrade-sync-link",
+        "faceHost": "upgrade-face-host",
+        "faceFrame": "face upgrade-face-frame"
+      },
+      "faceStyle": {
+        "display": "flex",
+        "justifyContent": "center",
+        "padding": "8px 0"
+      }
+    },
+    "disabledPointerEvents": "none",
+    "keyStyle": {
+      "$note": "A section row's label stays on one line and ends in an ellipsis when it is too long; its tip carries the full words.",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    },
+    "overrideChanged": {
+      "$note": "The studio words (under workspaceInspector.studio) of an Override row's toast: the switch has its own, every other row uses default.",
+      "enabled": "override.switchChanged",
+      "default": "override.changed"
+    },
+    "scoreParts": {
+      "$note": "How Score parts names a part key: a key that starts with a prefix reads as the prefix's words (studio words scoreParts.prefixes.<key> and scoreParts.prefixTips.<key>) with the rest of the key as {name}.",
+      "prefixes": [
+        { "prefix": "category:", "key": "category" },
+        { "prefix": "maneuver:", "key": "maneuver" },
+        { "prefix": "range:", "key": "range" },
+        { "prefix": "damage:", "key": "damageType" },
+        { "prefix": "ramp.", "key": "ramp" }
+      ]
+    },
+    "classes": {
+      "$note": "The mockup row parts the sections use; the ported CSS styles them.",
+      "node": "node e-section studio-sections",
+      "rows": "rows"
+    },
+    "art": {
+      "$note": "The Art layers rows: a grip to reorder this card's layers, a thumbnail that opens the asset list, the Shown or Hidden toggle and Reset. Sizes are px; the grip is an icon so the row text stays the layer and its state.",
+      "rowClass": "card-art-row",
+      "rowSelector": ".card-art-row",
+      "gripSelector": ".card-art-grip",
+      "gripClass": "grip card-art-grip",
+      "gripFixedClass": "grip card-art-grip is-fixed",
+      "thumbClass": "card-art-thumb",
+      "assetClass": "card-art-asset",
+      "shownClass": "card-art-shown",
+      "tintClass": "card-art-tint",
+      "tintDotClass": "card-art-tint-dot",
+      "tintNoneClass": "is-none",
+      "tuneClass": "ctl icon ghost card-art-tune",
+      "tuneActiveClass": "is-active",
+      "tuneCustomClass": "has-custom",
+      "tunePanelClass": "card-art-tune-panel",
+      "tuneSliderRowClass": "card-art-slider-row",
+      "tuneSliderLabelClass": "card-art-slider-label",
+      "tuneSliderValueClass": "card-art-slider-value",
+      "tuneActionsClass": "card-art-tune-actions",
+      "customizeButtonClass": "ctl ghost mini no-fold card-art-customize-btn",
+      "resetClass": "card-art-reset",
+      "gripSvg": "<svg viewBox=\"0 0 8 14\" width=\"8\" height=\"14\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"2\" cy=\"2\" r=\"1.1\"/><circle cx=\"6\" cy=\"2\" r=\"1.1\"/><circle cx=\"2\" cy=\"7\" r=\"1.1\"/><circle cx=\"6\" cy=\"7\" r=\"1.1\"/><circle cx=\"2\" cy=\"12\" r=\"1.1\"/><circle cx=\"6\" cy=\"12\" r=\"1.1\"/></g></svg>",
+      "tuneSvg": "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><line x1=\"2\" y1=\"4\" x2=\"14\" y2=\"4\"/><circle cx=\"6\" cy=\"4\" r=\"1.7\" fill=\"currentColor\"/><line x1=\"2\" y1=\"8\" x2=\"14\" y2=\"8\"/><circle cx=\"11\" cy=\"8\" r=\"1.7\" fill=\"currentColor\"/><line x1=\"2\" y1=\"12\" x2=\"14\" y2=\"12\"/><circle cx=\"5\" cy=\"12\" r=\"1.7\" fill=\"currentColor\"/></svg>",
+      "expandGlyph": "⤢",
+      "gripTabIndex": 0,
+      "thumbWidthPx": 26,
+      "thumbHeightPx": 18,
+      "thumbAlt": "",
+      "thumbFit": "contain",
+      "assetButtonFlex": "0 0 auto",
+      "assetButtonWidth": "auto",
+      "axis": "y",
+      "textPrefix": "workspaceInspector.studio.art",
+      "modalTextPrefix": "workspaceInspector.studio.art.modal",
+      "orderChangedKey": "orderChanged",
+      "tintPresetPrefix": "art.tintPresets.",
+      "sourcePrefix": "art.sources.",
+      "sourceTipPrefix": "art.sourceTips.",
+      "defaultSource": "default",
+      "stringType": "string",
+      "dot": ".",
+      "selectorDot": ".",
+      "space": " ",
+      "textKeys": {
+        "none": "workspaceInspector.studio.art.none",
+        "changed": "workspaceInspector.studio.art.changed",
+        "assetChanged": "workspaceInspector.studio.art.assetChanged",
+        "assetSearch": "workspaceInspector.studio.art.assetSearch",
+        "orderChanged": "workspaceInspector.studio.art.orderChanged",
+        "resetDone": "workspaceInspector.studio.art.resetDone",
+        "tintChanged": "workspaceInspector.studio.art.tintChanged",
+        "tintSearch": "workspaceInspector.studio.art.tintSearch",
+        "tintAuto": "workspaceInspector.studio.art.tintAuto",
+        "tintAutoFull": "workspaceInspector.studio.art.tintAutoFull",
+        "tintNone": "workspaceInspector.studio.art.tintNone",
+        "color": "workspaceInspector.studio.art.color",
+        "colorDefault": "workspaceInspector.studio.art.colorDefault",
+        "colorTip": "workspaceInspector.studio.art.colorTip",
+        "colorChanged": "workspaceInspector.studio.art.colorChanged",
+        "tintNoneFull": "workspaceInspector.studio.art.tintNoneFull",
+        "tintTip": "workspaceInspector.studio.art.tintTip",
+        "transformChanged": "workspaceInspector.studio.art.transformChanged",
+        "resetLayer": "workspaceInspector.studio.art.resetLayer",
+        "resetLayerTip": "workspaceInspector.studio.art.resetLayerTip",
+        "resetLayerDone": "workspaceInspector.studio.art.resetLayerDone",
+        "tuneTip": "workspaceInspector.studio.art.tuneTip",
+        "customizeButton": "workspaceInspector.studio.art.customizeButton",
+        "customizeTip": "workspaceInspector.studio.art.customizeTip",
+        "opacity": "workspaceInspector.studio.art.opacity",
+        "rotation": "workspaceInspector.studio.art.rotation",
+        "scale": "workspaceInspector.studio.art.scale",
+        "offsetX": "workspaceInspector.studio.art.offsetX",
+        "offsetY": "workspaceInspector.studio.art.offsetY",
+        "hidden": "workspaceInspector.studio.art.hidden"
+      },
+      "tintLabelSeparator": " ",
+      "summarySeparator": " · ",
+      "percentScale": 100,
+      "percentUnit": "%",
+      "degreeUnit": "°",
+      "stepUp": -1,
+      "stepDown": 1,
+      "defaultCustomHex": "#427ec7",
+      "defaultTransform": {
+        "opacity": 1,
+        "rotation": 0,
+        "scale": 1,
+        "x": 0,
+        "y": 0
+      },
+      "tintNoneValue": "none",
+      "tintAutoFallbackColor": "#808080",
+      "limits": {
+        "opacityMin": 0,
+        "opacityMax": 100,
+        "opacityStep": 5,
+        "rotationMin": -180,
+        "rotationMax": 180,
+        "rotationStep": 5,
+        "scaleMin": 10,
+        "scaleMax": 300,
+        "scaleStep": 5,
+        "offsetMin": -50,
+        "offsetMax": 50,
+        "offsetStep": 2,
+        "rotationNudges": [-90, 0, 90, 180]
+      },
+      "modal": {
+        "backdropClass": "modal-backdrop art-modal-backdrop",
+        "boxClass": "modal art-customizer-modal",
+        "headerClass": "art-modal-head",
+        "bodyClass": "art-modal-body",
+        "previewColClass": "art-modal-preview-col",
+        "previewStageClass": "art-modal-preview-stage",
+        "previewFaceClass": "face art-modal-face-host",
+        "previewActionsClass": "art-modal-preview-actions",
+        "layersColClass": "art-modal-layers-col",
+        "layersListClass": "art-modal-layers-list",
+        "layerItemClass": "art-modal-layer-item",
+        "layerSelectedClass": "is-selected",
+        "layerHiddenClass": "is-hidden",
+        "layerMetaClass": "art-modal-layer-meta",
+        "layerControlsClass": "art-modal-layer-controls",
+        "editorColClass": "art-modal-editor-col",
+        "panelHeadClass": "art-modal-panel-head",
+        "transformGridClass": "art-modal-transforms",
+        "nudgeRowClass": "art-modal-nudges",
+        "tintSectionClass": "art-modal-tint",
+        "swatchGridClass": "art-modal-swatches",
+        "swatchBtnClass": "art-modal-swatch-btn",
+        "artSearchClass": "ctl art-modal-search",
+        "artGridClass": "art-modal-grid",
+        "artTileClass": "art-modal-tile",
+        "artTileThumbClass": "art-modal-tile-thumb",
+        "artTileNameClass": "art-modal-tile-name",
+        "footerClass": "modal-buttons art-modal-footer",
+        "upGlyph": "▲",
+        "downGlyph": "▼",
+        "shownGlyph": "●",
+        "hiddenGlyph": "○"
+      },
+      "stepKeys": {
+        "ArrowUp": -1,
+        "ArrowDown": 1
+      }
+    }
+  },
+  "sections": {
+    "$note": "Each card section's settings (the pencil): the keys and their starting values.",
+    "E2": {
+      "columnChoices": ["1", "2", "3"],
+      "defaults": {
+        "columns": "2",
+        "labelWidth": "56"
+      }
+    }
+  },
+  "sectionMenu": {
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
+    "withTools": ["E2", "E3", "E4", "E6", "E5", "upgrades", "art", "override"],
+    "withMore": ["E2", "E3", "E4", "E6", "E5", "upgrades", "appearances", "art", "override", "scoreParts"],
+    "withPencil": ["E2", "E3", "E4", "E5"],
+    "withCode": ["E2", "E3", "E4", "E6", "E5", "upgrades", "art", "override"]
+  },
+  "item": {
+    "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",
+    "labelWidth": 110,
+    "columns": 1,
+    "kindLabelClasses": "ctl val ghost",
+    "kinds": {
+      "weapon": "weapon",
+      "armour": "armour",
+      "relic": "relic"
+    },
+    "rarities": ["starter", "common", "uncommon", "rare", "boss"],
+    "ranges": ["melee", "reach", "ranged"],
+    "rarityTextPrefix": "cardsTab.rarities",
+    "rangeTextPrefix": "itemsTab.ranges",
+    "numberMax": {
+      "poiseDamage": 10,
+      "poise": 20,
+      "traitAmount": 5
+    },
+    "basicsByKind": {
+      "weapon": ["rarity", "type", "poiseDamage", "range"],
+      "armour": ["rarity", "type", "poise"],
+      "relic": ["rarity"]
+    },
+    "typeFieldByKind": {
+      "weapon": "weaponType",
+      "armour": "armourGroup"
+    },
+    "sectionTitles": {
+      "E2": "basics",
+      "E3": "traits",
+      "E4": "override",
+      "E5": "parts"
+    },
+    "overrideKeys": {
+      "enabled": "enabled",
+      "rank": "rank",
+      "cp": "cp"
+    },
+    "pointsRounding": 10,
+    "hiddenMenuActions": ["edit"]
+  },
+  "text": {
+    "$note": "Card text: the id of Studio's own Auto text switch, inline textarea classes/tags/flags, and modal settings.",
+    "autoToggleId": "toggle-auto-text",
+    "warningClasses": "mt text-warning",
+    "warningColor": "var(--amber)",
+    "buttonRole": "button",
+    "textKeyPrefix": "workspaceInspector.text",
+    "noCardKey": "workspaceInspector.basics.noCard",
+    "parts": {
+      "mode": "mode",
+      "warnings": "warnings"
+    },
+    "inlineClasses": {
+      "box": "card-text-box",
+      "modeCheck": "card-text-mode",
+      "area": "card-text-area"
+    },
+    "inlineEditor": {
+      "textareaTag": "textarea",
+      "minRows": 1,
+      "maxRows": 8,
+      "checkboxType": "checkbox",
+      "ariaLabelAttr": "aria-label",
+      "empty": "",
+      "dot": "."
+    },
+    "keys": {
+      "auto": "auto",
+      "custom": "custom",
+      "autoTip": "autoTip",
+      "customTip": "customTip",
+      "autoOn": "autoOn",
+      "autoOff": "autoOff",
+      "empty": "empty",
+      "editTip": "editTip",
+      "editLabel": "editLabel",
+      "facePrint": "facePrint"
+    },
+    "flags": {
+      "yes": true,
+      "no": false
+    },
+    "modalBox": {
+      "$note": "The words dialog's text box: its selector, row type and rows, and an inline style that wraps long text.",
+      "selector": ".form-modal textarea",
+      "rowType": "textarea",
+      "rows": 6,
+      "style": { "whiteSpace": "pre-wrap" }
+    },
+    "roleAttribute": "role",
+    "pointerCursor": "pointer",
+    "undoKey": "workspaceInspector.section.undo",
+    "focusTabIndex": 0,
+    "activateKeys": [
+      "Enter",
+      " "
+    ]
+  }
+}

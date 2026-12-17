@@ -56,6 +56,8 @@
 // tools/buildstamp-shot.mjs with a browser.
 
 import { DecodeCatalogJSONText } from '../src/config/catalogJson.js';
+import calibrationSchema from './buildversion-calibration-schema.json' with { type: 'json' };
+import identityFilesConfig from './buildversion-identity-files.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -185,43 +187,8 @@ export const INPUT_ROOTS = Object.freeze(['index.html', 'styles', 'src', 'asset-
  * changing EOL normalization, stamp injection, or directory ordering must move
  * build identity even when the authored game bytes do not.
  */
-export const BUILD_IDENTITY_FILES = Object.freeze([
-  'tools/bundle.mjs',
-  'tools/card-cutout-assets.mjs',
-  'tools/literal-asset-references.mjs',
-  'tools/card-components.mjs',
-  'tools/assetmime.mjs',
-  'tools/buildversion.mjs',
-  'tools/dirorder.mjs',
-  'tools/mobileart-policy.mjs',
-  'tools/head-meta.mjs',
-  'tools/css-strip.mjs',
-  'tools/js-preamble.mjs',
-  'tools/dynamic-imports.mjs',
-  // THE REST OF THE BUNDLER'S IMPORT GRAPH (docs/EXTERNAL-ASSETS-PLAN.md step
-  // 12): every tools/ module tools/bundle.mjs reaches decides which bytes a
-  // build carries, so a change to any of them is a new build.
-  // tests/build-identity.test.mjs walks that graph and fails on one not here.
-  //   art-source   where the light pack and the fonts are read from (the
-  //                verified cache; the trees left at step 13)
-  //   fetch-art    what "verified" means for a cached pack; zip.mjs beneath it
-  //   art-manifest the records a pack is checked against, and canonical bytes
-  //   asset-pack   the pack shape: objects/, the indexes, the font sidecar
-  //   asset-css    the ASSET_CSS template and the inlined masks
-  'tools/art-source.mjs',
-  'tools/fetch-art.mjs',
-  'tools/zip.mjs',
-  'tools/art-manifest.mjs',
-  'tools/asset-pack.mjs',
-  'tools/layered-art.mjs',
-  'tools/asset-css.mjs',
-  // The art release this tree pins and the manifest every pack is checked
-  // against (docs/EXTERNAL-ASSETS-PLAN.md §2 *Build identity*, step 11). Not
-  // executable, but they decide which media a build is made from once it reads
-  // the fetched cache, so a bumped pin or a changed record is a new build.
-  'art-release.json',
-  'art-manifest.json',
-]);
+const ART_MANIFEST_PATH = 'art-manifest.json';
+export const BUILD_IDENTITY_FILES = Object.freeze([...identityFilesConfig.files]);
 
 /**
  * Row B arm 2: a SITE that declares a version — an identifier or object key
@@ -326,7 +293,12 @@ const CONTRACT_COLUMN_SITES = Object.freeze([
   {
     file: 'src/content/generated/balanceProgression.js',
     key: 'version',
-    why: 'the "$note" sentence for balanceProgression.version (the saved progression contract number, content/source/balanceProgression.json); the Settings note is prose, not a build version',
+    why: 'the "$note" sentence for balanceProgression.version (the saved progression contract number, games/ashenspire/content/settings/progression.json#balanceProgression); the Settings note is prose, not a build version',
+  },
+  {
+    file: 'src/content/generated/balanceStanceReading.js',
+    key: 'benefitsVersion',
+    why: 'the "$note" sentence for balanceStanceReading.benefitsVersion (the stanceBenefits block contract number, games/ashenspire/content/settings/stances.json#balanceStanceReading); the note is prose, not a build version',
   },
 ]);
 
@@ -347,6 +319,14 @@ function isContractColumn(file, key, value) {
 // Materialize only the recognized data call. Never execute generated JavaScript;
 // every surrounding declaration remains in the scan and exact value-span rules.
 export function catalogVersionScanText(file, text) {
+    if (file === calibrationSchema.file)
+    {
+        if (!calibrationLiteral(text))
+        {
+            throw new Error(calibrationSchema.invalidExpression);
+        }
+        return text;
+    }
   const projection = {
     'src/content/generated/gameProfiles.js': ['gameProfileCatalog', '', '{'],
     'src/content/generated/tagging.js': ['tagging', '', '['],
@@ -398,88 +378,251 @@ export function catalogVersionScanText(file, text) {
   return text.slice(0, start) + decoded + text.slice(start + 'decodeCatalogJSON('.length + end + 1);
 }
 
-export function catalogSchemaVersionSpans(file, text) {
-  const spans = [];
-  const mechanics = file === 'src/content/generated/fixCoreProtection.js';
-  if (file !== 'src/content/generated/gameProfiles.js' && !mechanics) return spans;
-  const declaration = (mechanics ? /^export const fixCoreProtection\s*=\s*/m : /^export const gameProfileCatalog\s*=\s*/m).exec(text);
-  if (!declaration) return spans;
-  const start = declaration.index + declaration[0].length;
-  // Tokenize only the JSON export, never JavaScript expressions. JSON.parse
-  // validates the complete literal before any exact value token is cleared.
-  const token = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/gy;
-  const tokens = [];
-  let cursor = start, depth = 0;
-  do {
-    while (/\s/.test(text[cursor] || '') && cursor < text.length) cursor++;
-    token.lastIndex = cursor;
-    const match = token.exec(text);
-    if (!match) return spans;
-    tokens.push({ text: match[0], start: cursor, end: token.lastIndex });
-    cursor = token.lastIndex;
-    if (match[0] === '{' || match[0] === '[') depth++;
-    if (match[0] === '}' || match[0] === ']') depth--;
-  } while (depth > 0);
-  if (tokens[0].text !== (mechanics ? '[' : '{') || !/^\s*;/.test(text.slice(cursor))) return spans;
-  let catalog;
-  try { catalog = JSON.parse(text.slice(start, cursor)); } catch { return spans; }
-  const owners = new WeakSet();
-  const allow = value => { if (value && typeof value === 'object') owners.add(value); };
-  const artifacts = values => { for (const value of values || []) allow(value); };
-  if (mechanics) {
-    if (!Array.isArray(catalog)) return [];
-    for (const row of catalog) {
-      if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== 'string' || row[1]?.manifest?.id !== row[0]) return [];
-      allow(row[1].manifest);
-    }
-  }
-  allow(catalog.contracts);
-  allow(catalog.foundation);
-  for (const entry of Object.values(catalog.modules || {})) {
-    allow(entry.manifest);
-    artifacts(entry.artifacts);
-  }
-  for (const kind of ['bundles', 'packs']) {
-    for (const entry of Object.values(catalog[kind] || {})) {
-      allow(entry.manifest);
-      artifacts(entry.artifacts);
-      if (kind === 'bundles') {
-        for (const module of Object.values(entry.manifest?.modules || {})) allow(module);
-        artifacts(entry.manifest?.packs);
-      }
-    }
-  }
-  artifacts(catalog.runtimeArtifacts);
-  let index = 0;
-  function visit(value) {
-    const current = tokens[index++];
-    if (current.text === '{') {
-      const keys = new Set();
-      while (tokens[index].text !== '}') {
-        const key = JSON.parse(tokens[index++].text);
-        if (keys.has(key)) throw new Error('duplicate JSON key');
-        keys.add(key);
-        index++; // colon, already validated by JSON.parse
-        const valueToken = tokens[index];
-        if (key === 'version' && typeof value[key] === 'string' && owners.has(value)) {
-          spans.push({ start: valueToken.start, end: valueToken.end });
+function catalogLiteral(text, start, opening, ending)
+{
+    const token = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/gy;
+    const tokens = [];
+    let cursor = start;
+    let depth = 0;
+    do
+    {
+        while (/\s/.test(text[cursor] || '') && cursor < text.length)
+        {
+            cursor++;
         }
-        visit(value[key]);
-        if (tokens[index].text === ',') index++;
-      }
-      index++;
-    } else if (current.text === '[') {
-      let item = 0;
-      while (tokens[index].text !== ']') {
-        visit(value[item++]);
-        if (tokens[index].text === ',') index++;
-      }
-      index++;
+        token.lastIndex = cursor;
+        const match = token.exec(text);
+        if (!match)
+        {
+            return null;
+        }
+        tokens.push({
+            text: match[0],
+            start: cursor,
+            end: token.lastIndex,
+        });
+        cursor = token.lastIndex;
+        if (match[0] === '{' || match[0] === '[')
+        {
+            depth++;
+        }
+        if (match[0] === '}' || match[0] === ']')
+        {
+            depth--;
+        }
     }
-  }
-  try { visit(catalog); } catch { return []; }
-  return spans;
+    while (depth > 0);
+    if (tokens[0].text !== opening || !ending.test(text.slice(cursor)))
+    {
+        return null;
+    }
+    let catalog;
+    try
+    {
+        catalog = JSON.parse(text.slice(start, cursor));
+    }
+    catch
+    {
+        return null;
+    }
+    return { tokens, catalog };
+}
 
+function calibrationLiteral(text)
+{
+    const declaration = new RegExp(calibrationSchema.declaration, calibrationSchema.flags).exec(
+        text,
+    );
+    if (!declaration)
+    {
+        return null;
+    }
+    let start = declaration.index + declaration[0].length;
+    const noted = text.startsWith(calibrationSchema.wrapper, start);
+    if (noted)
+    {
+        start += calibrationSchema.wrapper.length;
+    }
+    return catalogLiteral(
+        text,
+        start,
+        calibrationSchema.opening,
+        noted ? /^\s*\)\s*;/ : /^\s*;/,
+    );
+}
+
+function* calibrationReferenceOwners(catalog)
+{
+    for (const definition of calibrationSchema.frames)
+    {
+        const frame = catalog.frames?.[definition.path];
+        const candidates = definition.features
+            ? Array.isArray(frame?.features)
+                ? frame.features.filter(feature =>
+                    definition.features.includes(feature?.id)
+                    && frame.features.filter(other => other?.id === feature.id).length === 1
+                )
+                : []
+            : [frame];
+        for (const candidate of candidates)
+        {
+            if (candidate?.[calibrationSchema.field] === calibrationSchema.reference)
+            {
+                yield candidate;
+            }
+        }
+    }
+}
+
+export function catalogSchemaVersionSpans(file, text)
+{
+    const spans = [];
+    const mechanics = file === 'src/content/generated/fixCoreProtection.js';
+    const calibration = file === calibrationSchema.file;
+    if (file !== 'src/content/generated/gameProfiles.js' && !mechanics && !calibration)
+    {
+        return spans;
+    }
+    const declaration = (mechanics
+        ? /^export const fixCoreProtection\s*=\s*/m
+        : /^export const gameProfileCatalog\s*=\s*/m).exec(text);
+    const literal = calibration
+        ? calibrationLiteral(text)
+        : declaration
+        ? catalogLiteral(
+            text,
+            declaration.index + declaration[0].length,
+            mechanics ? '[' : '{',
+            /^\s*;/,
+        )
+        : null;
+    if (!literal)
+    {
+        return spans;
+    }
+    const { tokens, catalog } = literal;
+    const owners = new WeakSet();
+    const allow = value =>
+    {
+        if (value && typeof value === 'object')
+        {
+            owners.add(value);
+        }
+    };
+    const artifacts = values =>
+    {
+        for (const value of values || [])
+        {
+            allow(value);
+        }
+    };
+    if (mechanics)
+    {
+        if (!Array.isArray(catalog))
+        {
+            return [];
+        }
+        for (const row of catalog)
+        {
+            if (
+                !Array.isArray(row) || row.length !== 2 || typeof row[0] !== 'string'
+                || row[1]?.manifest?.id !== row[0]
+            )
+            {
+                return [];
+            }
+            allow(row[1].manifest);
+        }
+    }
+    if (calibration)
+    {
+        for (const owner of calibrationReferenceOwners(catalog))
+        {
+            allow(owner);
+        }
+    }
+    else
+    {
+        allow(catalog.contracts);
+        allow(catalog.foundation);
+        for (const entry of Object.values(catalog.modules || {}))
+        {
+            allow(entry.manifest);
+            artifacts(entry.artifacts);
+        }
+        for (const kind of ['bundles', 'packs'])
+        {
+            for (const entry of Object.values(catalog[kind] || {}))
+            {
+                allow(entry.manifest);
+                artifacts(entry.artifacts);
+                if (kind === 'bundles')
+                {
+                    for (const module of Object.values(entry.manifest?.modules || {}))
+                    {
+                        allow(module);
+                    }
+                    artifacts(entry.manifest?.packs);
+                }
+            }
+        }
+        artifacts(catalog.runtimeArtifacts);
+    }
+    let index = 0;
+    function visit(value)
+    {
+        const current = tokens[index++];
+        if (current.text === '{')
+        {
+            const keys = new Set();
+            while (tokens[index].text !== '}')
+            {
+                const key = JSON.parse(tokens[index++].text);
+                if (keys.has(key))
+                {
+                    throw new Error('duplicate JSON key');
+                }
+                keys.add(key);
+                index++; // colon, already validated by JSON.parse
+                const valueToken = tokens[index];
+                if (
+                    key === (calibration ? calibrationSchema.field : 'version')
+                    && typeof value[key] === 'string' && owners.has(value)
+                )
+                {
+                    spans.push({ start: valueToken.start, end: valueToken.end });
+                }
+                visit(value[key]);
+                if (tokens[index].text === ',')
+                {
+                    index++;
+                }
+            }
+            index++;
+        }
+        else if (current.text === '[')
+        {
+            let item = 0;
+            while (tokens[index].text !== ']')
+            {
+                visit(value[item++]);
+                if (tokens[index].text === ',')
+                {
+                    index++;
+                }
+            }
+            index++;
+        }
+    }
+    try
+    {
+        visit(catalog);
+    }
+    catch
+    {
+        return [];
+    }
+    return spans;
 }
 
 /**
@@ -1139,7 +1282,7 @@ export function check(root = REPO_ROOT) {
   //     them, so a changed file is a changed manifest is a new digest.
   const outside = [];
   let artIds = new Set();
-  try { artIds = new Set(Object.keys(JSON.parse(src('art-manifest.json')).assets || {})); } catch { /* every art url is then reported outside */ }
+  try { artIds = new Set(Object.keys(JSON.parse(src(ART_MANIFEST_PATH)).assets || {})); } catch { /* every art url is then reported outside */ }
   const contained = (rel) => insideRoots(rel) || artIds.has(rel);
   const index = src('index.html');
   // The quote that opens an href closes it (an inline data: icon carries the

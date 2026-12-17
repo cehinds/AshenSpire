@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { productionBundle } from './helpers/production-bundle.mjs';
+import { TagReactionCarriers } from './helpers/reaction-carriers.mjs';
 
 // Initialize through shipped main: a direct engine entry and native ESM both
 // hide the reaction -> adapter cycle's captured, partially initialized imports.
 const require = productionBundle();
 const { contentBundle } = require('src/content/index.js');
 const { createRegistries } = require('src/model/registries.js');
-const { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } = require('src/model/gameProfile.js');
+const { applyGameProfileToContent, bindGameProfileRegistries } = require('src/model/gameProfile.js');
 const { createRunState } = require('src/model/state.js');
 const { createRng } = require('src/engine/rng.js');
 const { createRunCombat } = require('src/engine/runCombat.js');
@@ -16,8 +18,44 @@ const { enemyMoveQuote } = require('src/engine/combatRoundsAdapter.js');
 const { enemyPlanActions } = require('src/engine/normalPreview.js');
 const { serializeCombatSnapshot, restoreCombatSnapshot } = require('src/engine/combatSnapshot.js');
 const plain = value => JSON.parse(JSON.stringify(value));
-const profile = resolveGameProfile('core');
-const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+const { resolveGameAuthor, dataClone } = require('engine/kernel/gameConfig.js');
+const { gameProfileCatalog, gameProfileAuthors } = require('src/content/generated/gameProfiles.js');
+// The player pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28). The
+// bundle checks its own realm's objects, so the tag goes on a bundle-made catalog copy.
+const carrierCatalog = TagReactionCarriers(dataClone(gameProfileCatalog));
+const profile = resolveGameAuthor(gameProfileAuthors.core, carrierCatalog);
+const baseRegistries = bindGameProfileRegistries(
+  createRegistries(applyGameProfileToContent(contentBundle, profile)),
+  profile,
+);
+const FellWardenPlan = JSON.parse(
+  readFileSync(new URL('./fixtures/fell-warden-plan.json', import.meta.url), 'utf8'),
+);
+
+function withPlanMoves(row)
+{
+  const moves = { ...row.moves };
+  for (const [moveId, fields] of Object.entries(FellWardenPlan.moves))
+  {
+    moves[moveId] = { ...moves[moveId], ...fields };
+  }
+  return { ...row, moves };
+}
+
+const registries = Object.freeze({
+  ...baseRegistries,
+  enemies: {
+    ...baseRegistries.enemies,
+    has: id => baseRegistries.enemies.has(id),
+    get: id =>
+    {
+      const row = baseRegistries.enemies.get(id);
+      return id === FellWardenPlan.enemy
+        ? withPlanMoves(row)
+        : row;
+    },
+  },
+});
 function fight(id) {
   const run = createRunState({ registries, classId: 'reaver', seed: 511, runId: `bundled-policy1-${id}` });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: [id] });

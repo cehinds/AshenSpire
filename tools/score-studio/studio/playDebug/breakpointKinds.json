@@ -1,0 +1,140 @@
+{
+  "$note": "The kinds of breakpoint condition. Add a kind here and it shows in the Breakpoints pane; the words are in studioText workspaceWatch.breakpoints.kinds.<id>. An event kind matches the game's events after a command; a state kind matches the fight's snapshot and fires when it becomes true.",
+  "sides": ["player", "enemy"],
+  "kinds": [
+    {
+      "id": "cardPlayed",
+      "match": {
+        "mode": "event",
+        "types": ["cardPlayed"],
+        "fields": ["cardId"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "cards"
+        }
+      ]
+    },
+    {
+      "id": "triggerFires",
+      "match": {
+        "mode": "event",
+        "typeSuffixes": ["Triggered"],
+        "presentFields": ["triggeredBy"],
+        "fields": ["triggeredBy.id", "relicId", "status"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "sources",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "tagInvolved",
+      "match": {
+        "mode": "event",
+        "listFields": ["cardTags"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "tags"
+        }
+      ]
+    },
+    {
+      "id": "statusApplied",
+      "match": {
+        "mode": "event",
+        "types": ["statusApplied"],
+        "fields": ["status"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "statuses",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "statusRemoved",
+      "match": {
+        "mode": "event",
+        "types": ["statusRemoved", "statusExpired"],
+        "fields": ["status"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "statuses",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "hpBelow",
+      "match": {
+        "mode": "state",
+        "metric": "hp",
+        "op": "below"
+      },
+      "inputs": [
+        {
+          "key": "side",
+          "input": "choice"
+        },
+        {
+          "key": "value",
+          "input": "number"
+        }
+      ]
+    },
+    {
+      "id": "turnReached",
+      "match": {
+        "mode": "state",
+        "metric": "turn",
+        "op": "atLeast"
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "number"
+        }
+      ]
+    },
+    {
+      "id": "anyEvent",
+      "match": {
+        "mode": "event",
+        "fields": ["type"]
+      },
+      "inputs": [
+        {
+          "key": "value",
+          "input": "text",
+          "list": "eventTypes",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "suggest": {
+    "$note": "Which event paths feed each suggestion list while the game plays. cards also come from the snapshot's piles.",
+    "cards": { "fields": ["cardId"], "piles": ["hand", "draw", "discard", "exhaust"] },
+    "sources": { "fields": ["triggeredBy.id", "relicId"] },
+    "tags": { "listFields": ["cardTags"] },
+    "statuses": { "fields": ["status"], "snapshotStatuses": true },
+    "eventTypes": { "fields": ["type"] },
+    "maxPerList": 200
+  }
+}

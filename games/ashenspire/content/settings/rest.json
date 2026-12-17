@@ -1,0 +1,109 @@
+{
+  "$note": "The rest module's settings. Each key is one table the build turns into src/content/generated/<key>.js.",
+  "balanceRest": {
+    "hpSmallPct": 25,
+    "hpPartialPct": 35,
+    "multiUseShrines": true,
+    "mana": {
+      "mode": "floorOrFull",
+      "flat": 3,
+      "floorPct": 50,
+      "$note": {
+        "flat": "Mana a flat-mode rest restores, as a fixed number of points.",
+        "floorPct": "The percent of max Mana a floor-mode rest tops you up TO. Already at or above it, you go to full instead."
+      }
+    },
+    "$note": {
+      "hpSmallPct": "Percent of max HP a rough camp's small rest hands back.",
+      "hpPartialPct": "Percent of max HP a shrine's rest hands back.",
+      "multiUseShrines": "A shrine stays open after a service: rest once, smith while you have stones, then leave when you choose. False: one service and you leave. Was the Multi-use Shrines setting."
+    }
+  },
+  "balanceRecovery": {
+    "pools": [
+      "hp",
+      "stamina",
+      "mana"
+    ],
+    "defaults": {
+      "hp": {
+        "afterCombat": 0,
+        "atRest": 0
+      },
+      "stamina": {
+        "afterCombat": 0,
+        "atRest": 0
+      },
+      "mana": {
+        "afterCombat": 0,
+        "atRest": 0
+      }
+    },
+    "$note": {
+      "defaults.{pool}.afterCombat": "Percent of max restored when a fight is won.",
+      "defaults.{pool}.atRest": "Percent of max restored at every Rest, on top of what the place restores."
+    }
+  },
+  "balanceSmithing": {
+    "rewardByPool": {
+      "normal": 0,
+      "elite": 1,
+      "boss": 1,
+      "treasure": 0,
+      "$note": {
+        "{kind}": "How many Smithing Stones {pool} pays out."
+      }
+    },
+    "rewardChancePct": {
+      "normal": 100,
+      "elite": 100,
+      "boss": 100,
+      "treasure": 100,
+      "$note": {
+        "{kind}": "Percent chance {pool} pays its Smithing Stone reward, ordinary and refined alike. 100 is always and rolls nothing; 0 is never."
+      }
+    },
+    "refinedRewardByPool": {
+      "normal": 0,
+      "elite": 0,
+      "boss": 0,
+      "treasure": 0,
+      "$note": {
+        "{kind}": "How many Refined Smithing Stones {pool} pays out, through the same chance as its ordinary stones."
+      }
+    },
+    "services": {
+      "offeredAt": {
+        "shrine": {
+          "chance": 100,
+          "services": [
+            "upgrade",
+            "extract",
+            "install"
+          ]
+        },
+        "merchant": {
+          "chance": 25,
+          "services": [
+            "upgrade",
+            "extract",
+            "install"
+          ]
+        },
+        "$note": {
+          "{kind}.chance": "Percent chance {pool} offers the smith's services on a visit. 100 is always and rolls nothing; 0 is never."
+        }
+      },
+      "extract": {
+        "cost": 0
+      },
+      "install": {
+        "cost": 0
+      },
+      "$note": {
+        "extract.cost": "Smithing Stones to pull a card out of an item's mount so it becomes the run's own.",
+        "install.cost": "Smithing Stones to fit a run-owned card into an open or emptied mount."
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$note": "The fight tests/card-studio-parity.test.mjs plays every Studio card in: a neutral Core reaver against one enemy, each card at both grades.",
+  "studioCardsPath": "games/ashenspire/packs/core/cards.json",
+  "profileId": "core",
+  "classId": "reaver",
+  "enemyId": "wanderingSoldier",
+  "seed": 433,
+  "instanceId": "parity",
+  "completedRunIds": [
+    "parity"
+  ],
+  "grades": [
+    false,
+    true
+  ],
+  "costFields": [
+    "cost",
+    "staminaCost",
+    "manaCost"
+  ],
+  "damageOp": "damage",
+  "blockOp": "block",
+  "rampFormula": "add",
+  "upgradedSuffix": "+"
+}

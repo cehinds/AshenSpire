@@ -1,0 +1,62 @@
+{
+  "$note": "Studio boots its card model on the real project's overlay content, with and without a starting kit.",
+  "rootStep": "..",
+  "snapshotFile": ".studio-projects/projectashnsword.json",
+  "snapshotSkip": "the real project snapshot is not on this machine",
+  "projectId": "boot-qa",
+  "encoding": "utf8",
+  "overlayFields": [
+    "gameContent",
+    "gameContentBases",
+    "characterOverrides",
+    "customClasses",
+    "customDecks",
+    "customCards",
+    "loadouts",
+    "removedRecords",
+    "removedCardIds"
+  ],
+  "copyFolders": [
+    "src",
+    "engine",
+    "tools",
+    "content",
+    "games",
+    "tests/helpers",
+    "tests/checkers"
+  ],
+  "copyFiles": [
+    "package.json"
+  ],
+  "overlayCopies": [
+    [
+      "out/src",
+      "src"
+    ],
+    [
+      "source/games",
+      "games"
+    ],
+    [
+      "out/games",
+      "games"
+    ]
+  ],
+  "overlayEngine": [
+    "source/engine",
+    "engine"
+  ],
+  "probe": "tests/helpers/studio-boot-probe.mjs",
+  "tempPrefix": "studio-boot-",
+  "pathname": "/",
+  "href": "http://localhost/",
+  "dropKitsFlag": "PROBE_DROP_KITS",
+  "names": {
+    "boots": "the real snapshot's overlay content boots Studio's card model and scores every card",
+    "noKit": "a class with no starting kit leaves the cards scored with the measurement unavailable"
+  },
+  "projectClass": "ashenKnight",
+  "timeout": 600000,
+  "lineBreak": "\n",
+  "flagOn": "true"
+}

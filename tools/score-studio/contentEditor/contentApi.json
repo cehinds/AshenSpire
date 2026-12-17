@@ -1,0 +1,278 @@
+{
+  "$note": "The /__content/ API shared by tools/content-editor-save.mjs and the Score Studio Game content tab.",
+  "writeGuardLabel": "Game content save",
+  "$note_writeGuardLabel": "Starts a write-guard refusal for a content save (tools/lib/writeGuard.mjs).",
+  "prefix": "/__content/",
+  "routes": {
+    "file": "/__content/file",
+    "list": "/__content/list",
+    "check": "/__content/check",
+    "changes": "/__content/changes",
+    "ship": "/__content/ship",
+    "strings": "/__content/strings",
+    "usage": "/__content/usage",
+    "folder": "/__content/folder",
+    "files": "/__content/files",
+    "validate": "/__content/validate"
+  },
+  "pathParameter": "path",
+  "folderParameter": "folder",
+  "revalidatedRoutes": [
+    "/__content/folder",
+    "/__content/files"
+  ],
+  "validators": [
+    {
+      "$note": "A file in this folder is checked with the owner's check named by 'check' before it is saved; pack is the folder the check reads its catalogue from.",
+      "folder": "games/ashenspire/packs/core/characters",
+      "pack": "games/ashenspire/packs/core",
+      "check": "characterSheet"
+    }
+  ],
+  "offline": {
+    "$note": "The web Studio has no editor server: probeFolder is listed once to tell, and the messages are what its plain-fetch files say.",
+    "probeFolder": "games/ashenspire/content",
+    "messages": {
+      "notPublished": "{path} is not on this site ({status}).",
+      "notJson": "Not valid JSON, nothing saved: {error}",
+      "needsServer": "Needs the local editor server (npm run play)."
+    }
+  },
+  "maxBodyBytes": 8388608,
+  "listExtension": ".json",
+  "hiddenPrefix": "_",
+  "createFolders": [
+    "games/ashenspire/packs/core/characters",
+    "games/ashenspire/content/features/defense",
+    "games/ashenspire/content/features/modifiers",
+    "games/ashenspire/content/features/damageOverTime",
+    "games/ashenspire/content/features/control",
+    "games/ashenspire/content/features/buildup",
+    "games/ashenspire/content/features/classBuffs"
+  ],
+  "hash": {
+    "node": "sha256",
+    "web": "SHA-256"
+  },
+  "checkTimeoutMs": 600000,
+  "ship": {
+    "$note": "Ship in Studio runs this owner script; the pull request link is read from its output.",
+    "script": "tools/owner/ship.mjs",
+    "dryRunVariable": "ASHEN_SHIP_DRY_RUN",
+    "dryRunFlag": "--dry-run",
+    "pullUrlPattern": "https://github\\.com/\\S+/pull/\\d+",
+    "environment": {
+      "GIT_TERMINAL_PROMPT": "0"
+    }
+  },
+  "messages": {
+    "notLocal": "Game content editing needs `npm run play` on this computer.",
+    "notFromStudio": "Save from the local Score Studio.",
+    "noSuchRoute": "Unknown content request.",
+    "tooLarge": "The file is too large to save.",
+    "notRepoPath": "Not a repo path: {path}",
+    "notEditable": "This file cannot be edited here: {path}",
+    "notListable": "This folder cannot be listed here: {path}",
+    "notJson": "Not valid JSON, nothing saved: {error}",
+    "noServer": "Game content needs `npm run play`. Start it and open Score Studio from it.",
+    "staleFile": "{path} changed on disk since you opened it, so it was not saved. It is reloaded now; make your change again.",
+    "fileExists": "{path} already exists, so it was not created. Pick another id.",
+    "checkBusy": "A check is already running.",
+    "checkTimedOut": "FAIL The check took longer than {seconds} seconds and was stopped.",
+    "checkStopped": "FAIL The check stopped before it finished (exit code {code}).",
+    "shipBusy": "Ship is already running.",
+    "savePending": "A save is still being written. Ship again in a moment.",
+    "shipChecking": "Checking the game data before shipping.",
+    "shipCheckFailed": "FAIL A check failed, so nothing was shipped. Fix the file it names, Save, then Ship again.",
+    "shipStarting": "Checks passed. Shipping your changes.",
+    "shipFailed": "FAIL Ship stopped (exit code {code}).",
+    "shipCouldNotStart": "FAIL Could not start ship: {error}",
+    "noUsageId": "Name the id to look up.",
+    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
+    "notCreatable": "New files can only be made in a folder of one-file entries: {path}",
+    "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved.",
+    "rebuildNoStep": "Saved, but no build step is called {label}.",
+    "rebuildFailed": "Saved, but the generated files were not rebuilt: {error}"
+  },
+  "stringUsage": {
+    "$note": "Where the Wording section looks for the uiStrings ids code asks for, and which form each lookup reads.",
+    "roots": [
+      "src"
+    ],
+    "extensions": [
+      ".js",
+      ".mjs"
+    ],
+    "skipFolders": [
+      "generated"
+    ],
+    "calls": {
+      "t": "short",
+      "translate": "short",
+      "UiShortText": "short",
+      "uiText": "short",
+      "tFull": "full",
+      "translateFull": "full",
+      "UiFullText": "full",
+      "UiTooltipTitle": "tip"
+    }
+  },
+  "rebuild": {
+    "$note": "Run the listed steps after save. Reload sources are imported directly. Music scores are rendered separately by the audio tools.",
+    "pathPattern": "^games/ashenspire/content/settings/[^/#]*\\.json(#.*)?$",
+    "stepLabel": "Build content tables",
+    "rules": [
+      {
+        "pathPattern": "^games/ashenspire/content/(playerPlacementRules|playerFrameCalibration|spriteRigOverrides)\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/content/(attributes|attributeRules|derivedStatRules|creationModes|spellTraditions|fixCoreMechanics)\\.json$",
+        "stepLabels": [
+          "Build content tables",
+          "Build game packs"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/content/(equipMods|equipmentRequirements|weapons|outfits)\\.csv$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/content/(combatFeel|sfxHitTiers|sfxVariance)\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^content/config/ui/presentation/hitReactionBlocks\\.json$",
+        "stepLabels": [
+          "Build interface config",
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/content/cardPoolTagTypeDefaults\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/content/(weald|marches|reach)Encounters\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/[^/]+/packs/core/(classUnlocks|gear|characters/[^/]+)\\.json$",
+        "stepLabels": [
+          "Build enemy sheets",
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^games/[^/]+/(game|packs/core/stats)\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants|stats)\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^(engine/modules/characters/defaults\\.json|games/ashenspire/packs/core/(characters|enemies)/.*\\.json)$",
+        "stepLabels": [
+          "Build game packs"
+        ]
+      },
+      {
+        "$note": "Any other authored content file: its tables, then everything built from them, in the order serve --watch runs.",
+        "pathPattern": "^games/[^/]+/content/.+\\.(json|csv)(#.*)?$",
+        "stepLabels": [
+          "Build content tables",
+          "Build enemy level cards",
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists"
+        ]
+      },
+      {
+        "$note": "Direct runtime imports are read at the next source reload. They do not generate tables or change the game pack manifest.",
+        "pathPattern": "^games/[^/]+/(ui/settings/[^/]+|ui/wording|tuning/[^/]+)\\.json$",
+        "reload": true,
+        "stepLabels": []
+      },
+      {
+        "$note": "Any other game file (packs, bundles, modules, Studio fixtures): content-build also compiles the base cards and saved fight setups, then the game packs and the tables that read them.",
+        "pathPattern": "^games/[^/]+/.+\\.(json|csv)$",
+        "stepLabels": [
+          "Build content tables",
+          "Build enemy level cards",
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists"
+        ]
+      },
+      {
+        "pathPattern": "^content/framework/[^/]+\\.json$",
+        "stepLabels": [
+          "Build framework data"
+        ]
+      },
+      {
+        "pathPattern": "^content/hud-layout/[^/]+\\.json$",
+        "stepLabels": [
+          "Build HUD layout"
+        ]
+      },
+      {
+        "pathPattern": "^src/content/card-layout\\.json$",
+        "stepLabels": [
+          "Build card components"
+        ]
+      },
+      {
+        "pathPattern": "^engine/(modules|mechanics)/.+\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^src/content/(audioRouting|cardEffectComponents|styleColors|uiColors)\\.json$",
+        "reload": true,
+        "stepLabels": []
+      },
+      {
+        "pathPattern": "^music/score/[^/]+\\.json$",
+        "render": true,
+        "stepLabels": []
+      },
+      {
+        "$note": "Interface config: the generated interface module and the token styles that read it.",
+        "pathPattern": "^content/config/.+\\.json$",
+        "stepLabels": [
+          "Build interface config",
+          "Build token styles"
+        ]
+      }
+    ],
+    "generatedFolders": [
+      "src/content/generated",
+      "src/framework/data",
+      "src/config/generated"
+    ],
+    "hash": "sha256"
+  }
+}

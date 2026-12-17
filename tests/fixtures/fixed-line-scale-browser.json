@@ -1,0 +1,88 @@
+{
+  "startPath": "tools/score-studio/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "bootWaitMs": 12000,
+  "drawWaitMs": 2500,
+  "modules": {
+    "state": "/tools/score-studio/studio/studioState.js",
+    "host": "/tools/score-studio/studio/gameRulesHost.js",
+    "reveal": "/tools/score-studio/studio/workspace/menus/rulesPaneReveal.js",
+    "content": "/tools/score-studio/contentEditor/contentEditor.js",
+    "api": "/tools/score-studio/studio/partFrameApi.js",
+    "pane": "/tools/score-studio/studio/workspace/cardPreview/cardPreviewPane.js"
+  },
+  "sectionId": "cardTextBox",
+  "file": "games/ashenspire/content/settings/art.json#balanceIllustratedCard",
+  "faceSelector": ".illustrated-card-face",
+  "fixedSection": "ability",
+  "fitKey": "fit",
+  "offSetting": {
+    "autoScale": "off"
+  },
+  "onSetting": {
+    "autoScale": ""
+  },
+  "bigBox": {
+    "pin": {
+      "to": "panel",
+      "edges": {
+        "top": 7,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      }
+    },
+    "frame": {
+      "x": "",
+      "y": "",
+      "w": "",
+      "h": ""
+    }
+  },
+  "smallBox": {
+    "pin": {
+      "to": "",
+      "edges": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "frame": {
+      "x": 10,
+      "y": 60,
+      "w": 80,
+      "h": 6
+    }
+  },
+  "newRule": {
+    "label": "Effect",
+    "targets": {
+      "sections": [
+        "ability"
+      ],
+      "cardTypes": [],
+      "cardIds": []
+    }
+  },
+  "designWidthPx": 360,
+  "tolerancePx": 0.3,
+  "message": "{what}: size {before} then {after}",
+  "summary": "A line set not to auto scale keeps its size when the box shrinks; one set to auto scale shrinks",
+  "env": {
+    "playwright": "PLAYWRIGHT_MODULE",
+    "baseUrl": "BASE_URL",
+    "chrome": "CHROME"
+  },
+  "defaultPlaywright": "playwright",
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g",
+  "searchWaitMs": 250,
+  "searchLimit": 60,
+  "lineSelector": ".ic-text[data-card-binding=\"rules\"] .face-line:not([data-face-kind=\"keyword\"]):not([data-face-kind=\"reminder\"])",
+  "boxPart": "rules"
+}

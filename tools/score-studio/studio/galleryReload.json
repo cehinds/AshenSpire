@@ -1,0 +1,18 @@
+{
+  "$note": "The Gallery's Reload button: it forgets which pictures were missing, draws the Gallery again so every picture is asked for again through revalidation, and shows how many are still loading.",
+  "button": ["ctl", "ghost", "icon", "gal-reload"],
+  "millisecondsPerSecond": 1000,
+  "ariaTrue": "true",
+  "ariaFalse": "false",
+  "loadingClass": "is-loading",
+  "paneSelector": ".cards-gallery-pane",
+  "imageSelector": "img",
+  "maxWaitSeconds": 20,
+  "pollSeconds": 0.25,
+  "ariaBusy": "aria-busy",
+  "text": {
+    "label": "gallery.toolbar.reload",
+    "tip": "gallery.toolbar.reloadTip",
+    "progress": "gallery.toolbar.reloadProgress"
+  }
+}

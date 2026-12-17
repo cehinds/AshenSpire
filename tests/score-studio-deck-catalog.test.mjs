@@ -2,13 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deckCatalogOptions, resolveStudioDeck, filterMembership } from '../tools/score-studio/deckCatalog.js';
-import { copyDeckList, groupedDeckCards, groupedDeckItems, removeSelectedItemsFromDeck } from '../tools/score-studio/deckListPanel.js';
+import { copyDeckList, groupedDeckCards, groupedDeckItems, initDeckListPanel } from '../tools/score-studio/deckListPanel.js';
+import { GetLoadout, ReplaceLoadouts, RemoveItemsFromLoadout } from '../tools/score-studio/loadoutStore.js';
+import { withKitDom } from './helpers/dom.mjs';
+import { FillDeckFilter } from '../tools/score-studio/studioToolsModal.js';
 import { removeSelectedCardsFromDeck } from '../tools/score-studio/cardSelection.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 function generatedState() {
   const catalog = GenerateSubclassCatalog({ seed: 'deck-catalog' });
-  const base = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const base = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   return { cards: [...base, ...catalog.cards], items: [],
     customClasses: [], customDecks: catalog.lists.map(list => ({ id: `subclass-list.${list.id}`, name: list.name, assignedClassId: list.classId, cardIds: list.cardIds, itemKeys: [] })) };
 }
@@ -47,7 +52,8 @@ test('item class views obey authored class fields, default only neutral items to
     { key: 'b', name: 'B', kind: 'armour', classId: 'rogue' },
     { key: 'c', name: 'C', kind: 'relic', assignedClassId: 'herald' },
     { key: 'neutral', name: 'Neutral', kind: 'relic' },
-  ], customDecks: [{ id: 'my_items', name: 'Equipment', cardIds: [], itemKeys: ['b', 'neutral'] }] };
+  ], customDecks: [] };
+  ReplaceLoadouts([{ id: 'my_items', name: 'Equipment', itemKeys: ['b', 'neutral'] }]);
   assert.deepEqual([...filterMembership(state, 'class:reaver', 'items')], ['a']);
   assert.deepEqual([...filterMembership(state, 'class:rogue', 'items')], ['b']);
   assert.deepEqual([...filterMembership(state, 'class:herald', 'items')], ['c']);
@@ -64,22 +70,100 @@ test('copying a virtual class deck makes an editable Custom deck while the class
   const original = resolveStudioDeck(state, 'class:reaver');
   const created = copyDeckList(state, 'class:reaver', 'My build');
   const next = { ...state, customDecks: created.customDecks };
-  assert.deepEqual(created.deck.cardIds, original.cardIds); assert.deepEqual(created.deck.itemKeys, ['weapon.reaver']);
+  assert.deepEqual(created.deck.cardIds, original.cardIds); assert.equal('itemKeys' in created.deck, false);
   assert.equal(created.deck.assignedClassId, 'reaver'); assert.equal(resolveStudioDeck(next, created.deck.id).readOnly, false);
   const oneCard = created.deck.cardIds[0];
   next.customDecks = removeSelectedCardsFromDeck(next.customDecks, created.deck.id, [oneCard]);
-  next.customDecks = removeSelectedItemsFromDeck(next.customDecks, created.deck.id, ['weapon.reaver']);
-  assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0);
+  assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0); assert.equal(typeof RemoveItemsFromLoadout, 'function');
   assert.deepEqual(resolveStudioDeck(next, 'class:reaver'), original);
   assert.equal(deckCatalogOptions(next).find(row => row.id === created.deck.id).group, 'Custom decks');
-  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), /Choose a deck/);
+  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), { message: StudioText('gallery.decks.chooseFirst') });
 });
 
 test('missing IDs are reported without losing references; invalid/deleted filters match nothing', () => {
-  const state = { cards: [{ id: 'known', class: 'reaver' }], items: [], customDecks: [{ id: 'partial', name: 'Partial', cardIds: ['known', 'missing', 'known'], itemKeys: ['missing.item'] }] };
+  const state = { cards: [{ id: 'known', class: 'reaver' }], items: [], customDecks: [{ id: 'partial', name: 'Partial', cardIds: ['known', 'missing', 'known'] }] };
+  ReplaceLoadouts([{ id: 'gear', name: 'Gear', itemKeys: ['missing.item'] }]);
   const view = resolveStudioDeck(state, 'partial');
-  assert.deepEqual(view.cardIds, ['known', 'missing']); assert.deepEqual(view.missingCardIds, ['missing']); assert.deepEqual(view.missingItemKeys, ['missing.item']);
+  assert.deepEqual(view.cardIds, ['known', 'missing']); assert.deepEqual(view.missingCardIds, ['missing']); assert.deepEqual(resolveStudioDeck(state, 'gear').missingItemKeys, ['missing.item']);
   assert.equal(resolveStudioDeck(state, 'class:invented'), null);
   assert.equal(resolveStudioDeck(state, 'deleted'), null); assert.deepEqual([...filterMembership(state, 'deleted')], []);
   assert.deepEqual([...filterMembership(state, 'class:invented', 'items')], []);
+});
+
+test('a deck row selects its card and expands in place', () => withKitDom(dom => {
+  const state = { cards: [{ id: 'a', name: 'Alpha', class: 'colorless', type: 'skill' }, { id: 'b', name: 'Beta', class: 'colorless', type: 'skill' }], items: [],
+    customDecks: [{ id: 'mine', name: 'Mine', cardIds: ['a', 'b'], itemKeys: [] }], selectedCardId: 'a' };
+  const calls = [];
+  const panel = initDeckListPanel({ document: dom.document, state, pushHistory() {},
+    selectCard: id => { state.selectedCardId = id; calls.push(['select', id]); } });
+  assert.equal(panel.element.querySelector('[data-deck-note]').textContent, StudioText('gallery.deckList.rowsNote', { noun: StudioText('gallery.nouns.card') }));
+  const head = panel.element.querySelector('[data-deck-card-id="b"] .deck-member-head');
+  head.click();
+  assert.deepEqual(calls, [['select', 'b']]);
+  const row = panel.element.querySelector('[data-deck-card-id="b"]');
+  assert.ok(row.classList.contains('is-expanded'));
+  assert.ok(row.querySelector('.deck-member-body'));
+  row.querySelector('.deck-member-head').click();
+  assert.ok(!panel.element.querySelector('[data-deck-card-id="b"]').classList.contains('is-expanded'));
+}));
+
+test('the Items filter lists loadouts so migrated equipment lists stay selectable', () => {
+  ReplaceLoadouts([{ id: 'kit', name: 'Kit', itemKeys: ['a'] }]);
+  const state = { cards: [], items: [{ key: 'a' }], customClasses: [], customDecks: [] };
+  assert.equal(deckCatalogOptions(state).some(row => row.id === 'kit'), false);
+  const loadout = deckCatalogOptions(state, { withLoadouts: true }).find(row => row.id === 'kit');
+  assert.equal(loadout.kind, 'loadout');
+  assert.equal(loadout.itemCount, 1);
+  assert.equal(loadout.label, StudioText('toolsDialogs.deckCatalog.option', { name: 'Kit', kind: StudioText('toolsDialogs.deckCatalog.loadoutKind'), active: '' }));
+  ReplaceLoadouts([]);
+});
+
+// A select with just what FillDeckFilter uses: options in groups, a value, change events.
+function fakeSelectPage()
+{
+  const node = () => ({ children: [], append(...more) { this.children.push(...more); } });
+  const select = {
+    ...node(),
+    value: '',
+    listeners: [],
+    get options() { return this.children.flatMap(child => child.children.length ? child.children : [child]); },
+    replaceChildren() { this.children = []; },
+    addEventListener(type, listener) { this.listeners.push(listener); },
+    dispatchEvent() { this.listeners.forEach(listener => listener()); },
+    dataset: {},
+  };
+  Object.defineProperty(select, 'value', {
+    get() { return this.current ?? ''; },
+    set(next) { this.current = this.options.some(option => option.value === next) ? next : ''; },
+  });
+  return {
+    select,
+    globals: {
+      Option: function Option(label, value) { return { ...node(), textContent: label, value }; },
+      document: { getElementById: () => select, createElement: () => node() },
+    },
+  };
+}
+
+test('a deck filter whose loadout was deleted falls back to All and tells the gallery', () => {
+  const { select, globals } = fakeSelectPage();
+  const saved = { Option: globalThis.Option, document: globalThis.document };
+  Object.assign(globalThis, globals);
+  try {
+    ReplaceLoadouts([{ id: 'kit', name: 'Kit', itemKeys: [] }]);
+    const state = { cards: [], items: [], customClasses: [], customDecks: [] };
+    FillDeckFilter('filter-item-deck', state);
+    select.value = 'kit';
+    let changes = 0;
+    select.addEventListener('change', () => { changes += 1; });
+    FillDeckFilter('filter-item-deck', state);
+    assert.equal(changes, 0);
+    ReplaceLoadouts([]);
+    FillDeckFilter('filter-item-deck', state);
+    assert.equal(select.value, 'all');
+    assert.equal(changes, 1);
+  } finally {
+    Object.assign(globalThis, saved);
+    ReplaceLoadouts([]);
+  }
 });

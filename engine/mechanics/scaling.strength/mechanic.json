@@ -20,7 +20,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/combat.js",
-    "symbol": "finishAbilityPlay"
+    "file": "src/engine/gearHooks.js",
+    "symbol": "QueueGearCardPlayed"
   }
 }

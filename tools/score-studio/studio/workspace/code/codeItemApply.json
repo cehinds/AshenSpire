@@ -1,0 +1,17 @@
+{
+  "$note": "Settings for editing equipment/items as JSON in the Code view (codeItemApply.js).",
+  "indent": 2,
+  "internalPrefix": "_",
+  "immutableFields": [
+    "key",
+    "kind"
+  ],
+  "types": {
+    "object": "object"
+  },
+  "textKeys": {
+    "notFound": "workspaceExplorer.code.gone",
+    "notObject": "workspaceExplorer.code.itemNotObject",
+    "invalidJson": "workspaceExplorer.code.itemInvalidJson"
+  }
+}

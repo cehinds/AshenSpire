@@ -15,11 +15,11 @@
 .combat-pose-aura[data-motif="constellation"] .pose-constellation,
 .combat-pose-aura[data-motif="halo"] .pose-halo,
 .combat-pose-aura:not([data-motif=""]) .pose-floor { display:initial; }
-.pose-halo-gold { stroke:#e2bd73; }
-.pose-constellation circle { fill:#dce7ff; }
+.pose-halo-gold { stroke:var(--paint-combatPoses-poseHaloGoldStroke,#e2bd73); }
+.pose-constellation circle { fill:var(--paint-combatPoses-poseConstellationCircleFill,#dce7ff); }
 .pose-stage[data-pose="defeated"] .combat-pose-aura { display:none; }
-.pose-stage[data-pose-reaction="hp"] .combat-pose-aura { color:#ed7885; filter:drop-shadow(0 0 3px #f23c5288); }
-.pose-stage[data-pose-reaction="heal"] .combat-pose-aura { color:#e7c888; filter:drop-shadow(0 0 3px #ffd47588); }
+.pose-stage[data-pose-reaction="hp"] .combat-pose-aura { color:var(--paint-combatPoses-reactionHpCombatPoseAuraColor,#ed7885); filter:drop-shadow(0 0 3px var(--paint-combatPoses-reactionHpCombatPoseAuraFilter,#f23c5288)); }
+.pose-stage[data-pose-reaction="heal"] .combat-pose-aura { color:var(--paint-combatPoses-reactionHealCombatPoseAuraColor,#e7c888); filter:drop-shadow(0 0 3px var(--paint-combatPoses-reactionHealCombatPoseAuraFilter,#ffd47588)); }
 .reduced-motion .combat-pose-aura svg, .reduce-flashes .combat-pose-aura svg { animation:none; opacity:.28; }
 .reduced-motion .pose-frame { transition:none; }
 @media(prefers-reduced-motion:reduce) { .combat-pose-aura svg { animation:none; opacity:.28; } .pose-frame { transition:none; } }

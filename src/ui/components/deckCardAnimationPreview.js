@@ -9,6 +9,7 @@ import { reducedMotionRequested } from '../motion.js';
 import { t } from '../strings.js';
 import { playingCardDefinition } from '../../model/playingCard.js';
 import { alternativeCardAnimationFamily, cardSequenceTiming } from '../../model/cardAnimationFamily.js';
+import { playerPlacementRules } from '../../content/generated/playerPlacementRules.js';
 import { combatWeaponProfilesFor } from '../../model/combatWeaponPresentation.js';
 import { selectedWeaponCounterFor } from '../../model/selectedWeaponStances.js';
 import { figureSpec, equippedPieces, gripOf } from '../../model/loadout.js';
@@ -35,10 +36,10 @@ export function deckCardAnimationPlan(registries, run, ref) {
   // counterPrepare; a triggered reply uses this same reviewed return sequence.
   if (plan.technique === 'counterPrepare') plan = { ...plan, technique:
     selectedWeaponCounterFor(definition, presentation.weaponProfile, registries.cards.get(ref.cardId)) || 'counter' };
-  const assembled = plan.alternative && alternativeCardAnimationFamily(classId, presentation);
+  const assembled = plan.alternative && alternativeCardAnimationFamily(classId, { ...presentation, placementRules: playerPlacementRules });
   const sequence = assembled?.family.sequences[plan.technique];
   if (sequence) return { animation: null, plan, sequence, frames: sequence.poses,
-    classId, armourId: 'default', presentation,
+    classId, armourId, presentation,
     duration: cardSequenceTiming(sequence, ANIM_SPEEDS[getAnimSpeed()]).totalMs,
     frameMs: 260 / sequence.poses.length };
 
@@ -49,7 +50,7 @@ export function deckCardAnimationPlan(registries, run, ref) {
 }
 
 /** Lazy desktop-only playback. Pausing freezes the exact frame; disposal owns every listener/frame. */
-export function deckCardAnimationPreview({ registries, run, ref, paused = false, onPaused = () => {} }, { createStage = (classId, armourId, options) => createAlternativeCardStage(classId, options) || createPaintedStage(classId, armourId, options) } = {}) {
+export function deckCardAnimationPreview({ registries, run, ref, paused = false, onPaused = () => {} }, { createStage = (classId, armourId, options) => createAlternativeCardStage(classId, { ...options, armourId }) || createPaintedStage(classId, armourId, options) } = {}) {
   const animationsEnabled = figureAnimationsEnabled(run);
   const root = el('section', { class: 'deck-editor-animation', 'aria-label': t('deckEditor.animation') });
   const host = el('div', { class: 'deck-editor-animation-stage', 'aria-hidden': 'true' });

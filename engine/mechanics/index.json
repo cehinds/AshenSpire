@@ -245,7 +245,7 @@
       "id": "cost.manaOnly",
       "tag": "cost.manaOnly",
       "family": "cost",
-      "portability": "data",
+      "portability": "legacy",
       "modules": []
     },
     {
@@ -260,21 +260,27 @@
       "tag": "counter:melee",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "counter_ranged",
       "tag": "counter:ranged",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "counter_spell",
       "tag": "counter:spell",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "damage.arcane",
@@ -399,7 +405,7 @@
       "id": "damage_psychic",
       "tag": "damage:psychic",
       "family": "damage",
-      "portability": "data",
+      "portability": "legacy",
       "modules": []
     },
     {
@@ -497,6 +503,20 @@
       "id": "equipment.twoHanded",
       "tag": "equipment.twoHanded",
       "family": "equipment",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
+      "id": "feature.block",
+      "tag": "feature.block",
+      "family": "defense",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
+      "id": "feature.poise",
+      "tag": "feature.poise",
+      "family": "defense",
       "portability": "legacy",
       "modules": []
     },
@@ -853,7 +873,8 @@
       "family": "maneuver",
       "portability": "legacy",
       "modules": [
-        "deck-training"
+        "deck-training",
+        "stances"
       ]
     },
     {
@@ -872,7 +893,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {
@@ -881,7 +903,8 @@
       "family": "maneuver",
       "portability": "legacy",
       "modules": [
-        "deck-training"
+        "deck-training",
+        "stances"
       ]
     },
     {
@@ -898,7 +921,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {
@@ -908,7 +932,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {
@@ -1110,6 +1135,7 @@
       "portability": "legacy",
       "modules": [
         "defenses",
+        "stances",
         "statuses"
       ]
     },
@@ -1292,8 +1318,6 @@
       "family": "status",
       "portability": "legacy",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1331,6 +1355,7 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
+        "stances",
         "statuses"
       ]
     },
@@ -1467,8 +1492,6 @@
       "portability": "legacy",
       "modules": [
         "cards",
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1788,8 +1811,6 @@
       "family": "status",
       "portability": "portable",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -1892,8 +1913,6 @@
       "family": "status",
       "portability": "legacy",
       "modules": [
-        "characters",
-        "gear",
         "statuses"
       ]
     },
@@ -2047,6 +2066,13 @@
       "modules": []
     },
     {
+      "id": "trait_chain",
+      "tag": "trait:chain",
+      "family": "trait",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
       "id": "trait_closing",
       "tag": "trait:closing",
       "family": "trait",
@@ -2105,6 +2131,13 @@
     {
       "id": "trait_persistent",
       "tag": "trait:persistent",
+      "family": "trait",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
+      "id": "trait_power",
+      "tag": "trait:power",
       "family": "trait",
       "portability": "legacy",
       "modules": []

@@ -1,6 +1,7 @@
 // A deterministic, export-only catalog. Subclass membership is list metadata,
 // never an unregistered combat tag. Every recipe uses the existing effect DSL.
 import { GenerateCardWithTarget, SeededRandom } from './cardGenerator.js';
+import { WriteStaminaCost } from './chargedCost.js';
 import { scoring as defaultScoring } from '../content/generated/scoring.js';
 import { EffectiveTier, ElementUnlocked, StatusUnlocked, StatusStackCapAtTier, UpgradeKindUnlocked, NumericCeilingAtTier, ZeroCostUnlocked } from './tierUnlocks.js';
 import { CardDefinitionToScoreFace } from './cardUpgradeCp.js';
@@ -345,7 +346,7 @@ function makeCard(row, index, criteria, scoring) {
   const originalEffects = structuredClone(card.effects);
   for (let sp = 0; sp <= 3; sp++) for (let mp = 0; mp <= (magic ? 3 : 0); mp++) {
     if (sp === 0 && mp === 0 && !ZeroCostUnlocked(tier, scoring)) continue;
-    card.cost = card.staminaCost = sp; card.manaCost = mp;
+    WriteStaminaCost(card, sp); card.manaCost = mp;
     // The authored amount is a model input, not displayed damage/Block. Search
     // a bounded raw range, enforcing ceilings only after mechanical projection.
     // Power is monotone in this one existing primary; binary search also finds
@@ -383,7 +384,8 @@ function makeCard(row, index, criteria, scoring) {
   if (!best) throw new Error(`${name}: its signature cannot fit the rank ${requestedRank} ceilings; choose a higher rank or revise the scoring table.`);
   card.effects = originalEffects;
   if (primaryIndex >= 0) card.effects[primaryIndex].amount = best.amount;
-  card.cost = card.staminaCost = best.sp; card.manaCost = best.mp;
+  WriteStaminaCost(card, best.sp);
+  card.manaCost = best.mp;
   card.textTemplate = textFor(card.effects, card.keywords);
   delete card.faceTemplate;
   card.upgradeMenu = upgradeKinds.filter(kind => UpgradeKindUnlocked(kind, tier, scoring)

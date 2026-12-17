@@ -1,0 +1,71 @@
+{
+  "id": "deadlyTempo",
+  "name": "Deadly Tempo",
+  "extends": "classBuffBase",
+  "$note": "Deadly Tempo makes its holder Prepared and draws cards at the start of each turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "deadlyTempo",
+  "values": {
+    "preparedGained": 1
+  },
+  "fields": {
+    "values.preparedGained": {
+      "label": "Prepared gained",
+      "hint": "Prepared its holder gains at the start of each turn, whatever its stacks."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Deadly Tempo",
+      "icon": "audio",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "prepared",
+              "stacks": {
+                "f": "add",
+                "args": [
+                  "{values.preparedGained}"
+                ]
+              }
+            },
+            {
+              "op": "draw",
+              "amount": {
+                "f": "stacks",
+                "status": "deadlyTempo",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At turn start, become Prepared and draw 1 card per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "prepared",
+          "stacks": "{values.preparedGained}"
+        },
+        {
+          "method": "drawByStacks"
+        }
+      ]
+    }
+  ]
+}

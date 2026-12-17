@@ -3,7 +3,7 @@
 //
 // A location — the classic map's shrine, the Unknown node's field camp, or the
 // market's inn — is a
-// CARRIER: content/source/tagging.csv hands it property tags under the
+// CARRIER: games/ashenspire/content/tagging.csv hands it property tags under the
 // `location` family, and what the place restores is the sum of those tags'
 // rules on the two events the visit emits (`arrived`, `rested`). The mount,
 // the emissions and the write-back are the engine's (engine/locations.js);
@@ -30,7 +30,7 @@ export const LOCATION_FAMILY = 'location';
 /** The Unknown node's rest outcome (proposal §7.4: the field camp). */
 export const CAMP_LOCATION = 'camp';
 // SPEC §14.3: the place a full rest bought at the market is taken at. Its own
-// tag set (content/source/tagging.csv, `location,,inn,…`) decides what the
+// tag set (games/ashenspire/content/tagging.csv, `location,,inn,…`) decides what the
 // rest restores and whether a relic's `restDenied` refuses it.
 export const INN_LOCATION = 'inn';
 
@@ -178,7 +178,7 @@ export function locationTaggingProblems(bundle) {
     if (!authored.has(id)) {
       problems.push({
         path: `tagging.${LOCATION_FAMILY}.${id}`,
-        message: `carries no tags — the classic map opens '${id}' unconditionally (content/source/tagging.csv needs at least one location row for it)`,
+        message: `carries no tags — the classic map opens '${id}' unconditionally (games/ashenspire/content/tagging.csv needs at least one location row for it)`,
       });
     }
   }
@@ -204,7 +204,7 @@ export function locationTaggingProblems(bundle) {
     const denied = relic && relic.passives && relic.passives.restDenied;
     if (!Array.isArray(denied)) continue;
     for (const tag of denied) {
-      if (!carried.has(tag)) problems.push({ path: `relics.${relic.id}.passives.restDenied`, message: `names '${tag}', which no location carries once its rest tags resolve (content/source/tagging.csv; restMana resolves to the mode's tag, so name that)` });
+      if (!carried.has(tag)) problems.push({ path: `relics.${relic.id}.passives.restDenied`, message: `names '${tag}', which no location carries once its rest tags resolve (games/ashenspire/content/tagging.csv; restMana resolves to the mode's tag, so name that)` });
     }
   }
   return problems;

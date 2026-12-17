@@ -1,0 +1,32 @@
+{
+  "$note": "The status bar's element: its tags, classes and attributes. The items it shows are in the statusBar entry of features/features.json (content.items): each has a kind (text, select or spacer), names a module whose Create returns the function that reads its value, and lists the events that refresh it.",
+  "tag": "footer",
+  "className": "studio-status-bar",
+  "ariaLabelKey": "statusBar.label",
+  "ariaAttribute": "aria-label",
+  "itemAttribute": "data-status",
+  "itemClassName": "status-item",
+  "toneAttribute": "data-tone",
+  "kinds": {
+    "$note": "Each kind of item: its tag and extra class.",
+    "text": {
+      "tag": "span",
+      "className": ""
+    },
+    "select": {
+      "tag": "select",
+      "className": "status-select"
+    },
+    "spacer": {
+      "tag": "span",
+      "className": "status-grow"
+    }
+  },
+  "select": {
+    "$note": "A select item: its change event, its option tag, the attribute that marks a reading that is not one of the steps, and the pattern that finds the number in a reading.",
+    "changeEvent": "change",
+    "optionTag": "option",
+    "customValueAttribute": "data-custom",
+    "numberPattern": "\\d+"
+  }
+}

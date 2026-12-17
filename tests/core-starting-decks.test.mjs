@@ -31,7 +31,7 @@ const startLegacy = (classId) => createRunState({ registries: legacyReg, classId
 const readJson = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const starterSource = readJson('games/ashenspire/packs/core/starterDeck.json');
 const charactersSource = readJson('games/ashenspire/packs/core/characters.json');
-const packagesSource = readJson('content/source/weaponCardPackages.json');
+const packagesSource = readJson('games/ashenspire/content/weaponCardPackages.json');
 const recipeCounts = rows => rows.reduce((out, row) => (out[row.card] = (out[row.card] || 0) + row.copies, out), {});
 const DECKS = Object.fromEntries(Object.entries(starterSource.classDecks).map(([classId, rows]) => {
   const expected = recipeCounts(rows);
@@ -143,12 +143,23 @@ test('the genuine pre-registry starter art keeps its original save rank through 
 
 test('legacy unlimited rules offer only collected definitions of the matching training kind', async () => {
   const { unlimitedCardIds } = await import('../src/model/deckRules.js');
+  const rules = legacyReg.gameProfile.modules['deck-training']?.unlimited || [];
+  const pools = legacyReg.gameProfile.content.cardPools || {};
+  const poolIds = names => new Set((names || []).flatMap(name => [
+    ...Object.values(pools[name]?.byTag || {}),
+    ...Object.values(pools[name]?.byClass || {}).flatMap(row => Object.values(row)),
+  ]));
   for (const classId of Object.keys(starterSource.classDecks)) {
     const run = startLegacy(classId);
     const character = legacyReg.gameProfile.content.characters.find(row => row.id === classId);
     const kind = character.tags.includes('training.basic') ? 'Basic' : character.tags.includes('training.graduate') ? 'Cantrip' : null;
+    const matched = rules.filter(rule => !rule.requiresTag || character.tags.includes(rule.requiresTag));
+    const matchesRule = (card, rule) => poolIds(rule.pools).has(card.id)
+      || ((!rule.cards?.rarity || rule.cards.rarity.includes(card.rarity))
+        && (!rule.cards?.tagsAny || rule.cards.tagsAny.some(tag => (card.tags || []).includes(tag)))
+        && (!rule.cards?.tagsAll || rule.cards.tagsAll.every(tag => (card.tags || []).includes(tag))));
     const expected = legacyReg.gameProfile.content.cards.filter(card => run.collectedCardIds.includes(card.id) && basicCardKind(run, card) === kind
-      && (!card.class || card.class === 'colorless' || card.class === classId) && ['starter', 'common'].includes(card.rarity)).map(card => card.id);
+      && (!card.class || card.class === 'colorless' || card.class === classId) && matched.some(rule => matchesRule(card, rule))).map(card => card.id);
     assert.deepEqual(unlimitedCardIds(run), expected);
   }
 });
@@ -340,8 +351,8 @@ test('sweep: every Core class deck row and a legacy deck badge Basic iff the Bas
 import { cardCombatPower, itemCombatPower } from '../src/content/generated/combatPower.js';
 // Owner ruling 2026-11-21: starting decks are Unranked basics plus at most one uncommon
 // specialty and one rare weapon art at the authored rank, inside the authored budget;
-// starting armour is Unranked. Every limit below is read from content/source/scoring.json.
-const starterRules = readJson('content/source/scoring.json').starter;
+// starting armour is Unranked. Every limit below is read from games/ashenspire/content/scoring.json.
+const starterRules = readJson('games/ashenspire/content/scoring.json').starter;
 for (const classId of Object.keys(DECKS)) {
   test(`Core ${classId} starter scoring covers the current recipe and grants`, () => {
     for (const id of Object.keys(DECKS[classId])) {

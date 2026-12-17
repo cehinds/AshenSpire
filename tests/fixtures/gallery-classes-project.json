@@ -1,0 +1,64 @@
+{
+  "$note": "Cases for the class list the pickers read: the project's class records, by name.",
+  "paths": {
+    "galleryClasses": "../tools/score-studio/studio/galleryClasses.js",
+    "removed": "../tools/score-studio/studio/removedRecords.js",
+    "kindRecords": "../tools/score-studio/studio/workspace/kinds/kindRecords.js",
+    "kindRegistry": "../tools/score-studio/studio/workspace/kinds/kindRegistry.js",
+    "state": "../tools/score-studio/studio/studioState.js"
+  },
+  "kindId": "class",
+  "builtinRows": [
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "beta",
+      "name": "Beta"
+    }
+  ],
+  "dropped": {
+    "class": [
+      "beta"
+    ]
+  },
+  "customClasses": [
+    {
+      "id": "custom_gamma",
+      "name": "Gamma"
+    },
+    {
+      "id": "custom_unnamed"
+    }
+  ],
+  "expectedWhenDropped": [
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "custom_gamma",
+      "name": "Gamma"
+    },
+    {
+      "id": "custom_unnamed",
+      "name": "custom_unnamed"
+    }
+  ],
+  "expectedUntouched": [
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
+      "id": "beta",
+      "name": "Beta"
+    }
+  ],
+  "titles": {
+    "dropped": "a dropped built-in class is not listed and a made class shows its name",
+    "known": "the game classes stay known after a project drops them",
+    "untouched": "a project that drops nothing lists every built-in class"
+  }
+}

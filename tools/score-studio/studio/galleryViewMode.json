@@ -1,0 +1,20 @@
+{
+  "$note": "The gallery's view toggle read by galleryViewMode.js: compact mockup tiles or full card faces. The mode is a class on the body that gallery.css reads. Words are in studioText/gallery.json under viewMode.",
+  "default": "faces",
+  "order": [
+    "compact",
+    "faces"
+  ],
+  "modes": {
+    "compact": {
+      "glyph": "▦",
+      "titleKey": "gallery.viewMode.compactTip"
+    },
+    "faces": {
+      "glyph": "▭",
+      "titleKey": "gallery.viewMode.facesTip"
+    }
+  },
+  "bodyClassPrefix": "gal-view-",
+  "buttonClass": "ctl icon ghost gal-view-toggle"
+}

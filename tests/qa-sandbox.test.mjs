@@ -2,7 +2,13 @@
 // validation, check evaluation). No browser. Run: node --test tests/qa-sandbox.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSpec, validateCheck, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
+import { fileURLToPath } from 'node:url';
+import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl, ResolveTextFiles } from '../tools/qa-sandbox.mjs';
+import { ResolveSpecIncludes } from '../tools/lib/acceptanceSpecIncludes.mjs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import BROKEN_IMAGES from './fixtures/qa-sandbox-broken-images.json' with { type: 'json' };
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
 const spec = (extra = {}) => ({ request: 'make it so', viewports: [{ name: 'desktop', width: 1280, height: 800 }], scenes: [scene()], ...extra });
@@ -32,6 +38,17 @@ test('count needs a bound; text needs includes or matches', () => {
 test('a scene with no success check, or a bad action, is rejected', () => {
   assert.match(validateSpec(spec({ scenes: [scene({ success: [] })] })).join('\n'), /at least one success/);
   assert.match(validateSpec(spec({ scenes: [scene({ actions: [{ dance: 1 }] })] })).join('\n'), /unknown action/);
+});
+
+test('editorWrite must be a boolean', () => {
+  assert.match(validateSpec(spec({ editorWrite: 'yes' })).join(), /editorWrite must be/);
+  assert.doesNotMatch(validateSpec(spec({ editorWrite: true })).join(), /editorWrite/);
+});
+test('fill needs a selector and text; select needs a selector and a value', () => {
+  assert.deepEqual(validateAction({ fill: { selector: '.a', text: '' } }, 'a'), []);
+  assert.match(validateAction({ fill: { selector: '.a' } }, 'a').join(), /fill needs/);
+  assert.deepEqual(validateAction({ select: { selector: '.a', value: 'b' } }, 'a'), []);
+  assert.match(validateAction({ select: { value: 'b' } }, 'a').join(), /select needs/);
 });
 
 const B = (x, y, width, height) => ({ x, y, width, height });
@@ -84,6 +101,14 @@ test('the shipped example spec is valid', async () => {
   assert.deepEqual(validateSpec(ex), []);
 });
 
+test(BROKEN_IMAGES.title, () => {
+  const check = BROKEN_IMAGES.check;
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.skippedFacts).holds, true);
+  assert.match(evaluateCheck(check, BROKEN_IMAGES.skippedFacts).detail, new RegExp(BROKEN_IMAGES.skippedDetail));
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.cleanFacts).holds, true);
+  assert.equal(evaluateCheck(check, BROKEN_IMAGES.brokenFacts).holds, false);
+});
+
 test('consoleErrors ignores listed noise', () => {
   const c = { kind: 'consoleErrors', max: 0, ignore: ['navigator\\.vibrate'] };
   assert.equal(evaluateCheck(c, { errors: ['Blocked call to navigator.vibrate'] }).holds, true);
@@ -113,4 +138,69 @@ test('count rejects non-numeric bounds', () => {
 test('sceneUrl: query targets index.html, a path is served as is', () => {
   assert.equal(sceneUrl('http://127.0.0.1:9', '?shot=combat'), 'http://127.0.0.1:9/index.html?shot=combat');
   assert.equal(sceneUrl('http://127.0.0.1:9', '/tools/hud-component-studio/index.html'), 'http://127.0.0.1:9/tools/hud-component-studio/index.html');
+});
+
+// Reads a spec file and resolves its includes, the way qa-sandbox loads one.
+function includedSpec(specPath)
+{
+  const raw = JSON.parse(readFileSync(specPath, 'utf8'));
+  return ResolveSpecIncludes(raw, specPath);
+}
+
+test('a spec includes shared JSON files', () =>
+{
+  const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
+  const loaded = includedSpec(fileURLToPath(specUrl));
+  const firstScene = loaded.scenes[0];
+  const sharedUrl = new URL('../docs/qa/shared/studio-open-menu-view.json', import.meta.url);
+  const openMenuSteps = JSON.parse(readFileSync(fileURLToPath(sharedUrl), 'utf8'));
+  assert.equal(firstScene.actions[0].click, openMenuSteps[0].click);
+  assert.ok(firstScene.success.some((check) => check.kind === 'consoleErrors'));
+  assert.ok(firstScene.failure.some((check) => check.kind === 'visible'));
+});
+
+test('a spec include cycle is refused and names the cycle', () =>
+{
+  const specUrl = new URL('./fixtures/acceptance-include-cycle/spec.json', import.meta.url);
+  const specPath = fileURLToPath(specUrl);
+  const cyclePattern = /include cycle: .*cycle-a\.json -> .*cycle-a\.json/;
+  assert.throws(() => includedSpec(specPath), cyclePattern);
+});
+
+test('a spec include outside the repository is refused', () =>
+{
+  const folder = mkdtempSync(join(tmpdir(), 'qa-include-'));
+  const specPath = join(folder, 'spec.json');
+  const outsideSpec = {
+    request: 'outside',
+    scenes: {
+      $include: 'inner.json',
+    },
+  };
+  writeFileSync(specPath, JSON.stringify(outsideSpec));
+  try
+  {
+    assert.throws(() => includedSpec(specPath), /include outside the repository/);
+  }
+  finally
+  {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('a fill reads its text from a textFile next to the spec', () =>
+{
+  const folder = mkdtempSync(join(tmpdir(), 'qa-fill-'));
+  const fileName = 'entry.json';
+  const fileText = `${JSON.stringify({ id: 'ward' }, null, 2)}
+`;
+  writeFileSync(join(folder, fileName), fileText);
+  const fill = {
+    selector: 'textarea',
+    textFile: fileName,
+  };
+  const filled = spec({ scenes: [scene({ actions: [{ fill }] })] });
+  assert.deepEqual(validateSpec(filled), []);
+  ResolveTextFiles(filled, folder);
+  assert.equal(filled.scenes[0].actions[0].fill.text, fileText);
 });

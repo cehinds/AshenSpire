@@ -1,0 +1,17 @@
+{
+    "manifestVersion": 1,
+    "id": "zones",
+    "version": "1.0.0",
+    "runtimeABI": "ashen.runtime@1",
+    "defaults": "defaults.json",
+    "settingsSchema": "settings.schema.json",
+    "implementation": {
+        "kind": "portable",
+        "portable": true
+    },
+    "guide": "guide.md",
+    "globals": [
+        "zones"
+    ],
+    "componentsSchema": "components.schema.json"
+}

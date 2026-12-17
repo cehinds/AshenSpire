@@ -1,0 +1,240 @@
+{
+  "mode": "configured",
+  "include": [
+    "attack",
+    "smash",
+    "defend",
+    "counter",
+    "sweep",
+    "prepared"
+  ],
+  "matchups": {
+    "attack": [
+      "smash",
+      "prepared"
+    ],
+    "counter": [
+      "smash",
+      "attack"
+    ],
+    "smash": [
+      "defend",
+      "prepared"
+    ],
+    "sweep": [
+      "counter",
+      "smash"
+    ],
+    "prepared": [
+      "defend",
+      "counter"
+    ]
+  },
+  "advantageMultiplier": 1,
+  "evadeFailureMultiplier": 2,
+  "accuracyPolicy": "chance",
+  "staggerPolicy": "legacyAdapter",
+  "accuracyBase": 0.75,
+  "accuracyWeight": 0.02,
+  "minimumHitChance": 0.05,
+  "maximumHitChance": 0.95,
+  "accuracyStat": "ar",
+  "evasionStat": "dr",
+  "staggerOnAdvantage": true,
+  "staggerManeuvers": [
+    "smash"
+  ],
+  "staggerLimitPerTargetPerRound": 1,
+  "defenseMitigation": 0,
+  "builtInBenefits": true,
+  "sameStanceDiscount": true,
+  "ruleset": "maneuvers",
+  "matchupCell": {
+    "$note": "Studio matchup grid: the effect type a newly checked cell starts each side with. The winner side starts as a multiplier and the loser side as a flat change.",
+    "defaultTypeBySide": {
+      "bonus": "multiplier",
+      "penalty": "flat"
+    }
+  },
+  "triangle": {
+    "$note": {
+      "include": "The four triangle stances; a card resolved to one of these keeps it.",
+      "beats": "Directed edges: the key beats every stance in its list.",
+      "winnerMultiplier": "The winner's damage (attack, smash) or Block (defend) is multiplied by this; the loser is unchanged.",
+      "neutral": "Stances that never win and never lose. They are not Idle: no extra draw, no extra damage taken.",
+      "map": "Old maneuver id to triangle stance. byEffect reads the card's effects instead.",
+      "noManeuver": "What a card with no maneuver resolves to.",
+      "byEffect": "In order: a card that deals damage, else one that gives Block, else the fallback stance.",
+      "overrides": "cardId to stance, for hand fixes; wins over map and byEffect.",
+      "blockBonus": "Which cards' Block takes winnerMultiplier (stances) and when (mode). anyEnemyIntent: the player's Block when any living enemy telegraphs a stance it beats; an enemy's Block against the player's current stance.",
+      "stances": "The approved stance list, in order: one entry per stance or stance tag. The engine keys include, beats, neutral, labels, icons, tags, tagIcons and tagLabels are derived from it (src/model/stanceList.js), so edit the list and let Save write them. Fields are described in games/ashenspire/modules/stances/fields.json."
+    },
+    "stances": [
+      {
+        "id": "attack",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Attack",
+        "icon": "attack",
+        "neutral": false,
+        "beats": [
+          "smash"
+        ],
+        "bonusKey": "attack",
+        "relatedTags": [
+          "maneuver:attack"
+        ],
+        "effects": []
+      },
+      {
+        "id": "defend",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Defend",
+        "icon": "defense",
+        "neutral": false,
+        "beats": [
+          "attack"
+        ],
+        "bonusKey": "defend",
+        "relatedTags": [
+          "maneuver:defend"
+        ],
+        "effects": []
+      },
+      {
+        "id": "smash",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Smash",
+        "icon": "smash",
+        "neutral": false,
+        "beats": [
+          "defend"
+        ],
+        "bonusKey": "smash",
+        "relatedTags": [
+          "maneuver:smash"
+        ],
+        "effects": []
+      },
+      {
+        "id": "skill",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Skill",
+        "icon": "skill",
+        "neutral": true,
+        "beats": [],
+        "bonusKey": "neutral",
+        "relatedTags": [],
+        "effects": []
+      },
+      {
+        "id": "counter",
+        "kind": "tag",
+        "enabled": true,
+        "name": "Counter",
+        "icon": "counter",
+        "maneuver": "counter",
+        "bonusKey": "counter",
+        "relatedTags": [
+          "maneuver:counter",
+          "counter:melee",
+          "counter:ranged",
+          "counter:spell"
+        ],
+        "effects": []
+      },
+      {
+        "id": "sweep",
+        "kind": "tag",
+        "enabled": true,
+        "name": "Sweep",
+        "icon": "sweep",
+        "maneuver": "sweep",
+        "relatedTags": [
+          "maneuver:sweep"
+        ],
+        "effects": []
+      },
+      {
+        "id": "prepared",
+        "kind": "tag",
+        "enabled": true,
+        "maneuver": "prepared",
+        "bonusKey": "prepared",
+        "relatedTags": [
+          "maneuver:prepared"
+        ],
+        "effects": []
+      }
+    ],
+    "include": [
+      "attack",
+      "defend",
+      "smash",
+      "skill"
+    ],
+    "beats": {
+      "attack": [
+        "smash"
+      ],
+      "smash": [
+        "defend"
+      ],
+      "defend": [
+        "attack"
+      ]
+    },
+    "winnerMultiplier": 1.25,
+    "neutral": [
+      "skill"
+    ],
+    "map": {
+      "attack": "attack",
+      "ranged": "attack",
+      "sweep": "attack",
+      "smash": "smash",
+      "defend": "defend",
+      "counter": "defend",
+      "evade": "defend",
+      "prepared": "byEffect",
+      "casting": "byEffect"
+    },
+    "noManeuver": "byEffect",
+    "byEffect": {
+      "rules": [
+        {
+          "stance": "attack",
+          "ops": [
+            "damage",
+            "wardDamage"
+          ],
+          "keys": [
+            "damage"
+          ]
+        },
+        {
+          "stance": "defend",
+          "ops": [
+            "block",
+            "gainBarrier"
+          ],
+          "keys": [
+            "block",
+            "barrier"
+          ]
+        }
+      ],
+      "fallback": "skill"
+    },
+    "overrides": {},
+    "blockBonus": {
+      "mode": "anyEnemyIntent",
+      "stances": [
+        "defend"
+      ]
+    }
+  }
+}

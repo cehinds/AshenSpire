@@ -3,7 +3,7 @@
 //
 // Codex, #1489 (four threads): a control's t() id existed, and its first render
 // or its zero-selection refresh still wrote the old literal, so rewording the
-// row in content/source/uiStrings.csv moved the text only after an interaction
+// row in games/ashenspire/content/uiStrings.csv moved the text only after an interaction
 // — the hand-discard Confirm, the settings-sync Copy JSON button, the prologue
 // editor's follow-style button, and the short-screen refusal's pointer to the
 // Settings row. This file rewords those rows BEFORE any module loads, exactly

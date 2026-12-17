@@ -1,0 +1,158 @@
+[
+  {
+    "id": "tuneModuleAttributeVariance",
+    "label": "Modules · Attribute variance",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/attribute-variance/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Attribute variance"}],
+    "fields": [
+      {"path": "points", "label": "Points", "type": "number"},
+      {"path": "among", "label": "Among", "type": "number"}
+    ]
+  },
+  {
+    "id": "tuneModuleCardPools",
+    "label": "Modules · Card pools",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/card-pools/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Card pools"}],
+    "fields": [{"path": "weaponTypes", "label": "Weapon types", "type": "boolean"}]
+  },
+  {
+    "id": "tuneModuleDeckTraining",
+    "label": "Modules · Deck training",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/deck-training/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Deck training"}],
+    "fields": [
+      {"path": "default", "label": "Default", "type": "text"},
+      {"type": "heading", "label": "Owned", "path": "owned"},
+      {"path": "owned.pools", "label": "Pools", "type": "list", "itemType": "text"},
+      {"path": "owned.tags", "label": "Tags", "type": "list", "itemType": "text"},
+      {"path": "unlimited", "label": "Unlimited", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneModuleEnemyRelics",
+    "label": "Modules · Enemy relics",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/enemy-relics/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Enemy relics"}],
+    "fields": [
+      {"type": "heading", "label": "Equipment", "path": "equipment"},
+      {"path": "equipment.maxPoints", "label": "Max points", "type": "number"},
+      {"path": "equipment.maxStats", "label": "Max stats", "type": "number"},
+      {"path": "equipment.source", "label": "Source", "type": "text"}
+    ]
+  },
+  {
+    "id": "tuneModuleEnemyVisibility",
+    "label": "Modules · Enemy visibility",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/enemy-visibility/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Enemy visibility"}],
+    "fields": [
+      {"path": "shown", "label": "Shown", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Revealed by", "path": "revealedBy"},
+      {"path": "revealedBy.sp", "label": "SP", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.mp", "label": "Mp", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.cardCosts", "label": "Card costs", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.deck", "label": "Deck", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.hand", "label": "Hand", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.gear", "label": "Gear", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.relics", "label": "Relics", "type": "list", "itemType": "text"},
+      {"path": "revealedBy.attributes", "label": "Attributes", "type": "list", "itemType": "text"}
+    ]
+  },
+  {
+    "id": "tuneModuleHealRules",
+    "label": "Modules · Heal rules",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/heal-rules/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Heal rules"}],
+    "fields": [
+      {"path": "match", "label": "Match", "type": "text"},
+      {"path": "authoredCostWins", "label": "Authored cost wins", "type": "boolean"},
+      {"path": "shapes", "label": "Shapes", "type": "structured", "layout": "wide", "advanced": true}
+    ]
+  },
+  {
+    "id": "tuneModulePosture",
+    "label": "Modules · Posture",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/posture/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Posture"}],
+    "fields": [{"path": "enabled", "label": "Enabled", "type": "boolean"}]
+  },
+  {
+    "id": "tuneModuleRewardRanks",
+    "label": "Modules · Reward ranks",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/reward-ranks/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Reward ranks"}],
+    "fields": [
+      {"path": "minRank", "label": "Min rank", "type": "number"},
+      {"path": "lowerRankChance", "label": "Lower rank chance", "type": "number"},
+      {
+        "path": "rankOfRarity",
+        "label": "Rank of rarity",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "skipOwnedBasics", "label": "Skip owned basics", "type": "boolean"},
+      {"path": "skipOwned", "label": "Skip owned", "type": "boolean"},
+      {"path": "ownedCopyWeight", "label": "Owned copy weight", "type": "number"},
+      {"path": "ownedPotionWeight", "label": "Owned potion weight", "type": "number"},
+      {"path": "offeredCopyWeight", "label": "Offered copy weight", "type": "number"},
+      {"path": "tagWeights", "label": "Tag weights", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "typeWeights",
+        "label": "Type weights",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true
+      },
+      {"path": "recentOfferWindow", "label": "Recent offer window", "type": "number"},
+      {"path": "recentOfferWeight", "label": "Recent offer weight", "type": "number"},
+      {"type": "heading", "label": "Stance coverage", "path": "stanceCoverage"},
+      {"path": "stanceCoverage.enabled", "label": "Enabled", "type": "boolean"},
+      {"path": "stanceCoverage.reservedSlots", "label": "Reserved slots", "type": "number"},
+      {"path": "stanceCoverage.preferTiers", "label": "Prefer tiers", "type": "list", "itemType": "text"},
+      {"path": "stanceCoverage.excludePools", "label": "Exclude pools", "type": "list", "itemType": "text"},
+      {"type": "heading", "label": "Depth bias", "path": "depthBias"},
+      {"path": "depthBias.earlyMaxDepth", "label": "Early max depth", "type": "number"},
+      {"path": "depthBias.late", "label": "Late", "type": "map", "valueType": "number", "fixedKeys": true},
+      {
+        "path": "depthBias.early",
+        "label": "Depth bias / Early",
+        "type": "structured",
+        "layout": "wide",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "id": "tuneModuleStagger",
+    "label": "Modules · Stagger",
+    "group": "Modules",
+    "file": "{gameRoot}/modules/stagger/defaults.json",
+    "fixedEntries": true,
+    "entries": [{"path": "", "label": "Stagger"}],
+    "fields": [
+      {"path": "spLoss", "label": "SP loss", "type": "number"},
+      {"path": "status", "label": "Status", "type": "text"},
+      {"path": "stacks", "label": "Stacks", "type": "number"},
+      {"path": "damageTakenMultiplier", "label": "Damage taken multiplier", "type": "number"},
+      {"path": "poise", "label": "Poise", "type": "boolean"}
+    ]
+  }
+]

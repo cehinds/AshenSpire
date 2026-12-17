@@ -1,0 +1,78 @@
+{
+  "$note": "Desktop only: the View menu is a button row on desktop and a hamburger on a phone.",
+  "request": "I just want to quickly go to the code I need to edit when I need to, be it a json or specific methods",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "View > Code > Follow selection: Off stops following",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".group.menus .ctl:text-is(\"View\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Follow selection: Off\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "[data-tile-kind=\"card\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".well-tab:has-text(\"Code\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No file opened for the selected card",
+          "selector": ".code-tab",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "A tab opened although follow is Off",
+          "selector": ".code-tab",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

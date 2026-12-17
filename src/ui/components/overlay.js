@@ -1,3 +1,4 @@
+import runMenu from '../../../games/ashenspire/ui/settings/runMenu.json' with { type: 'json' };
 import { CharacterDisplayName } from '../../model/characterName.js';
 import { engravedIcon } from './engravedIcon.js';
 import { t } from '../strings.js';
@@ -29,23 +30,8 @@ let escHandler = null;
 let overlayCleanup = [];
 let unregisterOverlay = null;
 
-// ---- the panels: ONE name per tab, not two (#78) ---------------------------
-//
-// `selectTab` was `if (id === 'deck') … else if (id === 'relics') …`, which made
-// the if-chain a second, implicit home of WHICH TABS RENDER. MENU_TABS is the
-// home of the tab LIST; a row added there got a button, a bumper stop and a
-// quick-nav entry, and then showed an empty body — every derived thing worked
-// and the one thing that mattered was silent (Law 0 clause 5).
-//
-// Now the row's `id` IS the key into this table. There is no second list to
-// disagree with: a tab either has a panel here or it fails by name at boot
-// (assertSurfaces, src/ui/surfaces.js) — never at the click.
-//
-// A panel is CODE and that is the honest edge of the promise: a new tab costs a
-// row AND a function. What it no longer costs is a chance to forget the second
-// one. Each takes (container, ctx) — the same bag openOverlay builds once — so
-// they can live at module scope where the check can see them.
-const PANELS = {
+// Config assigns a tab to one of the registered renderers.
+const panels = {
   settings: (host, ctx) => renderSettings(host, {
     settings: ctx.settings,
     gameProfile: ctx.gameProfile,
@@ -62,8 +48,10 @@ const PANELS = {
 };
 
 /** panelFor(id) → the renderer for a tab, or undefined. The one join. */
-export function panelFor(id) {
-  return PANELS[id];
+export function panelFor(id)
+{
+    const key = runMenu.panels[id];
+    return Object.hasOwn(panels, key) ? panels[key] : undefined;
 }
 
 export function hybridStatsPlan(ctx) {
@@ -180,7 +168,7 @@ export function openOverlay({ registries, run, meta, saves = null, onSettingsCha
     const panel = panelFor(id);
     if (!panel) {
       console.error(`[ui] menu tab ${JSON.stringify(id)} is declared in MENU_TABS`
-        + ' and has no panel in PANELS (src/ui/components/overlay.js) \u2014 the tab is'
+        + ' and has no configured panel (ui/settings/runMenu.json) \u2014 the tab is'
         + ' the declaration, the panel is the handler, and one of them is missing.');
       body.replaceChildren(blocker(`The ${id} tab is declared and has no panel.`, { attrs: { class: 'ov-dead' } }));
       return;
@@ -190,13 +178,14 @@ export function openOverlay({ registries, run, meta, saves = null, onSettingsCha
 
   const saveButton = veil.querySelector('#ov-save');
   const quitButton = veil.querySelector('#ov-quit');
+  const saveLabel = saveButton?.textContent;
   if (!onSave && saveButton) saveButton.hidden = true;
   if (!onQuit && quitButton) quitButton.hidden = true;
   saveButton?.addEventListener('click', () => {
     const slot = onSave?.();
-    saveButton.textContent = slot ? `Saved · Slot ${slot}` : 'Saved';
+    saveButton.textContent = slot ? runMenu.savedSlot + slot : runMenu.saved;
     clearTimeout(saveButton._labelTimer);
-    saveButton._labelTimer = setTimeout(() => { saveButton.textContent = 'Save Game'; }, 1500);
+    saveButton._labelTimer = setTimeout(() => { saveButton.textContent = saveLabel; }, runMenu.savedMs);
   });
   quitButton?.addEventListener('click', () => {
     closeOverlay();

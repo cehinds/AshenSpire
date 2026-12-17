@@ -2,6 +2,7 @@ import { ChannelLabel } from './damageChannels.js';
 import { TraditionSpellPower } from './spellTraditions.js';
 import { DEFAULT_BARRIER_POISE_PER_STACK } from '../content/barrierPoise.js';
 import { fixCoreEnabled, fixCoreWardDisabled } from './fixCoreMechanics.js';
+import { CombatRatingsEnabled, PoiseEnabled, POISE_RATING_ID } from './simpleCombatFlags.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { gameProfileRatingReceipt } from './gameProfileRun.js';
 import { stanceRatingBonus } from './stanceRules.js';
@@ -11,7 +12,9 @@ import { cardIsMagical } from './attackCardDamage.js';
 import { attributeRatingReceipt, equipmentRatingBase, ratingAttributeIds, ratingIds } from './ratingFormula.js';
 import { STAT_ROW_KEY_PREFIX, STAT_ROW_NO_MAX } from './statRows.js';
 import { resolvedRuleRow } from './derivedStats.js';
-import { combatRules as damageTypeRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
+
+const damageTypeRules = balance.combatRules;
 
 export { ratingIds };
 const attributes = ratingAttributeIds;
@@ -32,11 +35,10 @@ export const combatRatingDefaults = {
   impact: { magic: 1, light: 1, medium: 2, heavy: 3, colossal: 4,
     lightMaxWeight: 3, mediumMaxWeight: 6, heavyMaxWeight: 8, unarmed: 1, enemyPhysical: 1 },
   breaks: { poiseActionLoss: 1, wardActionLoss: 1, thresholdGrowth: 1.25, recoveryPerTurn: 0 },
-  // The magic share of each damage type (content/combatRules.js is the
-  // default): the share of a hit that is Barrier/Ward rather than Block. A
-  // card or weapon may still override it for its own hits.
+  // Default magic share per damage type, from balanceCombatRules.
+  // A card or weapon may still override it for its own hits.
   damageTypes: Object.fromEntries(Object.entries(damageTypeRules.damageTypes).map(([id, type]) => [id, type.magicShare])),
-  // The magic share of a melee spell and of a martial technique with spell effects (content/combatRules.js).
+  // Magic share of a melee spell and a martial technique, from balanceCombatRules.
   magicSplit: { ...damageTypeRules.magicSplit },
   statuses: {
     bleed: { poise: 1, ward: 0 }, frost: { poise: 0.5, ward: 0.5 },
@@ -482,6 +484,7 @@ export function ratingReceipt(registries, run, config) {
 }
 
 export function ratingValue(ctx, entity, id, carrier = null) {
+  if (id !== POISE_RATING_ID && !CombatRatingsEnabled(ctx)) return 0;
   let value = (entity?.ratings?.[id] || 0) + stanceRatingBonus(ctx, entity, id, carrier);
   for (const [status, instance] of Object.entries(entity?.statuses || {})) {
     value += (ctx.ratingsRules?.bonuses?.[`status:${status}`]?.[id] || 0) * (instance.stacks || 0);
@@ -541,6 +544,7 @@ export function IsFinesseHit(ctx, source, carrier, ratingId = 'ar') {
 }
 
 export function sourceRatingValue(ctx, entity, id, sourceArmamentId, equipmentScoped = false, carrier = null) {
+  if (id !== POISE_RATING_ID && !CombatRatingsEnabled(ctx)) return 0;
   if ((!sourceArmamentId && !equipmentScoped) || !Array.isArray(entity?.ratingSources)) return ratingValue(ctx, entity, id, carrier);
   let value = stanceRatingBonus(ctx, entity, id, carrier);
   for (const source of entity.ratingSources) {
@@ -626,7 +630,8 @@ export function schoolOf(profile) {
   return school && school !== 'physical' ? school : null;
 }
 
-/** The magic share a school carries (content/combatRules.js). A school the rules do not list is all magic. */
+// The magic share a school carries, from balanceCombatRules.
+// A school the rules do not list is all magic.
 export function schoolMagicShare(school) {
   const row = damageTypeRules.schools?.[school];
   return row && Number.isFinite(row.magicShare) ? row.magicShare : 1;
@@ -850,43 +855,34 @@ export function schoolResistanceMultiplier(ctx, target, school) {
 
 /** persistentWardMaximum(ctx, entity) → the Ward pool a combatant starts a fight with. */
 export function persistentWardMaximum(ctx, entity) {
-  if (fixCoreWardDisabled(ctx)) return 0; // data toggle: content/source/fixCoreMechanics.json ward.enabled
+  if (!CombatRatingsEnabled(ctx) || fixCoreWardDisabled(ctx)) return 0; // data toggle: games/ashenspire/content/fixCoreMechanics.json ward.enabled or combatRatings.enabled
   const share = ctx?.ratingsRules?.resistance?.wardPool;
   return Math.max(0, Math.floor(ratingValue(ctx, entity, 'ward') * (Number.isFinite(share) ? share : combatRatingDefaults.resistance.wardPool)));
 }
 
-/** barrierPoiseBonus(ctx, entity) → the +Poise the entity's Barrier stacks give (SPEC 4.1a): `barrier.poisePerStack` per stack, 5 by default. */
-export function barrierPoiseBonus(ctx, entity) {
-  const per = ctx?.ratingsRules?.barrier?.poisePerStack;
-  return Math.max(0, Math.floor((entity?.statuses?.barrier?.stacks || 0) * (Number.isFinite(per) ? per : DEFAULT_BARRIER_POISE_PER_STACK))) + wardPoiseBonus(ctx, entity);
-}
-
-/**
- * BarrierPoisePerStack(source) -> the Poise one Barrier stack gives (`barrier.poisePerStack`, 5 by default). `source` is a fight (ratingsRules),
- * a registries object (balance.combatRatings) or null. Owner, 2026-11-15: the word Barrier leaves player text; a card that adds N Barrier
- * stacks reads "Gain N x per Poise".
- */
-export function BarrierPoisePerStack(source) {
-  const per = source?.ratingsRules?.barrier?.poisePerStack ?? source?.balance?.combatRatings?.barrier?.poisePerStack ?? source?.registries?.balance?.combatRatings?.barrier?.poisePerStack;
-  return Number.isFinite(per) && per > 0 ? per : DEFAULT_BARRIER_POISE_PER_STACK;
-}
-
-/** BarrierPoiseFactor(effect, source) -> the Poise per stack for an effect that adds Barrier stacks (gainBarrier, applyStatus barrier), else 1. */
-export function BarrierPoiseFactor(effect, source) {
-  return effect?.op === 'gainBarrier' || (effect?.op === 'applyStatus' && effect.status === 'barrier') ? BarrierPoisePerStack(source) : 1;
-}
-
-/** wardPoiseBonus(ctx, entity) → the +Poise the entity's Ward stacks give (owner, 2026-11-14): `ward.poisePerStack` per stack in the
- * fight's FixCore rules, the same Poise effect Barrier is (no separate Ward pool). A fight whose rules carry no `poisePerStack`
- * (saved before this ruling) gives none. It rides on the Poise `barrierBonus` field with Barrier's, so it is clamped the same way. */
-function wardPoiseBonus(ctx, entity) {
-  if (ctx?.fixCoreRules?.ward?.routing === 'hpBuffer') return 0;
-  const per = ctx?.fixCoreRules?.ward?.poisePerStack;
-  return Number.isInteger(per) && per > 0 ? Math.floor((entity?.statuses?.ward?.stacks || 0) * per) : 0;
+// Barrier stacks raise maximum Poise by `barrier.poisePerStack` each (SPEC 4.1a).
+export function barrierPoiseBonus(ctx, entity)
+{
+  if (!PoiseEnabled(ctx))
+  {
+    return 0;
+  }
+  const authoredPerStack = ctx?.ratingsRules?.barrier?.poisePerStack;
+  const perStack = Number.isFinite(authoredPerStack)
+    ? authoredPerStack
+    : DEFAULT_BARRIER_POISE_PER_STACK;
+  const stacks = entity?.statuses?.barrier?.stacks || 0;
+  return Math.max(0, Math.floor(stacks * perStack));
 }
 
 /** persistentPoiseMaximum(ctx, entity) → the Poise pool a combatant starts a fight with (physical only). */
-export function persistentPoiseMaximum(ctx, entity) {
+export function persistentPoiseMaximum(ctx, entity)
+{
+  // With stagger.poise off every pool is empty, so nothing absorbs, drains or breaks.
+  if (!PoiseEnabled(ctx))
+  {
+    return 0;
+  }
   const share = ctx?.ratingsRules?.resistance?.poisePool;
   return Math.max(0, Math.floor(ratingValue(ctx, entity, 'poise') * (Number.isFinite(share) ? share : combatRatingDefaults.resistance.poisePool)));
 }

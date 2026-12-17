@@ -271,11 +271,66 @@ test('weapon range participates in semantic caching while defensive, utility and
     assert.strictEqual(recipe(action, ['camp:physical', 'range:reach']), recipe(action, ['camp:physical']));
     assert.strictEqual(recipe(action, ['camp:physical', 'range:ranged']), recipe(action, ['camp:physical']));
   }
-  for (const action of ['attack', 'smash', 'sweep', 'counter']) {
+  for (const action of ['smash', 'sweep', 'counter']) {
     assert.deepEqual(recipe(action, ['camp:spell', 'range:reach']), recipe(action, ['camp:spell']));
     assert.deepEqual(recipe(action, ['camp:spell', 'range:ranged']), recipe(action, ['camp:spell']));
   }
+  const spellTouch = recipe('attack', ['camp:spell', 'maneuver:casting', 'school:fire', 'range:melee']);
+  const spellReach = recipe('attack', ['camp:spell', 'maneuver:casting', 'school:fire', 'range:reach']);
+  const spellRanged = recipe('attack', ['camp:spell', 'school:fire', 'range:ranged']);
+  assert.equal(spellTouch.componentArt.sprites.find(s => s.id === 'foreground').assetId, 'Y.effect.0');
+  assert.equal(spellReach.componentArt.sprites.find(s => s.id === 'foreground').assetId, 'Z.effect.5');
+  assert.equal(spellRanged.componentArt.sprites.find(s => s.id === 'foreground').assetId, 'Z.effect.5');
 });
+
+test('Touch spells use element-colored ethereal sword, ranged spells use scepter projectile, and magic block uses element-colored ethereal shield', () => withModalDom(() => {
+  const flameTouch = proceduralDefinitionArt({
+    id: 'gen.flameTouch',
+    type: 'attack',
+    tags: ['camp:spell', 'source:spell', 'maneuver:casting', 'school:fire', 'damage:fire', 'range:melee'],
+    effects: [{ op: 'damage', target: 'enemy', amount: 6 }],
+  });
+  const flameSword = flameTouch.componentArt.sprites.find(s => s.id === 'foreground');
+  assert.equal(flameSword.assetId, 'Y.effect.0', 'Flame Touch uses ethereal sword silhouette');
+  assert.equal(flameSword.etherealTint.element, 'fire');
+  assert.equal(flameSword.etherealTint.color, '#ff4a28');
+
+  const flameBolt = proceduralDefinitionArt({
+    id: 'gen.flameBolt',
+    type: 'attack',
+    tags: ['camp:spell', 'source:spell', 'maneuver:casting', 'school:fire', 'damage:fire', 'range:reach'],
+    effects: [{ op: 'damage', target: 'enemy', amount: 6 }],
+  });
+  assert.equal(flameBolt.componentArt.sprites.find(s => s.id === 'foreground').assetId, 'Z.effect.5', 'Flame Bolt uses scepter projectile');
+
+  const divineRite = proceduralDefinitionArt({
+    id: 'gen.divineRite',
+    type: 'skill',
+    tags: ['camp:spell', 'source:spell', 'maneuver:casting', 'school:divine', 'tradition:divine'],
+    effects: [{ op: 'block', target: 'self', amount: 17 }],
+  });
+  const divineShield = divineRite.componentArt.sprites.find(s => s.id === 'foreground');
+  assert.equal(divineRite.maneuver, 'defend');
+  assert.equal(divineShield.assetId, 'Y.effect.4', 'Divine Rite uses ethereal shield silhouette');
+  assert.equal(divineShield.etherealTint.element, 'divine');
+  assert.equal(divineShield.etherealTint.color, '#ffe05c');
+  assert.ok(!divineRite.componentArt.sprites.some(s => s.assetId === 'I.object.0'), 'magic block does not fall back to spellbook');
+
+  const blightRite = proceduralDefinitionArt({
+    id: 'gen.blightRite',
+    type: 'skill',
+    tags: ['camp:spell', 'source:spell', 'maneuver:casting', 'school:decay', 'tradition:arcane'],
+    effects: [{ op: 'block', target: 'self', amount: 10 }],
+  });
+  const blightShield = blightRite.componentArt.sprites.find(s => s.id === 'foreground');
+  assert.equal(blightShield.assetId, 'Y.effect.9');
+  assert.equal(blightShield.etherealTint.element, 'necrotic');
+  assert.equal(blightShield.etherealTint.color, '#b874d9');
+
+  const html = cardArtLayersHtml(divineRite);
+  assert.match(html, /url\(#card-ethereal-tint-divine-ffe05c\)/);
+  assert.ok(document.body.querySelector('#card-ethereal-tint-divine-ffe05c'));
+}));
 
 test('magical Counter preserves the physical shield and hammer geometry beneath magical colors and cues', () => {
   const objects = art => art.componentArt.sprites.filter(sprite => /^(object|secondaryObject)$/.test(sprite.id));

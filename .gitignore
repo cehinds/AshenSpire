@@ -175,6 +175,10 @@ _TeamCity*
 coverage*.json
 coverage*.xml
 coverage*.info
+# The Score Studio coverage map is authored data, not a test coverage report.
+!docs/score-studio/coverage.json
+!docs/score-studio/coverage-rules.json
+!docs/score-studio/coverage-floor.json
 
 # Visual Studio code coverage results
 *.coverage
@@ -567,6 +571,10 @@ artifacts/combat-foundations/
 # install tree, the packaged Electron app and AshenSpire-Setup-<version>.exe.
 build/windows-installer/
 
+# The Score Studio desktop build (desktop/studio/build-installer.mjs): snapshot,
+# packaged app and ScoreStudio-Setup-<version>.exe.
+build/score-studio-desktop/
+
 # Regenerable exports of the versioned player polish source kit.
 /docs/design/player-polish-asset-kit-2026-10-02.zip
 /docs/design/player-polish-asset-kit-2026-10-02.zip.sha256
@@ -611,3 +619,22 @@ build/windows-installer/
 
 # QA sandbox output (tools/qa-sandbox.mjs)
 /qa-sandbox-out/
+
+# Owner sync backups of unshipped edits
+.owner-backup/
+
+# Score Studio temp drafts (SS-003); never committed.
+.studio-temp/
+
+# Score Studio projects (local workspaces)
+.studio-projects/
+
+# Score Studio local deploy overlay, never committed
+.studio-local/
+
+# Score Studio: the workspace Debug tools and the local environment settings are source.
+!tools/score-studio/studio/workspace/debug/
+!tools/score-studio/appsettings.local.json
+
+# Workshop game packages contain source code and manifests.
+!tools/score-studio/workshop/packages/*/

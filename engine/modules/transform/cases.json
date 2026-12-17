@@ -1,0 +1,175 @@
+{
+    "$note": "Transform module cases, run by transform.test.mjs. A case starts from entities (id to components), runs its ops in order, then its query if it has one, and checks expect: entities (components after), result (the query answer) or error (text the thrown message holds).",
+    "testNames": {
+        "componentDefaults": "transform module declares the transform and body components with defaults",
+        "noMutation": "ops never change the state they are given",
+        "opsAndQueriesNamed": "every transformConfig.json op and query name is implemented",
+        "install": "Install leaves the state as it is"
+    },
+    "entities": {
+        "ball": {
+            "transform": {
+                "x": 40,
+                "y": 60,
+                "rotation": 0
+            },
+            "body": {
+                "vx": 0,
+                "vy": 0,
+                "width": 8,
+                "height": 6
+            }
+        },
+        "marker": {
+            "transform": {
+                "x": 5,
+                "y": 5,
+                "rotation": 90
+            }
+        }
+    },
+    "cases": [
+        {
+            "name": "place moves an entity",
+            "ops": [
+                {
+                    "op": "transform.place",
+                    "params": {
+                        "entity": "ball",
+                        "x": 12,
+                        "y": 34
+                    }
+                }
+            ],
+            "expect": {
+                "entities": {
+                    "ball": {
+                        "transform": {
+                            "x": 12,
+                            "y": 34,
+                            "rotation": 0
+                        },
+                        "body": {
+                            "vx": 0,
+                            "vy": 0,
+                            "width": 8,
+                            "height": 6
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "place keeps the fields it is not given",
+            "ops": [
+                {
+                    "op": "transform.place",
+                    "params": {
+                        "entity": "marker",
+                        "rotation": 180
+                    }
+                }
+            ],
+            "expect": {
+                "entities": {
+                    "marker": {
+                        "transform": {
+                            "x": 5,
+                            "y": 5,
+                            "rotation": 180
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "setVelocity changes only the velocity",
+            "ops": [
+                {
+                    "op": "transform.setVelocity",
+                    "params": {
+                        "entity": "ball",
+                        "vx": -300,
+                        "vy": 150
+                    }
+                }
+            ],
+            "expect": {
+                "entities": {
+                    "ball": {
+                        "transform": {
+                            "x": 40,
+                            "y": 60,
+                            "rotation": 0
+                        },
+                        "body": {
+                            "vx": -300,
+                            "vy": 150,
+                            "width": 8,
+                            "height": 6
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "box reads corner and size",
+            "query": {
+                "name": "transform.box",
+                "params": {
+                    "entity": "ball"
+                }
+            },
+            "expect": {
+                "result": {
+                    "x": 40,
+                    "y": 60,
+                    "width": 8,
+                    "height": 6
+                }
+            }
+        },
+        {
+            "name": "box of an entity with no body is refused",
+            "query": {
+                "name": "transform.box",
+                "params": {
+                    "entity": "marker"
+                }
+            },
+            "expect": {
+                "error": "entity 'marker' has no body component"
+            }
+        },
+        {
+            "name": "setVelocity on an entity with no body is refused",
+            "ops": [
+                {
+                    "op": "transform.setVelocity",
+                    "params": {
+                        "entity": "marker",
+                        "vx": 1
+                    }
+                }
+            ],
+            "expect": {
+                "error": "entity 'marker' has no body component"
+            }
+        },
+        {
+            "name": "place on an unknown entity is refused",
+            "ops": [
+                {
+                    "op": "transform.place",
+                    "params": {
+                        "entity": "ghost",
+                        "x": 1
+                    }
+                }
+            ],
+            "expect": {
+                "error": "no entity 'ghost'"
+            }
+        }
+    ]
+}

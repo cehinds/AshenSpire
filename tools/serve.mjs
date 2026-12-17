@@ -31,7 +31,7 @@
 // `node tools/config-build.mjs` (and, for ui/tokens.json, then
 // `node tools/tokens-css.mjs`), one under content/hud-layout/ (*.json) runs
 // `node tools/hud-layout-css.mjs`, one under content/framework/ (*.json) runs
-// `node tools/framework-data-build.mjs`, one under content/source/ runs
+// `node tools/framework-data-build.mjs`, one under games/ashenspire/content/ runs
 // `node tools/content-build.mjs`, and one under games/ or engine/modules/ runs
 // `node tools/game-config.mjs build` (last: it reads the other outputs), one
 // build at a time with the newest change winning; a failed build sends `event: error` (data: the last 20 lines of its
@@ -44,18 +44,120 @@
 
 import { createServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
-import { readFile, stat } from 'node:fs/promises';
-import { resolve, join, extname, normalize, relative, sep } from 'node:path';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { resolve, join, extname, normalize, relative, sep, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, execFile } from 'node:child_process';
 import { sourceDigest, stampSource, readOrdinal, padOrdinal, VERSION_MODULE, RUN_PATH_SERVE } from './buildversion.mjs';
 import { saveFirstStepDefaults } from './prologue-editor-save.mjs';
-import { readStudioConfig, saveStudioScoring, saveStudioArtLayers, saveStudioItemArtLayers, saveStudioDecks, saveStudioSubclassCatalog } from './score-studio-save.mjs';
-import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
+import { CONTENT_API_PREFIX, HandleContentRequest } from './content-editor-save.mjs';
+import {
+  readStudioConfig,
+  ReadStudioSave,
+  saveStudioArtLayers,
+  saveStudioDecks,
+  saveStudioItemArtLayers,
+  saveStudioUploadedArt,
+  SaveStudioSave,
+  saveStudioScoring,
+  saveStudioSubclassCatalog,
+} from './score-studio-save.mjs';
+import {
+  DeleteStudioProject,
+  ListStudioProjects,
+  ReadStudioProject,
+  SaveStudioProject,
+} from './score-studio-projects.mjs';
+import { AddStartOption } from './score-studio-start-options.mjs';
+import startOptionTable from './score-studio/projects/startOptions/startOptions.json' with { type: 'json' };
+import {
+  ProjectEndpoint,
+  ProjectIdQueryKey,
+  ProjectMaxBytes,
+} from './score-studio/projects/projectFormat.js';
+import {
+  StudioSaveDir,
+  StudioSaveEndpoint,
+  StudioSaveMaxBytes,
+} from './score-studio/studioSaveFiles.js';
+import {
+  GetPublishPreview,
+  RunStudioPublish,
+  StudioPublishEndpoints,
+} from './studio-publish.mjs';
+import {
+  ApplyAttributeMigration,
+  ListAttributePresets,
+  PreviewAttributeMigration,
+  RebuildReply,
+  ReadAttributePreset,
+  ReadAttributeStudioConfig,
+  RestoreAttributeMigrationBackup,
+  SaveAttributePreset,
+  SaveAttributeStudioConfig,
+} from './attribute-migrate.mjs';
+import {
+  ReadRewardsStudioConfig,
+  SaveRewardsStudioConfig,
+} from './rewards-studio-save.mjs';
+import {
+  ReadProgressionStudioConfig,
+  SaveProgressionStudioConfig,
+} from './progression-studio-save.mjs';
+import {
+  ReadUiLayoutBundle,
+  SaveUiLayoutBundle,
+  ValidateUiLayoutPayload,
+} from './ui-layout-studio-save.mjs';
+import { IsLocalScoreSprite } from './score-sprite-files.mjs';
+import { artPath, packSource, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
-import { existsSync, readdirSync, statSync, watch as fsWatch } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch as fsWatch, writeFileSync } from 'node:fs';
+import {
+  DeployEndpointPaths,
+  HandleDeployRequest,
+  ServeLocalGenerated,
+} from './studio-deploy-routes.mjs';
+import {
+  HandleProjectOverlayRequest,
+  ProjectOverlayEndpoint,
+  ServeProjectOverlay,
+} from './studio-project-overlay-routes.mjs';
+import {
+  ArtPackEndpointPaths,
+  HandleArtPacksRequest,
+} from './studio-art-packs-routes.mjs';
+import {
+  ChooseFolderEndpoint,
+  HandleChooseFolderRequest,
+} from './studio-choose-folder.mjs';
+import { ResolvePathAlias } from './lib/gamePaths.mjs';
+import { SendConditional } from './serve-conditional.mjs';
+import { ReplyWithVersion, StudioVersionPath } from './studio-version.mjs';
+import {
+    EditorBindHost,
+    GuardedWritePath,
+    IsLocalRequest,
+} from './lib/writeGuard.mjs';
+import { HandlePlayerSourceContextRequest } from './lib/player-source-authoring-context.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+// A vocabulary edit owes content-build, which compiles it (the path comes from the tool's config).
+const RULE_VOCAB_CONFIG_PATH = 'tools/rule-vocab.config.json';
+const RULE_VOCAB_DIRECTORY = (() =>
+{
+  try
+  {
+    const config = JSON.parse(readFileSync(resolve(ROOT_DIR, RULE_VOCAB_CONFIG_PATH), 'utf8'));
+    return config.gameDirectory;
+  }
+  catch
+  {
+    return null;
+  }
+})();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -101,21 +203,104 @@ const WATCH_DEBOUNCE_MS = 150;
 const WATCH_SKIP = /(^|\/)(\.|node_modules(\/|$))|~$|\.sw[px]$|\.tmp$/;
 
 /** The order builders run in when one batch needs several. */
+const ENEMY_LEVEL_CARDS_TOOL = 'enemy-level-cards.mjs --write';
+const BALANCE_TABLE_TOOLS = ['combat-power-report.mjs', 'level-lists.mjs'];
 const BUILD_ORDER = ['config-build.mjs', 'tokens-css.mjs', 'hud-layout-css.mjs', 'framework-data-build.mjs', 'content-build.mjs',
-  'game-config.mjs build']; // last: it hashes src/** and reads the other generated modules
+  ENEMY_LEVEL_CARDS_TOOL, // reads the Core cards; game-config embeds its JSON
+  'game-config.mjs build', // it hashes src/** and reads the other generated modules
+  ...BALANCE_TABLE_TOOLS]; // item ranks and reward bands read content and game packs
+
+
+const studioSaveDirPrefix = `${StudioSaveDir}/`;
+const httpOk = 200;
+const HttpGet = 'GET';
+const AttributePresetsPath = '/__studio/attributes/presets';
+const httpBadRequest = 400;
+const largeStudioPayloadPaths = Object.freeze([
+  '/__studio/custom-decks',
+  '/__studio/subclass-catalog',
+  '/__studio/upload-art',
+  '/__studio/character-art/upload',
+]);
+const largeStudioPayloadBytes = 4 * 1024 * 1024;
+const studioPayloadBytes = 1048576;
+const studioApiPaths = Object.freeze([
+  StudioVersionPath,
+  '/__studio/config',
+  '/__studio/scoring',
+  '/__studio/art-layers',
+  '/__studio/item-art-layers',
+  '/__studio/custom-decks',
+  '/__studio/subclass-catalog',
+  '/__studio/upload-art',
+  '/__studio/attributes/config',
+  AttributePresetsPath,
+  '/__studio/attributes/migrate-preview',
+  '/__studio/attributes/migrate-apply',
+  '/__studio/attributes/migrate-restore',
+  '/__studio/rewards/config',
+  '/__studio/progression/config',
+  '/__studio/ui-layout/bundle',
+  '/__studio/ui-layout/validate',
+  '/__studio/ui-layout/save',
+  '/__studio/character-art/upload',
+  '/__studio/art-reload',
+  '/__studio/art-upload',
+  StudioSaveEndpoint,
+  ProjectEndpoint,
+  startOptionTable.save.endpoint,
+  ...StudioPublishEndpoints,
+]);
+
+function studioPayloadLimit(urlPath)
+{
+  if (urlPath === '/__studio/art-upload')
+  {
+    return 8 * 1024 * 1024;
+  }
+  if (urlPath === StudioSaveEndpoint)
+  {
+    return StudioSaveMaxBytes;
+  }
+  if (urlPath === ProjectEndpoint || urlPath === startOptionTable.save.endpoint)
+  {
+    return ProjectMaxBytes;
+  }
+  return largeStudioPayloadPaths.includes(urlPath)
+    ? largeStudioPayloadBytes
+    : studioPayloadBytes;
+}
+
+// The Studio's own Save files live under games/ashenspire/content/ but are not game content:
+// no build reads them, so a Save there owes no build and no page reload.
+export { StudioSaveDir };
+
+export function IsStudioSavePath(relativePath)
+{
+  return relativePath === StudioSaveDir || relativePath.startsWith(studioSaveDirPrefix);
+}
 
 /** Which build tool (in tools/) must run before a change under `rel` can be seen. */
 export function buildToolFor(rel) {
+  if (IsStudioSavePath(rel))
+  {
+    return null;
+  }
   // A per-directory watcher reports a replaced authored tree by its own name,
   // not a descendant filename. That event still owes the tree's builder.
   const jsonTree = tree => rel === tree || (rel.startsWith(tree + '/') && rel.endsWith('.json'));
   if (jsonTree('content/config') || rel === 'content/config/ui') return 'config-build.mjs';
-  if (rel === 'content/source' || rel.startsWith('content/source/')) return 'content-build.mjs';
+  if (rel === 'games/ashenspire/content' || rel.startsWith('games/ashenspire/content/')) return 'content-build.mjs';
   // content/hud-layout/*.json → styles/hud-layout.generated.css (no flag = --write).
   if (jsonTree('content/hud-layout')) return 'hud-layout-css.mjs';
   // content/framework/*.json → src/framework/data/*.js (no flag = compile + report).
   // Before content-build, whose stray-source sweep wants each JSON's mirror to exist.
   if (jsonTree('content/framework')) return 'framework-data-build.mjs';
+  const isVocabPath = rel === RULE_VOCAB_DIRECTORY || rel.startsWith(`${RULE_VOCAB_DIRECTORY}/`);
+  if (RULE_VOCAB_DIRECTORY && isVocabPath)
+  {
+    return 'content-build.mjs';
+  }
   // games/** and every engine tree game-config.mjs reads (modules, foundation, the
   // game-profile contract, kernel, runtime) → src/content/generated/{gameProfiles,baseCards}.js
   // and games/ashenspire/game.lock.json. Needs the subcommand: bare, it only validates.
@@ -139,8 +324,14 @@ export function buildToolsFor(rel) {
   if (tool === 'config-build.mjs' && TOKENS_JSON_AND_ANCESTORS.includes(rel)) {
     return [tool, 'tokens-css.mjs'];
   }
+  // Enemy level cards read the Core cards and the shared enemy lists; the game packs embed them.
+  if (BALANCE_TABLE_SOURCES.includes(tool)) return [...new Set([tool, ENEMY_LEVEL_CARDS_TOOL, 'game-config.mjs build', ...BALANCE_TABLE_TOOLS])];
   return tool ? [tool] : [];
 }
+// Content and game-pack edits move item ranks and reward bands, so their tables are rebuilt too
+// (skipped where a trimmed root, such as a test fixture, has no such tool).
+const FOLLOW_ON_TOOLS = [ENEMY_LEVEL_CARDS_TOOL, 'game-config.mjs build', ...BALANCE_TABLE_TOOLS];
+const BALANCE_TABLE_SOURCES = ['content-build.mjs', 'game-config.mjs build'];
 const TOKENS_JSON_AND_ANCESTORS = ['content/config', 'content/config/ui', 'content/config/ui/tokens.json'];
 
 /** Last 20 lines of a tool's output, for the error banner. */
@@ -242,7 +433,7 @@ function startWatch(root, emit) {
         // module, so config-build must finish first. A builder an earlier
         // failure skipped stays owed until a round runs it.
         const wanted = new Set([...owed, ...batch.flatMap(buildToolsFor)]);
-        const tools = BUILD_ORDER.filter((tool) => wanted.has(tool));
+        const tools = BUILD_ORDER.filter((tool) => wanted.has(tool) && (!FOLLOW_ON_TOOLS.includes(tool) || existsSync(join(root, 'tools', tool.split(' ')[0]))));
         let failure = null, at = 0;
         for (; at < tools.length; at++) {
           failure = await runBuild(root, tools[at]);
@@ -258,12 +449,19 @@ function startWatch(root, emit) {
   function changed(rel) {
     rel = rel.split(sep).join('/');
     if (WATCH_SKIP.test(rel)) return;
+    // Studio Save files: no build reads them, nothing to reload.
+    if (IsStudioSavePath(rel))
+    {
+      return;
+    }
     // A build's own output is recognised by name, never by timing, so an edit
     // made during a build (or just after it) is never dropped: it joins
     // `pending` and the loop in flush() runs another round for it.
     if (/(^|\/)generated\//.test(rel) || /\.generated\.(js|css)$/.test(rel)) return;
     if (rel.startsWith('src/framework/data/')) return; // framework-data-build / content-build output
     if (rel.endsWith('/game.lock.json')) return; // game-config build rewrites it, under the watched games/
+    if (rel.endsWith('/runtime-history.json')) return; // game-config build keeps it beside the lock
+    if (rel.endsWith('/enemyLevelCards.json')) return; // enemy-level-cards --write rewrites it
     pending.add(rel);
     clearTimeout(timer);
     timer = setTimeout(flush, WATCH_DEBOUNCE_MS);
@@ -333,18 +531,72 @@ function startWatch(root, emit) {
 /**
  * serve({ root, port, open, host, watch }) → Promise<{ server, url, port }>
  * `host` binds one address ('localhost': 127.0.0.1 and ::1); unset, every interface.
+ * With `editorWrite` a non-loopback `host` becomes 'localhost', so no LAN peer reaches a write route.
  * Bumps to the next port if the requested one is in use.
  */
-export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite = false, quiet = false, host, watch = false, assetRoot } = {}) {
+// studioSaveSeams goes to SaveStudioSave; tests use it to stub the game rebuild.
+export function serve({
+  root = ROOT_DIR,
+  port = 8080,
+  open = true,
+  editorWrite = false,
+  quiet = false,
+  host,
+  watch = false,
+  assetRoot,
+  studioSaveSeams = {},
+} = {}) {
+  host = EditorBindHost(host, editorWrite);
   const rootResolved = resolve(root);
   const checkout = existsSync(join(rootResolved, 'art-release.json'));
   const artCheckout = authoringRoot({ root: rootResolved, assetRoot, required: false });
   const notedMissing = new Set(); // one note per missing pack, not one per request
+  let artFetchPending = null;
+  const checkArtPacks = () => {
+    const packs = {};
+    for (const pack of ['common', 'light', 'high']) {
+      try {
+        packSource(pack, { root: rootResolved });
+        packs[pack] = true;
+      } catch {
+        packs[pack] = false;
+      }
+    }
+    return { available: Boolean(packs.common || packs.light || packs.high), packs };
+  };
+  const runArtFetch = () => {
+    if (!artFetchPending) {
+      artFetchPending = new Promise((resolveFetch, rejectFetch) => {
+        execFile(
+          process.execPath,
+          [resolve(rootResolved, 'tools/fetch-art.mjs'), '--pack', 'light,common'],
+          { cwd: rootResolved, timeout: 180000, maxBuffer: 4 * 1024 * 1024 },
+          (error, stdout, stderr) => {
+            artFetchPending = null;
+            if (error) {
+              const detail = (stderr || stdout || error.message || '').trim().split('\n').slice(-2).join(' ');
+              rejectFetch(new Error(detail || error.message));
+              return;
+            }
+            resolveFetch();
+          },
+        );
+      });
+    }
+    return artFetchPending;
+  };
   const devClients = new Set(); // --watch: open /__dev/events responses
   const server = createServer(async (req, res) => {
     try {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
       if (urlPath.includes('\\')) { res.writeHead(403); res.end('Forbidden'); return; }
+      if (HandlePlayerSourceContextRequest({
+        urlPath,
+        method: req.method,
+        response: res,
+        root: rootResolved,
+        assetRoot: artCheckout,
+      })) return;
       // --watch only: the live-reload stream (events are sent by startWatch below).
       if (watch && urlPath === DEV_EVENTS_PATH) {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Content-Type-Options': 'nosniff' });
@@ -356,42 +608,46 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
       // Which folder this server serves, so the Workbench reuses it only for
       // its own project. Loopback only: the path is not for LAN clients.
       if (urlPath === '/__serve/info') {
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
-        const ok = local && /^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host || '');
+        const ok = IsLocalRequest(req);
         res.writeHead(ok ? 200 : 403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
         res.end(JSON.stringify(ok ? { root: rootResolved } : { error: 'Local requests only.' }));
         return;
       }
+      if (urlPath.startsWith(CONTENT_API_PREFIX))
+      {
+        await HandleContentRequest(req, res, { root: rootResolved, editorWrite });
+        return;
+      }
       // Direct edits to the master JSON become native card data on refresh.
-      if(editorWrite&&urlPath==='/src/content/cardComponents.generated.js'){
+      if(editorWrite&&urlPath==='/src/content/cardComponents.generated.js'&&IsLocalRequest(req)){
         const {refreshCardLayout}=await import('./card-layout-save.mjs');
         refreshCardLayout(rootResolved);
       }
       if(urlPath==='/__editor/card-layout'){
-        const local=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress||''),host=req.headers.host||'';
+        const local=IsLocalRequest(req),host=req.headers.host||'';
         const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
-        if(!editorWrite||!local||!/^(localhost|127\.0\.0\.1):\d+$/.test(host)){reply(403,{error:'Game editing is unavailable on this server.'});return;}
+        if(!editorWrite||!local){reply(403,{error:'Game editing is unavailable on this server.'});return;}
         const {readCardLayout,saveCardLayout}=await import('./card-layout-save.mjs');
-        if(req.method==='GET'){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
+        if(req.method===HttpGet){const saved=readCardLayout(rootResolved),download=new URL(req.url,`http://${host}`).searchParams.get('download');if(download){if(download!==saved.revision){reply(409,{error:'The game layout changed. Save again before exporting.'});return;}res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="ashen-card-layout.json"','Cache-Control':'no-store'});res.end(JSON.stringify(saved.document,null,2)+'\n');}else reply(200,{ok:true,...saved});return;}
         if(req.method!=='POST'||req.headers.origin!==`http://${host}`||!String(req.headers['content-type']).startsWith('application/json')){reply(403,{error:'Save from the local card editor.'});return;}
         try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>131072)throw Error('Card layout exceeds the save limit.');chunks.push(chunk);}reply(200,{ok:true,...saveCardLayout(rootResolved,JSON.parse(Buffer.concat(chunks).toString('utf8')))});}catch(error){reply(400,{error:error.message});}return;
       }
       if (urlPath === '/__editor/recipient-effects') {
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
+        const local = IsLocalRequest(req);
         const host = req.headers.host || '';
         const reply = (status, body) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
           res.end(JSON.stringify(body));
         };
         const origin = 'http://' + host;
-        if (!editorWrite || !local || !/^(localhost|127\.0\.0\.1):\d+$/.test(host)
+        if (!editorWrite || !local
             || (req.headers.origin && req.headers.origin !== origin)
             || (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin' && req.headers['sec-fetch-site'] !== 'none')) {
           reply(403, { error: 'Timing saves require a local server started with --editor-write.' });
           return;
         }
         const { readRecipientEffects, saveRecipientEffects } = await import('./recipient-effects-save.mjs');
-        if (req.method === 'GET') {
+        if (req.method === HttpGet) {
           reply(200, readRecipientEffects(rootResolved));
           return;
         }
@@ -422,17 +678,14 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
         return;
       }
       if (urlPath === '/__editor/prologue-defaults') {
-        const remote = req.socket.remoteAddress || '';
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
         const host = req.headers.host || '';
-        const safeHost = /^(localhost|127\.0\.0\.1):\d+$/.test(host);
-        const authorized = editorWrite && local && safeHost;
+        const authorized = editorWrite && IsLocalRequest(req);
         const reply = (status, value) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
           res.end(JSON.stringify(value));
         };
         if (!authorized) { reply(403, { ok: false, error: 'Project editing is unavailable on this server.' }); return; }
-        if (req.method === 'GET') { reply(200, { ok: true, projectDefaults: true }); return; }
+        if (req.method === HttpGet) { reply(200, { ok: true, projectDefaults: true }); return; }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'This save must come from the local scene editor.' }); return;
         }
@@ -448,30 +701,217 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
         } catch (error) { reply(400, { ok: false, error: error.message }); }
         return;
       }
-      if (urlPath === '/__studio/config' || urlPath === '/__studio/scoring' || urlPath === '/__studio/art-layers' || urlPath === '/__studio/item-art-layers' || urlPath === '/__studio/custom-decks' || urlPath === '/__studio/subclass-catalog') {
-        const remote = req.socket.remoteAddress || '';
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
+      if (DeployEndpointPaths.includes(urlPath))
+      {
+        await HandleDeployRequest(req, res, urlPath, { root: rootResolved, editorWrite, runBuild });
+        return;
+      }
+      if (ArtPackEndpointPaths.includes(urlPath))
+      {
+        await HandleArtPacksRequest(req, res, urlPath, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (urlPath === ChooseFolderEndpoint)
+      {
+        await HandleChooseFolderRequest(req, res, { editorWrite });
+        return;
+      }
+      if (urlPath === ProjectOverlayEndpoint)
+      {
+        await HandleProjectOverlayRequest(req, res, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (ServeProjectOverlay(req, res, urlPath, { root: rootResolved, editorWrite }))
+      {
+        return;
+      }
+      if (ServeLocalGenerated(req, res, urlPath, { root: rootResolved, editorWrite }))
+      {
+        return;
+      }
+      if (studioApiPaths.includes(urlPath))
+      {
         const host = req.headers.host || '';
-        const safeHost = /^(localhost|127\.0\.0\.1):\d+$/.test(host);
         const reply = (status, value) => {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
           res.end(JSON.stringify(value));
         };
-        if (!local || !safeHost) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
+        if (!IsLocalRequest(req)) { reply(403, { ok: false, error: 'Score Studio API is localhost-only.' }); return; }
+        if (urlPath === StudioVersionPath) { ReplyWithVersion(res, rootResolved); return; }
         if (urlPath === '/__studio/config') {
-          if (req.method !== 'GET') { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
+          if (req.method !== HttpGet) { reply(405, { ok: false, error: 'Method not allowed on /__studio/config.' }); return; }
           try {
             const u = new URL(req.url, `http://${host}`);
             reply(200, { ok: true, ...readStudioConfig(rootResolved, { scoringPath: u.searchParams.get('scoringPath') || '', artLayersPath: u.searchParams.get('artLayersPath') || '', itemArtLayersPath: u.searchParams.get('itemArtLayersPath') || '', customDecksPath: u.searchParams.get('customDecksPath') || '' }) });
           } catch (error) { reply(400, { ok: false, error: error.message }); }
           return;
         }
+        if (urlPath === StudioSaveEndpoint && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, { ok: true, ...ReadStudioSave(rootResolved) });
+          }
+          catch (error)
+          {
+            reply(httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (StudioPublishEndpoints.includes(urlPath) && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...GetPublishPreview(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/ui-layout/bundle' && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadUiLayoutBundle(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/progression/config' && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadProgressionStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/rewards/config' && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadRewardsStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/attributes/config' && req.method === HttpGet)
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadAttributeStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === AttributePresetsPath && req.method === HttpGet)
+        {
+          try
+          {
+            const slug = new URL(req.url, `http://${host}`).searchParams.get('slug');
+            const found = slug === null
+              ? ListAttributePresets(rootResolved)
+              : ReadAttributePreset(rootResolved, slug);
+            reply(httpOk, { ok: true, ...found });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === ProjectEndpoint && req.method === HttpGet)
+        {
+          try
+          {
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            if (requested !== null)
+            {
+              const project = ReadStudioProject(rootResolved, requested);
+              reply(httpOk, {
+                ok: true,
+                project,
+              });
+              return;
+            }
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              projects: ListStudioProjects(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
+          }
+          return;
+        }
         if (!editorWrite) { reply(403, { ok: false, error: 'Score Studio repo writes require --editor-write (launch via `npm run studio`).' }); return; }
+        if (urlPath === ProjectEndpoint && req.method === 'DELETE')
+        {
+          if (req.headers.origin !== `http://${host}`)
+          {
+            reply(403, { ok: false, error: 'Delete must come from the local Score Studio.' });
+            return;
+          }
+          try
+          {
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            reply(httpOk, { ok: true, ...DeleteStudioProject(rootResolved, requested) });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'Save must come from the local Score Studio.' }); return;
         }
         try {
-          const maxBytes = ['/__studio/custom-decks', '/__studio/subclass-catalog'].includes(urlPath) ? 4 * 1024 * 1024 : 1048576;
+          const maxBytes = studioPayloadLimit(urlPath);
           const chunks = []; let size = 0;
           for await (const chunk of req) {
             size += chunk.length;
@@ -479,7 +919,110 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
             chunks.push(chunk);
           }
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-          if (urlPath === '/__studio/subclass-catalog') {
+          if (StudioPublishEndpoints.includes(urlPath))
+          {
+            reply(httpOk, { ok: true, ...RunStudioPublish(rootResolved, body) });
+          }
+          else if (urlPath === StudioSaveEndpoint)
+          {
+            reply(httpOk, { ok: true, ...SaveStudioSave(rootResolved, body, studioSaveSeams) });
+          }
+          else if (urlPath === ProjectEndpoint)
+          {
+            reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
+          }
+          else if (urlPath === startOptionTable.save.endpoint)
+          {
+            reply(httpOk, { ok: true, ...AddStartOption(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/art-reload') {
+            if (body?.fetch === true) {
+              await runArtFetch();
+            }
+            notedMissing.clear();
+            reply(200, { ok: true, fetched: body?.fetch === true, ...checkArtPacks() });
+          } else if (urlPath === '/__studio/art-upload') {
+            const rawDataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl.trim() : '';
+            const match = rawDataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml|avif);base64,([A-Za-z0-9+/=\s]+)$/i);
+            if (!match) {
+              reply(400, { ok: false, error: 'Unsupported image format.' });
+              return;
+            }
+            const extMap = { jpeg: 'jpg', 'svg+xml': 'svg' };
+            const mimeExt = match[1].toLowerCase();
+            const ext = extMap[mimeExt] || mimeExt;
+            const bytes = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+            if (!bytes.length || bytes.length > 6 * 1024 * 1024) {
+              reply(400, { ok: false, error: 'Image size must be under 6 MB.' });
+              return;
+            }
+            const rawName = typeof body?.name === 'string' ? body.name : 'custom';
+            const stem = rawName.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'custom';
+            const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+            const fileName = `${stem}-${digest}.${ext}`;
+            const relDir = 'games/ashenspire/content/studio/custom-art';
+            const outFile = GuardedWritePath(rootResolved, urlPath)(`${relDir}/${fileName}`);
+            await mkdir(dirname(outFile), { recursive: true });
+            await writeFile(outFile, bytes);
+            reply(200, { ok: true, path: `${relDir}/${fileName}`, name: fileName });
+          } else if (urlPath === '/__studio/character-art/upload')
+          {
+            const rawId = String(body?.characterId || 'character').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const rawSlot = String(body?.slot || 'portrait').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const dataUrl = String(body?.dataUrl || '');
+            const match = /^data:image\/(png|webp|jpeg|jpg);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
+            if (!match)
+            {
+              throw new Error('Expected a PNG, WebP, or JPEG base64 data URL.');
+            }
+            const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+            const relDir = 'assets-display/custom-characters';
+            const relPath = `${relDir}/${rawId}-${rawSlot}.${ext}`;
+            const outFile = GuardedWritePath(rootResolved, urlPath)(relPath);
+            mkdirSync(dirname(outFile), { recursive: true });
+            writeFileSync(outFile, Buffer.from(match[2], 'base64'));
+            reply(httpOk, { ok: true, path: relPath });
+          }
+          else if (urlPath === '/__studio/ui-layout/validate')
+          {
+            reply(httpOk, { ok: true, validation: ValidateUiLayoutPayload(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/ui-layout/save')
+          {
+            reply(httpOk, { ok: true, ...SaveUiLayoutBundle(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/progression/config')
+          {
+            reply(httpOk, { ok: true, ...SaveProgressionStudioConfig(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/rewards/config')
+          {
+            reply(httpOk, { ok: true, ...SaveRewardsStudioConfig(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/attributes/config')
+          {
+            reply(httpOk, RebuildReply(SaveAttributeStudioConfig(rootResolved, body)));
+          }
+          else if (urlPath === AttributePresetsPath)
+          {
+            reply(httpOk, { ok: true, ...SaveAttributePreset(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/attributes/migrate-preview')
+          {
+            reply(httpOk, { ok: true, ...PreviewAttributeMigration(rootResolved, body.plan) });
+          }
+          else if (urlPath === '/__studio/attributes/migrate-apply')
+          {
+            reply(httpOk, RebuildReply(ApplyAttributeMigration(rootResolved, body.plan)));
+          }
+          else if (urlPath === '/__studio/attributes/migrate-restore')
+          {
+            reply(
+              httpOk,
+              RebuildReply(RestoreAttributeMigrationBackup(rootResolved, body.backupId)),
+            );
+          }
+          else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });
           } else if (urlPath === '/__studio/scoring') {
             reply(200, { ok: true, ...saveStudioScoring(rootResolved, body) });
@@ -487,13 +1030,22 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
             reply(200, { ok: true, ...saveStudioItemArtLayers(rootResolved, body) });
           } else if (urlPath === '/__studio/custom-decks') {
             reply(200, { ok: true, ...saveStudioDecks(rootResolved, body) });
+          } else if (urlPath === '/__studio/upload-art') {
+            reply(200, { ok: true, ...saveStudioUploadedArt(rootResolved, body) });
           } else {
             reply(200, { ok: true, ...saveStudioArtLayers(rootResolved, body) });
           }
-        } catch (error) { reply(400, { ok: false, error: error.message }); }
+        }
+        catch (error)
+        {
+          reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+        }
         return;
       }
-      const rel = normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/');
+      // An old content path still serves the file at its new home for one release.
+      const rel = ResolvePathAlias(
+        normalize(urlPath).replace(/^([/\\]|\.\.([/\\]|$))+/, '').split(sep).join('/'),
+      );
       let filePath = rel ? join(rootResolved, rel) : rootResolved;
       if (!resolve(filePath).startsWith(rootResolved)) {
         res.writeHead(403);
@@ -502,9 +1054,11 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
       }
       const authoring = rel && artCheckout && isAuthoringFile(rel);
       if (authoring) filePath = compositeSourcePath(rel, { root: rootResolved, assetRoot: artCheckout });
-      const retainedDisplayMetadata = /^assets-display\/.*\.(?:json|md)$/i.test(rel) || /^music\/score\/.*\.m?js$/i.test(rel);
+      const retainedDisplayMetadata = /^assets-display\/.*\.(?:json|md)$/i.test(rel)
+        || /^assets\/studio-uploads\//i.test(rel)
+        || /^music\/score\/.*\.m?js$/i.test(rel);
       const tree = checkout && !retainedDisplayMetadata ? packTreeOf(rel) : null;
-      if (tree && !authoring) {
+      if (tree && !authoring && !IsLocalScoreSprite(rootResolved, rel)) {
         try {
           filePath = artPath(rel, { root: rootResolved });
         } catch (err) {
@@ -591,13 +1145,11 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
         body = Buffer.from(at < 0 ? html + DEV_RELOAD_SCRIPT : html.slice(0, at) + DEV_RELOAD_SCRIPT + html.slice(at), 'utf8');
       }
       if (editorWrite && urlPath === '/tools/recipient-effects-runtime-preview.html'
-          && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '')
-          && /^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host || '')) {
+          && IsLocalRequest(req)) {
         body = Buffer.from(body.toString('utf8').replace('<html ', '<html data-editor-write="on" '), 'utf8');
       }
       const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-      res.end(body);
+      SendConditional(req, res, type, body, s.mtimeMs, rel.split(sep).join('/'));
     } catch {
       res.writeHead(500);
       res.end('Server error');

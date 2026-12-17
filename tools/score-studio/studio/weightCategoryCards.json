@@ -1,0 +1,31 @@
+{
+  "$note": "The Weights tab's category cards and its category filter, read by studio/weightCategoryCards.js. Each category the filter and search leave rows in gets one card; a row's hover line names its category. The filter's category options sit between its fixed allFilter and namingFilter options and carry the categoryOptionDataset mark.",
+  "allFilter": "all",
+  "namingFilter": "naming",
+  "card": {
+    "element": "details",
+    "className": "weight-group-card studio-section",
+    "summaryElement": "summary",
+    "summaryClassName": "section-head",
+    "headingElement": "h3",
+    "titlesElement": "span",
+    "titleCellElement": "span",
+    "titlesClassName": "weight-col-titles",
+    "columns": [
+      { "className": "weight-col-points", "textKey": "weightsTab.columns.points" },
+      { "className": "weight-col-per", "textKey": "weightsTab.columns.per" },
+      { "className": "weight-col-unit", "textKey": "weightsTab.columns.unit" },
+      { "className": "weight-col-mult", "textKey": "weightsTab.columns.multiply" },
+      { "className": "weight-col-surcharge", "textKey": "weightsTab.columns.surcharge" }
+    ],
+    "sectionPrefix": "weights-"
+  },
+  "rowSelector": ".weight-row",
+  "optionElement": "option",
+  "categoryOptionDataset": "weightCategory",
+  "categoryOptionSelector": "option[data-weight-category]",
+  "namingOptionSelector": "option[value=\"naming\"]",
+  "titleSeparator": "\n",
+  "searchSeparator": " ",
+  "rowTitleKey": "weightsTab.categories.rowTitle"
+}

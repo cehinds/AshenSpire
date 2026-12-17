@@ -1,0 +1,128 @@
+{
+    "key": "object",
+    "card": "card",
+    "character": "character",
+    "join": " · ",
+    "comma": ", ",
+    "path": ".",
+    "separator": ",",
+    "space": " ",
+    "nameKey": "name",
+    "classKey": "classId",
+    "levelKey": "level",
+    "tagsKey": "tags",
+    "attributesKey": "attributes",
+    "tintKey": "presentation.tint",
+    "types": {
+        "number": "number",
+        "text": "text",
+        "paragraph": "paragraph",
+        "list": "list",
+        "range": "range"
+    },
+    "classes": {
+        "view": "object-editor",
+        "grid": "object-grid",
+        "group": "object-group",
+        "field": "object-field",
+        "head": "object-head",
+        "preview": "object-preview"
+    },
+    "words": {
+        "editor": "Inspect",
+        "apply": "Apply changes",
+        "cancel": "Close",
+        "help": "Edit a private draft. Apply saves all changes in one undo step.",
+        "name": "Name",
+        "attributes": "Attributes",
+        "details": "Card basics",
+        "unnamed": "Enter a name.",
+        "missing": "The record is no longer available.",
+        "stale": "This record changed in the project. Close this draft and reopen the record to edit its latest version.",
+        "invalid": "Choose a valid value.",
+        "range": "Enter a whole number in range",
+        "color": "Use a six-digit hex color, or clear the tint.",
+        "order": "Minimum level must not exceed maximum level.",
+        "noClass": "No class",
+        "changed": "Pending changes",
+        "saved": "Up to date",
+        "revert": "Revert draft",
+        "undo": "Undo",
+        "redo": "Redo",
+        "preview": "Review changes",
+        "empty": "No changes yet.",
+        "cp": "CP",
+        "rank": "Rank",
+        "newName": "Changing the name turns off auto-naming on this card.",
+        "points": "Attribute total",
+        "none": "No fields match.",
+        "filter": "Filter properties",
+        "advanced": "Show hidden properties",
+        "reset": "Restore original value",
+        "blocked": "The current project does not allow edits to this object."
+    },
+    "groups": [
+        {
+            "label": "Identity",
+            "fields": [
+                {
+                    "id": "classId",
+                    "label": "Class",
+                    "type": "list"
+                },
+                {
+                    "id": "level",
+                    "label": "Starting level",
+                    "type": "number",
+                    "enemy": false
+                },
+                {
+                    "id": "levelProfile.min",
+                    "label": "Minimum level",
+                    "type": "number",
+                    "enemy": true
+                },
+                {
+                    "id": "levelProfile.max",
+                    "label": "Maximum level",
+                    "type": "number",
+                    "enemy": true
+                },
+                {
+                    "id": "tags",
+                    "label": "Tags",
+                    "tip": "Separate tags with commas."
+                },
+                {
+                    "id": "description",
+                    "label": "Description",
+                    "type": "paragraph"
+                }
+            ]
+        },
+        {
+            "label": "Appearance",
+            "fields": [
+                {
+                    "id": "presentation.size",
+                    "label": "Size",
+                    "options": "sizes"
+                },
+                {
+                    "id": "presentation.artFaces",
+                    "label": "Facing",
+                    "options": "facings"
+                },
+                {
+                    "id": "presentation.glyph",
+                    "label": "Glyph"
+                },
+                {
+                    "id": "presentation.tint",
+                    "label": "Tint",
+                    "tip": "Use a six-digit hex color."
+                }
+            ]
+        }
+    ]
+}

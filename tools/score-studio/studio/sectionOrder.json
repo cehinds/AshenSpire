@@ -1,0 +1,94 @@
+{
+  "$note": "Section drag order and defaults for studio/sectionOrder.js: each container is found by id, or by selector when it has none, and its sections drag by their headers. A section dropped outside its container raises tearOffEvent for the dock workspace.",
+  "storage": "ashenspire:scoreStudioSectionOrder:v1",
+  "containers": [
+    {
+      "id": "card-inspector",
+      "defaultOrder": [
+        "basics",
+        "features",
+        "upgrade",
+        "appearances",
+        "override",
+        "breakdown"
+      ]
+    },
+    {
+      "id": "item-inspector-pane",
+      "defaultOrder": [
+        "item-basics",
+        "item-traits",
+        "item-override",
+        "item-breakdown"
+      ]
+    },
+    {
+      "id": "sandbox-arena",
+      "selector": "#tab-sandbox .sandbox-arena",
+      "defaultOrder": [
+        "sandbox-hand",
+        "sandbox-log"
+      ]
+    },
+    {
+      "id": "art-preview-pane",
+      "selector": "#tab-art .art-preview-pane",
+      "defaultOrder": [
+        "art-preview",
+        "art-assets"
+      ]
+    }
+  ],
+  "sectionSelector": "details[data-section]",
+  "headSelector": "summary.section-head",
+  "grip": {
+    "tag": "span",
+    "className": "section-grip",
+    "role": "button",
+    "glyph": "⠿",
+    "tabIndex": 0
+  },
+  "classes": {
+    "dragging": "is-dragging-section",
+    "dropBefore": "drop-before",
+    "dropAfter": "drop-after"
+  },
+  "dragType": "text/x-studio-section",
+  "dragEffect": "move",
+  "moveKeys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown"
+  },
+  "text": {
+    "gripLabel": "cardsTab.sectionOrder.gripLabel",
+    "moved": "cardsTab.sectionOrder.moved",
+    "reset": "cardsTab.sectionOrder.reset"
+  },
+  "titleSelector": "h3",
+  "interactiveSelector": "button, input, select, textarea, a, [contenteditable]",
+  "tearOffEvent": "studio-section-tearoff",
+  "noDropEffect": "none",
+  "directions": {
+    "up": -1,
+    "down": 1
+  },
+  "sectionSize": {
+    "$note": "SECTION_SIZE: how Properties sections resize by the line under them. A height below minPx is not allowed; a height within snapPx of what the content needs snaps back to fitting it. Heights are kept in storage by section name.",
+    "minPx": 48,
+    "snapPx": 12,
+    "unit": "px",
+    "storage": "ashenspire:scoreStudioSectionHeights:v1",
+    "containerIds": [
+      "card-inspector",
+      "item-inspector-pane"
+    ],
+    "fixedClass": "has-fixed-height",
+    "resizer": {
+      "tag": "div",
+      "className": "section-resizer",
+      "role": "separator",
+      "orientation": "horizontal",
+      "tipKey": "cardsTab.sectionResize.tip"
+    }
+  }
+}

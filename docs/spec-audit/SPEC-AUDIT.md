@@ -81,8 +81,8 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
   - Code: `src/content/derivedStats.js:92` `handSize: { base: 7, intelligence: 0.2, attributeBaseline: 4, min: 1, max: 20 }`, with the owner's 2026-10-11 change noted in the comment block directly above `openingHand` (`:82`)
   - Fix: restate the row as base 7, INT 0.2 above baseline 4, cap 20.
 - [ ] **unclear** SPEC L343 ("Defense `-6 + DEX`", "Strike `-6 + STR`", "Magic `-6 + WIS`" in the Output table)
-  - Code: no `-6` base for these outputs was found in `src/content/` or `src/model/`; the basic profiles carry literal `baseValue` and `ratingId` columns, e.g. the data rows after the `#` header comments in `content/source/basicCardProfiles.csv` (`unarmedAttack,...,3,ar`, `unarmedGuard,...,1,dr`)
-  - Fix: replace the formulas with a pointer to the `baseValue`/`ratingId` columns of `content/source/basicCardProfiles.csv`, or name the code home of the `-6` rule if it exists.
+  - Code: no `-6` base for these outputs was found in `src/content/` or `src/model/`; the basic profiles carry literal `baseValue` and `ratingId` columns, e.g. the data rows after the `#` header comments in `games/ashenspire/content/basicCardProfiles.csv` (`unarmedAttack,...,3,ar`, `unarmedGuard,...,1,dr`)
+  - Fix: replace the formulas with a pointer to the `baseValue`/`ratingId` columns of `games/ashenspire/content/basicCardProfiles.csv`, or name the code home of the `-6` rule if it exists.
 
 ### 3.7 Status model (SPEC L393-430; outside the 3.1-3.6 brief, inside the line range)
 
@@ -249,13 +249,13 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 ### 5.1 Classes, creation presets, and levels (SPEC L1155-1241)
 
 - [ ] **stale** SPEC L1157-1158: "make `tuned` the default for new runs"
-  - Code: src/content/attributes.js:190 `defaultMode: 'lean'`; content/source/characterCreation.json:3 `visibleModeIds: ["lean","assign"]` (tuned is not offered at creation) and :13 `quickStart.attributeMode: "lean"`; `tuned` appears only as a fallback at src/model/advancedConfig.js:652 `|| 'tuned'` when defaultMode is absent
+  - Code: src/content/attributes.js:190 `defaultMode: 'lean'`; games/ashenspire/content/characterCreation.json:3 `visibleModeIds: ["lean","assign"]` (tuned is not offered at creation) and :13 `quickStart.attributeMode: "lean"`; `tuned` appears only as a fallback at src/model/advancedConfig.js:652 `|| 'tuned'` when defaultMode is absent
   - Fix: owner call: make tuned the default (attributes.js:190, characterCreation.json:3 and :13) or restate L1157 to name lean (labelled Standard) as the default.
 - [ ] **unclear** SPEC L1173-1174: "classes do not carry a second hidden HP/Actions/hand formula"
   - Code: src/content/classes.js:12, :42, :72, :97 still carry `maxHp` (84/72/74/78), read as the first writer at src/model/state.js:192 (`oldMaxHp = classDef.maxHp + …`) and exposed as Advanced rows at src/model/advancedConfig.js:710-711
   - Fix: owner to confirm whether classDef.maxHp is a dead seed (delete it) or a live input (then L1173-1174 is wrong).
 - [ ] **unclear** SPEC L1222-1224: "four Rogue outfits/armour sets"
-  - Code: content/source/outfits.csv:2-9 has 8 rows with class `rogue` (default, nightveil, duelist, shadow, waywatcher, wayfarerPlate, nightweave, riteVestments); characterCreation.json classes.rogue.armourIds lists 2
+  - Code: games/ashenspire/content/outfits.csv:2-9 has 8 rows with class `rogue` (default, nightveil, duelist, shadow, waywatcher, wayfarerPlate, nightweave, riteVestments); characterCreation.json classes.rogue.armourIds lists 2
   - Fix: owner to say whether 4 is the target; make the spec count match the rows.
 
 ### 5.2 Vagabond card pool — M1 set (SPEC L1243-1274)
@@ -490,7 +490,7 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 ### 13.4j Recovery is a location's property set (plan phase 7) (SPEC L2272-2280)
 
 - [ ] **stale** SPEC L2275: shipped sets "shrine `restHpPartial, restMana, restFlasks, smith, levelUp`; inn … ; chapel …" (no deckEdit)
-  - Code: `content/source/tagging.csv:1838` (shrine deckEdit), `:1846` (inn deckEdit), `:1851` (chapel deckEdit)
+  - Code: `games/ashenspire/content/tagging.csv:1838` (shrine deckEdit), `:1846` (inn deckEdit), `:1851` (chapel deckEdit)
   - Fix: add `deckEdit` to the shrine, inn and chapel sets in the spec.
 
 ### 13.4k Mana is the third cost line, a focus owns its break, and the player has a Poise meter (plan phase 8) (SPEC L2281-2288)
@@ -584,7 +584,7 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 
 ### 3.6 Trigger DSL and predicates (SPEC L371-392)
 
-- [ ] **unclear** SPEC L391-392 (`staggerBreak` and `resonance` "are §13.4k's (plan phase 8)"): the rules are mounted now: `content/source/tagging.csv:267-269` mounts `staggerBreak` on `ashStaff`, `starstoneStaff`, `wyrmhornStaff`; `:272` mounts `resonance` on `goldboughBranch`; defined in `content/source/nodeEffects.json` (`staggerBreak` and `resonance` keys)
+- [ ] **unclear** SPEC L391-392 (`staggerBreak` and `resonance` "are §13.4k's (plan phase 8)"): the rules are mounted now: `games/ashenspire/content/tagging.csv:267-269` mounts `staggerBreak` on `ashStaff`, `starstoneStaff`, `wyrmhornStaff`; `:272` mounts `resonance` on `goldboughBranch`; defined in `games/ashenspire/content/nodeEffects.json` (`staggerBreak` and `resonance` keys)
   - Fix: state whether they are live, and whether §13.4k gates them.
 
 ### Card mounts: the smith's other two services (SPEC L515-553)
@@ -596,7 +596,7 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 ### Complete armament kits (SPEC L581-610)
 
 - [ ] **unclear** SPEC L583-584: "Weapons, shields, implements, and staves each lend one Strike, one Guard, and one signature Armament Art"
-  - Code: content/source/weapons.csv has kinds `weapon`, `shield`, `staff` only (no implement kind; sceptres are kind staff); all 28 hand armaments carry `combatKit` in src/content/generated/weaponCardPackages.js (28 entries)
+  - Code: games/ashenspire/content/weapons.csv has kinds `weapon`, `shield`, `staff` only (no implement kind; sceptres are kind staff); all 28 hand armaments carry `combatKit` in src/content/generated/weaponCardPackages.js (28 entries)
   - Fix: say "weapons, shields and staves (sceptres are staves)", or add an implement kind.
 - [ ] **unclear** SPEC L608-610: "New armed starting decks omit the redundant global technique grant"
   - Code: src/model/loadout.js:1946 skips the technique row only when a composed plan exists (`if (plan) continue;`); no direct check of the global grant was read
@@ -655,7 +655,7 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 ### 13.4q Class mastery (owner, 2026-10-05) (SPEC L2393-2416)
 
 - [ ] **unclear** SPEC L2401: "Each level unlocks one thing, in a fixed rotation (cards → armament → cards → relic …)"
-  - Code: `content/source/classMastery.csv` carries the rotation, and `src/model/classMasteryContent.js:34` enforces it only when `bundle.balance.progression` is absent; progression is on, and live milestone grants come from `balance.progression.cadence` (`src/content/balance.js:188`; `src/model/classMilestones.js:13-14`), which §13.4r says takes precedence
+  - Code: `games/ashenspire/content/classMastery.csv` carries the rotation, and `src/model/classMasteryContent.js:34` enforces it only when `bundle.balance.progression` is absent; progression is on, and live milestone grants come from `balance.progression.cadence` (`src/content/balance.js:188`; `src/model/classMilestones.js:13-14`), which §13.4r says takes precedence
   - Fix: state in §13.4q that the rotation is superseded by §13.4r's cadence where progression is enabled, or delete the rotation table.
 
 ### 13.4r Modular class rewards, ability grades, class respec and XP presentation (owner, 2026-10-06) (SPEC L2417-2444)
@@ -710,7 +710,7 @@ SPEC.md was corrected in this PR, one section range per commit wave, following t
 
 ### Card rules (SPEC L928-934)
 
-- Evidence: Power leaves play, src/framework/lifecycle.js:21 `REMOVED_FROM_PLAY`; engine honours it at src/engine/combat.js:1466; Innate to top, src/engine/combat.js:389-395; empty draw pile reshuffles discard on stream `shuffle`, src/engine/actions.js:637-643; Smithing rewards elite 1 and boss 1, normal and treasure 0, src/content/balance.js:690-694; tier-1 cost 1 stone, content/source/itemUpgradeChanges.csv:7 and 12; tier cap 1 (110 armament tier-1 rows, 0 tier-2 rows).
+- Evidence: Power leaves play, src/framework/lifecycle.js:21 `REMOVED_FROM_PLAY`; engine honours it at src/engine/combat.js:1466; Innate to top, src/engine/combat.js:389-395; empty draw pile reshuffles discard on stream `shuffle`, src/engine/actions.js:637-643; Smithing rewards elite 1 and boss 1, normal and treasure 0, src/content/balance.js:690-694; tier-1 cost 1 stone, games/ashenspire/content/itemUpgradeChanges.csv:7 and 12; tier cap 1 (110 armament tier-1 rows, 0 tier-2 rows).
 
 ### Enemy intents (SPEC L996-1018)
 

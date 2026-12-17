@@ -13,8 +13,8 @@
         "afterRestore": "528ad40d35cc100a92e60436333611bf17d771ffbae8d568f739251322fc8b1b"
       },
       "save": {
-        "stored": "e331fd387d525efee88257285e23c5e78691539171d69b5e38037d5114d90dc3",
-        "loaded": "08f92ebd73c87ecb6d1187f6254f23469e8c08f3e45b2105c9cb90edb70f4622"
+        "stored": "b940ebba82ecc23a853fc58269a267ad40af18e61c9eacbb9364e4602a3a2c5f",
+        "loaded": "86ea14de32c87de8a5da959445c1224a29ba4825b87dbdc0ab0f69504e9daee6"
       }
     },
     "paid delayed charge": {
@@ -26,8 +26,8 @@
         "afterRestore": "d3e4996aaefdd3e36870a0563fb3b77a44f85e7b8182ab8edee3038095e8ae47"
       },
       "save": {
-        "stored": "e27a65c29a1a147188567d53d080a85f35c6e3c1e49774b5c1c958c9a354a70e",
-        "loaded": "26bc9220974c00c713dcf3642f50df5fe83fda7bf30f1df1cf9529c4305f4c40"
+        "stored": "0260a392cf27916fc01cd54a6f82a0be9b4df2094b963c915dae13a28290767a",
+        "loaded": "b432dad1412fb16468dffa4ce6b272b0dcbdf226fd03e3c915d45c3735304055"
       }
     },
     "ordered enemy plan": {
@@ -39,8 +39,8 @@
         "afterRestore": "cda7f8a124f92e9c6dc27c182a4c1daf22f07253b79c652e3cace09cf16aa5f9"
       },
       "save": {
-        "stored": "a754302dd5c5921e873fbb0931293d7db42cfcd9b12be5ec79ca2fa1c3ae7d86",
-        "loaded": "a7af2d881360f9afa33e63516a62295f5dc031502b4c2b811ffeda4f14fb9d8a"
+        "stored": "031bccac762c805fd876f2db4f9b552ba81c339321ddf78ada87f632e99cd9fe",
+        "loaded": "db356acff61194fb1b5af0a73aa5f894a153214c52fe28f8c7172b546cad207a"
       }
     }
   }

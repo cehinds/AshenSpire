@@ -1,0 +1,15 @@
+{
+  "$note": "The names of the dialog text tests and the add-dialog problem words they check.",
+  "problems": [
+    "missing",
+    "badId",
+    "taken",
+    "badPer"
+  ],
+  "names": {
+    "add": "every word of the Add stat dialog has a text",
+    "remove": "every word of the Remove stat dialog has a text",
+    "menus": "the formula list menus and buttons for adding and removing a stat have texts",
+    "feeds": "every feed target reads as a plain name, not its id"
+  }
+}

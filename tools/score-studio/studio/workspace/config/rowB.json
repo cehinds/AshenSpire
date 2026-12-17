@@ -1,0 +1,507 @@
+{
+  "$note": "Row B, the gallery toolbar: element ids, control order, the kinds and sorts the filter knows, display choices and the peek timing. Words are in studioText/workspaceRowB.json.",
+  "ids": {
+    "row": "b-row",
+    "handle": "b-handle",
+    "toolbar": "toolbar",
+    "selectAllWrap": "select-all-wrap",
+    "selectAll": "select-all",
+    "selectAllText": "select-all-text",
+    "history": "tb-history",
+    "search": "gallery-search",
+    "kindDropdown": "btn-kind-old",
+    "classDropdown": "btn-class-old",
+    "codeTools": "tb-code",
+    "count": "tb-count",
+    "group": "tb-group",
+    "display": "tb-display",
+    "viewButton": "btn-view",
+    "filter": "btn-gallery-filter",
+    "filterCount": "gallery-filter-count",
+    "pin": "tb-pin"
+  },
+  "classes": {
+    "collapsed": "b-collapsed",
+    "peek": "b-peek",
+    "pinned": "on",
+    "ariaPressed": "aria-pressed",
+    "viewButton": "ctl ghost no-fold view-btn",
+    "iconButton": "ctl icon ghost no-fold",
+    "icon": "ic",
+    "caret": "caret",
+    "hint": "hint",
+    "active": "active",
+    "iconPicker": "menu icon-picker",
+    "menuItem": "mi"
+  },
+  "glyphs": {
+    "check": "✓",
+    "caret": "▾"
+  },
+  "textKeys": {
+    "$note": "Where row B's words are: a section and a part of studioText/workspaceRowB.json.",
+    "display": "workspaceRowB.display",
+    "grouping": "workspaceRowB.grouping",
+    "displayHead": "workspaceRowB.display.head",
+    "groupHead": "workspaceRowB.grouping.head",
+    "toastSections": "workspaceRowB.grouping.toastSections",
+    "toastCombined": "workspaceRowB.grouping.toastCombined",
+    "viewTip": "workspaceRowB.view.tip",
+    "pickerTip": "workspaceRowB.view.pickerTip",
+    "countOne": "workspaceRowB.count.one",
+    "countMany": "workspaceRowB.count.many",
+    "orderedByType": "workspaceRowB.count.orderedByType",
+    "selectAll": "workspaceRowB.selectAll.all",
+    "pinTip": "workspaceRowB.pin.pinTip",
+    "unpinTip": "workspaceRowB.pin.unpinTip",
+    "pinnedToast": "workspaceRowB.pin.pinnedToast",
+    "foldedToast": "workspaceRowB.pin.foldedToast",
+    "undoTip": "workspaceRowB.history.undoTip",
+    "redoTip": "workspaceRowB.history.redoTip",
+    "searchPlaceholder": "workspaceRowB.search.placeholder",
+    "searchLabel": "workspaceRowB.search.label",
+    "filterWord": "workspaceRowB.filter.word",
+    "moreHead": "workspaceRowB.filter.moreHead",
+    "rank": "workspaceRowB.filter.rank",
+    "rankTip": "workspaceRowB.filter.rankTip",
+    "shifted": "workspaceRowB.filter.shifted",
+    "shiftedTip": "workspaceRowB.filter.shiftedTip",
+    "deck": "workspaceRowB.filter.deck",
+    "deckTip": "workspaceRowB.filter.deckTip",
+    "allOption": "workspaceRowB.filter.allOption",
+    "kinds": "workspaceRowB.kinds",
+    "kindTips": "workspaceRowB.kindTips",
+    "sorts": "workspaceRowB.sorts",
+    "sortTips": "workspaceRowB.sortTips",
+    "classless": "workspaceRowB.classTips.classless",
+    "classTip": "workspaceRowB.classTips.class"
+  },
+  "roles": {
+    "menuItemRadio": "menuitemradio",
+    "ariaChecked": "aria-checked"
+  },
+  "toolbarOrder": {
+    "$note": "The mockup's arrangement a: the order of the row's controls by their data-key.",
+    "keys": [
+      "selectAll",
+      "count",
+      "history",
+      "codeTools",
+      "search",
+      "typeDropdown",
+      "classDropdown",
+      "display",
+      "group",
+      "filter"
+    ],
+    "keyAttribute": "key",
+    "itemSelector": "[data-key]"
+  },
+  "toolbars": {
+    "$note": "Movable toolbars: Row B's controls grouped into named bars (words in studioText/workspaceRowB.json toolbars). The placement lives in the panels (layouts.json defaultPanels.toolbars).",
+    "groups": [
+      { "id": "selection", "keys": ["selectAll", "count"] },
+      { "id": "history", "keys": ["history"] },
+      { "id": "codeTools", "keys": ["codeTools"] },
+      { "id": "search", "keys": ["search", "typeDropdown", "classDropdown"] },
+      { "id": "view", "keys": ["display", "group"] },
+      { "id": "filter", "keys": ["filter"] }
+    ],
+    "classes": {
+      "bar": "tb-bar",
+      "grip": "tb-grip",
+      "row": "tb-tray-row",
+      "tray": "tb-tray",
+      "paneRow": "tb-pane-row",
+      "edgePrefix": "tb-edge-",
+      "floatWin": "tb-float",
+      "floatTitle": "tb-float-title",
+      "vertical": "tb-vertical"
+    },
+    "trayIds": {
+      "$note": "The tray element of each edge except the top, whose tray is Row B's own #toolbar (ids.toolbar).",
+      "bottom": "tray-bottom",
+      "left": "tray-left",
+      "right": "tray-right"
+    },
+    "floatsLayerId": "toolbar-floats",
+    "menuSection": "toolbars",
+    "$note_menuSection": "The View menu section (menus/menuMap.json) that holds Customize, the pin and Reset toolbars.",
+    "attributes": {
+      "toolbar": "data-toolbar",
+      "role": "role",
+      "roleValue": "toolbar",
+      "label": "aria-label"
+    },
+    "textKeys": {
+      "namePrefix": "workspaceRowB.toolbars.names.",
+      "gripTip": "workspaceRowB.toolbars.gripTip",
+      "resetLabel": "workspaceRowB.toolbars.resetLabel",
+      "resetTip": "workspaceRowB.toolbars.resetTip",
+      "resetDone": "workspaceRowB.toolbars.resetDone"
+    },
+    "selectors": {
+      "$note": "What the render looks up: a bar's controls, every drawn row and float, a row's bars, a pane's head and the rows set at a pane.",
+      "barControl": ":scope > [data-key]",
+      "drawn": ".tb-tray-row, .tb-float",
+      "rowBars": ":scope > .tb-bar",
+      "rows": ".tb-tray-row",
+      "paneRow": ".tb-pane-row",
+      "vertical": ".tb-vertical",
+      "paneHead": ":scope > .node-head"
+    },
+    "targetKinds": {
+      "$note": "The kinds of place a toolbar can be dropped (toolbarsModel.js).",
+      "Edge": "edge",
+      "NewRow": "newRow",
+      "Pane": "pane",
+      "Float": "float"
+    },
+    "drag": {
+      "$note": "Dragging a toolbar by its grip: how near an edge or a row a drop counts, the marks and the ghost. All distances are pixels.",
+      "unreachable": {
+        "$note": "A pane head is no drop target when it or any box up to the frame shows none of these: a closed auto-hide flyout is drawn but see-through and takes no pointer.",
+        "pointerEvents": "none",
+        "visibility": "hidden",
+        "opacity": 0
+      },
+      "newRowBandPx": 10,
+      "$note_newRowBandPx": "A drop this near a tray's first or last row, or between rows, starts a new row.",
+      "edgeBandPx": 44,
+      "$note_edgeBandPx": "A drop this near the frame's bottom, left or right edge opens a tray there. The bottom band covers the status bar.",
+      "placeKeys": {
+        "$note": "The keys a measured row and bar carry for their place in the stored placement (hidden ones count).",
+        "row": "row",
+        "index": "index"
+      },
+      "markThicknessPx": 3,
+      "markGapPx": 3,
+      "ghostOffsetPx": 12,
+      "handleSelector": ".tb-grip, .tb-float-title",
+      "floatTitleSelector": ".tb-float-title",
+      "floatSelector": ".tb-float",
+      "barSelector": ".tb-bar",
+      "paneHeadSelector": "[data-node] > .node-head",
+      "paneRowSelector": ":scope > .tb-pane-row",
+      "trayRowSelector": ":scope > .tb-tray-row",
+      "frameSelector": "#frame",
+      "statusBarId": "status-bar",
+      "bodyId": "body",
+      "markKinds": {
+        "insert": "insert",
+        "line": "line",
+        "pane": "pane",
+        "float": "float"
+      },
+      "classes": {
+        "ghost": "tb-ghost",
+        "mark": "tb-drop-mark",
+        "markInsert": "tb-mark-insert",
+        "markLine": "tb-mark-line",
+        "markPane": "tb-mark-pane",
+        "markFloat": "tb-mark-float",
+        "dragging": "tb-dragging",
+        "active": "tb-drag-active"
+      }
+    },
+    "gripGlyph": "⋮",
+    "edges": ["top", "bottom", "left", "right"],
+    "edgeNames": {
+      "$note": "The edges by name, for code that treats one edge differently.",
+      "top": "top",
+      "bottom": "bottom",
+      "left": "left",
+      "right": "right"
+    },
+    "topEdge": "top",
+    "verticalEdges": ["left", "right"],
+    "placementKeys": {
+      "panes": "panes",
+      "floats": "floats"
+    }
+  },
+  "customize": {
+    "$note": "Customize toolbar: which controls can be hidden and reordered (the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
+    "parts": [
+      "selectAll",
+      "count",
+      "history",
+      "codeTools",
+      "search",
+      "display",
+      "filter"
+    ],
+    "storageSuffix": ".rowB",
+    "rowSelector": ".mi[data-key]",
+    "handleSelector": ".drag-grip",
+    "axis": "y",
+    "step": 1,
+    "contextEvent": "contextmenu",
+    "classes": {
+      "menu": "menu toolbar-customize",
+      "grip": "drag-grip",
+      "order": "order",
+      "reset": "mi link"
+    },
+    "glyphs": {
+      "grip": "⋮⋮",
+      "up": "▲",
+      "down": "▼"
+    },
+    "textKeys": {
+      "head": "workspaceRowB.customize.head",
+      "reset": "workspaceRowB.customize.reset",
+      "resetTip": "workspaceRowB.customize.resetTip",
+      "resetDone": "workspaceRowB.customize.resetDone",
+      "dragTip": "workspaceRowB.customize.dragTip",
+      "moveUp": "workspaceRowB.customize.moveUp",
+      "moveDown": "workspaceRowB.customize.moveDown",
+      "menuLabel": "workspaceRowB.customize.menuLabel",
+      "menuTip": "workspaceRowB.customize.menuTip",
+      "pinnedLabel": "workspaceRowB.customize.pinnedLabel",
+      "pinnedTip": "workspaceRowB.customize.pinnedTip",
+      "parts": "workspaceRowB.customize.parts"
+    }
+  },
+  "history": {
+    "$note": "Undo and Redo as unified split buttons: the arrow glyphs, pane id and how many recent steps each drop-down lists.",
+    "menuStepCap": 12,
+    "reloadPaneSelector": "#cards-grid",
+    "paneId": "Y",
+    "directions": {
+      "undo": "undo",
+      "redo": "redo"
+    },
+    "glyphs": {
+      "undo": "↶",
+      "redo": "↷"
+    },
+    "classes": {
+      "split": "hist-split",
+      "button": "ctl icon ghost hist-btn",
+      "caret": "ctl ghost hist-caret",
+      "empty": "is-empty"
+    },
+    "keys": {
+      "undoTip": "workspaceRowB.history.undoTip",
+      "redoTip": "workspaceRowB.history.redoTip",
+      "undoMenuTip": "workspaceRowB.history.undoMenuTip",
+      "redoMenuTip": "workspaceRowB.history.redoMenuTip",
+      "noUndo": "workspaceRowB.history.noUndo",
+      "noUndoReason": "workspaceRowB.history.noUndoReason",
+      "noRedo": "workspaceRowB.history.noRedo",
+      "noRedoReason": "workspaceRowB.history.noRedoReason",
+      "openHistory": "workspaceRowB.history.openHistory",
+      "openHistoryTip": "workspaceRowB.history.openHistoryTip"
+    }
+  },
+  "peek": {
+    "$note": "Unpinned, row B drops down after the pointer rests on its handle, and folds away this long after it leaves.",
+    "openMs": 250,
+    "closeMs": 500,
+    "insideSelector": "#toolbar, #b-handle, .menu"
+  },
+  "filter": {
+    "$note": "What the gallery filter starts with, sorted this way. Every type (the kinds, in section order) starts shown.",
+    "classlessName": "Classless",
+    "defaultSort": "custom",
+    "sorts": [
+      "custom",
+      "name",
+      "class",
+      "cp",
+      "sp",
+      "mp",
+      "kind"
+    ]
+  },
+  "views": {
+    "$note": "The display (Cards, Boxes or List) and card size stay intact across Separate sections and One combined set. defaultDisplay may be an old id; galleryViews.json maps it.",
+    "sections": "sections",
+    "combined": "all",
+    "defaultDisplay": "grid",
+    "grouping": [
+      {
+        "id": "group:sections",
+        "icon": "☷"
+      },
+      {
+        "id": "group:combined",
+        "icon": "▤"
+      }
+    ],
+    "groupPrefix": "group:",
+    "display": [
+      {
+        "id": "cards",
+        "icon": "▦"
+      },
+      {
+        "id": "boxes",
+        "icon": "▣"
+      },
+      {
+        "id": "list",
+        "icon": "☰"
+      }
+    ]
+  },
+  "studioFilters": {
+    "$note": "The More group of the filter popover: Studio's own card filters, kept in the legacy controls the card gallery reads.",
+    "allValue": "all",
+    "shiftedValue": "shifted",
+    "actionValuePrefix": "__",
+    "costBuckets": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "costPlusSuffix": "+",
+    "costFilters": [
+      {
+        "id": "sp",
+        "costField": "stamina",
+        "labelKey": "workspaceRowB.filter.spCost",
+        "tipKey": "workspaceRowB.filter.spCostTip",
+        "optionKey": "workspaceRowB.filter.spCostOption",
+        "plusOptionKey": "workspaceRowB.filter.spCostPlusOption"
+      },
+      {
+        "id": "mp",
+        "costField": "mana",
+        "labelKey": "workspaceRowB.filter.mpCost",
+        "tipKey": "workspaceRowB.filter.mpCostTip",
+        "optionKey": "workspaceRowB.filter.mpCostOption",
+        "plusOptionKey": "workspaceRowB.filter.mpCostPlusOption"
+      }
+    ],
+    "controls": {
+      "rank": "filter-rank",
+      "shift": "filter-shift",
+      "deck": "filter-deck"
+    },
+    "searchIds": [
+      "card-search",
+      "item-filter-search"
+    ],
+    "changeEvent": "change",
+    "inputEvent": "input"
+  },
+  "codeTools": {
+    "$note": "The Code tools strip: wired editor tools, with non-JSON mockup tools hidden so every shown button works.",
+    "classes": {
+      "bar": "code-toolbar group",
+      "separator": "sep",
+      "tool": "code-tool",
+      "button": "ctl icon ghost",
+      "on": "on",
+      "danger": "bp-tool",
+      "caret": "ctl ghost nav-caret"
+    },
+    "attributes": {
+      "ariaLabel": "aria-label",
+      "ariaPressed": "aria-pressed",
+      "toolId": "toolId"
+    },
+    "textPrefix": "workspaceRowB.codeTools.",
+    "recentPlacesKey": "workspaceRowB.codeTools.recentPlaces",
+    "caretGlyph": "▾",
+    "tools": [
+      {
+        "$note": "Hidden: Navigate Backward does not work in Studio yet.",
+        "id": "back",
+        "icon": "⟵",
+        "split": true,
+        "hidden": true
+      },
+      {
+        "$note": "Hidden: Navigate Forward does not work in Studio yet.",
+        "id": "forward",
+        "icon": "⟶",
+        "split": true,
+        "hidden": true
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "build",
+        "icon": "⚙"
+      },
+      {
+        "id": "findFiles",
+        "icon": "⌕*"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "wrap",
+        "icon": "⏎",
+        "toggle": true
+      },
+      {
+        "id": "find",
+        "icon": "⌕",
+        "toggle": true
+      },
+      {
+        "id": "goToLine",
+        "icon": "#"
+      },
+      {
+        "$note": "Hidden: JSON does not support // line comments.",
+        "id": "comment",
+        "icon": "//",
+        "hidden": true
+      },
+      {
+        "id": "format",
+        "icon": "⇥"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "bookmark",
+        "component": "bookmark"
+      },
+      {
+        "id": "prevBookmark",
+        "icon": "⤒"
+      },
+      {
+        "id": "nextBookmark",
+        "icon": "⤓"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "compare",
+        "icon": "⇆",
+        "toggle": true
+      },
+      {
+        "$note": "Hidden: visual element debugger does not exist for JSON records.",
+        "id": "debug",
+        "icon": "⌖",
+        "hidden": true
+      },
+      {
+        "$note": "Hidden: AST structure panel does not exist for JSON records.",
+        "id": "structure",
+        "icon": "⧉",
+        "hidden": true
+      },
+      {
+        "$note": "Hidden: line breakpoints do not exist for JSON records.",
+        "id": "breakpoint",
+        "icon": "●",
+        "danger": true,
+        "hidden": true
+      }
+    ]
+  }
+}

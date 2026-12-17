@@ -1,0 +1,3 @@
+{
+    "$note": "Whether a text rule an edit would change also governs parts outside what is selected, and which narrower rule a fork should land on. A rule is shared when it targets other sections, every card type, or other card types than the card's."
+}

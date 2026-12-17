@@ -1,0 +1,38 @@
+{
+  "$note": "Includes for tests/json-includes.test.mjs: a list spliced into a list, and a section merged under its own keys.",
+  "value": {
+    "items": [
+      "first",
+      {
+        "$include": "items.json"
+      },
+      "last"
+    ],
+    "section": {
+      "$include": "section.json",
+      "label": "Own label"
+    }
+  },
+  "expected": {
+    "items": [
+      "first",
+      "second",
+      "third",
+      "last"
+    ],
+    "section": {
+      "id": "shared",
+      "label": "Own label",
+      "fields": [
+        "kept"
+      ]
+    }
+  },
+  "loop": {
+    "$include": "loop.json"
+  },
+  "listWithKeys": {
+    "$include": "items.json",
+    "label": "A list takes no keys"
+  }
+}

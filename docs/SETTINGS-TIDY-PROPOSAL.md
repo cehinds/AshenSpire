@@ -218,10 +218,10 @@ with the retired-settings warning (`RetiredPlainSettingKeys`, `model/advancedCon
 | Key | Old default | Where the value lives now |
 |---|---|---|
 | askToUpcastAfterTarget | false | `ui/screens/combat.js` reads the absent key as off (no prompt) |
-| shrineMultiUse | true | `balance.rest.multiUseShrines` (`content/source/balanceRest.json`) |
-| shopSell | true | `balance.shop.sellBack` (`content/source/balanceShop.json`) |
-| rewardLevelStatPoints | true | `balance.levelUp.offerStatPoints` (`content/source/balanceLevelUp.json`) |
-| rewardLevelCards | false | `balance.levelUp.offerBonusCard` (`content/source/balanceLevelUp.json`) |
+| shrineMultiUse | true | `balance.rest.multiUseShrines` (`games/ashenspire/content/balanceRest.json`) |
+| shopSell | true | `balance.shop.sellBack` (`games/ashenspire/content/balanceShop.json`) |
+| rewardLevelStatPoints | true | `balance.levelUp.offerStatPoints` (`games/ashenspire/content/balanceLevelUp.json`) |
+| rewardLevelCards | false | `balance.levelUp.offerBonusCard` (`games/ashenspire/content/balanceLevelUp.json`) |
 | levelUpValue | 1 | `balance.levelUp.pointsPerLevel` (already authored) |
 | swapCostRule | flat | `balance.equipment.swapCostRule` (already authored) |
 | victorySummaryMode | continue | `ui/screens/reward.js`: neither `auto` nor `anywhere`, so Continue |

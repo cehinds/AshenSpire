@@ -1,0 +1,3236 @@
+[
+  {
+    "path": "content/config/ui/components/buttons.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Buttons"
+  },
+  {
+    "path": "content/config/ui/components/card.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Card"
+  },
+  {
+    "path": "content/config/ui/components/categoryNav.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Category nav"
+  },
+  {
+    "path": "content/config/ui/components/choiceBody.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Choice body"
+  },
+  {
+    "path": "content/config/ui/components/combatTargetHud.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Combat target HUD"
+  },
+  {
+    "path": "content/config/ui/components/dialogueFrame.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Dialogue frame"
+  },
+  {
+    "path": "content/config/ui/components/hud.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · HUD"
+  },
+  {
+    "path": "content/config/ui/components/iconTray.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Icon tray"
+  },
+  {
+    "path": "content/config/ui/components/identity.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Identity"
+  },
+  {
+    "path": "content/config/ui/components/inspect.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Inspect"
+  },
+  {
+    "path": "content/config/ui/components/inspector.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Inspector"
+  },
+  {
+    "path": "content/config/ui/components/modal.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Modal"
+  },
+  {
+    "path": "content/config/ui/components/pileViewer.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Pile viewer"
+  },
+  {
+    "path": "content/config/ui/components/possession.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Possession"
+  },
+  {
+    "path": "content/config/ui/components/rewardOffers.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Reward offers"
+  },
+  {
+    "path": "content/config/ui/components/selection.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Selection"
+  },
+  {
+    "path": "content/config/ui/components/tooltip.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Tooltip"
+  },
+  {
+    "path": "content/config/ui/components/workspace.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Controls · Workspace"
+  },
+  {
+    "path": "content/config/ui/presentation/actionAnimations.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Action animations"
+  },
+  {
+    "path": "content/config/ui/presentation/actionPacing.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Action pacing"
+  },
+  {
+    "path": "content/config/ui/presentation/armamentRadial.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Armament radial"
+  },
+  {
+    "path": "content/config/ui/presentation/armouryLayout.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Armoury layout"
+  },
+  {
+    "path": "content/config/ui/presentation/classArtAnchors.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Class portrait anchors"
+  },
+  {
+    "path": "content/config/ui/presentation/combatAura.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat aura"
+  },
+  {
+    "path": "content/config/ui/presentation/combatEffectAnchors.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat effect anchors"
+  },
+  {
+    "path": "content/config/ui/presentation/combatEffectDirection.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat effect direction"
+  },
+  {
+    "path": "content/config/ui/presentation/combatEffectPlayback.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat effect playback"
+  },
+  {
+    "path": "content/config/ui/presentation/combatEffectPresentation.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat effect presentation"
+  },
+  {
+    "path": "content/config/ui/presentation/combatFormationModel.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat formation model"
+  },
+  {
+    "path": "content/config/ui/presentation/combatInspection.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat inspection"
+  },
+  {
+    "path": "content/config/ui/presentation/combatPoseStates.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Combat pose states"
+  },
+  {
+    "path": "content/config/ui/presentation/deckEditorCosts.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Deck cost labels"
+  },
+  {
+    "path": "content/config/ui/presentation/environments.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Environments"
+  },
+  {
+    "path": "content/config/ui/presentation/equipmentAnimations.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Equipment animations"
+  },
+  {
+    "path": "content/config/ui/presentation/floaterStack.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Floater stack"
+  },
+  {
+    "path": "content/config/ui/presentation/footerLayout.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Footer layout"
+  },
+  {
+    "path": "content/config/ui/presentation/hitReactionBlocks.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Hit reaction blocks"
+  },
+  {
+    "path": "content/config/ui/presentation/mapPresentation.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Map presentation"
+  },
+  {
+    "path": "content/config/ui/presentation/paintedOutfits.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Painted outfits"
+  },
+  {
+    "path": "content/config/ui/presentation/poseAnimator.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Pose animator"
+  },
+  {
+    "path": "content/config/ui/presentation/presentationSequence.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Presentation sequence"
+  },
+  {
+    "path": "content/config/ui/presentation/reaverAttack.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Reaver attack"
+  },
+  {
+    "path": "content/config/ui/presentation/recipientEffects.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/config/ui/presentation/saves.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Saves"
+  },
+  {
+    "path": "content/config/ui/presentation/screenLayouts.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Screen defaults"
+  },
+  {
+    "path": "content/config/ui/presentation/settingsUndo.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Settings undo"
+  },
+  {
+    "path": "content/config/ui/presentation/startupGate.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Startup gate"
+  },
+  {
+    "path": "content/config/ui/presentation/tooltipHelp.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Tooltip help"
+  },
+  {
+    "path": "content/config/ui/presentation/tooltipPlacement.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · Tooltip placement"
+  },
+  {
+    "path": "content/config/ui/presentation/uiContent.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Presentation · UI content"
+  },
+  {
+    "path": "content/config/ui/scenes/w4.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Scenes · Shared layout"
+  },
+  {
+    "path": "content/config/ui/scenes/w4a-combat.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "config-build.mjs",
+    "keywords": "Scenes · Combat"
+  },
+  {
+    "path": "content/config/ui/scenes/w4b-map.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Scenes · Map"
+  },
+  {
+    "path": "content/config/ui/scenes/w4c-dialogue.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Scenes · Dialogue"
+  },
+  {
+    "path": "content/config/ui/screens/armoury.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Armoury"
+  },
+  {
+    "path": "content/config/ui/screens/creation.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Creation"
+  },
+  {
+    "path": "content/config/ui/screens/knowledgeDoor.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Knowledge door"
+  },
+  {
+    "path": "content/config/ui/screens/prologue.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Prologue"
+  },
+  {
+    "path": "content/config/ui/screens/shop.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Shop"
+  },
+  {
+    "path": "content/config/ui/screens/smith.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Screens · Smith"
+  },
+  {
+    "path": "content/config/ui/tokens.json",
+    "area": "UI look",
+    "pipeline": "config-build.mjs",
+    "keywords": "Theme · Palette"
+  },
+  {
+    "path": "content/framework/confirmationPolicies.json",
+    "area": "Settings & menus",
+    "pipeline": "framework-data-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/framework/terms.json",
+    "area": "Text",
+    "pipeline": "framework-data-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/framework/theme.json",
+    "area": "UI look",
+    "pipeline": "framework-data-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/hud-layout/desktop.json",
+    "area": "UI look",
+    "pipeline": "hud-layout-css.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/hud-layout/mobile.json",
+    "area": "UI look",
+    "pipeline": "hud-layout-css.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/hud-layout/tablet.json",
+    "area": "UI look",
+    "pipeline": "hud-layout-css.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "content/hud-layout/widescreen.json",
+    "area": "UI look",
+    "pipeline": "hud-layout-css.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/mechanics/combat.accuracy/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.accuracy"
+  },
+  {
+    "path": "engine/mechanics/combat.accuracy/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.accuracy"
+  },
+  {
+    "path": "engine/mechanics/combat.accuracy/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.accuracy"
+  },
+  {
+    "path": "engine/mechanics/combat.actionCosts/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.actionCosts"
+  },
+  {
+    "path": "engine/mechanics/combat.actionCosts/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.actionCosts"
+  },
+  {
+    "path": "engine/mechanics/combat.actionCosts/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.actionCosts"
+  },
+  {
+    "path": "engine/mechanics/combat.perception/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.perception"
+  },
+  {
+    "path": "engine/mechanics/combat.perception/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.perception"
+  },
+  {
+    "path": "engine/mechanics/combat.perception/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.perception"
+  },
+  {
+    "path": "engine/mechanics/combat.stance/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.stance"
+  },
+  {
+    "path": "engine/mechanics/combat.stance/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.stance"
+  },
+  {
+    "path": "engine/mechanics/combat.stance/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.stance"
+  },
+  {
+    "path": "engine/mechanics/combat.statuses/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.statuses"
+  },
+  {
+    "path": "engine/mechanics/combat.statuses/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.statuses"
+  },
+  {
+    "path": "engine/mechanics/combat.statuses/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/combat.statuses"
+  },
+  {
+    "path": "engine/mechanics/cost.stamina/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/cost.stamina"
+  },
+  {
+    "path": "engine/mechanics/cost.stamina/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/cost.stamina"
+  },
+  {
+    "path": "engine/mechanics/cost.stamina/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/cost.stamina"
+  },
+  {
+    "path": "engine/mechanics/defense.poiseProtection/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.poiseProtection"
+  },
+  {
+    "path": "engine/mechanics/defense.poiseProtection/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.poiseProtection"
+  },
+  {
+    "path": "engine/mechanics/defense.poiseProtection/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.poiseProtection"
+  },
+  {
+    "path": "engine/mechanics/defense.wardProtection/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.wardProtection"
+  },
+  {
+    "path": "engine/mechanics/defense.wardProtection/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.wardProtection"
+  },
+  {
+    "path": "engine/mechanics/defense.wardProtection/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/defense.wardProtection"
+  },
+  {
+    "path": "engine/mechanics/fx_heal/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/fx_heal"
+  },
+  {
+    "path": "engine/mechanics/fx_heal/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/fx_heal"
+  },
+  {
+    "path": "engine/mechanics/fx_heal/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/fx_heal"
+  },
+  {
+    "path": "engine/mechanics/lifecycle.exhaust/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/lifecycle.exhaust"
+  },
+  {
+    "path": "engine/mechanics/lifecycle.exhaust/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/lifecycle.exhaust"
+  },
+  {
+    "path": "engine/mechanics/lifecycle.exhaust/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/lifecycle.exhaust"
+  },
+  {
+    "path": "engine/mechanics/mechanic.stagger/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/mechanic.stagger"
+  },
+  {
+    "path": "engine/mechanics/mechanic.stagger/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/mechanic.stagger"
+  },
+  {
+    "path": "engine/mechanics/mechanic.stagger/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/mechanic.stagger"
+  },
+  {
+    "path": "engine/mechanics/stance.staggered/mechanic.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/stance.staggered"
+  },
+  {
+    "path": "engine/mechanics/stance.staggered/model.schema.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/stance.staggered"
+  },
+  {
+    "path": "engine/mechanics/stance.staggered/service.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "Direct runtime import",
+    "keywords": "engine/mechanics/stance.staggered"
+  },
+  {
+    "path": "engine/modules/advanced-ui/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/animation/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/art/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/audio/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/cards/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/character-creation/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/characters/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemy levels"
+  },
+  {
+    "path": "engine/modules/class-selection/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/combat-stats/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/damage-types/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/defenses/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/dialogue/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/dungeons/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/effects/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/enemies/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/combat.js#weightedMovePick"
+  },
+  {
+    "path": "engine/modules/enemies/templates/enemy.template.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/enemies/templates/enemyCard.template.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/enemies/templates/enemyHealCard.template.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/enemies/templates/enemyRelic.template.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/enemies/templates/tier.template.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/equipment/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/formation/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/gear/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/gear/templates/gearEffectTag.template.json",
+    "area": "Items & equipment",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/gear/templates/gearItem.template.json",
+    "area": "Items & equipment",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/gear/templates/gearTypeTag.template.json",
+    "area": "Items & equipment",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/gear/templates/poolSizes.template.json",
+    "area": "Items & equipment",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/grid/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/grid/gridConfig.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/intent/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/physics-lite/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/physics-lite/physicsConfig.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/progression/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/quests/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/reactions/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/resources/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/rest/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/rewards/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/routes/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/shops/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/stats/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/statuses/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/transform/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/transform/transformConfig.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/turns/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "engine/modules/zones/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/bundles/core/bundle.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Stance rules · Core · Battlefield rows · Core · Combat scaling · Core · Deck editor · Core · Enemy turns and health · Core · Equipment upgrades · Core · Flask pickups · Core · Gear budget · Core · Intent visibility · Core · Level rewards · Core · Reaction controls · Core · Stat growth"
+  },
+  {
+    "path": "games/ashenspire/content/act1Enemies.json",
+    "area": "Enemies",
+    "pipeline": "content-build.mjs",
+    "keywords": "Enemies · Act 1 combat profiles"
+  },
+  {
+    "path": "games/ashenspire/content/act2Enemies.json",
+    "area": "Enemies",
+    "pipeline": "content-build.mjs",
+    "keywords": "Enemies · Act 2 combat profiles"
+  },
+  {
+    "path": "games/ashenspire/content/act3Enemies.json",
+    "area": "Enemies",
+    "pipeline": "content-build.mjs",
+    "keywords": "Enemies · Act 3 combat profiles"
+  },
+  {
+    "path": "games/ashenspire/content/actionCosts.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Card limits"
+  },
+  {
+    "path": "games/ashenspire/content/actionFormula.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Action formulas"
+  },
+  {
+    "path": "games/ashenspire/content/armouryUi.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Armoury layout"
+  },
+  {
+    "path": "games/ashenspire/content/attributeMigrationConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Attribute conversion"
+  },
+  {
+    "path": "games/ashenspire/content/attributeRules.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Attribute rules"
+  },
+  {
+    "path": "games/ashenspire/content/attributeTriggersConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Trigger behavior"
+  },
+  {
+    "path": "games/ashenspire/content/attributes.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Attributes"
+  },
+  {
+    "path": "games/ashenspire/content/backdropRules.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Backdrop defaults"
+  },
+  {
+    "path": "games/ashenspire/content/basicCardProfiles.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/cardEquipmentExceptions.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/cardExposure.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/cardFaceTextConfig.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Face wording"
+  },
+  {
+    "path": "games/ashenspire/content/cardGeneratorConfig.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Generator"
+  },
+  {
+    "path": "games/ashenspire/content/cardManaPolicy.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Card mana"
+  },
+  {
+    "path": "games/ashenspire/content/cardPoolTagTypeDefaults.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Pool defaults"
+  },
+  {
+    "path": "games/ashenspire/content/cards/armamentCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/colorlessCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/combatExpansionNewCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/corruptedCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/heraldCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/reaverCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/rogueCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/cards/starseerCards.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/characterCreation.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Character creation checks"
+  },
+  {
+    "path": "games/ashenspire/content/classMastery.csv",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/classSkillFeats.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Class skill feats"
+  },
+  {
+    "path": "games/ashenspire/content/classTree.csv",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/classes.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Classes"
+  },
+  {
+    "path": "games/ashenspire/content/combatBackdropOverrides.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionCardOverlay.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Spell overrides"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionCardTables.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Spell effects"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionEquipment.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Equipment · Expansion gear"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionLore.json",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": "Story · Combat lore"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionMartialOverlay.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Martial overrides"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionMartialTables.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Martial effects"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionMatchups.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Invulnerability and Evade · Counter and Evade"
+  },
+  {
+    "path": "games/ashenspire/content/combatExpansionSpellProfiles.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Spell profiles"
+  },
+  {
+    "path": "games/ashenspire/content/combatFeel.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat feel"
+  },
+  {
+    "path": "games/ashenspire/content/combatIntent.json",
+    "area": "Enemies",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Hidden intent"
+  },
+  {
+    "path": "games/ashenspire/content/combatMatchups.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Matchups"
+  },
+  {
+    "path": "games/ashenspire/content/companions.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Companions"
+  },
+  {
+    "path": "games/ashenspire/content/consumableBooks.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Consumable books"
+  },
+  {
+    "path": "games/ashenspire/content/consumableTokens.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Consumable tokens"
+  },
+  {
+    "path": "games/ashenspire/content/creationModes.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Creation modes"
+  },
+  {
+    "path": "games/ashenspire/content/defeatedArt.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Defeated poses"
+  },
+  {
+    "path": "games/ashenspire/content/derivedStatCatalog.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Stat feeds"
+  },
+  {
+    "path": "games/ashenspire/content/derivedStatRules.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Stat formulas"
+  },
+  {
+    "path": "games/ashenspire/content/dynamicEntryHooks.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/effectGrammarConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/effectLifecycleConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/effectScales.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Disabled effect scales"
+  },
+  {
+    "path": "games/ashenspire/content/enemyBodyLandmarks.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Sprite landmarks"
+  },
+  {
+    "path": "games/ashenspire/content/enemyStateArt.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Enemy pose counts"
+  },
+  {
+    "path": "games/ashenspire/content/entityModifiers.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Entity modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/equipMods.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/equipSlots.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/equipTargets.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/equipmentGrants.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/equipmentRequirements.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/equipmentTypes.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Equipment types"
+  },
+  {
+    "path": "games/ashenspire/content/eventChoiceHistoryRequirements.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "World · Choice history"
+  },
+  {
+    "path": "games/ashenspire/content/eventChoiceIds.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/eventHistoryRequirements.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "World · Event history"
+  },
+  {
+    "path": "games/ashenspire/content/eventSpeakers.json",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": "Story · Speakers"
+  },
+  {
+    "path": "games/ashenspire/content/events.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Events"
+  },
+  {
+    "path": "games/ashenspire/content/familyNodes.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/featureReconciler.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Feature ranking"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/bleed.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/bleedResist.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/frost.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/frostResist.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/insanity.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/buildup/insanityResist.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Build-up"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/afterimage.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/astralArmor.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/astromancer.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/azureCoil.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/bloodUnction.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/bulwarkEcho.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/communion.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/constellation.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/deadlyTempo.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/emberTide.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/envenom.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/harbingerOfBlight.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/ironVow.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/lifeTithe.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/madness.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/moonlitShield.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/opportunist.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/rallyingStandard.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/rallyingStandardUp.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/sanguinePact.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/stargazer.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/stigmata.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/thornHalo.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/waxingMoon.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/classBuffs/zealotry.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Class buffs"
+  },
+  {
+    "path": "games/ashenspire/content/features/control/chill.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Control"
+  },
+  {
+    "path": "games/ashenspire/content/features/control/freeze.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Control"
+  },
+  {
+    "path": "games/ashenspire/content/features/control/knockback.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Control"
+  },
+  {
+    "path": "games/ashenspire/content/features/control/shock.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Control"
+  },
+  {
+    "path": "games/ashenspire/content/features/control/silenced.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Control"
+  },
+  {
+    "path": "games/ashenspire/content/features/damageOverTime/burn.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Damage over time"
+  },
+  {
+    "path": "games/ashenspire/content/features/damageOverTime/crimsonBlight.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Damage over time"
+  },
+  {
+    "path": "games/ashenspire/content/features/damageOverTime/necroticBlight.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Damage over time"
+  },
+  {
+    "path": "games/ashenspire/content/features/damageOverTime/regen.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Damage over time"
+  },
+  {
+    "path": "games/ashenspire/content/features/damageOverTime/venom.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Damage over time"
+  },
+  {
+    "path": "games/ashenspire/content/features/defense/barrier.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Defense"
+  },
+  {
+    "path": "games/ashenspire/content/features/defense/block.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Defense"
+  },
+  {
+    "path": "games/ashenspire/content/features/defense/poise.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Defense"
+  },
+  {
+    "path": "games/ashenspire/content/features/defense/staggered.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Defense"
+  },
+  {
+    "path": "games/ashenspire/content/features/defense/ward.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Defense"
+  },
+  {
+    "path": "games/ashenspire/content/features/features.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Rules · Mechanics catalog"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/dexterity.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/fireVulnerable.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/frail.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/magicVulnerable.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/multiHit.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/precision.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/prepared.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/reach.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/strength.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/vulnerable.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/modifiers/weak.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: Modifiers"
+  },
+  {
+    "path": "games/ashenspire/content/features/templates.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Rules · Mechanics templates"
+  },
+  {
+    "path": "games/ashenspire/content/fixCoreMechanics.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Counter stacks"
+  },
+  {
+    "path": "games/ashenspire/content/flasks.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Flasks"
+  },
+  {
+    "path": "games/ashenspire/content/formulaEngineConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/gameFeatures.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Rules · Feature names"
+  },
+  {
+    "path": "games/ashenspire/content/itemArtLayers.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/itemProperties.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Equipment · Item properties"
+  },
+  {
+    "path": "games/ashenspire/content/itemUpgradeChanges.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/keywords.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Keywords"
+  },
+  {
+    "path": "games/ashenspire/content/legacyActBosses.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/levelsConfig.json",
+    "area": "Enemies",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Enemy progression"
+  },
+  {
+    "path": "games/ashenspire/content/livePools.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Stat pools"
+  },
+  {
+    "path": "games/ashenspire/content/locationPresentation.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "World · Location scenes"
+  },
+  {
+    "path": "games/ashenspire/content/mapActShape.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Act shape · src/content/mapconfig.js#mapConfigs"
+  },
+  {
+    "path": "games/ashenspire/content/mapShapeLimits.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Map limits · src/content/mapconfig.js#mapConfigs"
+  },
+  {
+    "path": "games/ashenspire/content/marchesEncounters.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "Encounters · Marches"
+  },
+  {
+    "path": "games/ashenspire/content/mechanics/costGrowth.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/mechanics/guardInteraction.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: {name} · Mechanics: Guard"
+  },
+  {
+    "path": "games/ashenspire/content/mechanics/protection.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/mechanics/useLimit.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Mechanics: {name}"
+  },
+  {
+    "path": "games/ashenspire/content/music.json",
+    "area": "Audio",
+    "pipeline": "content-build.mjs",
+    "keywords": "Audio · Music · Audio · Scales and regions"
+  },
+  {
+    "path": "games/ashenspire/content/nodeEffects.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Node effects"
+  },
+  {
+    "path": "games/ashenspire/content/nodeRelations.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/nodeTerms.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/nodeVariables.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/nodes.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Tags · Schools"
+  },
+  {
+    "path": "games/ashenspire/content/outfits.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Armour"
+  },
+  {
+    "path": "games/ashenspire/content/paintedOutfits.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Painted outfits"
+  },
+  {
+    "path": "games/ashenspire/content/preventionTooltips.json",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": "Story · Prevention tooltips · src/content/combatStatusRules.js#expansion statuses"
+  },
+  {
+    "path": "games/ashenspire/content/progressionCardFamilies.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Card families"
+  },
+  {
+    "path": "games/ashenspire/content/progressionCardLore.json",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": "Story · Card lore"
+  },
+  {
+    "path": "games/ashenspire/content/progressionFeatRows.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Feat levels"
+  },
+  {
+    "path": "games/ashenspire/content/progressionFeatUnlocks.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Unlocks · Feat unlocks"
+  },
+  {
+    "path": "games/ashenspire/content/progressionGearRequirements.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Unlocks · Gear requirements"
+  },
+  {
+    "path": "games/ashenspire/content/progressionGradeRules.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Grade rules"
+  },
+  {
+    "path": "games/ashenspire/content/progressionLessonRecipes.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Unlocks · Lessons"
+  },
+  {
+    "path": "games/ashenspire/content/progressionRelicUnlocks.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Unlocks · Relic unlocks"
+  },
+  {
+    "path": "games/ashenspire/content/progressionRelics.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Relics"
+  },
+  {
+    "path": "games/ashenspire/content/progressionUnlockRows.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Unlocks · Class unlocks"
+  },
+  {
+    "path": "games/ashenspire/content/questChains.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "World · Quest chains"
+  },
+  {
+    "path": "games/ashenspire/content/reachEncounters.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "Encounters · Reach"
+  },
+  {
+    "path": "games/ashenspire/content/recipeRules.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Recipe limits"
+  },
+  {
+    "path": "games/ashenspire/content/recipes.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/relics.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Relics"
+  },
+  {
+    "path": "games/ashenspire/content/rewardSettlementConfig.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Reward defaults"
+  },
+  {
+    "path": "games/ashenspire/content/scoring.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Effect count · Costs"
+  },
+  {
+    "path": "games/ashenspire/content/seats.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "World · Regions"
+  },
+  {
+    "path": "games/ashenspire/content/settings/advanced-ui.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Design choices · Settings defaults · HUD bars"
+  },
+  {
+    "path": "games/ashenspire/content/settings/art.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Right-edge marks · Card views · Card art by tag · Stamina orb · Text layout · Selected text · Hand feel"
+  },
+  {
+    "path": "games/ashenspire/content/settings/cards.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Card category defaults · Card categories · Sigils · Footer marks · Rarity rules · Master tags · Tag conflicts · Card wording · Card costs · Balance · Block break text · Balance · Card costs · Balance · Card upgrades · Balance · Deck size and editing · Balance · Discard and draw · Balance · Mana costs"
+  },
+  {
+    "path": "games/ashenspire/content/settings/defenses.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Poise"
+  },
+  {
+    "path": "games/ashenspire/content/settings/effects.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat rules · Balance · Arcane exposure · Balance · Exposure"
+  },
+  {
+    "path": "games/ashenspire/content/settings/enemies.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Boss multipliers · Balance · Seat multipliers"
+  },
+  {
+    "path": "games/ashenspire/content/settings/equipment.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Equipment · Balance · Sigil effects"
+  },
+  {
+    "path": "games/ashenspire/content/settings/progression.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Enemy scaling · Saves · Class level bonus · Balance · Class mastery · Balance · Experience · Balance · Level rewards · Balance · Progression · Balance · Skill growth"
+  },
+  {
+    "path": "games/ashenspire/content/settings/resources.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Starting resources"
+  },
+  {
+    "path": "games/ashenspire/content/settings/rest.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Recovery · Balance · Rest and recovery · Balance · Smithing"
+  },
+  {
+    "path": "games/ashenspire/content/settings/rewards.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Combat rewards"
+  },
+  {
+    "path": "games/ashenspire/content/settings/routes.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Content checks · Balance · Gauntlet"
+  },
+  {
+    "path": "games/ashenspire/content/settings/shops.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Shop stock and prices"
+  },
+  {
+    "path": "games/ashenspire/content/settings/stagger.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Player stagger"
+  },
+  {
+    "path": "games/ashenspire/content/settings/stances.json",
+    "area": "Game modules",
+    "pipeline": "content-build.mjs",
+    "keywords": "Balance · Counter returns · Balance · Stance bonuses · Balance · Stance defense"
+  },
+  {
+    "path": "games/ashenspire/content/sfxFamilyIds.json",
+    "area": "Audio",
+    "pipeline": "content-build.mjs",
+    "keywords": "Audio · Sound families"
+  },
+  {
+    "path": "games/ashenspire/content/sfxHitTiers.json",
+    "area": "Audio",
+    "pipeline": "content-build.mjs",
+    "keywords": "Hit sounds"
+  },
+  {
+    "path": "games/ashenspire/content/sfxRecipes.json",
+    "area": "Audio",
+    "pipeline": "content-build.mjs",
+    "keywords": "Audio · Sound layers · Audio · Sound aliases"
+  },
+  {
+    "path": "games/ashenspire/content/sfxVariance.json",
+    "area": "Audio",
+    "pipeline": "content-build.mjs",
+    "keywords": "Hit sound pitch"
+  },
+  {
+    "path": "games/ashenspire/content/sharedOutfitArt.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Art · Shared outfit art"
+  },
+  {
+    "path": "games/ashenspire/content/shops.json",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Shops"
+  },
+  {
+    "path": "games/ashenspire/content/sigils.json",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Sigils"
+  },
+  {
+    "path": "games/ashenspire/content/skillFeats.json",
+    "area": "Classes & characters",
+    "pipeline": "content-build.mjs",
+    "keywords": "Progression · Skill feats"
+  },
+  {
+    "path": "games/ashenspire/content/speakers.csv",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/spellTraditions.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Spell traditions"
+  },
+  {
+    "path": "games/ashenspire/content/spriteRigOverrides.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/spriteRigRules.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Sprite defaults"
+  },
+  {
+    "path": "games/ashenspire/content/stances.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Stance effects"
+  },
+  {
+    "path": "games/ashenspire/content/startingKits.csv",
+    "area": "Decks",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/statuses.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Statuses"
+  },
+  {
+    "path": "games/ashenspire/content/studioDecks.json",
+    "area": "Decks",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/studioDeploy.json",
+    "area": "Decks",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/studioLoadouts.json",
+    "area": "Decks",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/tagFamilies.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/tagging.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/triggerArguments.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/triggerRuleShapeConfig.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/triggerRuleText.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "content-build.mjs",
+    "keywords": "Combat · Trigger wording"
+  },
+  {
+    "path": "games/ashenspire/content/uiLayoutApiConfig.json",
+    "area": "UI look",
+    "pipeline": "content-build.mjs",
+    "keywords": "Engine · Layout editor"
+  },
+  {
+    "path": "games/ashenspire/content/uiStrings.csv",
+    "area": "Text",
+    "pipeline": "content-build.mjs",
+    "keywords": "Wording · src/ui#copy sites"
+  },
+  {
+    "path": "games/ashenspire/content/unlocks.csv",
+    "area": "Map & progression",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/variableBindings.csv",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/content/wealdEncounters.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "content-build.mjs",
+    "keywords": "Encounters · Weald"
+  },
+  {
+    "path": "games/ashenspire/content/weaponCardPackages.json",
+    "area": "Cards",
+    "pipeline": "content-build.mjs",
+    "keywords": "Cards · Weapon packages"
+  },
+  {
+    "path": "games/ashenspire/content/weapons.csv",
+    "area": "Items & equipment",
+    "pipeline": "content-build.mjs",
+    "keywords": "Weapons"
+  },
+  {
+    "path": "games/ashenspire/game.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Features · System modules"
+  },
+  {
+    "path": "games/ashenspire/maps/act1.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/maps/act2.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/maps/act3.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/modules/attribute-variance/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Attribute variance"
+  },
+  {
+    "path": "games/ashenspire/modules/card-pools/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Card pools"
+  },
+  {
+    "path": "games/ashenspire/modules/deck-training/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Deck training"
+  },
+  {
+    "path": "games/ashenspire/modules/enemy-relics/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Enemy relics"
+  },
+  {
+    "path": "games/ashenspire/modules/enemy-visibility/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Enemy visibility"
+  },
+  {
+    "path": "games/ashenspire/modules/heal-rules/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Heal rules"
+  },
+  {
+    "path": "games/ashenspire/modules/posture/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Posture"
+  },
+  {
+    "path": "games/ashenspire/modules/reward-ranks/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Reward ranks"
+  },
+  {
+    "path": "games/ashenspire/modules/stagger/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Modules · Stagger"
+  },
+  {
+    "path": "games/ashenspire/modules/stances/defaults.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/packs/base-cards/cards.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Cards · Base cards"
+  },
+  {
+    "path": "games/ashenspire/packs/base-cards/groups.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Cards · Base groups"
+  },
+  {
+    "path": "games/ashenspire/packs/base-cards/resourceVariants.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Cards · Resource variants"
+  },
+  {
+    "path": "games/ashenspire/packs/base-cards/statuses.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Cards · Base statuses"
+  },
+  {
+    "path": "games/ashenspire/packs/core/cardPools.json",
+    "area": "Decks",
+    "pipeline": "game-config.mjs",
+    "keywords": "Card pools"
+  },
+  {
+    "path": "games/ashenspire/packs/core/cards.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Cards"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/alderMaskHarvester.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/ashRevenant.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/ashSilkWeaver.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/ashheartDragon.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/bellKeeper.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/blackrushStork.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/blightHound.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/blightedValkyrie.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/brackenTusker.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/brassThroatIbex.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/briarHermit.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/carrionHeadsman.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/chainScavenger.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/charredColossus.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/cinderMantis.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/courtDuelist.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/courtMarionette.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/courtSurgeon.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/crucibleNewt.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/eclipseCantor.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/emberStarvedPilgrim.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/fellWarden.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/fenwickToad.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/ferrumVotary.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/furnaceSaint.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/gildedKnight.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/glassRegent.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/graveWisp.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/herald.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/hollowAstronomer.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/huskBrute.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/inkveilNautilus.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/kilnbackTerrapin.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/kilnshellTortoise.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/knellcapSentinel.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/lanternMoth.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/livingArmor.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/marrowOrganist.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/mireProcessional.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/mirrorFanAbbess.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/mirrorScribe.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/pallidOathCamel.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/pearlbackSnail.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/quarryRam.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/reaver.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/reedpipePoacher.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/rimewheelPenitent.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/rogue.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/saltChoirWalrus.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/siltCrownNewt.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/sixleggedHearse.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/slagtongImp.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/slagwingHeron.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/sootwingBat.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/starseer.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/stitchCrab.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/stitchedHound.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/stitchedKing.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/thornMatriarch.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/tollgateHookman.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/valkyrieShade.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/veiledJusticiar.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/wanderingSoldier.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/waxsealBailiff.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/wickerHind.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/wickerTitheman.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/woundwoodTusker.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/wyrmAspirant.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/characters/wyrmLord.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemies · Player classes"
+  },
+  {
+    "path": "games/ashenspire/packs/core/classUnlocks.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": "Class unlocks"
+  },
+  {
+    "path": "games/ashenspire/packs/core/enemyCards.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": "Enemy cards"
+  },
+  {
+    "path": "games/ashenspire/packs/core/enemyRelics.json",
+    "area": "Enemies",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/packs/core/gear.json",
+    "area": "Items & equipment",
+    "pipeline": "game-config.mjs",
+    "keywords": "Equipment · Gear"
+  },
+  {
+    "path": "games/ashenspire/packs/core/handRules.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": "Hand and draw rules"
+  },
+  {
+    "path": "games/ashenspire/packs/core/resourceVariants.json",
+    "area": "Cards",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/packs/core/rests.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "game-config.mjs",
+    "keywords": "World · Rest services"
+  },
+  {
+    "path": "games/ashenspire/packs/core/rewards.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": "Rewards"
+  },
+  {
+    "path": "games/ashenspire/packs/core/routes.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": "Map rules · src/content/mapconfig.js#mapConfigs"
+  },
+  {
+    "path": "games/ashenspire/packs/core/shops.json",
+    "area": "Map & progression",
+    "pipeline": "game-config.mjs",
+    "keywords": "Shops"
+  },
+  {
+    "path": "games/ashenspire/packs/core/starterDeck.json",
+    "area": "Decks",
+    "pipeline": "game-config.mjs",
+    "keywords": "Starting decks"
+  },
+  {
+    "path": "games/ashenspire/packs/core/stats.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": "Core stat rules"
+  },
+  {
+    "path": "games/ashenspire/presets/core.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/rules/vocab/actions.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/rules/vocab/conditions.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "Condition wording"
+  },
+  {
+    "path": "games/ashenspire/rules/vocab/events.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "Event wording"
+  },
+  {
+    "path": "games/ashenspire/rules/vocab/operators.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/rules/vocab/values.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/defaultLayout.json",
+    "area": "UI look",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/fightSetups.json",
+    "area": "Encounters & battlefield",
+    "pipeline": "game-config.mjs",
+    "keywords": "Fight setups"
+  },
+  {
+    "path": "games/ashenspire/studio/hierarchy.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/card.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/character.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/class.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/deck.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/index.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/item.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/kinds/loadout.json",
+    "area": "Classes & characters",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/studio/layerLocks.json",
+    "area": "UI look",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.dev.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.local.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.main.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.release.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/switches.test.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": ""
+  },
+  {
+    "path": "games/ashenspire/templates.json",
+    "area": "Game modules",
+    "pipeline": "game-config.mjs",
+    "keywords": "Rules · Creation templates"
+  },
+  {
+    "path": "games/ashenspire/tuning/actShapes.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/actmap.js#boss choice · src/content/mapconfig.js#mapConfigs"
+  },
+  {
+    "path": "games/ashenspire/tuning/battlefield.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/model/advancedConfig.js#PRESENTATION_DEFAULTS · src/ui/components/battlefieldStage.js#timings"
+  },
+  {
+    "path": "games/ashenspire/tuning/bossLocations.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/bossDestinations.js#names"
+  },
+  {
+    "path": "games/ashenspire/tuning/combatStatusRules.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/combatStatusRules.js#expansion statuses"
+  },
+  {
+    "path": "games/ashenspire/tuning/encounterRules.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/encounters.js#rollEncounter · src/engine/actmap.js#boss choice"
+  },
+  {
+    "path": "games/ashenspire/tuning/enemyArt.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/enemyArt.js#art · src/content/enemyStanceSprites.js#sprites"
+  },
+  {
+    "path": "games/ashenspire/tuning/enemyBehavior.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/combat.js#weightedMovePick · src/engine/combatRoundsAdapter.js#QUEUE_MAX"
+  },
+  {
+    "path": "games/ashenspire/tuning/enemyExpansion.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/enemyExpansion.js#sizes"
+  },
+  {
+    "path": "games/ashenspire/tuning/enemyKnowledge.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/enemyKnowledge.js#tuning"
+  },
+  {
+    "path": "games/ashenspire/tuning/enemyStances.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/enemyStanceSprites.js#sprites"
+  },
+  {
+    "path": "games/ashenspire/tuning/formationLayout.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/model/advancedConfig.js#PRESENTATION_DEFAULTS · src/model/formationLayout.js#FORMATION_DEFAULTS"
+  },
+  {
+    "path": "games/ashenspire/tuning/formationPositioning.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/formationPositioningPresets.js#presets"
+  },
+  {
+    "path": "games/ashenspire/tuning/sceneThemes.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/content/sceneThemes.js#themes"
+  },
+  {
+    "path": "games/ashenspire/tuning/worldPresets.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "game-config.mjs",
+    "keywords": "src/engine/encounters.js#rollEncounter"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/availability.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/models/SettingsCapabilitiesModel.js#settingsRowAvailable"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/deviceKeys.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/model/settingsSync.js#DEVICE_KEYS"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/groups.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/screens/settings.js#CATEGORY_ORDER · src/ui/screens/settings.js#ADVANCED_GROUPS · src/ui/models/AdvancedSettingsGroups.js#filing"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/inspector.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/models/CombatantInspectorSections.js#INSPECTOR_SECTION_ORDER"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/rows.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/models/SettingsRowsModel.js#SETTINGS_ROWS"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/runMenu.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/components/overlay.js#PANELS · src/ui/models/MenuModels.js#footer"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/screenSections.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/screens#layout"
+  },
+  {
+    "path": "games/ashenspire/ui/settings/titleMenu.json",
+    "area": "Settings & menus",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui/screens/title.js#menu"
+  },
+  {
+    "path": "games/ashenspire/ui/wording.json",
+    "area": "Text",
+    "pipeline": "ui-validate.mjs",
+    "keywords": "src/ui#copy sites · src/model#player text"
+  },
+  {
+    "path": "music/score/_motifs.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/_motifs.mjs"
+  },
+  {
+    "path": "music/score/boss.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/boss.mjs"
+  },
+  {
+    "path": "music/score/combat.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/combat.mjs"
+  },
+  {
+    "path": "music/score/elite.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/elite.mjs"
+  },
+  {
+    "path": "music/score/map-ashen-crown.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map-ashen-crown.mjs"
+  },
+  {
+    "path": "music/score/map-cinder-reach.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map-cinder-reach.mjs"
+  },
+  {
+    "path": "music/score/map-drowned-coast.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map-drowned-coast.mjs"
+  },
+  {
+    "path": "music/score/map-hollow-weald.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map-hollow-weald.mjs"
+  },
+  {
+    "path": "music/score/map-pale-marches.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map-pale-marches.mjs"
+  },
+  {
+    "path": "music/score/map.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/map.mjs"
+  },
+  {
+    "path": "music/score/rest.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/rest.mjs"
+  },
+  {
+    "path": "music/score/shop.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/shop.mjs"
+  },
+  {
+    "path": "music/score/title.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/title.mjs"
+  },
+  {
+    "path": "music/score/victory.json",
+    "area": "Audio",
+    "pipeline": "Re-render music",
+    "keywords": "music/score/victory.mjs"
+  },
+  {
+    "path": "src/content/audioRouting.json",
+    "area": "Audio",
+    "pipeline": "runtime code",
+    "keywords": "src/ui/audio.js#mixer · src/main.js#music per screen · src/ui/fx.js#sfx per event"
+  },
+  {
+    "path": "src/content/card-layout.json",
+    "area": "UI look",
+    "pipeline": "runtime code",
+    "keywords": ""
+  },
+  {
+    "path": "src/content/cardEffectComponents.json",
+    "area": "Combat rules & mechanics",
+    "pipeline": "runtime code",
+    "keywords": ""
+  },
+  {
+    "path": "src/content/styleColors.json",
+    "area": "UI look",
+    "pipeline": "runtime code",
+    "keywords": "styles#colour literals"
+  },
+  {
+    "path": "src/content/uiColors.json",
+    "area": "UI look",
+    "pipeline": "runtime code",
+    "keywords": "src/ui#colour literals"
+  }
+]

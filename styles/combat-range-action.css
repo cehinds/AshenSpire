@@ -27,6 +27,19 @@
 .combat-range-choices button[aria-pressed='true'] { border-color: var(--green); background: color-mix(in srgb, var(--green) 20%, var(--bg)); }
 .combat-range-choices button:focus-visible { outline: 2px solid var(--parchment); outline-offset: 2px; }
 .combat-range-odds { margin-top: calc(4px / var(--ui-zoom, 1)); }
+:root .combat[data-compact-combat='true'] .hand-overlay > .combat-range-action {
+    padding-block: 0;
+    line-height: 1.15;
+}
+.combat[data-compact-combat='true'] .combat-range-odds {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    column-gap: .5em;
+    font-size: .9em;
+    max-height: 2.6em;
+    overflow: auto;
+}
 
 /* A sentence retains the hit badge's type size, wrapping above its actor. */
 :root .combat .combatant > .combat-hit-chance[data-range-detail='true'] {

@@ -5,6 +5,12 @@
 // by the UI layer (e.g. when the player uploads a custom scoring.json in Settings).
 
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { METADATA_KEY_PREFIX } from '../content/noteKeys.js';
+import {
+  SCORING_LAYERS_KEY,
+  ScoringLayersSignature,
+  WithScoringLayers,
+} from './scoringLayers.js';
 
 export const CUSTOM_SCORING_STORAGE_KEY = 'ashenspire:customScoring';
 
@@ -14,6 +20,57 @@ const REQUIRED_SECTIONS = ['model', 'cardModel', 'costs', 'effects', 'statuses',
 export const NAME_LIMIT_PARTS = ['base', 'rank', 'upgrade', 'element', 'effect', 'rarity'];
 
 let activeOverride = null;
+// The game's tables are never edited in place.
+// So the layered copy is kept until the source table or its layer signature changes.
+let activeLayered = null;
+
+function IsPlainObject(value)
+{
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function ScoringLayerErrors(id, layer)
+{
+  const path = `${SCORING_LAYERS_KEY}.${id}`;
+  if (!IsPlainObject(layer))
+  {
+    return [`${path} must be an object.`];
+  }
+  const errors = [];
+  if ('enabled' in layer && typeof layer.enabled !== 'boolean')
+  {
+    errors.push(`${path}.enabled must be true or false.`);
+  }
+  if (!IsPlainObject(layer.whenOff))
+  {
+    errors.push(`${path}.whenOff must be an object.`);
+    return errors;
+  }
+  for (const [offPath, value] of Object.entries(layer.whenOff))
+  {
+    if (!offPath.startsWith(METADATA_KEY_PREFIX) && !Number.isFinite(value))
+    {
+      errors.push(`${path}.whenOff["${offPath}"] must be a finite number.`);
+    }
+  }
+  return errors;
+}
+
+// scoring.layers is optional; each layer is {enabled?: boolean, whenOff: {path: finite number}}.
+function ScoringLayersErrors(layers)
+{
+  if (layers === undefined)
+  {
+    return [];
+  }
+  if (!IsPlainObject(layers))
+  {
+    return [`${SCORING_LAYERS_KEY} must be an object when present.`];
+  }
+  return Object.entries(layers)
+    .filter(([id]) => !id.startsWith(METADATA_KEY_PREFIX))
+    .flatMap(([id, layer]) => ScoringLayerErrors(id, layer));
+}
 
 /** Validate a scoring JSON object; returns an array of error messages (empty when valid). */
 export function ValidateScoringConfig(obj) {
@@ -34,6 +91,31 @@ export function ValidateScoringConfig(obj) {
   if (obj.costs && typeof obj.costs === 'object') {
     if (!Number.isFinite(obj.costs.sp?.weight)) errors.push('costs.sp.weight must be a finite number.');
     if (!Number.isFinite(obj.costs.mp?.weight)) errors.push('costs.mp.weight must be a finite number.');
+    for (const [id, entry] of Object.entries(obj.costs)) {
+      if (id[0] === '$' || !entry || typeof entry !== 'object') continue;
+      if ('per' in entry && (!Number.isFinite(entry.per) || entry.per <= 0)) {
+        errors.push(`costs.${id}.per must be a positive number.`);
+      }
+      if ('enabled' in entry && typeof entry.enabled !== 'boolean') {
+        errors.push(`costs.${id}.enabled must be true or false.`);
+      }
+    }
+  }
+  // A cost, effect or status may carry `multiplier: true` (scores P x weight per unit); absent or false is flat.
+  for (const section of ['costs', 'effects', 'statuses']) {
+    if (!obj[section] || typeof obj[section] !== 'object') continue;
+    for (const [id, entry] of Object.entries(obj[section])) {
+      if (id[0] === '$' || !entry || typeof entry !== 'object') continue;
+      if ('multiplier' in entry && typeof entry.multiplier !== 'boolean') errors.push(`${section}.${id}.multiplier must be true or false.`);
+    }
+  }
+  for (const countRule of ['effectCount', 'drawbackCount']) {
+    const rule = obj[countRule];
+    const badMultiplier = rule && typeof rule === 'object' && 'multiplier' in rule
+      && typeof rule.multiplier !== 'boolean';
+    if (badMultiplier) {
+      errors.push(`${countRule}.multiplier must be true or false.`);
+    }
   }
   // A keyword is flat (adds `flat`) or a multiplier (adds P x `multiplier`); a tag adds `weight` or carries
   // `multiplier` / `pMultiplier`. Either form is valid; a number it has must be finite.
@@ -59,6 +141,7 @@ export function ValidateScoringConfig(obj) {
       }
     }
   }
+  errors.push(...ScoringLayersErrors(obj[SCORING_LAYERS_KEY]));
   if (obj.tierUnlocks !== undefined) {
     const tu = obj.tierUnlocks;
     const isPlainObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -142,9 +225,21 @@ export function ValidateScoringConfig(obj) {
   return errors;
 }
 
-/** Return the active scoring table (custom override if active, else shipped scoring). */
-export function GetActiveScoring() {
-  return activeOverride || shippedScoring;
+/** The active scoring table (custom override if active, else shipped), off layers applied. */
+export function GetActiveScoring()
+{
+  const source = activeOverride || shippedScoring;
+  const signature = ScoringLayersSignature(source);
+  if (activeLayered?.source === source && activeLayered.signature === signature)
+  {
+    return activeLayered.table;
+  }
+  activeLayered = {
+    source,
+    signature,
+    table: WithScoringLayers(source),
+  };
+  return activeLayered.table;
 }
 
 /** Whether a custom scoring configuration is currently active. */

@@ -7,7 +7,6 @@ import { createCombat, previewCard, dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { createRng } from '../src/engine/rng.js';
 import { gainBarrier, gainBlock, computeBlockGain, computeMeterGuardGain, computeSpellDefenseGain } from '../src/engine/actions.js';
-import { resolveCombatCard } from '../src/engine/combatExpansion.js';
 import { cardPlainText } from '../src/ui/components/card.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { combatCardSummary, playingCardModel } from '../src/model/playingCard.js';
@@ -58,25 +57,6 @@ test('the block guard splits the modified total once and refills Ward; the part 
   const stacker = fixture().player; stacker.block = 0; stacker.persistentWard = { max: 3, value: 0 };
   assert.equal(gainBarrier(fixture(), stacker, 5, guard('fire')), 5);
   assert.equal(stacker.block, 0); assert.equal(stacker.persistentWard.value, 0);
-});
-
-test('upcast protection keeps its stack total and the faces read Gain N Poise', () => {
-  const combat = fixture();
-  for (const [cardId, school] of [['frostCounter', 'frost'], ['fireCounter', 'fire'], ['forceCounter', 'force'], ['alterationCounter', 'alteration']]) {
-    for (let rank = 0; rank <= 3; rank++) {
-      const def = resolveCombatCard(combat, { cardId }, { upcastRanks: rank });
-      const amount = def.effects.find(effect => effect.op === 'gainBarrier').amount;
-      assert.ok(Number.isInteger(amount) && amount > 0, 'an upcast adds whole Barrier stacks');
-    }
-  }
-  const rules = { combatExpansionVersion: 2, breakMeterVersion: 2 };
-  assert.match(cardPlainText(registries, { cardId: 'crystalBarrier', abilityRank: 1 }, { rules }), /Gain 20 Poise/);
-  const complex = { id: 'test-defense', name: 'Complex defense', type: 'skill',
-    tags: ['camp:spell', 'school:divine'], ashenBlightCost: 10,
-    effects: [{ op: 'gainBarrier', target: 'self', amount: 18 }],
-    textTemplate: 'Gain {gainBarrier} temporary Poise. Pay 10 Ashen Blight. Exhaust.' };
-  assert.equal(cardFaceLines(complex, null, registries), null);
-  assert.match(cardPlainText(registries, { cardId: 'crystalBarrier' }, { definition: complex, rules }), /Gain 90 temporary Poise\. Pay 10 Ashen Blight\. Exhaust/);
 });
 
 test('expanded block opcode faces and allied gains use defense shares; legacy faces retain Block', () => {

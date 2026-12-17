@@ -94,7 +94,7 @@
 /* 2b. Target HUD: candidate / selected / focused / matchup sprites. Same
    colours as the Full silhouettes, as an outline on the sprite box. */
 :root[data-effects='off']:is([data-layout='narrow'], [data-form-factor='mobile']):not([data-fx-shadows='on']) .combat[data-target-hud='true'] .combatant.enemy:is(.targetable, .target-hud-candidate) .sprite, :root:root[data-fx-shadows='off'] .combat[data-target-hud='true'] .combatant.enemy:is(.targetable, .target-hud-candidate) .sprite {
-  outline: calc(1px / var(--ui-zoom, 1)) solid rgb(222 108 91 / .6); outline-offset: calc(2px / var(--ui-zoom, 1));
+  outline: calc(1px / var(--ui-zoom, 1)) solid var(--paint-perfLite-effectsOffLayoutNarrowOutline,rgb(222 108 91 / .6)); outline-offset: calc(2px / var(--ui-zoom, 1));
 }
 :root[data-effects='off']:is([data-layout='narrow'], [data-form-factor='mobile']):not([data-fx-shadows='on']) .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite, :root:root[data-fx-shadows='off'] .combat[data-target-hud='true'] .combatant.enemy:is(.target-hud-selected, .target-hud-focused) .sprite {
   outline: calc(2px / var(--ui-zoom, 1)) solid var(--combat-matchup-color, var(--ember)); outline-offset: calc(2px / var(--ui-zoom, 1));
@@ -103,7 +103,7 @@
   outline: calc(2px / var(--ui-zoom, 1)) solid var(--combat-matchup-color, var(--ember)); outline-offset: calc(2px / var(--ui-zoom, 1));
 }
 :root[data-effects='off']:is([data-layout='narrow'], [data-form-factor='mobile']):not([data-fx-shadows='on']) .combat[data-target-hud='true'] .combatant.player:is(.target-hud-selected, .target-hud-focused) .sprite, :root:root[data-fx-shadows='off'] .combat[data-target-hud='true'] .combatant.player:is(.target-hud-selected, .target-hud-focused) .sprite {
-  outline: calc(2px / var(--ui-zoom, 1)) solid rgb(135 202 255); outline-offset: calc(2px / var(--ui-zoom, 1));
+  outline: calc(2px / var(--ui-zoom, 1)) solid var(--paint-perfLite-effectsOffLayoutNarrowOutline2,rgb(135 202 255)); outline-offset: calc(2px / var(--ui-zoom, 1));
 }
 
 /* 3. Selection and state on combatants: the actor's own colour (red foe, blue
@@ -132,7 +132,7 @@
 /* 6. Title and startup: the dimmed city was `brightness(.28) saturate(.82)`;
    the same darkening as a flat overlay (no second url(), which would add an ASSET_CSS slot). */
 :root[data-effects='off']:is([data-layout='narrow'], [data-form-factor='mobile']):not([data-fx-shadows='on']) .tower-interior-city::after, :root:root[data-fx-shadows='off'] .tower-interior-city::after {
-  content: ''; position: absolute; inset: 0; background: rgba(8, 7, 5, .72);
+  content: ''; position: absolute; inset: 0; background: var(--paint-perfLite-effectsOffLayoutNarrowBackground,rgba(8, 7, 5, .72));
 }
 
 /* 7. Text shadows: the multi-layer blurred HUD shadow (--hud-text-shadow, set

@@ -2,14 +2,15 @@
 // Split out of validate.js.
 
 import { nodeVariableBindings } from '../tree.js';
-import { REQUIRED_TOKEN_OPS, relicModifierTokenBindings, computeTokenBindings, cardTokenEffects, extractTemplateTokens } from './tokenBindings.js';
+import { TextTokenEntry } from '../cardTextTokens.js';
+import { REQUIRED_TOKEN_OPS, relicModifierTokenBindings, computeTokenBindings, cardTokenEffects, cardTriggerBindings, extractTemplateTokens } from './tokenBindings.js';
 
 export function checkTemplate(template, effects, path, err, extraBindings = []) {
   const bindings = [...computeTokenBindings(effects), ...extraBindings];
   const bound = new Set(bindings.map((bd) => bd.token));
   for (const token of extractTemplateTokens(template)) {
-    if (!bound.has(token)) {
-      err(path, `Template token '{${token}}' does not bind to any effect value`);
+    if (!bound.has(token) && !TextTokenEntry(token)) {
+      err(path, `Template token '{${token}}' does not bind to any effect value, tag or stance`);
     }
   }
   const used = new Set(extractTemplateTokens(template));
@@ -70,7 +71,7 @@ export function validateCardContest(card, path, err) {
 
 export function validateCardTemplates(card, path, err) {
   if (typeof card.textTemplate !== 'string' || !Array.isArray(card.effects)) return; // schema pass reports
-  checkTemplate(card.textTemplate, cardTokenEffects(card), `${path}.textTemplate`, err);
+  checkTemplate(card.textTemplate, cardTokenEffects(card), `${path}.textTemplate`, err, cardTriggerBindings(card));
   checkWardOffTemplate(card, path, err);
   checkFaceTemplate(card, path, err);
   if (card.singleBreak) checkTemplate(card.singleBreak.textTemplate, cardTokenEffects(card.singleBreak), `${path}.singleBreak.textTemplate`, err);

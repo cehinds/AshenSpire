@@ -1,0 +1,48 @@
+{
+    "$note": "Existing JSON keys and scalar types stay fixed. allowRows is opt-in for top-level arrays. An optional rowTemplate lets a list start empty.",
+    "classes": {
+        "panel": "ce-structure",
+        "body": "ce-structure-body",
+        "branch": "ce-structure-group",
+        "line": "ce-structure-line",
+        "label": "ce-structure-key",
+        "count": "ce-structure-count",
+        "empty": "ce-structure-empty",
+        "item": "ce-structure-item",
+        "actions": "ce-structure-actions",
+        "filter": "ce-structure-filter"
+    },
+    "words": {
+        "singleField": "field",
+        "singleItem": "item",
+        "fields": "fields",
+        "items": "items",
+        "item": "Item",
+        "empty": "No editable values",
+        "unset": "Not set",
+        "filter": "Find a field or value…",
+        "noMatch": "No matching fields",
+        "add": "Add row",
+        "clone": "Duplicate",
+        "remove": "Remove",
+        "up": "Move up",
+        "down": "Move down",
+        "upIcon": "↑",
+        "downIcon": "↓"
+    },
+    "types": {
+        "string": "text",
+        "number": "number",
+        "boolean": "boolean"
+    },
+    "headings": ["name", "label", "id"],
+    "skipPrefix": "$",
+    "separator": " › ",
+    "space": " ",
+    "line": "\n",
+    "multilineAt": 90,
+    "searchAt": 8,
+    "hex": "^#[a-fA-F0-9]{6}$",
+    "color": "colorText",
+    "inputs": "input, textarea"
+}

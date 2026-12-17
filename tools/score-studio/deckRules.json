@@ -1,0 +1,72 @@
+{
+  "$note": "Deck rules, read by deckRules.js and deckRulesUi.js. A deck's own rules (deck.rules) replace these defaults field by field. Breaking a rule shows a warning; it never blocks an edit or Test deck. Words are in studioText/gallery.json under deckRules.",
+  "defaults": {
+    "$note": "maxCopies is the most copies of one card; rarityLimits maps a rarity to the most cards of it, counting copies; minSize and maxSize bound the deck's size, counting copies; allowedClasses lists the classes a card may have, empty for any.",
+    "maxCopies": 3,
+    "rarityLimits": {},
+    "minSize": 10,
+    "maxSize": 40,
+    "allowedClasses": []
+  },
+  "limits": {
+    "$note": "The least any size or count may be; Smallest deck may not pass Largest deck.",
+    "min": 0
+  },
+  "alwaysAllowedClass": "colorless",
+  "codes": {
+    "copies": "copies",
+    "rarity": "rarity",
+    "class": "class",
+    "tooSmall": "tooSmall",
+    "tooBig": "tooBig"
+  },
+  "fields": {
+    "maxCopies": "deck-rule-max-copies",
+    "minSize": "deck-rule-min-size",
+    "maxSize": "deck-rule-max-size",
+    "rarityPrefix": "deck-rule-rarity-",
+    "classPrefix": "deck-rule-class-"
+  },
+  "classes": {
+    "section": "deck-rules",
+    "grid": "deck-rules-grid",
+    "field": "deck-rules-field",
+    "chip": "deck-rule-chip",
+    "chips": "deck-rule-chips",
+    "summary": "deck-rules-summary",
+    "reset": "deck-rules-reset",
+    "problem": "deck-rules-problem",
+    "invalid": "is-invalid",
+    "overridden": "is-overridden"
+  },
+  "noLimit": "",
+  "chipKeys": {
+    "copies": "gallery.deckRules.chipCopies",
+    "rarity": "gallery.deckRules.chipRarity",
+    "class": "gallery.deckRules.chipClass",
+    "tooSmall": "gallery.deckRules.chipTooSmall",
+    "tooBig": "gallery.deckRules.chipTooBig"
+  },
+  "breakFields": {
+    "$note": "The rule field that fixes each kind of rule break; its input takes the focus.",
+    "copies": "maxCopies",
+    "rarity": "rarityLimits",
+    "class": "allowedClasses",
+    "tooSmall": "minSize",
+    "tooBig": "maxSize"
+  },
+  "resetMark": "↺",
+  "fieldWords": {
+    "$note": "The words that name each field in a problem message.",
+    "maxCopies": "gallery.deckRules.maxCopies",
+    "minSize": "gallery.deckRules.minSize",
+    "maxSize": "gallery.deckRules.maxSize",
+    "rarityLimits": "gallery.deckRules.rarityLimit"
+  },
+  "problemKey": "gallery.deckRules.problems.",
+  "save": {
+    "$note": "Where the Default deck rules dialog saves the defaults, and the JSON indent it keeps.",
+    "path": "tools/score-studio/deckRules.json",
+    "indent": 2
+  }
+}

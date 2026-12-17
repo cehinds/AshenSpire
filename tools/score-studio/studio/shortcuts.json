@@ -1,0 +1,63 @@
+{
+  "$note": "Score Studio's keyboard shortcuts, read by studio/shortcuts.js. Escape closes an open menu, else the narrow-screen inspector sheet. Each chord needs Ctrl (or Cmd) and matches key (lower case), plus shift or alt when given; the first chord that matches runs. A chord without inTextEntry leaves text fields to the browser, so typing there undoes natively.",
+  "escape": {
+    "$note": "Escape: an open menu closes first; the inspector sheet closes only when no dialog is open.",
+    "key": "Escape",
+    "openDialogSelector": "dialog[open]"
+  },
+  "chords": [
+    {
+      "$note": "Ctrl+S saves from anywhere, a text field included, and never opens the browser's Save page dialog. It runs File > Save, which saves unsaved Game rules edits first.",
+      "key": "s",
+      "alt": false,
+      "inTextEntry": true,
+      "action": "save",
+      "shift": false
+    },
+    {
+      "$note": "Ctrl+Shift+S: Save as a new card, from anywhere in the editor.",
+      "key": "s",
+      "alt": false,
+      "shift": true,
+      "inTextEntry": true,
+      "action": "saveAs"
+    },
+    {
+      "$note": "Ctrl+Z: Undo.",
+      "key": "z",
+      "shift": false,
+      "action": "click",
+      "clickId": "btn-undo"
+    },
+    {
+      "$note": "Ctrl+Y: Redo.",
+      "key": "y",
+      "action": "click",
+      "clickId": "btn-redo"
+    },
+    {
+      "$note": "Ctrl+Shift+Z: Redo.",
+      "key": "z",
+      "shift": true,
+      "action": "click",
+      "clickId": "btn-redo"
+    }
+  ],
+  "textEntryInputTypes": [
+    "text",
+    "search",
+    "number",
+    "email",
+    "url",
+    "tel",
+    "password"
+  ],
+  "bindings": [
+    {
+      "$note": "One document keydown listener runs Escape and every chord.",
+      "global": "document",
+      "event": "keydown",
+      "action": "onKeydown"
+    }
+  ]
+}

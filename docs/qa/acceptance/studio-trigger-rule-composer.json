@@ -1,0 +1,102 @@
+{
+  "$note": "Score Studio trigger rule composer: every rule shows a resizable rule text box with a template picker, rows carry drag grips and menus, IF conditions nest with whole-row indents, and a DO amount is one formula field. Copy to docs/qa/acceptance/ with the trigger editor PR.",
+  "request": "Trigger rules: several WHEN/IF/LIMIT/ODDS/DO entries, AND/OR nesting with consistent indents, a {}-keyword rule sentence with templates, Edit as text in each row menu, drag and drop, and a formula amount instead of a fixed Scale x attribute",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Attributes tab shows a trigger rule card with the new controls",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, button[data-menu]:has-text(\"View\"):visible"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".mi:visible:has-text(\"Attributes\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": "button[title=\"Add triggered rule\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "At least one rule card",
+          "selector": ".rb-card",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Rule text box under the rule name",
+          "selector": ".rb-card .rb-text-field"
+        },
+        {
+          "kind": "visible",
+          "label": "Template picker beside the rule text",
+          "selector": ".rb-card .rb-template-button"
+        },
+        {
+          "kind": "count",
+          "label": "Rows carry drag grips",
+          "selector": ".rb-card .rb-grip",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Rows carry menus",
+          "selector": ".rb-card .rb-row-menu",
+          "min": 1
+        },
+        {
+          "kind": "within",
+          "label": "Rule card stays inside its section",
+          "selector": ".rb-card",
+          "container": ".rb-list"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "ResizeObserver loop"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Old fixed Scale x attribute checkbox is gone",
+          "selector": ".rb-card .rb-row-do input[type=checkbox]"
+        }
+      ]
+    }
+  ]
+}

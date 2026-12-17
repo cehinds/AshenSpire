@@ -1,0 +1,20 @@
+{
+  "$note": "Cases for tests/funded-restore-validation.test.mjs: the restore ops that may state a funded part, the effect each case validates, and funded parts the validator refuses.",
+  "ops": [
+    "gainEnergy",
+    "restoreMana"
+  ],
+  "effectPath": "fixture",
+  "fundedField": ".funded",
+  "effect": {
+    "target": "self",
+    "amount": 1,
+    "funded": 1
+  },
+  "badFundedParts": [
+    -1,
+    0.5,
+    2,
+    "one"
+  ]
+}

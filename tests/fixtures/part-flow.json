@@ -1,0 +1,15 @@
+{
+  "titles": [
+    "parts are stacked in the flow order and unnamed parts follow in document order",
+    "moving a part to a slot keeps the rest in order",
+    "detach and attach round-trip to the same flow"
+  ],
+  "ids": ["keyword", "ability", "reminder"],
+  "order": ["reminder", "keyword"],
+  "expectedOrdered": ["reminder", "keyword", "ability"],
+  "flow": { "order": [], "detached": {} },
+  "moveId": "reminder",
+  "moveIndex": 0,
+  "expectedMoved": ["reminder", "keyword", "ability"],
+  "frame": { "x": 10, "y": 20, "w": 50, "h": 30 }
+}

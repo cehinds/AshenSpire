@@ -1,0 +1,24 @@
+{
+  "protection": {
+    "enabled": true,
+    "pierceApplies": true,
+    "wardShieldsPoise": true,
+    "smashSkipsPoiseAbsorption": true,
+    "applyLegacyPoiseAdjust": true
+  },
+  "protection.weaponPoise": {
+    "extends": "protection",
+    "order": ["block", "wardHp", "stancePoise", "weaponPoiseDrain"],
+    "applyLegacyPoiseAdjust": false
+  },
+  "protection.wardHpBuffer": {
+    "extends": "protection",
+    "order": ["block", "wardHp", "standardPoiseAfterWard"],
+    "poiseDrainBasis": "afterWard"
+  },
+  "protection.standard": {
+    "extends": "protection",
+    "order": ["standardSplit"],
+    "poiseDrainBasis": "incoming"
+  }
+}

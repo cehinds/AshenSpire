@@ -1,6 +1,6 @@
 // Owner, 2026-11-14 (Wave 3, "a Poise break is the payoff"). Headless: state and events only, no rng, no timers.
 //
-// Under `poise.breakRule: "broken"` (content/source/fixCoreMechanics.json) a Poise break makes its owner BROKEN:
+// Under `poise.breakRule: "broken"` (games/ashenspire/content/fixCoreMechanics.json) a Poise break makes its owner BROKEN:
 //   - an enemy loses its next action (the head of its planned moves, whatever its SP cost; a charging move is cancelled and
 //     its charge lost) and its intent reads Broken at once; the player starts the next turn 1 Stamina short;
 //   - it takes `damageMultiplier` x damage (x1.5) from every hit until Broken ends;

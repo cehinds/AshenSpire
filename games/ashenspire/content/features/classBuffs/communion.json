@@ -1,0 +1,62 @@
+{
+  "id": "communion",
+  "name": "Communion",
+  "extends": "classBuffBase",
+  "$note": "Communion heals its holder at the start of each turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "communion",
+  "values": {
+    "healPerStack": 3
+  },
+  "fields": {
+    "values.healPerStack": {
+      "label": "Heal per stack",
+      "hint": "HP its holder heals per stack at the start of each turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Communion",
+      "icon": "rest",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "heal",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.healPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "communion",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn, heal {values.healPerStack} HP per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "healAmountPerStack",
+          "amount": "{values.healPerStack}"
+        }
+      ]
+    }
+  ]
+}

@@ -1199,13 +1199,13 @@ function selftestPlants() {
           file: 'src/ui/models/SettingsRowsModel.js',
           find: [
             "  { cat: 'Display', key: 'fullscreen', type: 'action', def: false, label: t('settings.row.fullscreen'),",
-            "    note: tFull('settings.row.fullscreen') },",
+            "    note: UiFullText('settings.row.fullscreen') },",
             '  // Fullscreen and Music are persistent quick controls on Title, Map, and',
           ].join(settingsEol),
           replace: [
             "  { cat: 'Display', key: 'accent', type: 'choice', def: 'gold', selfEvident: true,",
             "    choices: ['gold', 'crimson', 'frost', 'verdant', 'violet'], label: t('settings.row.accent'),",
-            "    note: tFull('settings.row.accent') },",
+            "    note: UiFullText('settings.row.accent') },",
             '  // Fullscreen and Music are persistent quick controls on Title, Map, and',
           ].join(settingsEol),
         },
@@ -1214,12 +1214,12 @@ function selftestPlants() {
           find: [
             "  { cat: 'Display', key: 'accent', type: 'choice', def: 'gold', selfEvident: true,",
             "    choices: ['gold', 'crimson', 'frost', 'verdant', 'violet'], label: t('settings.row.accent'),",
-            "    note: tFull('settings.row.accent') },",
+            "    note: UiFullText('settings.row.accent') },",
             '  // ART QUALITY (LFS / art-tier plan, step 4, 2026-09-26; Auto / Light / High,',
           ].join(settingsEol),
           replace: [
             "  { cat: 'Display', key: 'fullscreen', type: 'action', def: false, label: t('settings.row.fullscreen'),",
-            "    note: tFull('settings.row.fullscreen') },",
+            "    note: UiFullText('settings.row.fullscreen') },",
             '  // ART QUALITY (LFS / art-tier plan, step 4, 2026-09-26; Auto / Light / High,',
           ].join(settingsEol),
         },
@@ -1577,7 +1577,7 @@ function maxEdgeSelftestPlants() {
     'const textSizeArrived = xl.rootFontPx > ',
     'm.rootFontPx;',
   ].join('');
-  const textSizeTable = '"textSize": { "S": "56.25%", "M": "62.5%", "L": "68.75%", "XL": "75%" },';
+  const textSizeTable = '"XL": "75%"';
   return [
     {
       name: 'fixed-height rows do not make a correctly enlarged XL font look absent',
@@ -1596,9 +1596,9 @@ function maxEdgeSelftestPlants() {
     },
     {
       name: 'Text XL is authored with the same computed root font size as Text M',
-      file: 'content/source/balanceUi.json',
+      file: 'games/ashenspire/content/settings/advanced-ui.json',
       find: textSizeTable,
-      replace: '"textSize": { "S": "56.25%", "M": "62.5%", "L": "68.75%", "XL": "62.5%" },',
+      replace: '"XL": "62.5%"',
       prep: [['node', 'tools/content-build.mjs']],
       expectRed: /FINDING D5\/maxedge .*root-font-m=10 root-font-xl=10/,
     },

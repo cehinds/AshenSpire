@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fitIllustratedCards } from '../src/ui/components/illustratedCardFitter.js';
+import { FitSettingsFor } from '../src/ui/components/fitRules.js';
+import { RulesFontBounds } from '../src/ui/components/rulesTextBox.js';
 import { invalidateLayoutMetrics } from '../src/ui/layoutMetrics.js';
 import { withKitDom } from './helpers/dom.mjs';
 
@@ -13,6 +15,8 @@ function fixture({ chars = 500, width = 110, top = 0, height = 26, full = true, 
     get clientHeight() { return parseFloat(this.style.height) / 100 * faceHeight; },
     get offsetTop() { return parseFloat(this.style.top) / 100 * faceHeight; } };
   const text = { style: {}, parentElement: layer,
+    querySelector() { return null; },
+    toggleAttribute(name, value) { if (value) this[name] = true; else delete this[name]; },
     dataset: { cardBinding: 'rules', minFont: '22', maxFont: '30', maxLines: full ? '5' : '3' },
     get clientWidth() { return state.width * .7; },
     get scrollWidth() { return this.clientWidth; },
@@ -29,7 +33,11 @@ function fixture({ chars = 500, width = 110, top = 0, height = 26, full = true, 
       }
       return Math.min(this.scrollHeight, cap);
     } };
-  const face = { className: '', parentElement: { className: '' },
+  const face = {
+    get minRulesSize() {
+      const scale = state.width / Number(this.dataset.designWidth);
+      return RulesFontBounds({base: Number(text.dataset.minFont) * scale, top: Number(text.dataset.maxFont) * scale, width: state.width}, FitSettingsFor('')).low;
+    }, className: '', parentElement: { className: '' },
     dataset: { designWidth: '360', fullRules: String(full), rulesHidden: String(hidden) },
     get clientWidth() { return state.width; }, clientHeight: faceHeight,
     get textContent() { return 'x'.repeat(state.chars); },
@@ -97,8 +105,8 @@ test('long rules shrink inside a fixed bay, preserving parchment and artwork geo
   f.fit();
   assert.equal(f.face.dataset.rulesOverflow, 'true', 'unfit copy offers inspection without growing');
   assert.equal(f.layer.clientHeight, 45);
-  // Owner 2026-11-17: under the 13px floor to hold four lines, never under the 6px hard floor.
-  assert.ok(parseFloat(f.text.style.fontSize) >= 6);
+  // The configured minimum scales with the width of the card.
+  assert.ok(parseFloat(f.text.style.fontSize) >= f.face.minRulesSize);
   f.state.chars = 3;
   f.fit();
   assert.equal(parseFloat(f.text.style.fontSize), 15, 'short copy restores preferred font');
@@ -111,7 +119,7 @@ test('two live Counter rows shrink below design minimum within the native hand b
   const f = fixture({ chars: 20, width: 180, top: 80, height: 28, full: false, printedRows: 2 });
   f.fit();
   assert.ok(parseFloat(f.text.style.fontSize) < 15);
-  assert.ok(parseFloat(f.text.style.fontSize) >= 6);
+  assert.ok(parseFloat(f.text.style.fontSize) >= f.face.minRulesSize);
   assert.ok(Math.abs(f.layer.clientHeight - 28) < .001);
   assert.equal(f.text.dataset.rulesComplete, 'true');
   assert.equal(f.face.dataset.rulesOverflow, 'false');
@@ -130,7 +138,7 @@ test('a one-liner that needs shrinking to fit shows its rules with no Inspect cu
 test('rules that need three lines at 11px shrink until they fit the glance, with every word kept', () => withKitDom(() => {
   invalidateLayoutMetrics();
   // Owner 2026-11-17: the box holds up to four lines, so sixty characters that fit only below the 13px floor go under it
-  // (never under the 6px hard floor) and show whole, with no overflow (Wave 2 had stopped them at 13px with the cue).
+  // (never under the configured floor) and show whole, with no overflow (Wave 2 had stopped them at 13px with the cue).
   const f = fixture({ chars: 60, width: 180, top: 80, height: 45, full: false });
   f.fit();
   const font = parseFloat(f.text.style.fontSize);
@@ -142,7 +150,7 @@ test('rules that cannot fit even at the minimum tighten the line height, then cl
   invalidateLayoutMetrics();
   const f = fixture({ chars: 5000, width: 180, top: 80, height: 45, full: false });
   f.fit();
-  assert.equal(parseFloat(f.text.style.fontSize) >= 6, true, 'never under the 6px hard floor');
+  assert.equal(parseFloat(f.text.style.fontSize) >= f.face.minRulesSize, true, 'never under the 6px hard floor');
   assert.equal(parseFloat(f.text.style.lineHeight) < 1.05, true, 'line height was tightened');
   assert.equal(f.text.style.textOverflow, 'ellipsis');
   assert.equal(f.text.style.overflow, 'hidden');

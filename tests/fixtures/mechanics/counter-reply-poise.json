@@ -1,0 +1,6 @@
+{
+  "$note": "Counter reply inputs for the martial Counter tests: the damage and Poise a card earns above its reply source base, and the size of each conditional reply bonus. The expected return is the configured poiseReplies value plus both earned amounts.",
+  "earnedDamage": 4,
+  "earnedPoise": 2,
+  "conditionalAmount": 4
+}

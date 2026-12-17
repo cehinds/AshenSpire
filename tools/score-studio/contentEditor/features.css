@@ -1,0 +1,74 @@
+/* Score Studio Game rules, Features section: one dense line per feature, a switch on the right. */
+body.studio-body .ce-features-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  column-gap: var(--studio-gap-1, 2px);
+  align-content: start;
+}
+body.studio-body .ce-features-row {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap-2);
+  padding: 2px var(--studio-gap-3);
+  min-height: 20px;
+}
+body.studio-body .ce-features-row.is-selected { background: var(--st-surface-2); }
+body.studio-body .ce-features-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.studio-body .ce-features-name.is-link { cursor: pointer; }
+body.studio-body .ce-features-name.is-link:hover { color: var(--st-accent); }
+body.studio-body .ce-features-row.is-off .ce-features-name {
+  color: var(--st-muted);
+  text-decoration: line-through;
+}
+body.studio-body .ce-features-toggle {
+  flex: none;
+  margin: 0;
+  width: 16px;
+  height: 14px;
+  accent-color: var(--st-accent);
+  cursor: pointer;
+}
+body.studio-body .ce-features-row.is-locked .ce-features-toggle {
+  opacity: 0.4;
+  cursor: default;
+}
+body.studio-body .ce-features-form {
+  display: flex;
+  flex-direction: column;
+}
+body.studio-body .ce-features-line {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap-2);
+  padding: 2px var(--studio-gap-3);
+}
+body.studio-body .ce-features-label { flex: 1; }
+body.studio-body .ce-features-select,
+body.studio-body .ce-features-input {
+  flex: 0 1 50%;
+  min-width: 0;
+  text-align: right;
+}
+body.studio-body .ce-features-note {
+  padding: 2px var(--studio-gap-3);
+  color: var(--st-muted);
+}
+body.studio-body dialog.ce-features-dialog {
+  padding: var(--studio-gap-3);
+  max-width: 420px;
+}
+body.studio-body .ce-features-dialog-list {
+  margin: var(--studio-gap-2) 0;
+  padding-left: 18px;
+}
+body.studio-body .ce-features-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--studio-gap-2);
+}

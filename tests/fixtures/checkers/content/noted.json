@@ -1,0 +1,7 @@
+{
+  "counted": 1,
+  "label": "text needs no note",
+  "$note": {
+    "counted": "A fixture number with its own note."
+  }
+}

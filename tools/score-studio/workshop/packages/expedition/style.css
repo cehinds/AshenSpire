@@ -1,0 +1,120 @@
+.expedition-game {
+    display: grid;
+    width: min(100%, 690px);
+    margin-inline: auto;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: linear-gradient(165deg, var(--route-ground), var(--surface) 70%);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.expedition-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 5px;
+    padding: 17px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(110deg, var(--route-ground) 6%, var(--route-sky));
+}
+
+.expedition-sky { position: absolute; inset: 0; z-index: -1; }
+.expedition-sun {
+    position: absolute;
+    top: 13%;
+    right: 9%;
+    width: 52px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--route-sun);
+    box-shadow: 0 0 36px 8px color-mix(in srgb, var(--route-sun) 38%, transparent);
+}
+.expedition-cloud, .expedition-island {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 48%;
+    height: 70%;
+    background: var(--route-ground);
+    clip-path: polygon(0 100%,30% 85%,42% 54%,55% 68%,68% 42%,85% 70%,100% 28%,100% 100%);
+}
+.expedition-cloud {
+    width: 60%;
+    opacity: .4;
+    transform: scaleX(-1);
+}
+.expedition-hero > :not(.expedition-sky) {
+    max-width: 71%;
+    text-shadow: 0 1px 5px #0008;
+}
+.expedition-eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .8em; }
+.expedition-title { font: 600 clamp(22px, 3vw, 30px)/1.1 Georgia, serif; }
+.expedition-heading { font-size: 1.17em; }
+.expedition-story { line-height: 1.55; }
+.expedition-result { color: var(--route-sun); }
+.expedition-cards, .expedition-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 8px;
+}
+.expedition-stats { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+.expedition-meter, .expedition-score {
+    display: grid;
+    gap: 3px;
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--lift);
+}
+.expedition-line {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--route-sun) var(--route-fill), var(--line) var(--route-fill));
+}
+.expedition-option {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    white-space: normal;
+    text-align: left;
+    height: auto;
+    padding: 11px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--route-sky) 18%, var(--surface));
+    border-color: color-mix(in srgb, var(--route-sun) 36%, transparent);
+}
+.expedition-game .expedition-option:hover:not(:disabled) { border-color: var(--route-sun); }
+.expedition-detail, .expedition-caption {
+    display: block;
+    font-weight: 400;
+    font-size: var(--small);
+    color: var(--hint);
+}
+.expedition-hero .expedition-detail { color: inherit; }
+.expedition-trace { padding: 4px; }
+.expedition-trace > strong { display: block; margin-top: 8px; }
+.expedition-trace summary { cursor: pointer; }
+.expedition-game > .expedition-edit { justify-self: start; }
+.expedition-tabs, .expedition-flex {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.expedition-tabs { margin-bottom: 8px; }
+.expedition-edit { padding: 4px 6px; font-size: var(--small); }
+.expedition-tabs .expedition-edit[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--link);
+    border-color: var(--accent);
+}
+.expedition-editor, .expedition-field, .expedition-block {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+.expedition-field { gap: 3px; flex: 1 1 94px; }
+.expedition-block { border-top: 1px solid var(--line); padding-block: 10px; }
+.expedition-field input, .expedition-field select { width: 100%; }

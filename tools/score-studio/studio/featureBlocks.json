@@ -1,0 +1,134 @@
+{
+  "$note": "Audited combat blocks for Active features rows; maps blocked opcodes, keywords, and statuses to required fields and warnings.",
+  "kinds": {
+    "$note": "Feature kind names matching inspector.js and cardFeatureEdits.js.",
+    "effect": "effect",
+    "status": "status",
+    "keyword": "keyword",
+    "tag": "tag"
+  },
+  "chip": {
+    "$note": "Warning chip markup configuration for blocked Active features rows.",
+    "className": "feature-warn-chip",
+    "badgeKey": "editorDock.featureWarnings.badge",
+    "titleKey": "editorDock.featureWarnings.title",
+    "template": "<span class=\"{className}\" title=\"{title}\">{badge}</span>"
+  },
+  "effects": {
+    "$note": "Effect opcodes that throw or no-op in combat play when required fields are missing or when the op is engine-internal.",
+    "grantRollMode": {
+      "$note": "actions.js throws 'Unsupported next-roll mode' unless roll and advantage/disadvantage are set.",
+      "requires": [
+        "roll"
+      ],
+      "requiresAny": [
+        "advantage",
+        "disadvantage"
+      ],
+      "reasonKey": "editorDock.featureWarnings.grantRollMode"
+    },
+    "modifyCards": {
+      "$note": "actions.js throws 'Unknown card zone' unless from and changes are set.",
+      "requires": [
+        "from",
+        "changes"
+      ],
+      "reasonKey": "editorDock.featureWarnings.modifyCards"
+    },
+    "moveCards": {
+      "$note": "actions.js throws 'Unknown card zone' unless from and to zones are set.",
+      "requires": [
+        "from",
+        "to"
+      ],
+      "reasonKey": "editorDock.featureWarnings.moveCards"
+    },
+    "castLinkedSpell": {
+      "$note": "actions.js throws Unknown card id unless card names a registered card.",
+      "requires": [
+        "card"
+      ],
+      "reasonKey": "editorDock.featureWarnings.needsCard"
+    },
+    "addBurden": {
+      "$note": "actions.js throws Unknown card id unless card names a burden card.",
+      "requires": [
+        "card"
+      ],
+      "reasonKey": "editorDock.featureWarnings.needsCard"
+    },
+    "addCard": {
+      "$note": "actions.js throws Unknown card id unless card names a registered card.",
+      "requires": [
+        "card"
+      ],
+      "reasonKey": "editorDock.featureWarnings.needsCard"
+    },
+    "enterStance": {
+      "$note": "actions.js throws Unknown stance id unless stance names a stance.",
+      "requires": [
+        "stance"
+      ],
+      "reasonKey": "editorDock.featureWarnings.enterStance"
+    },
+    "buildup": {
+      "$note": "actions.js buildup is a no-op unless status names a buildup status.",
+      "requires": [
+        "status"
+      ],
+      "reasonKey": "editorDock.featureWarnings.buildup"
+    },
+    "changeAttribute": {
+      "$note": "actions.js changeAttribute is a no-op unless attribute names an entity attribute.",
+      "requires": [
+        "attribute"
+      ],
+      "reasonKey": "editorDock.featureWarnings.changeAttribute"
+    },
+    "moveEngagement": {
+      "$note": "actions.js moveEngagement is a no-op unless bands specifies how many bands to move.",
+      "requires": [
+        "bands"
+      ],
+      "reasonKey": "editorDock.featureWarnings.moveEngagement"
+    },
+    "grantCardCharge": {
+      "$note": "actions.js grantCardCharge adds an empty charge unless at least one charge field is set.",
+      "requiresAny": [
+        "damage",
+        "block",
+        "heal",
+        "break",
+        "manaDiscount",
+        "buildup"
+      ],
+      "reasonKey": "editorDock.featureWarnings.grantCardCharge"
+    },
+    "completeCombatAction": {
+      "$note": "Internal combat-engine opcode; no-op when authored directly on a card.",
+      "alwaysBlocked": true,
+      "reasonKey": "editorDock.featureWarnings.completeCombatAction"
+    }
+  },
+  "keywords": {
+    "$note": "Keywords that throw in src/framework/importer.js or block playing the card in combat.",
+    "wither": {
+      "$note": "src/framework/importer.js throws unknown card strike keyword 'wither'.",
+      "alwaysBlocked": true,
+      "reasonKey": "editorDock.featureWarnings.unsupportedKeyword"
+    },
+    "costGrowth": {
+      "$note": "src/framework/importer.js throws unknown card strike keyword 'costGrowth'.",
+      "alwaysBlocked": true,
+      "reasonKey": "editorDock.featureWarnings.unsupportedKeyword"
+    },
+    "unplayable": {
+      "$note": "combat.js refuses playCard for cards carrying the unplayable keyword.",
+      "alwaysBlocked": true,
+      "reasonKey": "editorDock.featureWarnings.unplayableKeyword"
+    }
+  },
+  "statuses": {
+    "$note": "All statuses in scoring.statuses passed resolveCard and combat play without throwing or no-oping."
+  }
+}

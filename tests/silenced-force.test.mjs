@@ -14,7 +14,9 @@ import { isForceHit } from '../src/model/combatRatings.js';
 
 const OVERRIDES = {
   // Star Shower (school:force) as a pure Force hit (magicShare 1: all Arcane): three 3-damage hits, nothing else.
-  starShower: { effects: [{ op: 'damage', target: 'enemy', amount: 3, hits: 3 }], cost: 0, manaCost: 0, upgrade: undefined, magicShare: 1 },
+  // A lesson card plays its gradeProfiles, so the fixture clears them.
+  starShower: { effects: [{ op: 'damage', target: 'enemy', amount: 3, hits: 3 }], cost: 0, manaCost: 0, upgrade: undefined,
+    gradeProfiles: undefined, magicShare: 1 },
   // Star Slicer (school:force) as shipped splits: half Arcane, half the force school's Blunt. Two 4-damage hits.
   starSlicer: { effects: [{ op: 'damage', target: 'enemy', amount: 4, hits: 2 }], cost: 0, manaCost: 0, upgrade: undefined },
   // Starstone Pebble (school:force) reshaped as a pure Force effect on the target.

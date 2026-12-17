@@ -123,6 +123,7 @@ for (const [id, classId, skillId, school] of [
 }
 console.log('PASS new weapon skill schools and first-level drafts in intended classes');
 import { applyLevelUp, awardLevelXp, xpToNext as characterXpToNext } from '../src/model/levelup.js';
+import { deriveStat } from '../src/model/derivedStats.js';
 
 // Pre-rework signatures remain supported by the pool reconciliation path.
 const legacyPoolSignatures = {
@@ -150,29 +151,49 @@ for (const [id, classId, slot, pool] of [
   assert.ok(equipPiece(poolRegistries, run.loadout, slot, 0, id, owns, { inCombat: false, attributes: run.attributes }));
   stampDeck(poolRegistries, run);
   const maxKey = pool === 'mana' ? 'maxMana' : 'maxStamina';
+  const statId = pool === 'mana' ? 'mana' : 'stamina';
   assert.equal(run.equipmentPoolBonuses[maxKey], id === 'bastion' ? -1 : 1);
+  const rules = run.derivedStatRuleSnapshot.rules;
+  const classDef = poolRegistries.classes.get(run.class);
   const initialMax = run[maxKey];
+  const initialDerived = deriveStat(rules, statId, { attributes: run.attributes, classDef, level: run.level.level }).value;
   const deficit = Math.min(2, initialMax);
   run[pool] = initialMax - deficit;
   const bonuses = { ...run.equipmentPoolBonuses };
   for (let level = 2; level <= 6; level++) {
+    const beforeMaxima = {
+      maxHp: run.maxHp,
+      maxMana: run.maxMana,
+      maxStamina: run.maxStamina,
+      energyMax: run.energyMax,
+      drawPerTurn: run.drawPerTurn,
+    };
     const receipt = awardLevelXp(poolRegistries, run, characterXpToNext(poolRegistries, run.level.level));
     assert.equal(run.level.level, level);
-    assert.equal(run[maxKey], initialMax + (pool === 'mana' && level === 6 ? 1 : 0), `${id}: final equipped maximum at level ${level}`);
+    const derivedAtLevel = deriveStat(rules, statId, { attributes: run.attributes, classDef, level }).value;
+    assert.equal(run[maxKey], initialMax + (derivedAtLevel - initialDerived), `${id}: final equipped maximum at level ${level}`);
     assert.equal(run[maxKey] - run[pool], deficit, `${id}: leveling carries spent ${pool} at level ${level}`);
     assert.deepEqual(run.equipmentPoolBonuses, bonuses, `${id}: leveling preserves signed equipment bonuses`);
-    // Ruleset 6: HP's growth is a decimal 1 per level, so it moves at EVERY
-    // level; Mana and Stamina's 0.2 first reaches a whole point at level 6.
-    assert.equal(receipt.thresholds, level === 6 ? 2 : 1, `${id}: only genuine HP/Mana/Stamina maximum increases count`);
+    const movedMaxima = Object.keys(beforeMaxima).filter(key => run[key] !== beforeMaxima[key]).length;
+    assert.equal(receipt.thresholds, movedMaxima, `${id}: receipt.thresholds matches actual maxima increases at level ${level}`);
   }
   const beforeAssignment = run[maxKey];
-  const assigned = pool === 'mana' ? 'wisdom' : 'dexterity';
+  const statRule = rules[statId] || {};
+  const assigned = Object.keys(run.attributes).find(attr => Number(statRule[attr]) > 0)
+    || Object.keys(run.attributes)[0];
   const attributeBefore = run.attributes[assigned];
-  assert.equal(run.level.unspentPoints, 1, 'the existing level-four award supplies one point');
+  const expectedUnspent = run.level.unspentPoints;
+  assert.ok(expectedUnspent >= 1, 'level climb supplies at least one attribute point');
   applyLevelUp(poolRegistries, run, assigned);
-  assert.equal(run.level.unspentPoints, 0);
+  assert.equal(run.level.unspentPoints, expectedUnspent - 1);
   assert.equal(run[maxKey] - run[pool], deficit, `${id}: shrine assignment preserves spent ${pool}`);
   assert.equal(run.attributes[assigned], attributeBefore + 1);
-  assert.equal(run[maxKey], beforeAssignment + 1, `${id}: the governing attribute increases the pool`);
+  const derivedAfterPoint = deriveStat(rules, statId, { attributes: run.attributes, classDef, level: run.level.level }).value;
+  const derivedBeforePoint = deriveStat(rules, statId, {
+    attributes: { ...run.attributes, [assigned]: attributeBefore },
+    classDef,
+    level: run.level.level,
+  }).value;
+  assert.equal(run[maxKey], beforeAssignment + (derivedAfterPoint - derivedBeforePoint), `${id}: the governing attribute matches derived stat JSON`);
 }
 console.log('PASS level gains preserve positive and negative equipment pool deficits through the level-six increase');

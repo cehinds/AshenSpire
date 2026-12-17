@@ -1,0 +1,43 @@
+{
+    "$note": "How the op catalog is built from module ops (MG-F2.2, engine/runtime/opCatalog.js). The switch runtime.ops.<module> picks, per owning module, whether its ops come from engine/runtime/ops.json (legacy) or from the module's own ops file (module).",
+    "switchPrefix": "runtime.ops.",
+    "$note_switchPrefix": "A module's switch key is this prefix plus the module id (engine/contracts/switches.schema.json).",
+    "paths": {
+        "$note": "The switch values and the catalog each reads.",
+        "legacy": "legacy",
+        "module": "module"
+    },
+    "files": {
+        "$note": "The runtime folder's catalog files.",
+        "legacy": "ops.json",
+        "owners": "opOwners.json"
+    },
+    "reference": {
+        "$note": "Op reference values: portable ops have engine code; legacy ops run only in the host adapter their legacy binding names.",
+        "portable": "portable",
+        "legacy": "legacy"
+    },
+    "steps": {
+        "$note": "An op written in core-op steps (SPEC.md section 8.2): on runtime.state v2 the evaluator runs key in place of its engine code. Params bind as variables of their own names, missing ones from defaultsKey, and targetsVar holds the op's target entities.",
+        "key": "steps",
+        "defaultsKey": "stepDefaults",
+        "targetsVar": "targets"
+    },
+    "manifestKey": "ops",
+    "$note_manifestKey": "The module.json key that names the module's ops file.",
+    "manifestFile": "module.json",
+    "offValue": false,
+    "$note_offValue": "A profile module set to this value is declared but off: its ops are not loaded.",
+    "message": {
+        "noOwner": "Op {op} has no owner in engine/runtime/opOwners.json.",
+        "noOpsFile": "{module}: runtime.ops.{module} is module, but module.json names no ops file.",
+        "missingOp": "{module}: runtime.ops.{module} is module, but its ops file does not declare {op}.",
+        "foreignOp": "{module}: its ops file declares {op}, which opOwners.json gives to {owner}.",
+        "duplicateOp": "{module}: op {op} is already declared by {owner}."
+    },
+    "tokens": {
+        "op": "{op}",
+        "module": "{module}",
+        "owner": "{owner}"
+    }
+}

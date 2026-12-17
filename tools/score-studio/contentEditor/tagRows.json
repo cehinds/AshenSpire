@@ -1,0 +1,11 @@
+{
+  "$note": "The tagging rows a new record writes for itself (tagRowsHook.js): the hook name sections list in onCreate, the tagging table's columns and the problem text.",
+  "hookName": "tagRows",
+  "columns": {
+    "family": "family",
+    "scope": "scope",
+    "objectId": "objectId",
+    "tagId": "tagId"
+  },
+  "scopeEmpty": ""
+}

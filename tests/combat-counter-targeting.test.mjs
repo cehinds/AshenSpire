@@ -27,7 +27,10 @@ test('Counter client and engine plans agree on immediate self support', () => {
 
 test('expanded Shield Bash targets its defender, not the deferred reply enemy', () => {
   const def = resolveCombatCard({ registries, combatExpansionVersion: 2 }, { cardId: 'shieldBash' });
-  assert.equal(def.counterPayload.poise, 12, 'grade-zero Poise 8 plus the canonical Counter conversion preserves its payload');
+  // The Counter returns the Poise its deferred reply prints; the amount itself is Score Studio's.
+  const reply = def.effects.find(effect => effect.op === 'poiseDamage');
+  assert.ok(def.counterPayload.poise > 0, 'the Counter carries a Poise payload');
+  assert.equal(def.counterPayload.poise, reply.amount, 'the payload is the reply it prints');
   assert.deepEqual(immediateCardEffects(def).map(effect => effect.op), ['block']);
   assert.deepEqual(cardTargetPlan(def, 'a', enemies, players), { mode: 'friendly', legalIds: ['a'] });
 });

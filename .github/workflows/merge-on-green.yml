@@ -1,0 +1,78 @@
+name: merge on green
+
+# MERGES A LABELLED PULL REQUEST INTO DEV AS SOON AS ITS FAST CHECKS PASS.
+#
+# Sessions may not poll CI, so a green pull request used to wait for a person. A session now
+# labels its pull request `merge-on-green` once it is ready; this bot merges it with a merge
+# commit pinned to the head it judged. Which pull requests, which checks and every word live in
+# .github/merge-on-green.json; the decision is tools/merge-on-green.mjs.
+#
+# It merges with GITHUB_TOKEN, so there is no secret to create. A merge made with GITHUB_TOKEN
+# starts no push workflows, but a workflow_dispatch made with it does, so after each merge the bot
+# dispatches every workflow that runs on a push to dev (the list is dispatchAfterMerge in the
+# config). GITHUB_TOKEN may not merge a change to a workflow file: such a pull request gets one
+# comment and is left for a person.
+#
+# pull_request_target, not pull_request: the job runs dev's copy of this file and script, so a
+# pull request cannot edit the bot that merges it. It checks out dev only, never the pull request.
+
+on:
+  workflow_run:
+    workflows:
+      - tests
+      - receipts
+      - dev preview
+      - quick start
+    types:
+      - completed
+  pull_request_target:
+    types:
+      - labeled
+      - synchronize
+    branches:
+      - dev
+  # A backstop for a pull request whose last check finished while GitHub still had no
+  # mergeability answer, or whose label was added while the bot was busy.
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Decide and print only; merge and comment nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: merge-on-green
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    name: merge labelled pull requests on green
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+      issues: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          sparse-checkout: |
+            .github
+            tools/merge-on-green.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/setup-node
+
+      - name: Merge every labelled pull request whose fast checks passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node tools/merge-on-green.mjs $DRY_RUN

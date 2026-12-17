@@ -9,6 +9,9 @@
 import { t } from './strings.js';
 import { attributes as ATTRIBUTES } from '../content/generated/attributes.js';
 import { d20ModeChance, effectiveD20Percent } from './d20Chance.js';
+import { AttributeHeir, AttributeShortLabel } from './attributeCatalog.js';
+
+const PERCEPTION_SOURCE_ATTRIBUTE = 'wisdom';
 
 const finite = value => Number.isFinite(Number(value)) && value !== null && value !== '';
 const num = value => (finite(value) ? Number(value) : 0);
@@ -81,7 +84,8 @@ function d20ChanceReceipt(event, kind) {
 
 export function perceptionRollReceipt(event) {
   if (!finite(event.roll) || !finite(event.dc)) return null;
-  return { kind: 'perception', die: 'd20', dice: [num(event.roll)], parts: [{ label: 'WIS', value: num(event.wisdom) }], total: num(event.total ?? num(event.roll) + num(event.wisdom)),
+  const label = AttributeShortLabel(AttributeHeir(PERCEPTION_SOURCE_ATTRIBUTE));
+  return { kind: 'perception', die: 'd20', dice: [num(event.roll)], parts: [{ label, value: num(event.wisdom) }], total: num(event.total ?? num(event.roll) + num(event.wisdom)),
     dcParts: (event.dcParts || []).map(({ label, value }) => ({ label, value: num(value) })), dc: num(event.dc), success: !!event.passed };
 }
 

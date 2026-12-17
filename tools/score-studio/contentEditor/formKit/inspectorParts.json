@@ -1,0 +1,9 @@
+{
+  "$note": "The card inspector's parts the form-kit fields reuse, as module paths relative to formKit/inspectorParts.js. They load on first use because they reach Studio's state; to reuse another part, add its path here and read it from LoadInspectorParts().",
+  "modules": {
+    "choiceChip": "../../studio/workspace/inspector/choiceChip.js",
+    "conditionTree": "../../studio/workspace/inspector/conditionTree.js",
+    "stepper": "../../studio/workspace/inspector/inlineNumberStepper.js",
+    "ui": "../../studio/workspace/inspector/inspectorUi.js"
+  }
+}

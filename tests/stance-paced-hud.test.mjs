@@ -7,7 +7,8 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch, previewCard } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
-import { core2Registries, core2Run } from './helpers/core2.mjs';
+import { core2Run } from './helpers/core2.mjs';
+import { ReactionCarrierRegistries } from './helpers/reaction-carriers.mjs';
 import { projectCombatIntent } from '../src/ui/models/CombatIntentProjectionModel.js';
 import { effectiveEvasion } from '../src/engine/stanceHit.js';
 import { CaptureCombatDisplay } from '../src/ui/models/CombatPlaybackModel.js';
@@ -51,7 +52,8 @@ test('paced HUD displays beat-local Evasion stacks, independent of canonical arm
 });
 
 test('a paused display capture retains the painted quote and ordered hand instances', () => {
-  const registries = core2Registries();
+  // The pause needs a Reaction card in hand; shipped Core cards carry none (owner, 2026-11-28).
+  const registries = ReactionCarrierRegistries();
   const run = core2Run({ seed: 511, registries, runId: 'paced-capture' });
   const encounter = registries.encounters.get('a2_knight');
   const combat = createRunCombat({ registries, run, rng: createRng(run.seed), encounter, enemyIds: encounter.enemies });

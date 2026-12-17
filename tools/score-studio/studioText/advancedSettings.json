@@ -1,0 +1,175 @@
+{
+  "$note": "Words of the Advanced settings modal (File > Advanced settings…). Each row has a label and a hint shown on hover; desktop rows appear only in the desktop app.",
+  "heading": "Advanced settings",
+  "close": "Close",
+  "unavailable": "The desktop app did not answer.",
+  "notLinked": "Not linked",
+  "modes": {
+    "$note": "The two modes in the Mode row.",
+    "workspace": "Workspace",
+    "repo": "Repo"
+  },
+  "flyoutModes": {
+    "click": "Click",
+    "hover": "Click or hover",
+    "clickAway": "Click outside or press Esc",
+    "leave": "Also close when the pointer leaves"
+  },
+  "gameRulesHosts": {
+    "$note": "The choices in the Game rules open in row.",
+    "inspector": "Inspector",
+    "document": "Document tab"
+  },
+  "confirm": {
+    "$note": "Asked in a modal before a setting that reloads the Studio.",
+    "mode": "Switch to {mode} mode? The Studio reloads.",
+    "modeYes": "Switch",
+    "cancel": "Cancel",
+    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
+    "copyYes": "Copy"
+  },
+  "rows": {
+    "$note": "One group per row: its label, its hover hint and its button word.",
+    "channel": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Update channel",
+      "hint": "The build line the app updates from."
+    },
+    "mode": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Mode",
+      "hint": "Workspace keeps edits in the app's own folder; Repo edits the linked checkout."
+    },
+    "repoFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Repo folder",
+      "button": "Link…",
+      "hint": "The AshenSpire checkout that Repo mode edits and Copy edits writes to."
+    },
+    "workspaceFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Workspace folder",
+      "button": "Open",
+      "hint": "Where the app keeps your Studio edits."
+    },
+    "scoringPath": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Scoring file",
+      "button": "Load",
+      "hint": "The repo file the Studio loads its scoring settings from."
+    },
+    "autoSave": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Auto-save draft",
+      "hint": "Keep an unsaved draft in this browser as you edit."
+    },
+    "draftStatus": {
+      "$note": "The row's label and hover hint.",
+      "label": "Draft status",
+      "hint": "The save status the header pill shows in the browser."
+    },
+    "openRepoFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Repo checkout",
+      "button": "Open",
+      "hint": "Open the linked checkout in the file manager."
+    },
+    "copyEdits": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "My edits",
+      "button": "Copy to repo…",
+      "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
+    },
+    "openOn": {
+      "label": "Open folded panels",
+      "hint": "Choose how to open a panel from a tab at the edge of the workspace."
+    },
+    "closeOn": {
+      "label": "Close folded panels",
+      "hint": "Keep the panel open while you move between the preview and its settings."
+    },
+    "gameRulesHost": {
+      "$note": "The row's label and hover hint.",
+      "label": "Game rules open in",
+      "hint": "Where Game rules shows: in the Inspector beside the card, or as a tab in the centre."
+    },
+    "solutionExplorerCollapsed": {
+      "$note": "The row's label and hover hint.",
+      "label": "Solution Explorer folded",
+      "hint": "A fresh or reset layout starts with Solution Explorer folded to its edge tab. A saved layout keeps its own."
+    },
+    "formAdvancedOpen": {
+      "$note": "The row's label and hover hint.",
+      "label": "Advanced fields start open",
+      "hint": "Game rules forms show their Advanced group open instead of folded."
+    },
+    "cardPreviewEnabled": {
+      "$note": "The row's label and hover hint.",
+      "label": "Card preview with card sections",
+      "hint": "Opens a large card in the Document area while a Game rules section that changes the card face is shown."
+    },
+    "features": {
+      "$note": "The row's label and hover hint.",
+      "label": "Features",
+      "hint": "Switch a Studio feature off to take it out of the dock, the Properties views and the menus."
+    }
+  },
+  "formRows": {
+    "$note": "The Form rows group in Advanced settings: its heading and each setting's label and hover hint (by tunable id).",
+    "heading": "Form rows",
+    "heightPx": {
+      "label": "Row height",
+      "hint": "Height of every control in a Game rules form, in pixels."
+    },
+    "labelMinPercent": {
+      "label": "Label share",
+      "hint": "The least share of a row, in percent, the label keeps before a control gives way."
+    },
+    "stackBelowPx": {
+      "label": "Stack below",
+      "hint": "Below this form width in pixels a row stacks, label above control."
+    },
+    "numberCh": {
+      "label": "Number box width",
+      "hint": "Characters a number box holds; its width follows this."
+    },
+    "numberMinPx": {
+      "label": "Number box min",
+      "hint": "Narrowest a number box gets, in pixels."
+    },
+    "numberMaxPx": {
+      "label": "Number box max",
+      "hint": "Widest a number box gets, in pixels."
+    },
+    "selectMinPx": {
+      "label": "Select min",
+      "hint": "Narrowest a select gets, in pixels; it is as wide as its longest option."
+    },
+    "selectMaxPx": {
+      "label": "Select max",
+      "hint": "Widest a select gets, in pixels."
+    },
+    "textSharePercent": {
+      "label": "Text box share",
+      "hint": "Share of the form a text box takes, in percent."
+    },
+    "textMinPx": {
+      "label": "Text box min",
+      "hint": "Narrowest a text box gets, in pixels."
+    },
+    "textMaxPx": {
+      "label": "Text box max",
+      "hint": "Widest a text box gets, in pixels."
+    }
+  },
+  "features": {
+    "$note": "The Features list in Advanced settings: its headings, the Properties pane's name, and the reasons shown when a box is fixed.",
+    "heading": "Features",
+    "panes": "Panes",
+    "views": "Properties views",
+    "window": "Window",
+    "propertiesPane": "Properties pane",
+    "core": "Studio needs this feature, so it cannot be switched off.",
+    "needs": "Needs {names}, which is off."
+  }
+}

@@ -1,0 +1,49 @@
+{
+    "names": [
+        "All score adapters read editable arrangements and resolve to real game contexts",
+        "Settings Library edits change tempo, transposition and instruments, then undo restores the arrangement",
+        "Invalid routing, unknown wave names and malformed phrases are rejected before a save",
+        "An edited event route reaches the live feedback channel with its cue options",
+        "WebAudio responds to the configured master level and procedural envelope",
+        "Music bed keys match the game and SFX route identifiers resolve to recipes"
+    ],
+    "example": "music/score/title.json",
+    "root": "../",
+    "encoding": "utf8",
+    "suffix": ".mjs",
+    "shared": "music/score/_motifs.mjs",
+    "tempo": [
+        "tempoMultiplier"
+    ],
+    "transpose": [
+        "transpose"
+    ],
+    "lead": [
+        "parts",
+        1,
+        "instrument"
+    ],
+    "semitones": 5,
+    "multiplier": 1.2,
+    "instrument": "bell",
+    "invalidWave": "invalid-wave",
+    "mixerFile": "src/content/audioRouting.json",
+    "motifFile": "music/score/_motifs.json",
+    "invalidFile": "unrelated.json",
+    "other": "heal",
+    "turnEvent": {
+        "type": "deckShuffled"
+    },
+    "variant": "procBurst_test",
+    "expected": "hit_test",
+    "routes": {
+        "procBurst": "hit"
+    },
+    "options": {
+        "gain": 0.6
+    },
+    "gain": 0.72,
+    "level": 0.13,
+    "master": "gain",
+    "regional": "regional"
+}

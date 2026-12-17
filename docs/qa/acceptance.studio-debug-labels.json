@@ -1,0 +1,663 @@
+{
+  "$note": "Studio Debug labels, driven through the Studio UI only. Without editorWrite the Labels mapping stays in the browser (the server save is a separate route), which keeps each scene on a clean tree and lets the reload scene prove the browser copy survives.",
+  "request": "Studio debug labels: Debug > Show labels draws labels; Debug > Labels… opens the Labels pane (floating, dockable) with a searchable tree, layer checkboxes and live counts; Only on one layer leaves only that layer drawn; New group and dragging a label into it changes where it sits and survives reload; Pick a label shows its code and path on hover.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Debug Show labels draws labels",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Labels are drawn over the Studio",
+          "selector": ".lbl",
+          "min": 8
+        },
+        {
+          "kind": "count",
+          "label": "There are main (area) labels",
+          "selector": ".lbl.main",
+          "min": 2
+        },
+        {
+          "kind": "count",
+          "label": "There are sub (part) labels",
+          "selector": ".lbl.sub",
+          "min": 3
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No labels are drawn",
+          "selector": ".lbl",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Debug Labels opens the Labels pane with tree, layer checkboxes and counts",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Labels pane is open",
+          "selector": ".lbl-dialog"
+        },
+        {
+          "kind": "visible",
+          "label": "The pane has a search box",
+          "selector": ".lbl-dialog .lbl-search"
+        },
+        {
+          "kind": "count",
+          "label": "The tree lists layers",
+          "selector": ".lbl-row[data-key]",
+          "min": 10
+        },
+        {
+          "kind": "count",
+          "label": "Each layer has a checkbox",
+          "selector": ".lbl-row .lbl-check",
+          "min": 10
+        },
+        {
+          "kind": "text",
+          "label": "Live counts read N labels, N layers, N drawn",
+          "selector": ".lbl-counts",
+          "matches": "^\\d+ labels · \\d+ layers · \\d+ drawn$"
+        },
+        {
+          "kind": "count",
+          "label": "The pane is not a modal dialog",
+          "selector": "dialog[open]",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The Labels pane did not open",
+          "selector": ".lbl-dialog",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "searching the Labels tree filters it",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "fill": {
+            "selector": ".lbl-search",
+            "text": "Topbar"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Topbar layer is still listed",
+          "selector": ".lbl-tree",
+          "includes": "Topbar"
+        },
+        {
+          "kind": "count",
+          "label": "Other layers are filtered out",
+          "selector": ".lbl-row[data-key]",
+          "max": 3
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The search did not filter (all layers still listed)",
+          "selector": ".lbl-row[data-key]",
+          "min": 10
+        }
+      ]
+    },
+    {
+      "name": "Only on one layer leaves only that layer drawn",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".lbl-row:has(.lbl-name:text-is(\"Topbar\")) .lbl-only"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Only one main label is drawn",
+          "selector": ".lbl.main",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "It is the Topbar layer (code A)",
+          "selector": ".lbl.main",
+          "includes": "A"
+        },
+        {
+          "kind": "count",
+          "label": "Other layers show as dimmed in the tree",
+          "selector": ".lbl-row.is-dim",
+          "min": 8
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Several layers are still drawn",
+          "selector": ".lbl.main",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "name": "New group, drag a label into it, survives reload",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".lbl-bar button:text-is(\"New group\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".modal input",
+            "text": "QA group"
+          }
+        },
+        {
+          "click": ".modal button.primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".lbl-row:has(.lbl-name:text-is(\"QA group\")) .lbl-name"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "drag": {
+            "from": ".lbl-row:has(.lbl-name:text-is(\"Terminal\"))",
+            "to": ".lbl-row:has(.lbl-name:text-is(\"QA group\"))"
+          }
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The group is in the tree",
+          "selector": ".lbl-tree",
+          "includes": "QA group"
+        },
+        {
+          "kind": "text",
+          "label": "The moved layer sits under the group and wears the moved mark",
+          "selector": ".lbl-tree",
+          "matches": "QA group▣\\d+Only[\\s\\S]*Terminal↳Only"
+        },
+        {
+          "kind": "count",
+          "label": "A group badge is shown",
+          "selector": ".lbl-badge",
+          "min": 2
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Terminal did not move (no moved mark)",
+          "selector": ".lbl-tree",
+          "matches": "^(?![\\s\\S]*↳)[\\s\\S]+$"
+        }
+      ]
+    },
+    {
+      "name": "the new group and the move survive a reload",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Show labels\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".lbl-bar button:text-is(\"New group\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".modal input",
+            "text": "QA group"
+          }
+        },
+        {
+          "click": ".modal button.primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".lbl-row:has(.lbl-name:text-is(\"QA group\")) .lbl-name"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "drag": {
+            "from": ".lbl-row:has(.lbl-name:text-is(\"Terminal\"))",
+            "to": ".lbl-row:has(.lbl-name:text-is(\"QA group\"))"
+          }
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "reload": "[data-workspace-ready]"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Labels…\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The group is still in the tree after reload",
+          "selector": ".lbl-tree",
+          "includes": "QA group"
+        },
+        {
+          "kind": "text",
+          "label": "It still holds the moved layer (a count next to it)",
+          "selector": ".lbl-tree",
+          "matches": "QA group▣\\d+Only"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The group is gone after reload",
+          "selector": ".lbl-tree",
+          "matches": "^(?![\\s\\S]*QA group)[\\s\\S]+$"
+        }
+      ]
+    },
+    {
+      "name": "Pick a label shows code and path on hover",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Debug\")"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Pick a label\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "hold": {
+            "selector": ".topbar",
+            "ms": 300
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A pick outline is drawn",
+          "selector": ".dbg-pick"
+        },
+        {
+          "kind": "visible",
+          "label": "A tip follows the pointer",
+          "selector": ".dbg-pick-tip"
+        },
+        {
+          "kind": "text",
+          "label": "The tip reads code: name",
+          "selector": ".dbg-pick-tip",
+          "matches": "^[A-Z0-9.]+: .+"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing art packs and the write-gated save route ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404",
+            "Failed to load resource: the server responded with a status of 403"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No pick tip is shown",
+          "selector": ".dbg-pick-tip",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

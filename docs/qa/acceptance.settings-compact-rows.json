@@ -1,0 +1,41 @@
+{
+  "request": "Bug 7: Settings rows overflow. The settings grid column (379px) is wider than its row (348px) at 375px width. Modal 2: Settings. Put the label and control on one line (label left, control right). Remove the empty 44px help button that makes each label line 44px tall. Move long descriptions into hover text. Remove the empty 'PREVIEW' box.",
+  "success": "Every Settings row fits inside the list at 375, 390 and 1280 wide; Art quality, Fullscreen and Card artwork sit on one line with the control on the right; long status text is in the row's hover text; no PREVIEW box; no console errors.",
+  "failure": "A row's control spills past the row; a long description is drawn under a label; choices wrap below the label; the PREVIEW box or an empty help button shows.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "phone375", "width": 375, "height": 812 }
+  ],
+  "scenes": [
+    {
+      "name": "run-menu-settings",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "#open-menu",
+      "settleMs": 2000,
+      "actions": [
+        { "click": "#open-menu" },
+        { "wait": { "ms": 600 } },
+        { "click": ".qn-row[data-tab=\"settings\"]" },
+        { "wait": { "ms": 1000 } }
+      ],
+      "success": [
+        { "kind": "within", "label": "Accent color control stays inside its row", "selector": ".overlay-modal [data-row-key=\"accent\"] > .r-trail", "container": ".overlay-modal [data-row-key=\"accent\"]" },
+        { "kind": "within", "label": "Art quality control stays inside its row", "selector": ".overlay-modal [data-row-key=\"artQuality\"] > .r-trail", "container": ".overlay-modal [data-row-key=\"artQuality\"]" },
+        { "kind": "within", "label": "Card artwork choices stay inside their row", "selector": ".overlay-modal [data-row-key=\"cardArtStyle\"] > .r-trail", "container": ".overlay-modal [data-row-key=\"cardArtStyle\"]" },
+        { "kind": "within", "label": "Menu navigation choices stay inside their row", "selector": ".overlay-modal [data-row-key=\"quickNav\"] > .r-trail", "container": ".overlay-modal [data-row-key=\"quickNav\"]" },
+        { "kind": "within", "label": "Card artwork row stays inside the settings list", "selector": ".overlay-modal [data-row-key=\"cardArtStyle\"]", "container": ".overlay-modal .set-card-list" },
+        { "kind": "hidden", "label": "Art quality tier text is not drawn under the label", "selector": ".overlay-modal [data-art-tier-status]" },
+        { "kind": "hidden", "label": "Fullscreen status is not drawn under the label", "selector": ".overlay-modal [data-fullscreen-status]" },
+        { "kind": "hidden", "label": "No PREVIEW box", "selector": ".overlay-modal .set-preview" },
+        { "kind": "count", "label": "Art quality hover text holds the tier status", "selector": ".overlay-modal [data-row-key=\"artQuality\"][title*=\"This copy\"]", "eq": 1 },
+        { "kind": "noOverlap", "label": "Card artwork label and choices sit side by side", "a": ".overlay-modal [data-row-key=\"cardArtStyle\"] .ls-label", "b": ".overlay-modal [data-row-key=\"cardArtStyle\"] .choice-group" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator.vibrate", "status of 404"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Empty PREVIEW box is shown", "selector": ".overlay-modal .set-preview" },
+        { "kind": "visible", "label": "A visible help button sits on a label line", "selector": ".overlay-modal .set-label-line > .as-btn:not([hidden])" }
+      ]
+    }
+  ]
+}

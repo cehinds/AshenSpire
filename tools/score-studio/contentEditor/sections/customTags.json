@@ -1,0 +1,23 @@
+{
+  "id": "customTags",
+  "label": "Master tags",
+  "kind": "customTags",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCustomTags",
+  "code": [
+    {
+      "file": "src/model/customTags.js",
+      "find": "IsTagActive"
+    },
+    {
+      "file": "src/model/customTags.js",
+      "find": "ExpandCustomTags"
+    }
+  ],
+  "entries": [
+    {
+      "path": "",
+      "label": "Master tags"
+    }
+  ],
+  "fields": []
+}

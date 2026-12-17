@@ -337,8 +337,8 @@ export function masterTableProblems(table, err, bundle = null) {
     seen.add(row.id);
     for (const key of Object.keys(row)) if (!['id', 'name', 'speakerId', 'skills'].includes(key)) err(`${at}.${key}`, 'is not a master field (fields: id, name, speakerId, skills)');
     if (typeof row.name !== 'string' || !row.name) err(`${at}.name`, 'must be a non-empty string');
-    if (typeof row.speakerId !== 'string' || !row.speakerId) err(`${at}.speakerId`, 'must name a row of content/source/speakers.csv');
-    else if (speakers && !speakers.has(row.speakerId)) err(`${at}.speakerId`, `names '${row.speakerId}', which is not a row of content/source/speakers.csv`);
+    if (typeof row.speakerId !== 'string' || !row.speakerId) err(`${at}.speakerId`, 'must name a row of games/ashenspire/content/speakers.csv');
+    else if (speakers && !speakers.has(row.speakerId)) err(`${at}.speakerId`, `names '${row.speakerId}', which is not a row of games/ashenspire/content/speakers.csv`);
     const skills = row.skills;
     if (!Array.isArray(skills) || skills.length < 3 || skills.length > 4) { err(`${at}.skills`, `must list 3 or 4 skill tracks, got ${Array.isArray(skills) ? skills.length : JSON.stringify(skills)}`); if (!Array.isArray(skills)) return; }
     const named = new Set();
@@ -650,7 +650,7 @@ export function shopSentence(id, tokens = {}) {
  * refusals Settings shows by name (SPEC §14.2): a guaranteed minimum below 2,
  * and disabling offerings until fewer are enabled than the kind's minimum.
  * Each names its kind and addresses the rows that cause it; `id` is the
- * sentence's row in content/source/uiStrings.csv, and `message` that
+ * sentence's row in games/ashenspire/content/uiStrings.csv, and `message` that
  * sentence filled in. advancedConfigProblemRows carries them, so Settings, a
  * configuration import and a sync restore all refuse the same combinations.
  */

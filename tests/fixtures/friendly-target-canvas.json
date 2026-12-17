@@ -1,0 +1,37 @@
+{
+  "title": "canvas target silhouettes copy pixels, refresh on actual paint, and release listeners",
+  "canvas": "canvas",
+  "canvasUpper": "CANVAS",
+  "div": "div",
+  "sprite": "sprite",
+  "combatant": "combatant",
+  "stage": "pose-stage painted-stage",
+  "self": "self",
+  "selector": ".aim-silho",
+  "effectsOn": "on",
+  "effectsOff": "off",
+  "outline": "aim-outline",
+  "initialSize": [
+    3,
+    2
+  ],
+  "initialPixels": [
+    0,
+    0,
+    0,
+    255,
+    255,
+    0
+  ],
+  "nextPixels": [
+    0,
+    255,
+    255,
+    0,
+    0,
+    0
+  ],
+  "initialLeft": "12px",
+  "nextLeft": "28px",
+  "firstChild": "firstChild"
+}

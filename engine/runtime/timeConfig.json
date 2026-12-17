@@ -1,0 +1,27 @@
+{
+    "$note": "The fixed-step clock and timer queue (engine/runtime/clock.js, timerQueue.js; SPEC.md sections 3 and 9; ADR-003).",
+    "modes": {
+        "$note": "runtime.time switch values (engine/contracts/switches.schema.json): turns games never call tick.",
+        "turns": "turns",
+        "tick": "tick"
+    },
+    "handlerKeys": {
+        "$note": "Handler on keys the clock runs: tick once per step, then timer.<id> for each timer due.",
+        "tick": "tick",
+        "timerPrefix": "timer."
+    },
+    "timersField": "timers",
+    "$note_timersField": "The state field that holds the timer queue, sorted by atTick then id.",
+    "minDelay": 1,
+    "$note_minDelay": "The fewest steps a schedule may wait, so a timer never fires on the step that set it.",
+    "minDtMs": 1,
+    "$note_minDtMs": "The shortest step a tick runtime takes, in whole milliseconds.",
+    "messages": {
+        "needsTickMode": "tick needs runtime.time {expected}; this runtime runs {value}",
+        "needsV2": "tick needs runtime.state v2",
+        "unknownMode": "Unknown runtime.time value {value}; expected {expected}.",
+        "badDtMs": "runtime.time tick needs dtMs, a whole number of milliseconds of at least {expected}; got {value}",
+        "badSteps": "tick steps must be a whole number of at least 0; got {value}",
+        "badDelay": "op {op}: delay {value} must be at least {expected}"
+    }
+}

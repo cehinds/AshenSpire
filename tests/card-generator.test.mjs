@@ -7,6 +7,7 @@ import { contentBundle } from '../src/content/index.js';
 import { validateCardTemplates } from '../src/model/validate/templates.js';
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { scoringContract } from './helpers/scoring-contract.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const controlledScoring = scoringContract();
 const scoring=controlledScoring;
@@ -51,7 +52,7 @@ test('card generator: output has the Core card shape and passes the card templat
   const generated = [];
   for (const rarity of RARITIES) for (const shape of shapes) for (let rank = 0; rank <= 5; rank++) generated.push(GenerateCard({ rarity, rank, seed: 100 * rank + generated.length, ...shape }, { spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup }));
   assert.equal(new Set(generated.map(c => c.id)).size, generated.length);
-  const coreCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const coreCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   const coreKeys = new Set(coreCards.flatMap(card => Object.keys(card)));
   const coreOps = new Set(coreCards.flatMap(card => card.effects.map(e => e.op)));
   const coreTags = new Set(coreCards.flatMap(card => card.tags));
@@ -187,7 +188,7 @@ test('card generator: a magic counter or defend is a skill, a magic smash or swe
 
 test('card generator: multi-effect cards pass the card template validator and use only real ops under explicit arithmetic weights', () => {
   const scoring = controlledScoring;
-  const coreCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const coreCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   const coreOps = new Set(coreCards.flatMap(card => card.effects.map(e => e.op)));
   const problems = [];
   const err = (path, msg) => problems.push({ path, msg });

@@ -13,6 +13,9 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 
+// A speed whose scaled waits land on whole milliseconds, so the mocked clock can hit them exactly.
+const WHOLE_MS_PACING = Object.freeze({ combatSpeed: 1.25 });
+
 test('stanceState reads each stage contract', () => {
   assert.equal(stanceState(null), 'in');
   assert.equal(stanceState({ presentation: { action: 'attack' } }), 'out', 'alternative card stage mid-action');
@@ -26,7 +29,7 @@ test('stanceState reads each stage contract', () => {
 });
 
 function swingAt(t, stage) {
-  setCombatPacing();
+  setCombatPacing(WHOLE_MS_PACING);
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
   // The scheduler's monotonic clock must advance with these mocked timers.
   t.mock.method(globalThis.performance, 'now', () => Date.now());

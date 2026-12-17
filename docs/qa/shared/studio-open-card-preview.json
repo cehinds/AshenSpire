@@ -1,0 +1,14 @@
+[
+  {
+    "$note": "Content menu, Text layout: opens Game rules at the Text layout section, which opens the Card preview with the first card.",
+    "click": "#btn-burger:visible, .topbar [data-menu]:text-is(\"Content\")"
+  },
+  {
+    "click": ".menu .mi:has-text(\"Text layout\")"
+  },
+  {
+    "wait": {
+      "ms": 3000
+    }
+  }
+]

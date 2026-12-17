@@ -1,0 +1,285 @@
+{
+  "request": "When an edit to a feature's saved model needs a save step, Studio Mechanics says so and offers to write it.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "ward-save-notice",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Game rules\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "textFile": "data/studio-save-steps-ward.json"
+          }
+        },
+        {
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".ce-form-pane",
+            "top": 99999
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Saves panel shows the model version",
+          "selector": ".ce-feature-panels",
+          "includes": "Model version"
+        },
+        {
+          "kind": "text",
+          "label": "No steps yet before writing one",
+          "selector": ".ce-feature-panels",
+          "includes": "No steps yet."
+        },
+        {
+          "kind": "text",
+          "label": "The notice says old saves need a step",
+          "selector": ".ce-feature-saves-row",
+          "includes": "Old saves need a step for this change."
+        },
+        {
+          "kind": "visible",
+          "label": "Write step button shows",
+          "selector": ".ce-feature-saves-row button"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Something was saved to disk",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    },
+    {
+      "name": "ward-write-step",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-view.json"},
+        {
+          "click": ".menu .mi:has-text(\"Game rules\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "textFile": "data/studio-save-steps-ward.json"
+          }
+        },
+        {
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-feature-saves-row button"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".ce-form-pane",
+            "top": 99999
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The new step line shows",
+          "selector": ".ce-feature-panels",
+          "matches": "Step (1 to 2|2 to 3|3 to 4|4 to 5|5 to 6|6 to 7|7 to 8|8 to 9)(?!\\d)"
+        },
+        {
+          "kind": "text",
+          "label": "The model version rose to the step's new number",
+          "selector": ".ce-feature-panels",
+          "matches": "Model version\\s*(\\d+)(?!\\d)[\\s\\S]*Step \\d+ to \\1(?!\\d)|Step \\d+ to (\\d+)(?!\\d)[\\s\\S]*Model version\\s*\\2(?!\\d)"
+        },
+        {
+          "kind": "text",
+          "label": "The message says to Save to keep it",
+          "selector": ".ce-feature-message",
+          "matches": "^Wrote step (1 to 2|2 to 3|3 to 4|4 to 5|5 to 6|6 to 7|7 to 8|8 to 9)\\. Save to keep it\\.$"
+        },
+        {
+          "kind": "visible",
+          "label": "The file is marked not saved",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The notice still shows after writing the step",
+          "selector": ".ce-feature-saves-row"
+        },
+        {
+          "kind": "text",
+          "label": "Something was saved to disk",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    }
+  ]
+}

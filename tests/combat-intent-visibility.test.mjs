@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hiddenIntentChance, concealIntent, combatIntentStance } from '../src/model/combatIntentVisibility.js';
+import { AttributeHeir } from '../src/model/attributeCatalog.js';
 
-test('intent concealment starts at 70% and Wisdom reduces it twice as much as Intelligence', () => {
+const MIND = AttributeHeir('wisdom');
+
+test('intent concealment starts at 70% and the Mind heir carries both old reductions', () => {
   assert.equal(hiddenIntentChance(), 0.70);
-  assert.ok(Math.abs(hiddenIntentChance({ wisdom: 1, intelligence: 1 }) - 0.67) < 1e-12);
-  assert.equal(hiddenIntentChance({ wisdom: 50, intelligence: 50 }), 0);
-  assert.equal(hiddenIntentChance({ wisdom: -100 }), 0.95);
-  assert.equal(hiddenIntentChance({ wisdom: NaN, intelligence: Infinity }), 0.70);
-  assert.equal(hiddenIntentChance({ wisdom: 2 }, { baseHiddenChance: 0.5, wisdomReduction: 0.1 }), 0.3);
+  assert.ok(Math.abs(hiddenIntentChance({ [MIND]: 1 }) - 0.67) < 1e-12);
+  assert.equal(hiddenIntentChance({ [MIND]: 50 }), 0);
+  assert.equal(hiddenIntentChance({ [MIND]: -100 }), 0.95);
+  assert.equal(hiddenIntentChance({ [MIND]: NaN }), 0.70);
+  const rules = { baseHiddenChance: 0.5, wisdomReduction: 0.1, intelligenceReduction: 0 };
+  assert.equal(hiddenIntentChance({ [MIND]: 2 }, rules), 0.3);
 });
 
 test('hidden intent exposes stance and omits every exact move field', () => {

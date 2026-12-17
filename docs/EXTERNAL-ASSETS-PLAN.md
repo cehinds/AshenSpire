@@ -1152,7 +1152,7 @@ the step 3a boot wait (2026-10-02):
   over http(s) is fetched by the same url its `@font-face` names; under
   `file://` the faces are already `FontFace` objects from the sidecar and
   count at once. Nothing waits for it.
-- **The wording is in `content/source/uiStrings.csv`** (`art.loading`,
+- **The wording is in `games/ashenspire/content/uiStrings.csv`** (`art.loading`,
   `art.progress`, `art.failed.*` including Settings' `art.failed.settings`,
   `art.retry`), not in `content/config` as
   the step's row says: every sentence the interface says is a row of that
@@ -1497,7 +1497,7 @@ Where the build settles §5 B (2026-10-02):
   DOWNLOAD DRIFT row compares both, and `--selftest` plants each. A
   `build.json` without `pageSha256` (a site from before this step) still zips,
   checked by size and the pin; without `zipBytes` the size is not shown.
-- **The words** are `offline.zip.*` rows in `content/source/uiStrings.csv`;
+- **The words** are `offline.zip.*` rows in `games/ashenspire/content/uiStrings.csv`;
   `src/content/offlinePlay.js` `zip.instructions` names the four shown, in order.
 - **`offline-play-qa --zip`** publishes `build/web` into a local Pages shape
   (`publishPack`, a `download/` light single file, a `build.json` as

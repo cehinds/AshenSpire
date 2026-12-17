@@ -1,0 +1,483 @@
+{
+  "components": {
+    "$note": "The block kinds a hit reaction is built from. Each rule in games/ashenspire/content/combatFeel.json reactions lists blocks of these kinds. single kinds keep the last block that applies; stack kinds add up. gates are the player settings that switch a kind off; each gate names the check src/ui/hitReactionGates.js runs.",
+    "defaults": {
+      "ms": 220
+    },
+    "vocab": {
+      "$note": "Names the engine reads from a rule or a block. Change one only together with the code that reads it.",
+      "combine": {
+        "single": "single",
+        "stack": "stack"
+      },
+      "whenMinPrefix": "min",
+      "easePower": 2,
+      "hitEvent": "damageDealt",
+      "sides": {
+        "player": "player",
+        "enemy": "enemy"
+      },
+      "auto": "auto",
+      "floaterClass": "dmg {size}",
+      "away": "away",
+      "kindKey": "kind",
+      "rowFields": {
+        "stepsByShare": [
+          "minShare",
+          "px"
+        ],
+        "stepsByHp": [
+          "minHp",
+          "px"
+        ]
+      },
+      "keyframes": {
+        "$note": "Text templates for the body keyframes a picture figure plays. {name}, {frames}, {percent}, {transform}, {dx}, {dy}, {x} and {y} are filled in.",
+        "sheetTag": "style",
+        "namePrefix": "hit-body-",
+        "rule": "@keyframes {name} { {frames} }",
+        "frame": "{percent}% { transform: {transform}; }",
+        "transform": "translate({dx}px, {dy}px) scale({x}, {y})",
+        "rest": "none",
+        "frameJoin": " ",
+        "percentScale": 100,
+        "digits": 2
+      },
+      "semitonesPerOctave": 12,
+      "octaveRatio": 2,
+      "particles": {
+        "$note": "Fixed numbers the particle fan is worked out with.",
+        "halfTurnDeg": 180,
+        "awayRightDeg": 0,
+        "awayLeftDeg": 180,
+        "halfShare": 0.5
+      }
+    },
+    "issues": {
+      "$note": "The problems CombatFeelIssues names. {rule} is the rule id, {kind} and {param} the block kind and setting.",
+      "ruleBlocks": "reactions[{rule}] needs a blocks list",
+      "ruleMs": "reactions[{rule}].ms must be a number above 0",
+      "kind": "reactions[{rule}] has a block of unknown kind {kind}",
+      "param": "reactions[{rule}] {kind} has an unknown setting {param}",
+      "value": "reactions[{rule}] {kind}.{param} must be a {type}{range}",
+      "range": " from {min} to {max}",
+      "hugeMs": "reactions[{rule}] {kind}.{param} must be at least {kind}.{than}"
+    },
+    "gates": {
+      "fx:flash": {
+        "label": "Effects or Flash effects are off.",
+        "source": "fxOff",
+        "arg": "flash"
+      },
+      "fx:sparks": {
+        "label": "Effects or Hit sparks are off.",
+        "source": "fxOff",
+        "arg": "sparks"
+      },
+      "fx:hitstop": {
+        "label": "Effects or Hit stop are off.",
+        "source": "fxOff",
+        "arg": "hitstop"
+      },
+      "reduceFlashes": {
+        "label": "Reduce flashes is on.",
+        "source": "bodyClass",
+        "arg": "reduce-flashes"
+      },
+      "reducedMotion": {
+        "label": "Reduced motion is on.",
+        "source": "reducedMotion"
+      },
+      "motion:hit": {
+        "label": "Hit recoil is off in the motion options.",
+        "source": "motionOff",
+        "arg": "hit"
+      },
+      "effects": {
+        "label": "Effects are off.",
+        "source": "effectsOff"
+      },
+      "noShake": {
+        "label": "Screen shake is off.",
+        "source": "bodyClass",
+        "arg": "no-shake"
+      }
+    },
+    "phases": [
+      "contact",
+      "reaction",
+      "numbers"
+    ],
+    "kinds": {
+      "flash": {
+        "label": "Flash",
+        "hint": "Tints the struck figure for the first part of the reaction.",
+        "phase": "reaction",
+        "combine": "single",
+        "gates": [
+          "fx:flash",
+          "reduceFlashes"
+        ],
+        "params": {
+          "color": {
+            "type": "color",
+            "label": "Colour",
+            "hint": "The tint painted on a canvas figure.",
+            "default": "#ffffff"
+          },
+          "opacity": {
+            "type": "share",
+            "label": "Opacity",
+            "hint": "How solid the tint is on a canvas figure (1 = a solid silhouette).",
+            "min": 0,
+            "max": 1,
+            "default": 1
+          },
+          "filter": {
+            "type": "text",
+            "label": "Filter",
+            "hint": "The CSS filter a picture figure shows; empty paints the colour as a solid silhouette.",
+            "default": ""
+          },
+          "to": {
+            "type": "share",
+            "label": "Tint share",
+            "hint": "How much of the reaction the tint stays on (0.45 = the first 45%).",
+            "min": 0,
+            "max": 1,
+            "default": 0.45
+          }
+        }
+      },
+      "scale": {
+        "label": "Stretch",
+        "hint": "Squashes or stretches the figure at impact and springs it back.",
+        "phase": "reaction",
+        "combine": "single",
+        "gates": [
+          "reducedMotion",
+          "motion:hit"
+        ],
+        "params": {
+          "x": {
+            "type": "number",
+            "label": "Width",
+            "hint": "Width at impact (1 = no change).",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 1
+          },
+          "y": {
+            "type": "number",
+            "label": "Height",
+            "hint": "Height at impact (1 = no change).",
+            "min": 0.5,
+            "max": 1.5,
+            "default": 1
+          },
+          "origin": {
+            "type": "pivot",
+            "label": "Pivot",
+            "hint": "The point it stretches toward: two percentages like 50% 100% (feet down). Words such as center do not work.",
+            "default": "50% 100%"
+          },
+          "peak": {
+            "type": "share",
+            "label": "Peak at",
+            "hint": "How far into the reaction the stretch is greatest, on a canvas figure.",
+            "min": 0.05,
+            "max": 0.95,
+            "default": 0.3
+          },
+          "holdTo": {
+            "type": "share",
+            "label": "Hold until",
+            "hint": "How far into the reaction the stretch holds before it springs back.",
+            "min": 0.05,
+            "max": 0.95,
+            "default": 0.3
+          }
+        }
+      },
+      "offset": {
+        "label": "Push",
+        "hint": "Moves the figure at impact and brings it back. Positive dx is right, positive dy is down.",
+        "phase": "reaction",
+        "combine": "single",
+        "gates": [
+          "motion:hit"
+        ],
+        "params": {
+          "dx": {
+            "type": "number",
+            "label": "Across",
+            "hint": "Pixels across at the peak.",
+            "min": -120,
+            "max": 120,
+            "default": 0
+          },
+          "dy": {
+            "type": "number",
+            "label": "Up or down",
+            "hint": "Pixels down at the peak (negative is up).",
+            "min": -120,
+            "max": 120,
+            "default": 0
+          },
+          "peak": {
+            "type": "share",
+            "label": "Peak at",
+            "hint": "How far into the reaction the push is greatest.",
+            "min": 0.05,
+            "max": 0.95,
+            "default": 0.3
+          },
+          "holdTo": {
+            "type": "share",
+            "label": "Hold until",
+            "hint": "How far into the reaction the push holds before it returns.",
+            "min": 0.05,
+            "max": 0.95,
+            "default": 0.3
+          }
+        }
+      },
+      "shake": {
+        "label": "Screen shake",
+        "hint": "Shakes the battlefield by how big the hit was.",
+        "phase": "reaction",
+        "combine": "single",
+        "gates": [
+          "effects",
+          "noShake",
+          "reducedMotion"
+        ],
+        "params": {
+          "steps": {
+            "type": "stepsByShare",
+            "label": "Shake by share of HP",
+            "hint": "Each row: from this share of max HP, shake this many pixels.",
+            "default": []
+          },
+          "hpSteps": {
+            "type": "stepsByHp",
+            "label": "Shake by HP lost",
+            "hint": "Used when max HP is not known. Each row: from this much HP lost, shake this many pixels.",
+            "default": []
+          },
+          "floorPx": {
+            "type": "number",
+            "label": "Smallest shake",
+            "hint": "The shake of any damaging hit below the first step, in pixels.",
+            "min": 0,
+            "max": 40,
+            "default": 1
+          },
+          "maxPx": {
+            "type": "number",
+            "label": "Biggest shake",
+            "hint": "No shake goes past this, in pixels.",
+            "min": 0,
+            "max": 40,
+            "default": 10
+          },
+          "minShare": {
+            "type": "share",
+            "label": "Shake from share",
+            "hint": "A hit must take this share of max HP to shake (0 = every hit).",
+            "min": 0,
+            "max": 1,
+            "default": 0
+          },
+          "critAlways": {
+            "type": "boolean",
+            "label": "Broken always shakes",
+            "hint": "A hit on a broken target shakes whatever its share.",
+            "default": true
+          }
+        }
+      },
+      "hitStop": {
+        "label": "Hit stop",
+        "hint": "Freezes the figures for a moment at impact.",
+        "phase": "contact",
+        "combine": "single",
+        "gates": [
+          "fx:hitstop"
+        ],
+        "params": {
+          "minHp": {
+            "type": "number",
+            "label": "From HP",
+            "hint": "A hit that costs at least this much HP freezes.",
+            "min": 1,
+            "max": 999,
+            "default": 6
+          },
+          "ms": {
+            "type": "number",
+            "label": "Freeze time",
+            "hint": "How long the freeze lasts, in milliseconds.",
+            "min": 0,
+            "max": 1000,
+            "default": 60
+          },
+          "hugeShare": {
+            "type": "share",
+            "label": "Huge share",
+            "hint": "A hit this share of max HP gets the longer freeze, whatever its HP.",
+            "min": 0.01,
+            "max": 1,
+            "default": 0.35
+          },
+          "hugeMs": {
+            "type": "number",
+            "label": "Huge freeze time",
+            "hint": "The longer freeze, in milliseconds.",
+            "min": 0,
+            "max": 1000,
+            "default": 120
+          }
+        },
+        "atLeast": [
+          {
+            "param": "hugeMs",
+            "than": "ms",
+            "issue": "hugeMs"
+          }
+        ]
+      },
+      "particles": {
+        "label": "Particles",
+        "hint": "Throws small pieces from the point of impact.",
+        "phase": "contact",
+        "combine": "stack",
+        "gates": [
+          "fx:sparks",
+          "reducedMotion",
+          "reduceFlashes"
+        ],
+        "params": {
+          "count": {
+            "type": "number",
+            "label": "Count",
+            "hint": "How many pieces.",
+            "min": 1,
+            "max": 40,
+            "default": 6
+          },
+          "angleDeg": {
+            "type": "angleOrAway",
+            "label": "Direction",
+            "hint": "away flies from the attacker; a number is degrees (0 right, 90 up).",
+            "default": "away"
+          },
+          "spreadDeg": {
+            "type": "number",
+            "label": "Spread",
+            "hint": "The fan the pieces cover, in degrees.",
+            "min": 0,
+            "max": 360,
+            "default": 60
+          },
+          "lifeMs": {
+            "type": "number",
+            "label": "Life",
+            "hint": "How long a piece lasts, in milliseconds.",
+            "min": 50,
+            "max": 2000,
+            "default": 320
+          },
+          "distancePx": {
+            "type": "number",
+            "label": "Distance",
+            "hint": "How far a piece travels, in pixels.",
+            "min": 0,
+            "max": 400,
+            "default": 40
+          },
+          "sizePx": {
+            "type": "number",
+            "label": "Size",
+            "hint": "The size of a piece, in pixels.",
+            "min": 1,
+            "max": 64,
+            "default": 6
+          },
+          "color": {
+            "type": "color",
+            "label": "Colour",
+            "hint": "The colour of a piece.",
+            "default": "#ffffff"
+          },
+          "shape": {
+            "type": "text",
+            "label": "Shape",
+            "hint": "The piece's look, such as spark or shard.",
+            "default": "spark"
+          }
+        }
+      },
+      "floater": {
+        "label": "Damage number",
+        "hint": "The number that floats up from the struck figure.",
+        "phase": "numbers",
+        "combine": "single",
+        "gates": [],
+        "params": {
+          "size": {
+            "type": "text",
+            "label": "Size",
+            "hint": "auto picks the size from the hit's share of max HP; crit and the other size names force one.",
+            "default": "auto"
+          },
+          "color": {
+            "type": "color",
+            "label": "Colour",
+            "hint": "Empty keeps the number's own colour.",
+            "default": ""
+          },
+          "scale": {
+            "type": "number",
+            "label": "Scale",
+            "hint": "A multiplier on the number's size (1 = as is).",
+            "min": 0.5,
+            "max": 3,
+            "default": 1
+          }
+        }
+      },
+      "sound": {
+        "label": "Sound",
+        "hint": "A sound played when the hit lands.",
+        "phase": "numbers",
+        "combine": "stack",
+        "gates": [],
+        "params": {
+          "cue": {
+            "type": "text",
+            "label": "Cue",
+            "hint": "auto plays the hit sound for the hit's size; or the id of a sound recipe.",
+            "default": "auto"
+          },
+          "gain": {
+            "type": "number",
+            "label": "Loudness",
+            "hint": "A multiplier on the volume (1 = as is).",
+            "min": 0,
+            "max": 2,
+            "default": 1
+          },
+          "pitchSpread": {
+            "type": "number",
+            "label": "Pitch spread",
+            "hint": "How far the pitch may wander between plays, in semitones.",
+            "min": 0,
+            "max": 12,
+            "default": 0
+          }
+        }
+      }
+    }
+  }
+}

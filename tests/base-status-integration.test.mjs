@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { createRegistries } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { createCombat, dispatch, previewIntent, resolvedCardPlayCosts } from '../src/engine/combat.js';
@@ -13,6 +13,8 @@ import { knowledgeIntentProjection, rollEnemyKnowledge } from '../src/engine/ene
 import { proposalTurn } from '../src/engine/proposalStatusRuntime.js';
 import { beginEnemyBurdens, endEnemyBurdens } from '../src/engine/enemyBurdens.js';
 import { legacyPerceptionRoll } from './legacyHitRules.mjs';
+
+const combatRules = balance.combatRules;
 
 // Exercise the real aggregated catalog and profile adapter, not replacement definitions.
 function fight(profileId = 'current', expanded = false, { intentRoll = null } = {}) {

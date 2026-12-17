@@ -28,18 +28,80 @@
     },
     "stances": {
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "builtInBenefits": true,
+        "sameStanceDiscount": true,
+        "ruleset": "triangle",
+        "triangle": {
+          "tags": {
+            "counter": "counter",
+            "sweep": "sweep",
+            "prepared": "prepared"
+          },
+          "defensiveFamily": {
+            "members": [
+              "defend"
+            ],
+            "held": "defend"
+          },
+          "icons": {
+            "attack": "attack",
+            "defend": "defense",
+            "smash": "smash",
+            "skill": "skill"
+          },
+          "labels": {
+            "attack": "Attack",
+            "defend": "Defend",
+            "smash": "Smash",
+            "skill": "Skill"
+          },
+          "tagIcons": {
+            "counter": "counter",
+            "sweep": "sweep"
+          },
+          "tagLabels": {
+            "counter": "Counter",
+            "sweep": "Sweep"
+          },
+          "reads": {
+            "defending": "defend"
+          },
+          "predictionStances": {
+            "Attack": {
+              "stance": "attack"
+            },
+            "Ranged": {
+              "stance": "attack"
+            },
+            "Sweep": {
+              "stance": "attack",
+              "tag": "sweep"
+            },
+            "Smash": {
+              "stance": "smash"
+            },
+            "Defend": {
+              "stance": "defend"
+            },
+            "Counter": {
+              "stance": "defend",
+              "tag": "counter"
+            }
+          }
+        }
+      }
     },
     "effects": {
       "version": "1.0.0",
       "settings": {
         "fixCoreVersion": 1,
         "core2ActionRulesVersion": 2,
-        "baseDamageMultiplier": 0.5,
-        "playerDamageMultiplier": 0.7,
-        "enemyDamageMultiplier": 0.7,
-        "physicalDamageMultiplier": 0.7,
-        "blockGainMultiplier": 0.49,
+        "baseDamageMultiplier": 1,
+        "playerDamageMultiplier": 1,
+        "enemyDamageMultiplier": 1,
+        "physicalDamageMultiplier": 1,
+        "blockGainMultiplier": 1,
         "statusBlockWeight": 1,
         "spellPoiseDamageMultiplier": 2,
         "spellTraditionsVersion": 1,
@@ -96,6 +158,7 @@
       "settings": {
         "entitlementPolicy": "authored",
         "cardRanks": true,
+        "upgradeMode": "rolled",
         "characterLevels": true,
         "attributePointsPerLevel": 1,
         "classXpMultiplier": 1,
@@ -135,7 +198,9 @@
     },
     "reactions": {
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "playerToggle": false
+      }
     },
     "characters": {
       "version": "1.0.0",
@@ -144,6 +209,7 @@
     "enemies": {
       "version": "1.0.0",
       "settings": {
+        "turnActions": "spPool",
         "effectiveLevelByAct": {
           "elite": [
             2,
@@ -174,7 +240,8 @@
             "enemy"
           ],
           "capacityPerLane": 1
-        }
+        },
+        "gridOption": false
       }
     },
     "heal-rules": {
@@ -182,8 +249,9 @@
       "settings": {}
     },
     "stagger": {
+      "$note": "Poise's on/off switch is enabled in games/ashenspire/content/features/defense/poise.json.",
       "version": "1.0.0",
-      "settings": {}
+      "settings": { "$feature": "poise", "part": "profileSwitch" }
     },
     "enemy-visibility": {
       "version": "1.0.0",
@@ -238,6 +306,7 @@
         "minimumThreatFloor": "minimumThreatFloor",
         "mapMode": "mapMode",
         "firstFloor": "firstFloor",
+        "floorTypes": "floorTypes",
         "shopShare": "shopShare",
         "requirePrebossRest": "requirePrebossRest",
         "maxBranches": "maxBranches",
@@ -292,6 +361,13 @@
         "handBase": "handBase",
         "handAttribute": "handAttribute",
         "handPointsPerIncrease": "handPointsPerIncrease"
+      }
+    },
+    {
+      "content": "handRules",
+      "module": "cards",
+      "settings": {
+        "rows": "handRules"
       }
     },
     {

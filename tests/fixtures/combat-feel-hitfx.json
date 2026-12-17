@@ -1,0 +1,328 @@
+{
+  "titles": {
+    "css": "every hit keyframe carries the squash, and Reduced motion turns it off",
+    "signed": "the CSS reads a signed push, so a rule's dx is the direction",
+    "mask": "the player's canvas tint reads the sampled track",
+    "stageUses": "the stage draws the recoil, squash and tint from the sampled track",
+    "heavy": "the stage gets the resolved reaction explicitly, not from timings",
+    "squashBox": "the canvas squash leaves a 1 by 1 box alone and squashes toward the origin otherwise",
+    "cssVars": "a resolved reaction writes its push, tint and squash as custom properties",
+    "squashes": "only a reaction that changes the size carries the squash class",
+    "opacity": "the canvas tint opacity is the flash block's",
+    "bad": "CombatFeelIssues names a bad reaction",
+    "badOrigin": "an unplaceable pivot draws the box unsquashed"
+  },
+  "paths": {
+    "css": "../styles/combat.css",
+    "stage": "../src/ui/alternativeCardStage.js",
+    "fx": "../src/ui/fx.js"
+  },
+  "encoding": "utf8",
+  "joiner": " | ",
+  "cssPatterns": {
+    "squash": "scale\\(var\\(--hit-squash-x, 1\\), var\\(--hit-squash-y, 1\\)\\)",
+    "reduced": "\\.reduced-motion \\.sprite\\.hitflash > :first-child \\{ --hit-squash-x: 1; --hit-squash-y: 1; \\}",
+    "frames": "@keyframes hit[\\w-]*(?<!tint) \\{[\\s\\S]*?\\n\\}|@keyframes hit[\\w-]*-notint \\{[^\\n]*\\}",
+    "minFrames": 5,
+    "globalFlag": "g",
+    "signed": "var\\(--hit-knock-player, -13px\\)"
+  },
+  "maskPatterns": {
+    "color": "maskCtx\\.fillStyle=track\\.tint;",
+    "reduce": "tintOff=!track\\|\\|track\\.tint===null"
+  },
+  "canvasPatterns": {
+    "recoil": "SampleBodyTrack\\(flashReaction,reactionProgress\\)",
+    "squash": "ResizeBox\\(normalized, track\\)",
+    "tint": "track\\.tint===null",
+    "opacity": "globalAlpha=flash>0\\?track\\.opacity:0"
+  },
+  "heavyPatterns": {
+    "fx": "reactionFor\\(e, parts, ctx\\)",
+    "pass": "playPoseOn\\(anchor, 'hit', reaction\\.ms, \\{ reaction \\}\\)",
+    "stage": "flashReaction=reaction\\|\\|GatedHit\\(\\)",
+    "noTimings": "ms>=HIT_FLASH"
+  },
+  "canvas": {
+    "box": {
+      "left": 10,
+      "top": 20,
+      "width": 100,
+      "height": 200
+    },
+    "flat": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "origin": "50% 100%"
+    },
+    "squash": {
+      "scaleX": 1.5,
+      "scaleY": 0.5,
+      "origin": "50% 100%"
+    },
+    "expectedBox": {
+      "left": -15,
+      "top": 120,
+      "width": 150,
+      "height": 100
+    },
+    "badOrigin": {
+      "scaleX": 1.5,
+      "scaleY": 0.5,
+      "origin": "center"
+    },
+    "badOriginReaction": {
+      "easePower": 2,
+      "blocks": {
+        "scale": {
+          "x": 1.5,
+          "y": 0.5,
+          "peak": 0.3,
+          "origin": "center"
+        }
+      }
+    },
+    "probe": 0.3
+  },
+  "cssVarCases": [
+    {
+      "label": "a heavy hit on an enemy",
+      "hit": {
+        "hurtsPlayer": false,
+        "hp": 40,
+        "maxHp": 100
+      },
+      "vars": {
+        "--hit-knock-enemy": "34px",
+        "--hit-knock-enemy-heavy": "34px",
+        "--hit-knock-player": "34px",
+        "--hit-knock-player-heavy": "34px",
+        "--hit-tint-filter": "brightness(0) invert(1)",
+        "--hit-tint-end": "0.45",
+        "--hit-squash-x": "1.12",
+        "--hit-squash-y": "0.88",
+        "--hit-squash-origin": "50% 100%"
+      },
+      "squashes": true
+    },
+    {
+      "label": "a light hit on the player",
+      "hit": {
+        "hurtsPlayer": true,
+        "hp": 1,
+        "maxHp": 100
+      },
+      "vars": {
+        "--hit-knock-enemy": "-13px",
+        "--hit-knock-enemy-heavy": "-13px",
+        "--hit-knock-player": "-13px",
+        "--hit-knock-player-heavy": "-13px",
+        "--hit-tint-filter": "brightness(0) invert(1)",
+        "--hit-tint-end": "0.45",
+        "--hit-squash-x": "1.12",
+        "--hit-squash-y": "0.88",
+        "--hit-squash-origin": "50% 100%"
+      },
+      "squashes": true
+    }
+  ],
+  "plainBlocks": {
+    "label": "no scale block",
+    "squashes": false
+  },
+  "opacity": {
+    "solid": 1
+  },
+  "badReactions": [
+    {
+      "label": "unknown kind",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "wobble"
+            }
+          ]
+        }
+      ],
+      "mention": "wobble"
+    },
+    {
+      "label": "unknown setting",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "flash",
+              "glow": 1
+            }
+          ]
+        }
+      ],
+      "mention": "glow"
+    },
+    {
+      "label": "tint longer than the reaction",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "flash",
+              "to": 1.5
+            }
+          ]
+        }
+      ],
+      "mention": "flash.to"
+    },
+    {
+      "label": "too wide",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "x": 2
+            }
+          ]
+        }
+      ],
+      "mention": "scale.x"
+    },
+    {
+      "label": "too flat",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "y": 0.2
+            }
+          ]
+        }
+      ],
+      "mention": "scale.y"
+    },
+    {
+      "label": "a huge push",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "offset",
+              "dx": 900
+            }
+          ]
+        }
+      ],
+      "mention": "offset.dx"
+    },
+    {
+      "label": "no blocks list",
+      "reactions": [
+        {
+          "id": "x"
+        }
+      ],
+      "mention": "blocks list"
+    },
+    {
+      "label": "zero time",
+      "reactions": [
+        {
+          "id": "x",
+          "ms": 0,
+          "blocks": []
+        }
+      ],
+      "mention": "ms"
+    },
+    {
+      "label": "huge freeze under the plain one",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "hitStop",
+              "ms": 60,
+              "hugeMs": 30
+            }
+          ]
+        }
+      ],
+      "mention": "hitStop.hugeMs"
+    },
+    {
+      "label": "shake rows that are not numbers",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "shake",
+              "steps": [
+                {
+                  "minShare": "a",
+                  "px": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mention": "shake.steps"
+    },
+    {
+      "label": "a share over one",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "shake",
+              "minShare": 1.5
+            }
+          ]
+        }
+      ],
+      "mention": "shake.minShare"
+    },
+    {
+      "label": "a pivot word",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "origin": "center"
+            }
+          ]
+        }
+      ],
+      "mention": "scale.origin"
+    },
+    {
+      "label": "a pivot without percentages",
+      "reactions": [
+        {
+          "id": "x",
+          "blocks": [
+            {
+              "kind": "scale",
+              "origin": "50% 0"
+            }
+          ]
+        }
+      ],
+      "mention": "scale.origin"
+    }
+  ]
+}

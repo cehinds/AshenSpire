@@ -2,12 +2,12 @@
 //
 // Authored CSV/JSON content feeds this file and nothing else does:
 //
-//   content/source/weapons.csv       every armament (weapon / shield / staff)
-//   content/source/outfits.csv       every armour set (an outfit IS a set)
-//   content/source/equipSlots.csv    what you can wear, and when you may swap
-//   content/source/equipMods.csv     what a mod string is allowed to say
-//   content/source/equipTargets.csv  which card each mod prefix rewrites
-//   content/source/armouryUi.json     Armoury-only presentation choices
+//   games/ashenspire/content/weapons.csv       every armament (weapon / shield / staff)
+//   games/ashenspire/content/outfits.csv       every armour set (an outfit IS a set)
+//   games/ashenspire/content/equipSlots.csv    what you can wear, and when you may swap
+//   games/ashenspire/content/equipMods.csv     what a mod string is allowed to say
+//   games/ashenspire/content/equipTargets.csv  which card each mod prefix rewrites
+//   games/ashenspire/content/armouryUi.json     Armoury-only presentation choices
 //
 // This module only NORMALISES them — the CSV compiler coerces a single value
 // to a string and a pipe-separated one to an array, so every list-shaped
@@ -55,7 +55,7 @@ function normPiece(row) {
   const attributes = Object.fromEntries(equipmentRequirements
     .filter((requirement) => requirement.itemId === row.id)
     .map((requirement) => [requirement.attributeId, requirement.minimum]));
-  // TAGS ARE NOT HERE. They are rows in content/source/tagging.csv, and
+  // TAGS ARE NOT HERE. They are rows in games/ashenspire/content/tagging.csv, and
   // model/registries.js stamps `entityTags`, `itemTypeTags`, `itemTypes` and
   // the gameplay `tags` set onto the piece at boot — the same four fields this
   // function used to build, from the same authored words, one table later. The
@@ -180,7 +180,7 @@ export const CARD_EQUIPMENT_EXCEPTIONS = cardEquipmentExceptions.map((row) => ({
 
 /**
  * Raw authored card tag ids, carried into registries for compatibility checks.
- * The card slice of the one association table (content/source/tagging.csv),
+ * The card slice of the one association table (games/ashenspire/content/tagging.csv),
  * folded back to one row per card because that is the shape equipment fit reads.
  */
 export const CARD_EQUIPMENT_TAGGING = (() => {

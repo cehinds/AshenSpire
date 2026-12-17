@@ -1,0 +1,16 @@
+{
+  "$note": "How the inspector finds a project character's class card: the special card the starter deck names for its class row, matched by id or by the custom class's name, the way the overlay finds it.",
+  "contentKey": "starterDeck",
+  "specialsKey": "classSpecials",
+  "authoredFlag": "builtin",
+  "customClassesKey": "customClasses",
+  "starterDeckEnding": "packs/core/starterDeck.json",
+  "carrierEndings": {
+    "relics": "content/relics.json",
+    "gear": "packs/core/gear.json"
+  },
+  "carrierKinds": {
+    "relics": "relics",
+    "gear": "gear"
+  }
+}

@@ -101,7 +101,7 @@ test('combat power: the generated table is fresh and covers every Core card and 
   assert.deepEqual(Object.keys(itemCombatPower).sort(), itemFaces().items.map(item => `${item.kind}:${item.id}`).sort());
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('../tools/combat-power-report.mjs', import.meta.url)), '--check'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || run.stdout);
-  const source = JSON.parse(readFileSync(new URL('../content/source/scoring.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/scoring.json', import.meta.url), 'utf8'));
   assert.deepEqual(scoring, source, 'the authored weights reach runtime unchanged');
   for (const row of [...Object.values(cardCombatPower), ...Object.values(itemCombatPower)]) {
     assert.ok(Number.isFinite(row.raw) && Number.isFinite(row.cp), `non-finite score ${JSON.stringify(row)}`);

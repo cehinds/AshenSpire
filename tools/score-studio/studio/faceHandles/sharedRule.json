@@ -1,0 +1,34 @@
+{
+    "$note": "The chip on a selection whose text rule is shared: its words and where it sits. The default (shared or narrow) is cardPreview.json, sharedRuleEdit.",
+    "words": {
+        "notice": "Edits rule '{rule}' ({scope})",
+        "toggle": "Only this card type",
+        "toggleHint": "Fork a rule for this section on this card type, so other parts keep theirs.",
+        "scopeAll": "all cards",
+        "scopeTypes": "all {types} cards",
+        "scopeNarrow": "{types} cards only",
+        "joiner": ", "
+    },
+    "tokens": {
+        "rule": "{rule}",
+        "scope": "{scope}",
+        "types": "{types}"
+    },
+    "classes": {
+        "chip": "face-sel-chip",
+        "toggle": "face-sel-chip-toggle"
+    },
+    "dom": {
+        "tag": "div",
+        "labelTag": "label",
+        "inputTag": "input",
+        "checkbox": "checkbox",
+        "change": "change",
+        "title": "title",
+        "pixels": "{value}px",
+        "valueToken": "{value}"
+    },
+    "gapPx": 8,
+    "chipHeightPx": 24,
+    "minTopPx": 4
+}

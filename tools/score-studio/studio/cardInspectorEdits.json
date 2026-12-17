@@ -1,0 +1,597 @@
+{
+  "$note": "Card inspector layout defaults, field bindings, and starter features for cardInspectorEdits.js and cardFeatureEdits.js.",
+  "inspectorFieldIds": {
+    "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
+    "name": "edit-name",
+    "autoName": "toggle-auto-name",
+    "text": "edit-text",
+    "autoText": "toggle-auto-text",
+    "textFromEffects": "btn-text-from-effects",
+    "scaleSlider": "inspector-scale-slider",
+    "preview": "inspector-card-preview",
+    "type": "edit-type",
+    "class": "edit-class",
+    "rarity": "edit-rarity",
+    "martial": "edit-martial",
+    "magic": "edit-magic",
+    "target": "edit-target",
+    "stamina": "edit-sp",
+    "mana": "edit-mp",
+    "hpCost": "edit-loseHp",
+    "costRule": "edit-cost-rule"
+  },
+  "featureFieldIds": {
+    "$note": "The card inspector's feature fields and buttons, read by studio/cardFeatureEdits.js; the Add feature list's id is shared, in config/dom.json.",
+    "addButton": "btn-add-feature",
+    "addSearch": "add-feature-search",
+    "quickChips": "quick-add-chips",
+    "featureList": "active-features-list",
+    "overrideEnabled": "edit-override-enabled",
+    "overrideRank": "edit-override-rank",
+    "overrideCp": "edit-override-cp",
+    "sendSandbox": "btn-send-sandbox"
+  },
+  "featureBindings": {
+    "$note": "Wired in order by studio/cardFeatureEdits.js: addFeature, then the feature rows' info buttons, then featureRows. An idPath is field.<featureFieldIds key> or shared.<config/dom.json id>.",
+    "addFeature": [
+      {
+        "idPath": "field.addButton",
+        "event": "click",
+        "action": "addSelected"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "change",
+        "action": "describe"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "input",
+        "action": "describe"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "keydown",
+        "action": "selectKeyDown"
+      },
+      {
+        "idPath": "field.addSearch",
+        "event": "input",
+        "action": "searchInput"
+      },
+      {
+        "idPath": "field.addSearch",
+        "event": "keydown",
+        "action": "searchKeyDown"
+      },
+      {
+        "idPath": "field.addButton",
+        "event": "click",
+        "action": "describe"
+      },
+      {
+        "idPath": "field.quickChips",
+        "event": "click",
+        "action": "quickAdd"
+      }
+    ],
+    "featureRows": [
+      {
+        "idPath": "field.featureList",
+        "event": "click",
+        "action": "removeFeature"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "click",
+        "action": "editTagWeight"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "focusin",
+        "action": "endFeatureBurst"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "input",
+        "action": "typeFeatureNumber"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "change",
+        "action": "changeFeature"
+      },
+      {
+        "idPath": "field.overrideEnabled",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.overrideRank",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.overrideCp",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.sendSandbox",
+        "event": "click",
+        "action": "sendToSandbox"
+      }
+    ]
+  },
+  "inspectorBindings": [
+    {
+      "idPath": "name",
+      "event": "focus",
+      "action": "endNameBurst"
+    },
+    {
+      "idPath": "name",
+      "event": "input",
+      "action": "typeName"
+    },
+    {
+      "idPath": "autoName",
+      "event": "change",
+      "action": "toggleAutoName"
+    },
+    {
+      "idPath": "text",
+      "event": "focus",
+      "action": "endTextBurst"
+    },
+    {
+      "idPath": "text",
+      "event": "input",
+      "action": "typeText"
+    },
+    {
+      "idPath": "textFromEffects",
+      "event": "click",
+      "action": "textFromEffects"
+    },
+    {
+      "idPath": "autoText",
+      "event": "change",
+      "action": "toggleAutoText"
+    },
+    {
+      "idPath": "scaleSlider",
+      "event": "input",
+      "action": "scalePreview"
+    },
+    {
+      "idPath": "type",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "type"
+      ]
+    },
+    {
+      "idPath": "class",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "class"
+      ]
+    },
+    {
+      "idPath": "rarity",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "rarity"
+      ]
+    },
+    {
+      "idPath": "martial",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "martial"
+      ]
+    },
+    {
+      "idPath": "magic",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "magic"
+      ]
+    },
+    {
+      "idPath": "target",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "target"
+      ]
+    },
+    {
+      "idPath": "stamina",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "stamina",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idPath": "stamina",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idPath": "mana",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "mana",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idPath": "mana",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idPath": "costRule",
+      "event": "change",
+      "action": "editCostRule"
+    },
+    {
+      "idPath": "hpCost",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "hpCost",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idPath": "hpCost",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idPath": "hpCost",
+      "event": "blur",
+      "action": "dropZeroHpCost"
+    }
+  ],
+  "inspectorWidth": {
+    "$note": "A stored inspector width (pixels) applies only between min and max; storageName names the entry in config/storage.json.",
+    "storageName": "inspectorWidth",
+    "min": 340,
+    "max": 780
+  },
+  "newFeature": {
+    "$note": "Starting fields for added effects and statuses.",
+    "targetParam": "target",
+    "notePrefix": "$",
+    "dynamicOps": {
+      "changeAttribute": "changeAttribute",
+      "enterStance": "enterStance",
+      "cardRef": [
+        "addCard",
+        "addBurden",
+        "castLinkedSpell"
+      ]
+    },
+    "presetEffects": {
+      "$note": "Named preset effect keys offered alongside raw opcodes in the Effects and Triggers pickers.",
+      "exhaustSelf": {
+        "op": "exhaust",
+        "self": true
+      }
+    },
+    "noAmountOps": [
+      "removeStatus",
+      "moveEngagement",
+      "pullEnemy",
+      "swapRows",
+      "stagger",
+      "shuffleDiscardIntoDraw",
+      "enterStance",
+      "dodgeRoll",
+      "addCard",
+      "addBurden",
+      "castLinkedSpell",
+      "grantCardCharge",
+      "grantRollMode",
+      "ifElse",
+      "forEach",
+      "repeat",
+      "chance",
+      "chooseOne"
+    ],
+    "effectAmounts": {
+      "$note": "Starting amount per effect op.",
+      "damage": 6,
+      "block": 5,
+      "gainBarrier": 1,
+      "gainCounterStacks": 1,
+      "restorePoise": 5,
+      "changeAttribute": 1,
+      "draw": 1,
+      "discard": 1,
+      "exhaust": 1,
+      "retain": 1,
+      "restoreMana": 1,
+      "restoreStamina": 1,
+      "gainEnergy": 1,
+      "revealIntent": 1
+    },
+    "defaultEffectAmount": 2,
+    "effectExtras": {
+      "$note": "Fields an effect op starts with besides its amount. An op that helps the user starts on self, not on the card's target.",
+      "block": {
+        "target": "self"
+      },
+      "heal": {
+        "target": "self"
+      },
+      "gainWard": {
+        "target": "self"
+      },
+      "gainPoise": {
+        "target": "self"
+      },
+      "gainBarrier": {
+        "target": "self"
+      },
+      "restorePoise": {
+        "target": "self"
+      },
+      "gainCounterStacks": {
+        "target": "self"
+      },
+      "applyReflect": {
+        "target": "self"
+      },
+      "restoreMana": {
+        "target": "self"
+      },
+      "restoreStamina": {
+        "target": "self"
+      },
+      "gainEnergy": {
+        "target": "self"
+      },
+      "dodgeRoll": {
+        "target": "self"
+      },
+      "enterStance": {
+        "target": "self"
+      },
+      "changeAttribute": {
+        "target": "self"
+      },
+      "loseHp": {
+        "target": "self"
+      },
+      "removeStatus": {
+        "target": "self",
+        "status": "weak"
+      },
+      "buildup": {
+        "target": "enemy",
+        "status": "bleed"
+      },
+      "moveEngagement": {
+        "bands": -1
+      },
+      "addCard": {
+        "target": "self",
+        "count": 1,
+        "pile": "discard"
+      },
+      "addBurden": {
+        "target": "enemy",
+        "count": 1,
+        "pile": "draw"
+      },
+      "grantCardCharge": {
+        "target": "self",
+        "damage": 3
+      },
+      "grantRollMode": {
+        "target": "self",
+        "roll": "evade",
+        "advantage": true
+      },
+      "ifElse": {
+        "when": {
+          "p": "hasBlock",
+          "of": "owner"
+        },
+        "then": [],
+        "else": []
+      },
+      "forEach": {
+        "over": "handCards",
+        "do": []
+      },
+      "repeat": {
+        "times": 2,
+        "do": []
+      },
+      "chance": {
+        "pct": 50,
+        "do": []
+      },
+      "chooseOne": {
+        "options": [
+          {
+            "id": "optionA",
+            "name": "Option A",
+            "do": []
+          },
+          {
+            "id": "optionB",
+            "name": "Option B",
+            "do": []
+          }
+        ]
+      }
+    },
+    "statusStacks": {
+      "$note": "Starting stacks per status.",
+      "ward": 1,
+      "barrier": 1
+    },
+    "defaultStatusStacks": 2,
+    "defaultStatusTarget": "enemy",
+    "applyStatusOp": "applyStatus",
+    "targetlessOps": [
+      "ifElse",
+      "forEach",
+      "repeat",
+      "chance",
+      "chooseOne",
+      "modifier"
+    ],
+    "$note_targetlessOps": "Effects that take no target: the ones that hold other effects (the effects inside do), and a held modifier, which always changes its holder (the engine ignores a target on it). A saved target on one is hidden and dropped on the next edit."
+  },
+  "directStackOps": {
+    "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",
+    "tips": {
+      "gainBarrier": "editorDock.featureRows.gainBarrierAmountTip",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacksAmountTip"
+    },
+    "rowNames": {
+      "gainBarrier": "editorDock.featureRows.gainBarrier",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacks"
+    }
+  },
+  "quickAddChips": {
+    "$note": "The one-tap chips under the Add feature list, in order: the Add feature value and the studioText key of its words.",
+    "chips": [
+      {
+        "value": "effect:damage",
+        "text": "cardsTab.quickAdd.damage"
+      },
+      {
+        "value": "effect:block",
+        "text": "cardsTab.quickAdd.block"
+      },
+      {
+        "value": "status:ward",
+        "text": "cardsTab.quickAdd.ward"
+      },
+      {
+        "value": "status:barrier",
+        "text": "cardsTab.quickAdd.barrier"
+      },
+      {
+        "value": "effect:poiseDamage",
+        "text": "cardsTab.quickAdd.poiseDamage"
+      },
+      {
+        "value": "effect:draw",
+        "text": "cardsTab.quickAdd.draw"
+      },
+      {
+        "value": "effect:gainCounterStacks",
+        "text": "cardsTab.quickAdd.counterStacks"
+      },
+      {
+        "value": "status:burn",
+        "text": "cardsTab.quickAdd.burn"
+      },
+      {
+        "value": "status:venom",
+        "text": "cardsTab.quickAdd.venom"
+      },
+      {
+        "value": "kw:exhaust",
+        "text": "cardsTab.quickAdd.exhaust"
+      },
+      {
+        "value": "kw:retain",
+        "text": "cardsTab.quickAdd.retain"
+      }
+    ],
+    "count": 10,
+    "recentLimit": 30,
+    "chipClass": "q-chip",
+    "chipElement": "button",
+    "chipType": "button",
+    "valueAttribute": "data-quick-add",
+    "plusNameText": "cardsTab.quickAdd.plusName"
+  },
+  "chargeFields": [
+    "damage",
+    "block",
+    "heal",
+    "break",
+    "manaDiscount",
+    "buildup"
+  ],
+  "addFeatureTags": {
+    "checkedMark": "✓ ",
+    "$note": "Tags the Add feature list always offers, on any card type, even without a scoring weight: these ids, and every registered tag starting with one of these prefixes.",
+    "alwaysListed": [
+      "bonusPoise",
+      "smash",
+      "sweep"
+    ],
+    "alwaysListedPrefixes": [
+      "school:",
+      "maneuver:",
+      "counter:"
+    ]
+  },
+  "stanceTags": {
+    "$note": "How the approved stance list reaches the card editor. tagPrefix: a card's stance is the tag with this prefix (the engine's maneuver tags). kindStances: a Card Type that plays a list entry, so turning the entry off hides the type.",
+    "tagPrefix": "maneuver:"
+  },
+  "inspectorUi": {
+    "$note": "Layout selectors, CSS properties, HP-cost effect defaults and toast key read by studio/cardInspectorEdits.js.",
+    "cardsLayoutSelector": ".cards-layout",
+    "previewCardSelector": "#inspector-card-preview .card",
+    "inspectorWidthProperty": "--inspector-width",
+    "previewWidthProperty": "--inspector-card-width",
+    "pixelUnit": "px",
+    "hpCostOp": "loseHp",
+    "selfTarget": "self",
+    "autoNameOffToastKey": "cardsTab.inspectorEdits.autoNameOff",
+    "flags": {
+      "yes": true,
+      "no": false
+    }
+  },
+  "featureEdits": {
+    "$note": "Selectors and sandbox tab name read by studio/cardFeatureEdits.js.",
+    "quickAddSelector": "[data-quick-add]",
+    "featureRowSelector": ".feature-row",
+    "sandboxTab": "sandbox"
+  }
+}

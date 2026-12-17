@@ -1,0 +1,15 @@
+{
+  "$note": "Clicks that start on a pane head's controls never fold the pane.",
+  "testNames": {
+    "bareClick": "a click on the bare head folds",
+    "controlClick": "a click on a control inside the head does not fold",
+    "dragSelectEndsOnHead": "a press on a control that ends on the bare head does not fold",
+    "nextClickFolds": "the click after a control press folds again"
+  },
+  "controlSelector": "button, input, select, textarea, label, a, [contenteditable]",
+  "controlTag": "input",
+  "headTag": "div",
+  "pointerDown": "pointerdown",
+  "click": "click",
+  "selectorSeparator": ", "
+}

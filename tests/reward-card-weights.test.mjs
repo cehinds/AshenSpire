@@ -26,6 +26,7 @@ function sample(weights, offers = 600) {
     content.cards = cards;
     content.rewards = { ...content.rewards, categories:['combatCards'], offerCount: 1, combatOfferCount: { min: 1, max: 1 },
       rewardGroups: [{ id: 'fixture.cards', weight: 1, categories: ['combatCards'] }],
+      classPools: { ...content.rewards.classPools, enabled: false },
       eligibility: { ...content.rewards.eligibility, excludeCardIds: [], playableOnly: false,
         weaponArts: { ...content.rewards.eligibility.weaponArts, cardIds: [] },
         combatCards: { ...weights, minRank: 0, lowerRankChance: 1, skipOwned: false, skipOwnedBasics: false,
@@ -49,7 +50,7 @@ function sample(weights, offers = 600) {
 test('authored card ownership and tag weights reach the runtime rule', () => {
   const settings = profile.modules['reward-ranks'];
   const configured = profile.content.rewards.eligibility.combatCards;
-  const authored=JSON.parse(readFileSync(new URL('../engine/modules/reward-ranks/defaults.json',import.meta.url)));
+  const authored=JSON.parse(readFileSync(new URL('../games/ashenspire/modules/reward-ranks/defaults.json',import.meta.url)));
   assert.equal(configured.ownedCopyWeight, authored.ownedCopyWeight);
   assert.deepEqual(configured.tagWeights, authored.tagWeights);
   assert.equal(configured.ownedCopyWeight, settings.ownedCopyWeight);

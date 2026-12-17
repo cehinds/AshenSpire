@@ -1,0 +1,65 @@
+/* Shared project systems and single-card tuning. */
+.frame .modal.system-tuning { width: min(620px, 95vw); }
+.frame .modal-backdrop.system-drawer-backdrop { justify-content: end; justify-items: end; }
+.frame .modal.author-studio.studio-drawer {
+  margin: 0 0 0 auto;
+  align-self: stretch;
+  width: min(860px, 98vw);
+  max-height: 100dvh;
+  border-radius: 0;
+  align-content: start;
+  resize: horizontal;
+}
+.system-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.system-tabs .ctl { padding: 6px 10px; min-height: 32px; }
+.system-tabs .ctl.is-selected {
+  background: var(--accent-soft);
+  color: var(--fg);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.system-body { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+.system-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 208px), 1fr)); }
+.system-panel { display: grid; min-width: 0; gap: 14px; }
+.system-card { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.system-card .ctl, .system-tuning input.ctl { width: 100%; max-width: 100%; }
+.system-card [aria-invalid=true], .system-card input:invalid { border-color: var(--red); }
+.system-panel .author-code { width: 100%; min-height: min(22rem, 45dvh); }
+.system-badge {
+  font-size: 11px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.system-description { font-size: 12px; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+.system-summary {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  background: var(--bg);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.system-diff {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow-wrap: anywhere;
+  align-items: baseline;
+}
+.system-diff > :is(strong, .system-value) { text-align: right; }
+.system-diff > strong { color: var(--fg); }
+.system-value { color: var(--muted); }
+.system-tuning .system-diff:last-child { padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.system-tuning .system-diff:last-child strong { color: var(--accent); }
+.system-title { color: var(--fg); font-size: 16px; overflow-wrap: anywhere; }
+.system-stepper { display: grid; grid-template-columns: auto minmax(58px, 1fr) auto; align-items: center; gap: 3px; }
+.system-stepper .ctl { min-width: 0; font-size: 11px; }
+.system-tuning .author-bar > .author-field:has(.system-stepper) { flex-basis: 240px; }
+@media (max-width: 760px) {
+  .system-body { grid-template-columns: minmax(0, 1fr); }
+  .system-tabs .ctl { flex: 1 1 40%; white-space: normal; height: auto; }
+  .system-tuning .author-bar > .author-field { flex-basis: 100%; }
+}

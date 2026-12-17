@@ -1,0 +1,34 @@
+{
+  "$note": "Classes, values and limits for the Studio's small modal dialogs (dialogKit.js), shared by the project, deck and Import / export dialogs. Words live in each dialog's own studioText area.",
+  "classes": {
+    "dialog": "studio-modal project-dialog",
+    "field": "project-field",
+    "templates": "project-templates",
+    "choice": "project-choice",
+    "list": "project-list",
+    "row": "project-row",
+    "rowName": "project-row-name",
+    "rowMeta": "project-row-meta",
+    "rowCurrent": "is-current",
+    "note": "studio-muted",
+    "actions": "modal-actions",
+    "button": "s-btn",
+    "primaryButton": "s-btn s-btn-primary",
+    "labelDirty": "is-dirty",
+    "select": "project-select"
+  },
+  "values": {
+    "create": "create",
+    "cancel": "cancel",
+    "save": "save",
+    "discard": "discard",
+    "ok": "ok"
+  },
+  "selectors": {
+    "row": ".project-row",
+    "dialogForm": "form"
+  },
+  "nameMaxLength": 80,
+  "autocomplete": "off",
+  "dialogMethod": "dialog"
+}

@@ -1,0 +1,79 @@
+{
+  "$note": "How recipes (named, reusable trigger or effect lists, authored in recipes.json) are found and expanded by src/model/recipes.js. A trigger row {recipe: id} stands for the recipe's triggers; an effect {op: recipe, id} stands for the recipe's effects. Both are replaced by the recipe's own rows before the game or the validator reads them.",
+  "fields": {
+    "ref": "recipe",
+    "effectOp": "recipe",
+    "id": "id",
+    "name": "name",
+    "kind": "kind",
+    "trigger": "triggers",
+    "effects": "do"
+  },
+  "collection": "recipes",
+  "kinds": {
+    "trigger": "trigger",
+    "effects": "effects"
+  },
+  "carriers": [
+    {
+      "collection": "cards",
+      "triggers": [
+        "triggers"
+      ],
+      "effects": [
+        "effects"
+      ]
+    },
+    {
+      "collection": "relics",
+      "triggers": [
+        "triggers"
+      ]
+    },
+    {
+      "collection": "statuses",
+      "triggers": [
+        "hooks"
+      ]
+    },
+    {
+      "collection": "stances",
+      "triggers": [
+        "hooks"
+      ]
+    },
+    {
+      "collection": "classes",
+      "triggers": [
+        "triggers"
+      ]
+    },
+    {
+      "collection": "sigils",
+      "triggers": [
+        "triggers"
+      ]
+    }
+  ],
+  "maxDepth": 8,
+  "$note_maxDepth": "The most recipes one recipe may pull in through other recipes.",
+  "idToken": "{id}",
+  "pathToken": "{path}",
+  "messages": {
+    "unknown": "{path}: no recipe named '{id}'",
+    "wrongKind": "{path}: recipe '{id}' is not the kind this place needs",
+    "tooDeep": "{path}: recipe '{id}' nests recipes too deeply (a recipe may not use itself)",
+    "badRow": "recipe '{id}' needs an id, a name, a kind and its rows",
+    "duplicate": "recipe '{id}' is defined twice"
+  },
+  "joiner": "; ",
+  "$note_collection": "The bundle key and file that hold the recipe rows.",
+  "keys": {
+    "unknown": "unknown",
+    "wrongKind": "wrongKind",
+    "tooDeep": "tooDeep",
+    "badRow": "badRow",
+    "duplicate": "duplicate"
+  },
+  "$note_keys": "The message ids the resolver reports with; the text is under messages."
+}

@@ -1,0 +1,116 @@
+{
+    "$note": "Contract and build versioning (MG-F15.1): the engine pin check, the contract diff and the per-game build version. Read by tools/versioning/*.mjs and tools/contract-diff.mjs.",
+    "encoding": "utf8",
+    "engine": {
+        "$note": "The engine's own version lives in file; a game's game.json pins a range of it under pinKey.",
+        "file": "engine/engine.json",
+        "versionKey": "version",
+        "pinKey": "engine"
+    },
+    "range": {
+        "$note": "A range is comparators split by spaces, as in semver: >=2 <3. A missing operator means =; missing version parts read as 0.",
+        "separatorPattern": "\\s+",
+        "comparatorPattern": "^(?<operator>>=|<=|>|<|=)?(?<version>\\d+(?:\\.\\d+){0,2})$",
+        "defaultOperator": "=",
+        "versionSeparator": ".",
+        "versionParts": 3,
+        "$note_operators": "Each operator lists the comparisons it accepts: -1 version below, 0 equal, 1 above.",
+        "operators": {
+            ">=": [
+                0,
+                1
+            ],
+            ">": [
+                1
+            ],
+            "<=": [
+                -1,
+                0
+            ],
+            "<": [
+                -1
+            ],
+            "=": [
+                0
+            ]
+        }
+    },
+    "contracts": {
+        "$note": "Every schema in dir with suffix carries its major in $id (id@major). A breaking change against base needs a higher major.",
+        "dir": "engine/contracts",
+        "suffix": ".schema.json",
+        "idKey": "$id",
+        "idPattern": "^[a-z][a-z0-9.-]*@(?<major>\\d+)$",
+        "defaultBase": "origin/dev",
+        "baseFlag": "--base=",
+        "pathSeparator": "/",
+        "rootPath": "$",
+        "keys": {
+            "properties": "properties",
+            "required": "required",
+            "type": "type",
+            "items": "items",
+            "additionalProperties": "additionalProperties"
+        },
+        "$note_definitionKeys": "Keys whose values are maps of named subschemas, compared name by name.",
+        "definitionKeys": [
+            "properties",
+            "$defs",
+            "definitions",
+            "patternProperties"
+        ],
+        "$note_childKeys": "Keys whose values are one subschema, compared as one.",
+        "childKeys": [
+            "items",
+            "additionalProperties"
+        ]
+    },
+    "git": {
+        "command": "git",
+        "verifyArgs": [
+            "rev-parse",
+            "--verify",
+            "--quiet"
+        ],
+        "commitSuffix": "^{commit}",
+        "showArgs": [
+            "show"
+        ],
+        "refSeparator": ":"
+    },
+    "cli": {
+        "argvStart": 2,
+        "repoRootFromTools": [
+            ".."
+        ]
+    },
+    "build": {
+        "$note": "A game's build version is MAJOR.MINOR.PATCH.BUILD: the release triple and ordinal in ordinalFile, which build-stamp writes on dev.",
+        "ordinalFile": "buildordinal.json",
+        "releaseKey": "release",
+        "ordinalKey": "ordinal",
+        "separator": ".",
+        "pattern": "^\\d+\\.\\d+\\.\\d+\\.\\d+$"
+    },
+    "token": {
+        "file": "{file}",
+        "path": "{path}",
+        "range": "{range}",
+        "version": "{version}",
+        "base": "{base}",
+        "count": "{count}",
+        "major": "{major}"
+    },
+    "message": {
+        "pinMissing": "game.json has no engine range; add \"engine\": \">=2 <3\" (the engine majors it runs on)",
+        "pinInvalid": "game.json engine range '{range}' is not a range of comparators such as >=2 <3",
+        "pinMismatch": "game.json engine range '{range}' does not include engine {version} (engine/engine.json)",
+        "idMissingMajor": "{file}: $id must end in @<major>, such as ashen.commands@2",
+        "removedProperty": "{file}: property {path} was removed; raise the $id major (now @{major})",
+        "newRequired": "{file}: {path} is newly required; raise the $id major (now @{major})",
+        "narrowedType": "{file}: the type of {path} was narrowed; raise the $id major (now @{major})",
+        "baseMissing": "contract-diff: base {base} is not a commit here; fetch it or pass --base=<ref>",
+        "ok": "contract-diff ok: {count} contracts against {base}",
+        "summaryStale": "error: {file} is stale; run node tools/build-game.mjs and commit it"
+    }
+}

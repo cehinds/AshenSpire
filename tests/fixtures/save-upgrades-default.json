@@ -1,0 +1,31 @@
+{
+  "$note": "The old-run policy PR #3144 hard-coded, so tests do not read the owner's live Saves choices.",
+  "repinOldRuns": true,
+  "ruleGroups": {
+    "rangePolicy": {
+      "onLoad": "today"
+    },
+    "reactionRules": {
+      "onLoad": "today"
+    },
+    "combatExpansionRules": {
+      "onLoad": "today"
+    },
+    "derivedStats": {
+      "onLoad": "today"
+    },
+    "equipmentProfiles": {
+      "onLoad": "today"
+    },
+    "progression": {
+      "onLoad": "keep"
+    },
+    "levelRewards": {
+      "onLoad": "keep"
+    }
+  },
+  "choices": {
+    "today": "Today's rules",
+    "keep": "Run's own rules"
+  }
+}

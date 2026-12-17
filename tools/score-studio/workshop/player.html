@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>Project player</title>
+    <link rel="stylesheet" href="workshop.css">
+</head>
+<body class="player">
+    <main class="preview">
+        <div class="head">
+            <h2 id="title">Project player</h2>
+            <button id="load">Open game</button>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+            <button id="restart" disabled>Restart</button>
+        </div>
+        <div class="stage-wrap">
+            <p id="error" role="alert" class="error"></p>
+            <div id="scenes" class="scenes" role="group" aria-label="Playable scenes"></div>
+            <div id="canvas" class="canvas"><p class="empty">Choose a game exported from Game Workshop to play it here.</p></div>
+            <p id="readout" role="status" class="readout"></p>
+        </div>
+    </main>
+    <script type="module" src="player.js"></script>
+</body></html>

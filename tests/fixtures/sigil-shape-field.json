@@ -1,0 +1,22 @@
+{
+  "title": "pasted path data becomes a path and unsafe markup is refused",
+  "wraps": [
+    {
+      "text": "M5 2h22v12H5Z",
+      "markup": "<path d=\"M5 2h22v12H5Z\"/>"
+    },
+    {
+      "text": "<circle cx=\"16\" cy=\"16\" r=\"8\"/>",
+      "markup": "<circle cx=\"16\" cy=\"16\" r=\"8\"/>"
+    }
+  ],
+  "safe": [
+    "<path d=\"M1 1h2\"/>",
+    "<g transform=\"rotate(-45 16 16)\"><path d=\"M1 1h2\"/></g>"
+  ],
+  "unsafe": [
+    "<script>alert(1)</script>",
+    "<path onclick=\"x()\" d=\"M1 1\"/>",
+    "<image href=\"javascript:x\"/>"
+  ]
+}

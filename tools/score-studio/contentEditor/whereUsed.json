@@ -1,0 +1,294 @@
+{
+  "$note": "Where used: which game files name an id, and the words and classes of the Where used panel. Add a source here; no code change needed.",
+  "usageSources": [
+    {
+      "$note": "One source per file or folder. `each` names the list or map whose items are entries; leave it out to make the whole file one entry.",
+      "label": "Card",
+      "file": "games/ashenspire/packs/core/cards.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Enemy card",
+      "file": "games/ashenspire/packs/core/enemyCards.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Card",
+      "folder": "games/ashenspire/content/cards",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Base card",
+      "file": "games/ashenspire/packs/base-cards/cards.json",
+      "each": "cards",
+      "keyField": "definition.id",
+      "nameField": "definition.name"
+    },
+    {
+      "label": "Studio card",
+      "file": "games/ashenspire/content/studioDecks.json",
+      "each": "cards",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio item",
+      "file": "games/ashenspire/content/studioDecks.json",
+      "each": "items",
+      "keyField": "key",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio deck",
+      "file": "games/ashenspire/content/studioDecks.json",
+      "each": "customDecks",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Weapon package",
+      "file": "games/ashenspire/content/weaponCardPackages.json",
+      "each": "",
+      "keyField": "weaponId",
+      "nameField": "weaponId"
+    },
+    {
+      "label": "Class",
+      "file": "games/ashenspire/content/classes.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Lesson",
+      "file": "games/ashenspire/content/progressionLessonRecipes.json",
+      "each": "",
+      "keyField": "id"
+    },
+    {
+      "label": "Unlock",
+      "file": "games/ashenspire/content/progressionUnlockRows.json",
+      "each": ""
+    },
+    {
+      "label": "Card overlay",
+      "file": "games/ashenspire/content/combatExpansionCardOverlay.json",
+      "each": ""
+    },
+    {
+      "label": "Martial overlay",
+      "file": "games/ashenspire/content/combatExpansionMartialOverlay.json",
+      "each": ""
+    },
+    {
+      "label": "Card table",
+      "file": "games/ashenspire/content/combatExpansionCardTables.json",
+      "each": ""
+    },
+    {
+      "label": "Martial table",
+      "file": "games/ashenspire/content/combatExpansionMartialTables.json",
+      "each": ""
+    },
+    {
+      "label": "Card lore",
+      "file": "games/ashenspire/content/combatExpansionLore.json",
+      "each": ""
+    },
+    {
+      "label": "Cost variants",
+      "file": "games/ashenspire/packs/core/resourceVariants.json",
+      "each": ""
+    },
+    {
+      "label": "Event",
+      "file": "games/ashenspire/content/events.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Map node effect",
+      "file": "games/ashenspire/content/nodeEffects.json",
+      "each": ""
+    },
+    {
+      "label": "Stance",
+      "file": "games/ashenspire/content/stances.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Rules",
+      "name": "Core mechanics",
+      "file": "games/ashenspire/content/fixCoreMechanics.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Progression",
+      "file": "games/ashenspire/content/settings/progression.json#balanceProgression"
+    },
+    {
+      "label": "Rules",
+      "name": "Class tree",
+      "file": "games/ashenspire/content/settings/progression.json#balanceClassTree"
+    },
+    {
+      "label": "Rules",
+      "name": "Pack",
+      "file": "games/ashenspire/packs/core/pack.json"
+    },
+    {
+      "label": "Card pool",
+      "file": "games/ashenspire/packs/core/cardPools.json",
+      "each": ""
+    },
+    {
+      "label": "Starting deck",
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "each": "classDecks"
+    },
+    {
+      "label": "Starting deck",
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "path": "shared",
+      "name": "Shared"
+    },
+    {
+      "label": "Starting deck",
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "path": "classSpecials",
+      "name": "Class specials"
+    },
+    {
+      "label": "Enemy",
+      "folder": "games/ashenspire/packs/core/characters",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Enemy level cards",
+      "file": "games/ashenspire/packs/core/enemyLevelCards.json",
+      "each": ""
+    },
+    {
+      "label": "Enemy relic",
+      "file": "games/ashenspire/packs/core/enemyRelics.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Character",
+      "file": "games/ashenspire/packs/core/characters.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Gear",
+      "file": "games/ashenspire/packs/core/gear.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Relic",
+      "file": "games/ashenspire/content/relics.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Status",
+      "file": "games/ashenspire/content/statuses.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Rules",
+      "name": "Map",
+      "file": "games/ashenspire/packs/core/routes.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Rewards",
+      "file": "games/ashenspire/packs/core/rewards.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Shops",
+      "file": "games/ashenspire/packs/core/shops.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Rests",
+      "file": "games/ashenspire/packs/core/rests.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Class unlocks",
+      "file": "games/ashenspire/packs/core/classUnlocks.json"
+    }
+  ],
+  "ignoreKeys": [
+    "$note",
+    "name",
+    "textTemplate",
+    "flavor",
+    "tooltip",
+    "text",
+    "icon"
+  ],
+  "referencePrefixes": [
+    "card:",
+    "gear:",
+    "enemy:",
+    "relic:",
+    "status:"
+  ],
+  "fileExtension": ".json",
+  "hiddenPrefix": "_",
+  "panel": {
+    "maxNamesInRefusal": 5,
+    "text": {
+      "title": "Where used",
+      "titleTitle": "Saved game files that name this entry's id. Click one to open it.",
+      "count": "{count}",
+      "none": "Not used anywhere.",
+      "loading": "Looking...",
+      "failed": "Could not look up uses: {error}",
+      "rowTitle": "{file}, in {fields}",
+      "fieldSeparator": ", ",
+      "userName": "{kind}: {name}",
+      "userSeparator": ", ",
+      "moreUsers": "and {count} more",
+      "delete": "Delete",
+      "deleteTitle": "Remove this entry. Refused while other entries still use it.",
+      "deleteRefused": "{name} is still used by {users}, so it was not deleted.",
+      "deleted": "Deleted {name}. Save to write it."
+    },
+    "classes": {
+      "formRow": "ce-form-row",
+      "panel": "ce-used",
+      "head": "ce-used-head",
+      "title": "ce-used-title",
+      "count": "studio-pill ce-used-count",
+      "rows": "ce-used-rows",
+      "row": "ce-used-row",
+      "link": "is-link",
+      "kind": "ce-used-kind",
+      "name": "ce-used-name",
+      "empty": "ce-used-empty",
+      "delete": "s-btn s-btn-sm ce-delete"
+    }
+  }
+}

@@ -11,9 +11,11 @@ import { combatSnapshotProblems } from '../src/model/combatSnapshot.js';
 import { createRangeState, rangeActionPlan, rangePairKey, RANGE_POLICY_DEFAULTS } from '../src/model/combatEngagement.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { live, registries } from './helpers/fixcore-combat-rules.mjs';
+import { live as fixtureFight, carrierRegistries as registries } from './helpers/fixcore-combat-rules.mjs';
 import { uncappedRun } from './helpers/uncapped-range.mjs';
 const json = value => JSON.parse(JSON.stringify(value));
+// Paused reactions need a Reaction card in hand; shipped Core cards carry none (owner, 2026-11-28).
+const live = (options = {}) => fixtureFight({ ...options, reactions: true });
 function stamp(combat, startingRange = 'ranged') {
   const actors = [[combat.player, 'player:player'], ...combat.enemies.map(enemy => [enemy, `enemy:${enemy.id}`])];
   for (const [entity, key] of actors) {

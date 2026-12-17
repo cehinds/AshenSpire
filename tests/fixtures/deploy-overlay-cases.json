@@ -1,0 +1,635 @@
+{
+  "sources": {
+    "decks": {
+      "schema": "ashenspire.studio.bundle.v1",
+      "name": "Fixture decks",
+      "customDecks": [
+        {
+          "id": "deck_existing",
+          "name": "Existing",
+          "assignedClassId": "herald",
+          "isActiveDeckList": true,
+          "cardIds": [
+            "old.one"
+          ],
+          "notes": "kept note"
+        }
+      ]
+    },
+    "loadouts": {
+      "schema": "ashenspire.studio.loadouts.v1",
+      "name": "Fixture loadouts",
+      "loadouts": []
+    },
+    "deploy": {
+      "mergeStrategy": "lastWins",
+      "targetKey": {
+        "separator": ":",
+        "classlessToken": "*"
+      },
+      "startingTarget": {
+        "kind": "deck",
+        "deployMode": "replaceStarting"
+      },
+      "coreCardPrefix": "core.",
+      "byTarget": {},
+      "ignored": []
+    }
+  },
+  "lists": [
+    {
+      "id": "deck_a",
+      "kind": "deck",
+      "name": "A",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.1",
+        "c.2"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "deck_b",
+      "kind": "deck",
+      "name": "B",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.2",
+        "c.3"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "deck_any",
+      "kind": "deck",
+      "name": "Any class",
+      "assignedClassId": null,
+      "cardIds": [
+        "c.9"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "deck_pool",
+      "kind": "deck",
+      "name": "Pool",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.7"
+      ],
+      "deployMode": "addToPool"
+    },
+    {
+      "id": "deck_reward",
+      "kind": "deck",
+      "name": "Rewards",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.8"
+      ],
+      "deployMode": "overrideRewards"
+    },
+    {
+      "id": "loadout_a",
+      "kind": "loadout",
+      "name": "Kit A",
+      "assignedClassId": "herald",
+      "itemKeys": [
+        "armour:a"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "loadout_b",
+      "kind": "loadout",
+      "name": "Kit B",
+      "assignedClassId": "herald",
+      "itemKeys": [
+        "armour:b"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "loadout_any",
+      "kind": "loadout",
+      "name": "Kit any",
+      "assignedClassId": null,
+      "itemKeys": [
+        "weapon:z"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    {
+      "id": "deck_existing",
+      "kind": "deck",
+      "name": "Existing replaced",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "new.one"
+      ],
+      "deployMode": "replaceStarting"
+    }
+  ],
+  "strategies": {
+    "lastWins": {
+      "byTarget": {
+        "deck:herald:replaceStarting": {
+          "ids": [
+            "deck_existing"
+          ],
+          "entries": [
+            "new.one"
+          ]
+        },
+        "deck:*:replaceStarting": {
+          "ids": [
+            "deck_any"
+          ],
+          "entries": [
+            "c.9"
+          ]
+        },
+        "deck:herald:addToPool": {
+          "ids": [
+            "deck_pool"
+          ],
+          "entries": [
+            "c.7"
+          ]
+        },
+        "deck:herald:overrideRewards": {
+          "ids": [
+            "deck_reward"
+          ],
+          "entries": [
+            "c.8"
+          ]
+        },
+        "loadout:herald:replaceStarting": {
+          "ids": [
+            "loadout_b"
+          ],
+          "entries": [
+            "armour:b"
+          ]
+        },
+        "loadout:*:replaceStarting": {
+          "ids": [
+            "loadout_any"
+          ],
+          "entries": [
+            "weapon:z"
+          ]
+        }
+      },
+      "ignored": []
+    },
+    "orderedStack": {
+      "byTarget": {
+        "deck:herald:replaceStarting": {
+          "ids": [
+            "deck_a",
+            "deck_b",
+            "deck_existing"
+          ],
+          "entries": [
+            "c.1",
+            "c.2",
+            "c.2",
+            "c.3",
+            "new.one"
+          ]
+        },
+        "deck:*:replaceStarting": {
+          "ids": [
+            "deck_any"
+          ],
+          "entries": [
+            "c.9"
+          ]
+        },
+        "deck:herald:addToPool": {
+          "ids": [
+            "deck_pool"
+          ],
+          "entries": [
+            "c.7"
+          ]
+        },
+        "deck:herald:overrideRewards": {
+          "ids": [
+            "deck_reward"
+          ],
+          "entries": [
+            "c.8"
+          ]
+        },
+        "loadout:herald:replaceStarting": {
+          "ids": [
+            "loadout_a",
+            "loadout_b"
+          ],
+          "entries": [
+            "armour:a",
+            "armour:b"
+          ]
+        },
+        "loadout:*:replaceStarting": {
+          "ids": [
+            "loadout_any"
+          ],
+          "entries": [
+            "weapon:z"
+          ]
+        }
+      },
+      "ignored": []
+    },
+    "singleReplace": {
+      "byTarget": {
+        "deck:herald:replaceStarting": {
+          "ids": [
+            "deck_a"
+          ],
+          "entries": [
+            "c.1",
+            "c.2"
+          ]
+        },
+        "deck:*:replaceStarting": {
+          "ids": [
+            "deck_any"
+          ],
+          "entries": [
+            "c.9"
+          ]
+        },
+        "deck:herald:addToPool": {
+          "ids": [
+            "deck_pool"
+          ],
+          "entries": [
+            "c.7"
+          ]
+        },
+        "deck:herald:overrideRewards": {
+          "ids": [
+            "deck_reward"
+          ],
+          "entries": [
+            "c.8"
+          ]
+        },
+        "loadout:herald:replaceStarting": {
+          "ids": [
+            "loadout_a"
+          ],
+          "entries": [
+            "armour:a"
+          ]
+        },
+        "loadout:*:replaceStarting": {
+          "ids": [
+            "loadout_any"
+          ],
+          "entries": [
+            "weapon:z"
+          ]
+        }
+      },
+      "ignored": [
+        {
+          "id": "deck_b",
+          "target": "deck:herald:replaceStarting"
+        },
+        {
+          "id": "loadout_b",
+          "target": "loadout:herald:replaceStarting"
+        },
+        {
+          "id": "deck_existing",
+          "target": "deck:herald:replaceStarting"
+        }
+      ]
+    }
+  },
+  "invalid": [
+    {
+      "label": "unknown merge strategy",
+      "manifest": {
+        "mergeStrategy": "bogusStrategy",
+        "lists": []
+      },
+      "message": "bogusStrategy"
+    },
+    {
+      "label": "unknown kind",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "bogusKind",
+            "cardIds": [],
+            "deployMode": "replaceStarting"
+          }
+        ]
+      },
+      "message": "bogusKind"
+    },
+    {
+      "label": "unknown deploy mode",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "bogusMode"
+          }
+        ]
+      },
+      "message": "bogusMode"
+    },
+    {
+      "label": "kind not enabled yet",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "rewardList",
+            "cardIds": [],
+            "deployMode": "addToPool"
+          }
+        ]
+      },
+      "message": "rewardList"
+    },
+    {
+      "label": "manifest without lists",
+      "manifest": {
+        "mergeStrategy": "lastWins"
+      },
+      "message": "lists"
+    },
+    {
+      "label": "class holding the key separator",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": "a:b"
+          }
+        ]
+      },
+      "message": "a:b"
+    },
+    {
+      "label": "class that is the classless token",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": "*"
+          }
+        ]
+      },
+      "message": "unusable class"
+    },
+    {
+      "label": "non-string class",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": 7
+          }
+        ]
+      },
+      "message": "unusable class"
+    }
+  ],
+  "migration": {
+    "decks": {
+      "schema": "ashenspire.studio.bundle.v1",
+      "name": "Fixture decks",
+      "customDecks": [
+        {
+          "id": "deck_kit",
+          "name": "Kit deck",
+          "assignedClassId": "herald",
+          "isActiveDeckList": false,
+          "cardIds": [
+            "c.1"
+          ],
+          "itemKeys": [
+            "armour:a",
+            "weapon:b"
+          ],
+          "notes": "n"
+        },
+        {
+          "id": "deck_plain",
+          "name": "Plain",
+          "assignedClassId": null,
+          "isActiveDeckList": false,
+          "cardIds": [
+            "c.2"
+          ],
+          "itemKeys": [],
+          "notes": ""
+        }
+      ]
+    },
+    "expectedLoadouts": [
+      {
+        "id": "loadout_kit",
+        "kind": "loadout",
+        "name": "Kit deck",
+        "assignedClassId": "herald",
+        "itemKeys": [
+          "armour:a",
+          "weapon:b"
+        ],
+        "deployMode": "replaceStarting",
+        "notes": "n",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "promote": {
+    "nowIso": "2026-02-02T00:00:00.000Z",
+    "decksFile": {
+      "schema": "ashenspire.studio.bundle.v1",
+      "name": "Fixture decks",
+      "customDecks": [
+        {
+          "id": "deck_existing",
+          "name": "Existing",
+          "assignedClassId": "herald",
+          "isActiveDeckList": true,
+          "cardIds": [
+            "old.one"
+          ],
+          "notes": "kept note"
+        }
+      ]
+    },
+    "loadoutsFile": {
+      "schema": "ashenspire.studio.loadouts.v1",
+      "name": "Fixture loadouts",
+      "loadouts": []
+    }
+  },
+  "badBranchNames": [
+    "--force",
+    "-c",
+    "a b",
+    "x;rm",
+    "a..b",
+    "",
+    null
+  ],
+  "startingDeck": {
+    "classIds": [
+      "herald",
+      "starseer"
+    ],
+    "samples": [
+      {
+        "label": "a class list wins over the every-class list",
+        "classId": "herald",
+        "byTarget": {
+          "deck:herald:replaceStarting": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1",
+              "c.1",
+              "c.2"
+            ]
+          },
+          "deck:*:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "c.9"
+            ]
+          }
+        },
+        "expected": [
+          "c.1",
+          "c.1",
+          "c.2"
+        ]
+      },
+      {
+        "label": "the every-class list covers a class with no list of its own",
+        "classId": "starseer",
+        "byTarget": {
+          "deck:herald:replaceStarting": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1"
+            ]
+          },
+          "deck:*:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "c.9"
+            ]
+          }
+        },
+        "expected": [
+          "c.9"
+        ]
+      },
+      {
+        "label": "other modes and kinds never replace the starting deck",
+        "classId": "herald",
+        "byTarget": {
+          "deck:herald:addToPool": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1"
+            ]
+          },
+          "loadout:herald:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "armour:a"
+            ]
+          }
+        },
+        "expected": []
+      }
+    ]
+  },
+  "runState": {
+    "unknownIds": [
+      "custom.card_not_in_game",
+      "core.card_not_in_game"
+    ],
+    "sharedPicks": [
+      0,
+      0,
+      1
+    ],
+    "legacy": {
+      "classId": "herald",
+      "extraStudioIds": [
+        "custom.card_x"
+      ],
+      "stampedFields": [
+        "damageSchool",
+        "exposureBuildupPerHit"
+      ]
+    },
+    "core": {
+      "classId": "reaver",
+      "extraStudioIds": [],
+      "stampedFields": []
+    }
+  },
+  "copies": {
+    "list": {
+      "id": "deck_copies",
+      "kind": "deck",
+      "name": "Copies",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.1",
+        "c.1",
+        "c.1",
+        "c.2"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    "storedIds": [
+      "c.1",
+      "c.2"
+    ],
+    "storedCopies": {
+      "c.1": 3
+    }
+  }
+}

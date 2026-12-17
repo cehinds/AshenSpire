@@ -1,0 +1,20 @@
+{
+  "$note": "Config for the caret suggestion list under a text input (formulaSuggest.js). Classes style the list (systemsStudio.css); maxItems caps the list; accept keys take the highlighted item; the open-list key chord is ctrlKey plus the Space key.",
+  "classes": {
+    "list": "sys-suggest-list",
+    "item": "sys-suggest-item",
+    "label": "sys-suggest-label",
+    "detail": "sys-suggest-detail",
+    "active": "is-active"
+  },
+  "maxItems": 8,
+  "acceptKeys": [
+    "Enter",
+    "Tab"
+  ],
+  "fallbackFont": "12px monospace",
+  "pixelUnit": "px",
+  "caretGapPx": 0,
+  "setRangeMode": "end",
+  "canvasContext": "2d"
+}

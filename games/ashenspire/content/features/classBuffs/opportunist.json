@@ -1,0 +1,71 @@
+{
+  "id": "opportunist",
+  "name": "Opportunist",
+  "extends": "classBuffBase",
+  "$note": "Opportunist makes its holder Prepared and draws cards each time an enemy is Broken.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "opportunist",
+  "values": {
+    "preparedGained": 1
+  },
+  "fields": {
+    "values.preparedGained": {
+      "label": "Prepared gained",
+      "hint": "Prepared its holder gains each time an enemy is Broken, whatever its stacks."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Opportunist",
+      "icon": "stamina",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "enemyStaggered",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "prepared",
+              "stacks": {
+                "f": "add",
+                "args": [
+                  "{values.preparedGained}"
+                ]
+              }
+            },
+            {
+              "op": "draw",
+              "amount": {
+                "f": "stacks",
+                "status": "opportunist",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "When an enemy is Broken, become Prepared and draw 1 card per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "enemyStaggered",
+      "do": [
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "prepared",
+          "stacks": "{values.preparedGained}"
+        },
+        {
+          "method": "drawByStacks"
+        }
+      ]
+    }
+  ]
+}

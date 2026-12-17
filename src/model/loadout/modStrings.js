@@ -39,7 +39,7 @@ export function parseMod(str) {
  *   line. RAW — and the reasoning is creationBrief's, quoted because it is
  *   right: "A visible oddity is a bug report; a dropped line is a screen that
  *   quietly under-describes a weapon." An unregistered field is already a hard
- *   content failure (content/source/equipMods.csv), so reaching that branch
+ *   content failure (games/ashenspire/content/equipMods.csv), so reaching that branch
  *   means the tables disagree and a player should see something.
  *
  * `set` mode reads `= 3` rather than a bare `3`, so "Cost = 0" cannot be

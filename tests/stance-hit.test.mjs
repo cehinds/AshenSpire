@@ -127,8 +127,8 @@ test('Smash pressure planning excludes later oncePerTurn rejection without spend
 });
 
 test('Target is authored and compiled for Hex only, without school inference', () => {
-  const nodes = readFileSync(new URL('../content/source/nodes.csv', import.meta.url), 'utf8');
-  const tagging = readFileSync(new URL('../content/source/tagging.csv', import.meta.url), 'utf8');
+  const nodes = readFileSync(new URL('../games/ashenspire/content/nodes.csv', import.meta.url), 'utf8');
+  const tagging = readFileSync(new URL('../games/ashenspire/content/tagging.csv', import.meta.url), 'utf8');
   assert.match(nodes, /^target,card,Target,/m);
   const targetRows = tagging.split(/\r?\n/).filter(line => /^card,,[^,]+,target$/.test(line));
   assert.deepEqual(targetRows, ['card,,hex,target']);

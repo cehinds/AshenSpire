@@ -49,3 +49,17 @@ the game and its regular test lane do not depend on this package.
 
 The isolated package declares the exports it uses from each development dependency in its
 package manifest. The repository link check verifies that interface without loading vendor code.
+
+The owner style rules (line length, function length, nesting, ternaries, names, vertical lists)
+are checked by `style.mjs` on the `styleEnrolled` files; `npm run format` also fixes the
+line-break rules there. Copy-paste commands: [docs/STYLE-TOOLS.md](../../docs/STYLE-TOOLS.md).
+
+`style-api.mjs` adds two rules. `jsdocOnFunctions` wants a JSDoc block on each exported function.
+Files enrolled before it are listed in its `exemptFiles`, which only shrinks.
+`moduleInterface` wants a module's `<folder>/<folder>.js` under `engine/modules/` or
+`tools/score-studio/plugins/` to export `const <Folder>Module` with `Id`, `Requires`, `Install`,
+`Commands` and `Queries`.
+
+`policy.json` → `autoEnroll` style-enrolls every file under `engine/`, `games/*/modules/`,
+`tools/score-studio/plugins/` and `tools/mg/`, so a new file there needs no hand edit.
+Its `exceptFiles` lists the files that predate the rule and only shrinks.

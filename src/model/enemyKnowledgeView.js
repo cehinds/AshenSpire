@@ -7,7 +7,25 @@ import { enemyKnowledge } from '../content/enemyKnowledge.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import { schoolResistanceMultiplier } from './combatRatings.js';
 import { weaknessTraitRows } from './enemyWeaknessRules.js';
+import { ClueReadLook } from './stanceLook.js';
+
+const CLUE_MARK = '?';
 const words = value => String(value || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').replace(/^./, char => char.toUpperCase());
+// A fixed HP (an authored override pins the range) reads as one number, not "50–50".
+function baseHpText(range)
+{
+    const [lowest, highest] = range;
+    return lowest === highest
+        ? String(lowest)
+        : `${lowest}–${highest}`;
+}
+
+// A known move's broad word: the stance triangle.reads maps its clue to, else the clue's own word.
+function broadDetail(registries, clueLabel)
+{
+  const look = ClueReadLook(registries, clueLabel);
+  return look?.label ?? clueLabel.replace(CLUE_MARK, '');
+}
 
 export function learnedEnemyMoveCards(def, stage, { registries = null, combatMatchupRules = null,
   combatExpansionVersion = 1, stanceRules = null } = {}) {
@@ -16,7 +34,10 @@ export function learnedEnemyMoveCards(def, stage, { registries = null, combatMat
     const profile = combatProfileFor({ ...move, enemyId: def.id, moveId });
     const category = predictionCategory({ kind: move.intent }, profile);
     return { id: `${def.id}:${moveId}`, moveId, name: move.name || words(moveId), active: false,
-      detail: broadIntentLabel(category).replace('?', ''), meta: 'Known move', tags: [], combatTags: [] };
+      detail: broadDetail(registries, broadIntentLabel(category)),
+      meta: 'Known move',
+      tags: [],
+      combatTags: [] };
   });
   // Strip phase/repeat/delay/lock rules before the ordinary card projector sees
   // them. Stage four gets authored base effects, with no current enemy scaling.
@@ -42,7 +63,7 @@ export function projectEnemyKnowledge(def, record, { target = enemyKnowledge.bes
     lore: stage >= 1 ? (Array.isArray(def.lore) ? [...def.lore] : def.lore ? [def.lore] : []) : null,
     role: stage >= 1 ? (def.role || words(def.size)) : null,
     resources: stage >= 2 ? [
-      Array.isArray(def.hp) && { label: 'Base HP', value: `${def.hp[0]}–${def.hp[1]}` },
+      Array.isArray(def.hp) && { label: 'Base HP', value: baseHpText(def.hp) },
       def.poiseMax != null && { label: 'Base Poise', value: String(def.poiseMax) },
       { label: 'Base Ward rating', value: String(def.poiseMax || 1) },
       { label: 'Base armour class', value: words(defenses?.armorClass || 'medium') },

@@ -1,0 +1,47 @@
+{
+  "$note": "How the footer's mark box reaches the stylesheet: each variable, its unit, and the flex word each alignment writes.",
+  "declaration": "{name}:{value}",
+  "separator": ";",
+  "variables": {
+    "size": "--footer-mark-size",
+    "gap": "--footer-gap",
+    "label": "--footer-label-size",
+    "spacing": "--footer-label-spacing",
+    "align": "--footer-mark-align"
+  },
+  "units": {
+    "cqw": "cqw",
+    "em": "em"
+  },
+  "alignments": {
+    "start": "flex-start",
+    "center": "center",
+    "end": "flex-end"
+  },
+  "fitAttribute": " preserveAspectRatio=\"{fit}\"",
+  "blank": "",
+  "kinds": {
+    "action": "action",
+    "tradition": "tradition",
+    "footerTag": "footerTag"
+  },
+  "tagMark": {
+    "className": " card-tag-mark-icon",
+    "attribute": " data-tag-mark=\"{id}\"",
+    "subComponent": "tags.tagMark"
+  },
+  "groupAttributes": " role=\"group\" aria-label=\"{label}\"",
+  "noFit": "",
+  "paint": {
+    "markSelector": ".card-action-icon",
+    "component": "action-icon",
+    "sigilPrefixes": [
+      "action:",
+      "tradition:"
+    ],
+    "iconIdKey": "iconId"
+  },
+  "styleAttribute": " style=\"{declarations}\"",
+  "closingQuote": "\"$",
+  "quote": "\""
+}

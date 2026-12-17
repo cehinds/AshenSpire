@@ -68,7 +68,7 @@ test('seeded variance never moves a stat below 1 or changes the total', () => {
 // The target bands feed only the retired profile's level roll now (Core reads enemyLevelScaling), so they keep their 1-5 map.
 test('every Core-route encounter targetBand lies within levels 1-5', () => {
   for (const file of ['wealdEncounters', 'marchesEncounters', 'reachEncounters']) {
-    for (const enc of JSON.parse(readFileSync(new URL(`../content/source/${file}.json`, import.meta.url)))) {
+    for (const enc of JSON.parse(readFileSync(new URL(`../games/ashenspire/content/${file}.json`, import.meta.url)))) {
       const { min, max } = enc.targetBand;
       assert.ok(min >= 1 && max <= 5 && min <= max, `${file}/${enc.id} targetBand ${min}-${max}`);
     }

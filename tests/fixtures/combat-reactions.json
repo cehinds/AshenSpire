@@ -1,0 +1,347 @@
+{
+  "$note": "Every number, id, string and scenario the combat-reaction tests use.",
+  "fight": {
+    "$note": "The paused-reaction fight: soldiers slashing twice per move, a reaver with Counter and Sweep in hand.",
+    "seed": 701,
+    "version": 1,
+    "combatExpansionVersion": 2,
+    "enemyId": "wanderingSoldier",
+    "enemyCount": 2,
+    "cardIds": [
+      "counterCopy",
+      {
+        "overlayMatch": {
+          "maneuver": "sweep",
+          "defensiveReaction": true
+        }
+      }
+    ],
+    "enemyRow": {
+      "firstMove": "slash",
+      "attributes": {
+        "strength": 6,
+        "dexterity": 4,
+        "constitution": 4,
+        "wisdom": 2,
+        "intelligence": 2
+      },
+      "equipmentSp": 0,
+      "moves": {
+        "slash": {
+          "intent": "attack",
+          "damage": 1,
+          "hits": 2,
+          "weight": 1,
+          "tags": [
+            "camp:physical",
+            "maneuver:attack",
+            "range:melee",
+            "targeting:single"
+          ]
+        }
+      }
+    },
+    "player": {
+      "classId": "reaver",
+      "maxHp": 100,
+      "hp": 100,
+      "maxMana": 20,
+      "mana": 20,
+      "maxStamina": 20,
+      "stamina": 20,
+      "energyMax": 20
+    },
+    "instancePrefix": "r",
+    "playerBlock": 100,
+    "enemyState": {
+      "intentRevealed": false,
+      "ratings": {
+        "ar": 0,
+        "dr": 0,
+        "pr": 0,
+        "poise": 100,
+        "ward": 0
+      }
+    },
+    "landed": {
+      "accuracy": 100,
+      "evasion": 0
+    },
+    "rollCount": 3
+  },
+  "commands": {
+    "endTurn": {
+      "type": "endTurn"
+    },
+    "playCard": {
+      "type": "playCard"
+    },
+    "chooseReaction": {
+      "type": "chooseReaction"
+    },
+    "setReactions": {
+      "type": "setReactions"
+    }
+  },
+  "events": {
+    "damage": "damageDealt",
+    "moveStarted": "enemyMoveStarted",
+    "cardPlayed": "cardPlayed",
+    "counterTriggered": "combatCounterTriggered"
+  },
+  "ids": {
+    "player": "player",
+    "firstEnemy": "e1",
+    "secondEnemy": "e2"
+  },
+  "counts": {
+    "none": 0,
+    "one": 1,
+    "two": 2
+  },
+  "phases": {
+    "player": "player",
+    "enemy": "enemy"
+  },
+  "cases": {
+    "incomingPlans": {
+      "title": "incoming plans pause before hits, reveal only the actor, and decline resumes roster order once",
+      "minOptions": 2,
+      "staleOffer": "stale",
+      "startedFirst": [
+        "e1"
+      ],
+      "pauses": [
+        {
+          "source": "e1",
+          "message": "e1's second planned slash pauses next"
+        },
+        {
+          "source": "e1",
+          "message": "and its third"
+        },
+        {
+          "source": "e2"
+        }
+      ],
+      "tailAnswers": 3,
+      "finalTurn": 2,
+      "moveId": "slash",
+      "slashes": 3
+    },
+    "headlessBot": {
+      "title": "headless bot resolves optional offers before trying ordinary player actions",
+      "choices": 6,
+      "message": "two enemies, three planned slashes each (3-SP pool, 1 SP per slash)",
+      "finalTurn": 2
+    },
+    "oneCounter": {
+      "title": "one selected Counter pays once and successful multi-hit return follows the whole incoming action",
+      "optionCard": "counterCopy",
+      "firstSlashHits": 2,
+      "laterSlashHits": 6,
+      "messages": {
+        "bothHits": "the first slash lands both hits before the return",
+        "second": "the enemy's second planned slash is offered next",
+        "third": "and its third (a 3-SP pool)",
+        "later": "the later slashes land their hits after their own reactions"
+      }
+    },
+    "reload": {
+      "title": "reload preserves committed plan and all RNG streams through a paid reaction",
+      "optionCard": "counterCopy",
+      "enemyCount": 1
+    },
+    "missingCursor": {
+      "title": "pending enemy reactions reject a missing cursor or hand cleanup on restore",
+      "fields": [
+        "reactionCursor",
+        "reactionHandCleanup"
+      ],
+      "pattern": "reaction requires its"
+    },
+    "historical": {
+      "title": "historical combat without carried reaction rules keeps immediate hand cleanup",
+      "finalTurn": 2
+    },
+    "preference": {
+      "title": "preference changes reject malformed and paused commands atomically",
+      "bad": [
+        "false",
+        null,
+        0
+      ]
+    },
+    "unaffordable": {
+      "title": "unaffordable and offensive-only cards do not offer a defensive reaction",
+      "hands": [
+        [
+          "strikeCopy"
+        ],
+        [
+          "counterCopy",
+          {
+            "overlayMatch": {
+              "maneuver": "sweep",
+              "defensiveReaction": true
+            }
+          }
+        ]
+      ],
+      "finalTurn": 2
+    },
+    "tampered": {
+      "title": "tampered saved reaction commands are rejected atomically",
+      "extraCard": {
+        "cardId": "strikeCopy",
+        "instanceId": "ordinary",
+        "upgraded": false
+      },
+      "optionCard": "counterCopy",
+      "pattern": "no longer playable"
+    },
+    "price": {
+      "title": "a saved offer with a changed price cannot silently charge the canonical cost",
+      "optionCard": "counterCopy",
+      "extraCost": 1,
+      "pattern": "no longer playable"
+    },
+    "sweep": {
+      "title": "a defensive Sweep can cancel its attacker without executing its intent",
+      "optionCard": {
+        "overlayMatch": {
+          "maneuver": "sweep",
+          "defensiveReaction": true
+        }
+      },
+      "enemyHp": 1
+    },
+    "chain": {
+      "title": "paid Counter reply to an automatic return terminates the chain",
+      "cardIds": [
+        "counterCopy",
+        "strikeCopy"
+      ],
+      "enemyBlock": 100,
+      "playCard": "r1",
+      "optionCard": "counterCopy",
+      "stance": {
+        "camp": "physical",
+        "maneuver": "counter",
+        "range": "melee",
+        "targeting": "single"
+      },
+      "carrier": {
+        "moveId": "returnCarrier",
+        "tags": [
+          "camp:physical",
+          "maneuver:counter",
+          "range:melee",
+          "targeting:single"
+        ],
+        "damageType": "blunt"
+      },
+      "payload": {
+        "hp": 1,
+        "poise": 0,
+        "ward": 0
+      },
+      "returnFlag": "counterReturnAttack",
+      "coverageKind": "melee",
+      "sourceKinds": [
+        "enemy",
+        "player"
+      ],
+      "messages": {
+        "automatic": "automatic Counter return uses Attack delivery for coverage",
+        "ordinary": "ordinary Counter identity does not widen coverage",
+        "reply": "the automatic return offers a paid Counter reply"
+      }
+    },
+    "blight": {
+      "title": "a terminal Blight play saves ended combat under the new reaction rules",
+      "seeds": {
+        "first": 1,
+        "count": 100
+      },
+      "stream": "ashenBlight",
+      "maxFloat": 0.9,
+      "cardId": "counterCopy",
+      "cardCost": 12,
+      "instanceId": "blight-counter",
+      "enemyRow": {
+        "firstMove": "slash",
+        "moves": {
+          "slash": {
+            "intent": "attack",
+            "damage": 1,
+            "hits": 1,
+            "weight": 1,
+            "tags": [
+              "camp:physical",
+              "maneuver:attack",
+              "range:melee",
+              "targeting:single"
+            ]
+          }
+        }
+      },
+      "player": {
+        "classId": "reaver",
+        "hp": 100,
+        "maxHp": 100,
+        "mana": 20,
+        "maxMana": 20,
+        "stamina": 20,
+        "maxStamina": 20,
+        "energyMax": 20,
+        "drawPerTurn": 1
+      },
+      "prior": {
+        "drawValue": 0.5,
+        "payment": {
+          "amount": 88,
+          "receiptId": "prior",
+          "combatKey": "previous"
+        }
+      },
+      "thresholds": [
+        25,
+        50,
+        75
+      ],
+      "path": "survivor",
+      "version": 1,
+      "result": "defeat",
+      "outcome": "lost",
+      "clearedFields": [
+        "reactionCursor",
+        "pendingReaction",
+        "reactionResume",
+        "reactionHandCleanup"
+      ]
+    }
+  },
+  "cardCopies": [
+    {
+      "id": "counterCopy",
+      "from": {
+        "tags": [
+          "flourish",
+          "maneuver:counter"
+        ]
+      }
+    },
+    {
+      "id": "strikeCopy",
+      "from": {
+        "tags": [
+          "blade",
+          "maneuver:attack",
+          "source:weapon",
+          "delivery:melee"
+        ]
+      }
+    }
+  ]
+}

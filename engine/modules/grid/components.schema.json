@@ -1,0 +1,53 @@
+{
+    "$note": "The grid global and the cell component (engine/modules/grid/guide.md). A game sizes the grid from its settings with GridModule.Create; the default is an empty 0x0 grid.",
+    "type": "object",
+    "properties": {
+        "grid": {
+            "type": "object",
+            "description": "Cells in row-major order: the cell at column x, row y is cells[y * width + x]; row 0 is the top.",
+            "additionalProperties": false,
+            "properties": {
+                "width": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "height": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "emptyValue": {
+                    "type": "integer"
+                },
+                "cells": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "default": {
+                "width": 0,
+                "height": 0,
+                "emptyValue": 0,
+                "cells": []
+            }
+        },
+        "cell": {
+            "type": "object",
+            "description": "The grid cell an entity stands on: column x, row y.",
+            "additionalProperties": false,
+            "properties": {
+                "x": {
+                    "type": "integer"
+                },
+                "y": {
+                    "type": "integer"
+                }
+            },
+            "default": {
+                "x": 0,
+                "y": 0
+            }
+        }
+    }
+}

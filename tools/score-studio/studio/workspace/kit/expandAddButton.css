@@ -1,0 +1,13 @@
+.eab {
+  display: inline-flex; align-items: center; gap: 0; height: 22px; padding: 0 6px;
+  border: 0; border-radius: 4px; background: none; color: var(--st-accent, #8ab4f8);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.eab-glyph { font-size: 15px; line-height: 1; }
+.eab-word {
+  max-width: 0; overflow: hidden; opacity: 0; margin-left: 0;
+  transition: max-width 0.16s ease, opacity 0.12s ease, margin-left 0.16s ease;
+}
+.eab:hover .eab-word, .eab:focus-visible .eab-word { max-width: 8em; opacity: 1; margin-left: 4px; }
+.eab:hover, .eab:focus-visible { background: color-mix(in srgb, var(--st-accent, #8ab4f8) 18%, transparent); }
+@media (prefers-reduced-motion: reduce) { .eab-word { transition: none; } }

@@ -1,0 +1,35 @@
+{
+  "$note": "Config for the section head (sectionHead.js): one row with the title, a dirty mark or a Saved flash on the left, and on the right the code toggle, a Save split button, a + and a ⋮. Each control is marked by the data key headAction; headId marks the row itself.",
+  "classes": {
+    "head": "sys-section-head",
+    "title": "sys-section-title",
+    "mark": "sys-section-mark",
+    "saved": "sys-section-saved",
+    "tools": "sys-section-tools",
+    "body": "sys-section-body",
+    "section": "sys-section"
+  },
+  "dataKeys": {
+    "headId": "head",
+    "headAction": "head-action"
+  },
+  "selectors": {
+    "title": ".sys-section-title",
+    "mark": ".sys-section-mark",
+    "saved": ".sys-section-saved",
+    "save": "[data-head-action=\"save\"]",
+    "action": "[data-head-action]",
+    "headTemplate": "[data-head=\"{id}\"]",
+    "idToken": "{id}"
+  },
+  "datasetNames": {
+    "headAction": "headAction"
+  },
+  "actions": {
+    "save": "save",
+    "saveMenu": "saveMenu",
+    "add": "add",
+    "menu": "menu"
+  },
+  "variant": "icon"
+}

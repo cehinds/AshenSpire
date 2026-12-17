@@ -1,0 +1,11 @@
+[
+  {"$include": "studio-open-menu-view.json"},
+  {
+    "click": ".menu .mi:has-text(\"Game rules\")"
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  }
+]

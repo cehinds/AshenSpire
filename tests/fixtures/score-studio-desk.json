@@ -1,0 +1,43 @@
+{
+    "prefs": "Workspace keeps known modes, removes invalid pins and remembers only one copy per recent shortcut",
+    "search": "Object identities are project specific and exact names outrank matches in fields",
+    "sections": "Game data search accepts mixed case words across paths and fields and respects categories",
+    "commands": "Command and provider install together, notify live views and reject stale handlers",
+    "duplicate": "Duplicate extension commands roll back the entire package",
+    "object": {
+        "kind": "card",
+        "id": "item/one",
+        "name": "Dawn Bulwark"
+    },
+    "other": "workshop",
+    "project": "game/A",
+    "section": {
+        "id": "balance",
+        "label": "Balance",
+        "file": "rules/health.json",
+        "group": "Combat",
+        "fields": [
+            {
+                "label": "Dawn Bulwark",
+                "path": "start.cinders"
+            }
+        ]
+    },
+    "terms": "CINDERS health",
+    "supplier": "My module",
+    "service": "resolve",
+    "op": "audit/card",
+    "label": "Audit card",
+    "queries": {
+        "tag": "#divine",
+        "property": "sp cost",
+        "command": ">browse",
+        "collection": "@cards",
+        "notTag": "#dawn",
+        "prefix": "browseKind/card",
+        "label": "Cards",
+        "tags": [
+            "school:divine"
+        ]
+    }
+}

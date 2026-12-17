@@ -1,0 +1,32 @@
+{
+  "$note": "Gallery view chrome config, read by studio/galleryView.js: ids, filter defaults, card option fields, selectors, and StudioText groups.",
+  "itemsGridId": "items-grid",
+  "rankFilterId": "filter-rank",
+  "filterAll": "all",
+  "artTargetItems": "items",
+  "poolLabelSelector": ".pool-label",
+  "cardOptionFields": {
+    "type": {
+      "field": "type",
+      "fallback": "attack"
+    },
+    "class": {
+      "field": "class",
+      "fallback": "colorless"
+    },
+    "rarity": {
+      "field": "rarity",
+      "fallback": "common"
+    }
+  },
+  "selectIds": {
+    "filterType": "filter-type",
+    "filterClass": "filter-class",
+    "editClass": "edit-class",
+    "editRarity": "edit-rarity"
+  },
+  "textGroups": {
+    "cardFilters": "dialogs.cardFilters",
+    "pool": "gallery.pool"
+  }
+}

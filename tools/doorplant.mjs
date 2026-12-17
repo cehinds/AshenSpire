@@ -218,7 +218,7 @@ function runTool(root, tool, args, timeoutMs, env) {
  * `edits` AND `prep` ADDED 2026-08-15 (Viki, MR-41) — the same-door clause taken
  * literally rather than stretched:
  *
- *   · A CSV CONTENT DOOR HAS TWO STAGES. An author edits `content/source/*.csv`
+ *   · A CSV CONTENT DOOR HAS TWO STAGES. An author edits `games/ashenspire/content/*.csv`
  *     and runs `node tools/content-build.mjs`; the game imports the generated
  *     module. A plant that stops at the spreadsheet never reaches the runtime,
  *     and one typed straight into `src/content/generated/*.js` has entered

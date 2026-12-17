@@ -1,0 +1,24 @@
+{
+  "$note": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+  "classId": "starseer",
+  "runs": [
+    {
+      "classId": "starseer",
+      "seed": 4201,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "fd510210d821414896f39000500aa977309ced7605cfd4b2a778628bc38cd156"
+    },
+    {
+      "classId": "starseer",
+      "seed": 4202,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "ee57ba7f80b4cc989b47235b215a16d479fa49b35ad40b4627e45c2e78669a4d"
+    }
+  ]
+}

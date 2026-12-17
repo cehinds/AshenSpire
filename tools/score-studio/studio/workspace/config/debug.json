@@ -1,0 +1,236 @@
+{
+  "$note": "How Studio tells which environment it runs in, and the Debug menu's toggles and overlay (studio/workspace/debug/*.js). What each environment does is in appsettings.json; words are in studioText/workspaceDebug.json.",
+  "environment": {
+    "$note": "Detection only. The channel is the folder before score-studio in the page address (the site publishes <channel>/score-studio/).",
+    "ids": [
+      "local",
+      "dev",
+      "test",
+      "release",
+      "main"
+    ],
+    "localHosts": [
+      "localhost",
+      "127.0.0.1",
+      "[::1]",
+      ""
+    ],
+    "$note_localHosts": "An empty host is a file page.",
+    "channels": [
+      "dev",
+      "test",
+      "release",
+      "main"
+    ],
+    "folder": "score-studio",
+    "rootAliasChannel": "dev",
+    "$note_rootAliasChannel": "The older /score-studio/ address opens this channel's Studio.",
+    "local": "local",
+    "unknown": "release",
+    "$note_unknown": "Any other address is treated as this environment, the safest one.",
+    "override": {
+      "$note": "?env=<id> picks the environment for testing, only where the page is detected as one of allowedIn.",
+      "param": "env",
+      "allowedIn": [
+        "local",
+        "dev",
+        "test"
+      ]
+    }
+  },
+  "settingsFiles": {
+    "$note": "The base settings file and the pattern of an environment's file, beside index.html. relativeUrl climbs from studio/workspace/settings/ to there.",
+    "base": "appsettings.json",
+    "environment": "appsettings.{environment}.json",
+    "relativeUrl": "../../../"
+  },
+  "menu": {
+    "$note": "The Debug head: its name, where it goes and the key the choices are stored under.",
+    "head": "Debug",
+    "before": "Git",
+    "storageSuffix": ".debug",
+    "buttonClass": "ctl ghost",
+    "buttonTag": "button",
+    "menuAttribute": "data-menu",
+    "menuValue": "1"
+  },
+  "toggles": [
+    {
+      "id": "showLabels"
+    },
+    {
+      "id": "outlineSections"
+    },
+    {
+      "id": "highlightUnwired"
+    },
+    {
+      "id": "verboseOutput"
+    },
+    {
+      "id": "pickLabel"
+    }
+  ],
+  "labelUsers": {
+    "$note": "What needs the label registry filled: the toggles that draw, pick or look up labels (Verbose output names the clicked label), and the Labels pane (its id is hosted.labels.pane). With none of them on, no scan runs.",
+    "toggles": [
+      "showLabels",
+      "pickLabel",
+      "verboseOutput"
+    ]
+  },
+  "overlay": {
+    "$note": "The layer over the frame that draws labels and boxes. Sizes are px.",
+    "layerId": "debug-layer",
+    "classes": {
+      "layer": "dbg-layer",
+      "region": "lbl main",
+      "part": "lbl sub",
+      "box": "dbg-box",
+      "pane": "dbg-pane",
+      "unwired": "dbg-unwired",
+      "boxTag": "dbg-tag"
+    },
+    "regionSizePx": 22,
+    "regionInsetPx": 2,
+    "regionBandPx": 40,
+    "frameEdgePx": 8,
+    "partHeightPx": 16,
+    "partGapPx": 1,
+    "minBoxPx": 4,
+    "paneSelector": "[data-node]",
+    "paneAttribute": "node",
+    "titleSelector": "[title]",
+    "watchedAttributes": [
+      "class",
+      "style",
+      "hidden"
+    ],
+    "textMaxChars": 80,
+    "stateMaxChars": 24,
+    "ellipsis": "…",
+    "labelSelector": ".lbl"
+  },
+  "output": {
+    "$note": "What Verbose Output and the log level do to the Output pane.",
+    "lowestLevel": "log",
+    "clickLevel": "log",
+    "clickEvent": "click"
+  },
+  "banner": {
+    "$note": "The environment banner's element, classes and the frame classes that make room for it.",
+    "id": "env-banner",
+    "tag": "div",
+    "textTag": "span",
+    "buttonTag": "button",
+    "classes": {
+      "banner": "env-banner",
+      "text": "env-banner-text",
+      "dismiss": "ctl icon ghost env-banner-dismiss",
+      "frameTop": "has-banner-top",
+      "frameBottom": "has-banner-bottom"
+    },
+    "toneProperty": "--banner-tone",
+    "tonePrefix": "--",
+    "positions": {
+      "top": "top",
+      "bottom": "bottom"
+    }
+  },
+  "actions": [
+    {
+      "id": "labelsModal"
+    }
+  ],
+  "labelsModal": {
+    "$note": "The Labels window: its classes, the tree's indent and how a drag is carried.",
+    "classes": {
+      "box": "lbl-dialog",
+      "bar": "lbl-bar",
+      "search": "ctl lbl-search",
+      "tool": "ctl",
+      "counts": "lbl-counts",
+      "tree": "lbl-tree",
+      "row": "lbl-row",
+      "dropRow": "lbl-row lbl-top",
+      "dropOn": "is-drop",
+      "moved": "is-moved",
+      "group": "is-group",
+      "dim": "is-dim",
+      "caret": "lbl-caret",
+      "check": "lbl-check",
+      "code": "lbl-code",
+      "name": "lbl-name",
+      "count": "lbl-count",
+      "badge": "lbl-badge",
+      "only": "ctl ghost lbl-only",
+      "empty": "lbl-empty",
+      "intro": "lbl-intro"
+    },
+    "tags": {
+      "bar": "div",
+      "search": "input",
+      "tool": "button",
+      "counts": "div",
+      "tree": "div",
+      "row": "div",
+      "caret": "span",
+      "check": "input",
+      "code": "span",
+      "name": "span",
+      "count": "span",
+      "badge": "span",
+      "only": "button",
+      "empty": "div"
+    },
+    "indentPx": 14,
+    "caretOpen": "▾",
+    "caretShut": "▸",
+    "caretLeaf": "",
+    "movedBadge": "↳",
+    "groupBadge": "▣",
+    "dragType": "text/plain",
+    "dragEffect": "move",
+    "dragStart": "dragstart",
+    "dragOver": "dragover",
+    "dragLeave": "dragleave",
+    "dragEnd": "dragend",
+    "drop": "drop",
+    "context": "contextmenu",
+    "input": "input",
+    "change": "change",
+    "searchType": "search",
+    "checkType": "checkbox",
+    "draggable": "draggable",
+    "click": "click",
+    "autoScroll": {
+      "edgePx": 28,
+      "stepPx": 14
+    }
+  },
+  "picker": {
+    "$note": "Pick a label: the outline and tip that follow the pointer, and the keys that end it.",
+    "classes": {
+      "box": "dbg-pick",
+      "tip": "dbg-pick-tip"
+    },
+    "endKey": "Escape",
+    "tipOffsetPx": 14
+  },
+  "switches": {
+    "$note": "The switches the Debug menu lists: the game's switch files (loaded at boot) and Studio's implementations block of appsettings. Keys and values are in engine/contracts/switches.schema.json.",
+    "implementationsSetting": "implementations",
+    "repoRootUrl": "../../../../../",
+    "$note_repoRootUrl": "Climbs from studio/workspace/settings/ to the folder that holds engine/ and games/.",
+    "pathSeparator": "/",
+    "scopes": {
+      "game": "game",
+      "studio": "studio"
+    },
+    "headKeys": {
+      "game": "workspaceDebug.switches.heads.game",
+      "studio": "workspaceDebug.switches.heads.studio"
+    },
+    "tipKey": "workspaceDebug.switches.tip"
+  }
+}

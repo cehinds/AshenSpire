@@ -1,0 +1,386 @@
+{
+    "title": "Workspace",
+    "health": "Project health",
+    "root": "#b-row",
+    "classes": {
+        "bar": "studio-path",
+        "list": "path-links",
+        "start": "ctl path-start",
+        "link": "ctl path-link",
+        "mode": "ctl path-mode",
+        "collapse": "ctl path-collapse",
+        "panel": "project-desk",
+        "body": "desk-body",
+        "search": "ctl desk-search",
+        "group": "ctl desk-group",
+        "rail": "desk-rail",
+        "results": "desk-results",
+        "row": "desk-row",
+        "open": "ctl desk-open",
+        "star": "ctl desk-pin",
+        "desc": "desk-hint",
+        "controls": "desk-controls",
+        "notice": "desk-status",
+        "title": "desk-label",
+        "arrange": "ctl path-arrange",
+        "revert": "ctl path-restore"
+    },
+    "attrs": {
+        "pressed": "aria-pressed",
+        "label": "aria-label",
+        "live": "aria-live",
+        "polite": "polite"
+    },
+    "storage": "scoreStudio.workspace.desk.v1",
+    "defaultMode": "content",
+    "all": "all",
+    "pinned": "pins",
+    "sections": "sources",
+    "recent": "recent",
+    "layout": "layouts",
+    "maxRecent": 12,
+    "space": " ",
+    "join": " · ",
+    "divider": " / ",
+    "separator": "/",
+    "sourcePrefix": "rulesSection/",
+    "words": {
+        "outside": "Showing this object outside your filters until you change the filters.",
+        "close": "Close",
+        "all": "All tools",
+        "pins": "Favorites",
+        "recent": "Recent",
+        "sections": "Game data",
+        "layouts": "Layouts",
+        "pin": "Add to favorites",
+        "unpin": "Remove from favorites",
+        "star": "★",
+        "emptyStar": "☆",
+        "search": "Find cards, characters, settings or tools",
+        "hint": "Choose a project object to edit it, or open a tool. Star your shortcuts and arrange them in Favorites.",
+        "mode": "Shortcut set",
+        "open": "Workspace",
+        "modeHelp": "Switch workspace tools. Layouts lets you save or customize the arrangement.",
+        "more": "Show shortcuts",
+        "less": "Hide shortcuts",
+        "hide": "−",
+        "show": "+",
+        "noMatches": "No matches. Try a different term or category.",
+        "emptyPins": "Use the stars next to tools to fill your Favorites bar.",
+        "emptyRecent": "Tools you open here will appear in this list.",
+        "retry": "Retry loading game data",
+        "pending": "Loading game data…",
+        "failed": "Game data could not be loaded",
+        "unavailable": "Unavailable",
+        "missing": "This tool is no longer available.",
+        "reset": "Reset shortcuts",
+        "up": "Move earlier",
+        "down": "Move later",
+        "custom": "Use favorites",
+        "data": "Game data",
+        "tools": "Tools",
+        "health": "Health",
+        "error": "Unable to open tool",
+        "project": "Project",
+        "earlier": "↑",
+        "later": "↓",
+        "objects": "Game objects",
+        "moreResults": "Show more",
+        "allSources": "All categories",
+        "object": "Edit",
+        "optional": "Optional games",
+        "templates": "Game templates",
+        "groupPicker": "Filter game data by category",
+        "template": "New Workshop project",
+        "empty": "No saved project",
+        "arrange": "Arrange",
+        "restore": "Restore layout",
+        "restoreTip": "Return to your previous panel positions",
+        "arrangeTip": "Apply layout"
+    },
+    "sets": [
+        {
+            "id": "content",
+            "label": "Content",
+            "items": [
+                "createObject/",
+                "browseKind/card",
+                "browseKind/character",
+                "browseKind/deck",
+                "browseKind/item",
+                "browseKind/class",
+                "browseKind/loadout",
+                "settingsLibrary/",
+                "pane/X:rules",
+                "menu-window-weights-view/",
+                "cardTuning/",
+                "balanceSheet/",
+                "inspectObjects/",
+                "independentPanel/",
+                "ruleLab/",
+                "worldStyles/",
+                "worldPresets/"
+            ]
+        },
+        {
+            "id": "design",
+            "label": "Design",
+            "items": [
+                "browseKind/card",
+                "menu-window-design/",
+                "pane/X:cardPreview",
+                "pane/X:sprites",
+                "pane/X:backdrops",
+                "pane/X:ui-layout",
+                "worldStyles/",
+                "worldPresets/"
+            ]
+        },
+        {
+            "id": "balance",
+            "label": "Balance",
+            "items": [
+                "browseKind/card",
+                "menu-window-weights-view/",
+                "cardTuning/",
+                "balanceSheet/",
+                "inspectObjects/",
+                "independentPanel/",
+                "menu-balance-selected/",
+                "pane/X:attributes",
+                "pane/X:rewards",
+                "pane/X:progression",
+                "menu-feature-audit/"
+            ]
+        },
+        {
+            "id": "rules",
+            "label": "Logic",
+            "items": [
+                "settingsLibrary/",
+                "pane/X:rules",
+                "ruleLab/",
+                "rulesSection/features",
+                "rulesSection/fightSetups",
+                "rulesSection/cardWording",
+                "rulesSection/conditionWording",
+                "rulesSection/eventWording"
+            ]
+        },
+        {
+            "id": "world",
+            "label": "World",
+            "items": [
+                "worldPresets/",
+                "worldStyles/",
+                "pane/X:backdrops",
+                "pane/X:ui-layout",
+                "pane/X:rewards",
+                "pane/X:progression",
+                "settingsLibrary/"
+            ]
+        },
+        {
+            "id": "play",
+            "label": "Testing",
+            "items": [
+                "menu-test-play-local/",
+                "sandbox-tab-button/",
+                "btn-send-sandbox/",
+                "ruleLab/",
+                "rulesSection/fightSetups",
+                "menu-window-play-view/",
+                "effects-tab-button/"
+            ]
+        },
+        {
+            "id": "build",
+            "label": "Project",
+            "items": [
+                "menu-project-load/",
+                "menu-studio-save/",
+                "menu-project-save-as/",
+                "menu-project-changes/",
+                "settingsLibrary/",
+                "projectSystems/",
+                "menu-advanced-settings/",
+                "projectHealth/",
+                "workshop/",
+                "extensionDesigner/"
+            ]
+        },
+        {
+            "id": "programming",
+            "label": "Develop",
+            "items": [
+                "pane/P",
+                "pane/Y",
+                "pane/OUT",
+                "pane/CAU",
+                "menu-feature-audit/",
+                "projectHealth/",
+                "settingsLibrary/",
+                "projectSystems/",
+                "extensionDesigner/",
+                "ruleLab/"
+            ]
+        }
+    ],
+    "titles": {
+        "browseKind/card": "Cards",
+        "browseKind/character": "Characters",
+        "browseKind/item": "Equipment",
+        "browseKind/class": "Classes",
+        "browseKind/loadout": "Loadouts",
+        "browseKind/deck": "Decks",
+        "pane/X:rules": "Game rules",
+        "menu-window-weights-view/": "Weights",
+        "menu-window-design/": "Design",
+        "menu-window-play-view/": "Playtest",
+        "menu-studio-save/": "Save",
+        "menu-project-load/": "Open project",
+        "menu-project-save-as/": "Save as",
+        "menu-project-changes/": "Changes",
+        "menu-test-play-local/": "Run locally",
+        "sandbox-tab-button/": "Sandbox",
+        "pane/P": "Inspector",
+        "pane/Y": "History",
+        "pane/OUT": "Output",
+        "pane/CAU": "Causes",
+        "worldPresets/": "World presets",
+        "pane/X:backdrops": "Backdrops",
+        "pane/X:ui-layout": "UI layout",
+        "pane/X:rewards": "Rewards",
+        "pane/X:progression": "Progression",
+        "pane/X:sprites": "Sprites",
+        "pane/X:cardPreview": "Preview",
+        "pane/X:attributes": "Attributes"
+    },
+    "healthKey": "projectHealth/",
+    "openPanes": {
+        "pane/X:rules": "X:rules",
+        "pane/X:sprites": "X:sprites",
+        "pane/X:backdrops": "X:backdrops",
+        "pane/X:attributes": "X:attributes",
+        "pane/X:progression": "X:progression",
+        "pane/X:rewards": "X:rewards",
+        "pane/X:cardPreview": "X:cardPreview",
+        "pane/X:ui-layout": "X:ui-layout",
+        "pane/P": "P",
+        "pane/Y": "Y",
+        "pane/OUT": "OUT",
+        "pane/CAU": "CAU"
+    },
+    "rules": "pane/X:rules",
+    "first": ".desk-open:enabled",
+    "objects": "objects",
+    "objectPrefix": "edit/",
+    "barKey": "workspaceDesk/",
+    "filterClass": "ctl desk-source",
+    "moreClass": "ctl desk-more",
+    "limit": 60,
+    "templatesPrefix": "template/",
+    "templates": "templates",
+    "browsePrefix": "browseKind/",
+    "scroll": {
+        "block": "nearest",
+        "inline": "nearest",
+        "behavior": "instant"
+    },
+    "phone": "(max-width: 700px)",
+    "inspector": "#props",
+    "phoneScroll": {
+        "block": "start",
+        "behavior": "instant"
+    },
+    "focusSection": ".content-editor .ce-body",
+    "layoutIds": {
+        "content": "contentStudio",
+        "balance": "balanceStudio",
+        "design": "visualStudio",
+        "rules": "rulesStudio",
+        "play": "playtesting",
+        "programming": "coding"
+    },
+    "ranks": {
+        "exact": 3,
+        "name": 2,
+        "field": 1
+    },
+    "shell": {
+        "classes": {
+            "tabs": "path-tabs",
+            "tab": "ctl path-tab",
+            "menu": "ctl path-overflow",
+            "layouts": "ctl path-layouts",
+            "phone": "desk-phone",
+            "button": "ctl desk-touch",
+            "toolbar": "desk-toolbar-open"
+        },
+        "words": {
+            "gallery": "Gallery",
+            "inspector": "Inspect",
+            "phoneTools": "Health",
+            "phoneLabel": "Workspace navigation",
+            "more": "More ▾",
+            "moreTip": "More tools in this workspace",
+            "layouts": "Layouts ▾",
+            "layoutTip": "Apply, save and manage workspace layouts",
+            "expand": "Toolbar",
+            "collapse": "Less",
+            "newItem": "+ Create",
+            "role": "navigation",
+            "layoutGroup": "Workspace layout",
+            "tabTip": "Switch workspaces with Left and Right or jump to the first and last with Home and End",
+            "tabGroup": "Workspaces"
+        },
+        "selectors": {
+            "gallery": "#gallery",
+            "inspector": "[data-node=\"D\"]",
+            "toolbar": "#b-row",
+            "activeMode": ".path-tab[aria-pressed=true]",
+            "issues": ".status-issues",
+            "terminal": "[data-node=\"L\"]",
+            "parent": "[data-node=\"P\"]",
+            "browse": ".path-start",
+            "shortcuts": ".path-links"
+        },
+        "groups": [
+            {
+                "label": "Game objects",
+                "keys": ["browseKind/", "createObject/"]
+            },
+            {
+                "label": "Rules and settings",
+                "keys": ["settingsLibrary/", "pane/X:rules", "rulesSection/", "ruleLab/", "menu-advanced-settings/"]
+            },
+            {
+                "label": "Balance and inspection",
+                "keys": ["menu-window-weights-view/", "cardTuning/", "balanceSheet/", "inspectObjects/", "independentPanel/", "menu-balance-selected/", "pane/X:attributes"]
+            },
+            {
+                "label": "World and design",
+                "keys": ["worldStyles/", "worldPresets/", "menu-window-design/", "pane/X:"]
+            },
+            {
+                "label": "Project",
+                "keys": ["menu-project-", "menu-studio-save/", "projectSystems/", "workshop/", "extensionDesigner/"]
+            },
+            {
+                "label": "Testing",
+                "keys": ["menu-test-", "sandbox-tab-button/", "btn-send-sandbox/", "menu-window-play-view/", "effects-tab-button/"]
+            },
+            {
+                "label": "Development",
+                "keys": ["pane/", "menu-feature-audit/"]
+            }
+        ],
+        "phone": "(max-width: 600px)",
+        "inspector": "D",
+        "create": "createObject/",
+        "gallery": "gallery",
+        "gap": 2,
+        "role": "role",
+        "expanded": "aria-expanded"
+    }
+}

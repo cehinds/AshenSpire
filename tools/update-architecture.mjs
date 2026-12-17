@@ -75,7 +75,7 @@ const areas = [
   ['Component models and behavior records', 'src/ui/models/'],
   ['DOM components and observer adapters', 'src/ui/components/'],
   ['Code-side content adapters', 'src/content/'],
-  ['Authoritative JSON/CSV content', 'content/source/'],
+  ['Authoritative JSON/CSV content', 'games/ashenspire/content/'],
   ['Transport', 'src/net/'],
   ['Tests', 'tests/'],
   ['Architecture/tooling', 'tools/'],
@@ -113,7 +113,7 @@ const requiredCoreMarkers = [
   'source of truth',
 ];
 const missingCoreMarkers = requiredCoreMarkers.filter((marker) => !coreText.includes(marker));
-const jsonCsv = filesUnder(files, 'content/source/').filter((file) => /\.(json|csv)$/i.test(file));
+const jsonCsv = filesUnder(files, 'games/ashenspire/content/').filter((file) => /\.(json|csv)$/i.test(file));
 const jsonCount = jsonCsv.filter((file) => file.toLowerCase().endsWith('.json')).length;
 const csvCount = jsonCsv.filter((file) => file.toLowerCase().endsWith('.csv')).length;
 const boundaryChecks = [
@@ -157,7 +157,7 @@ const lines = [
   '- Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.',
   '- Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.',
   '- Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.',
-  `- Authoritative content inputs: ${jsonCount} JSON file(s) and ${csvCount} CSV file(s) under \`content/source/\`.`,
+  `- Authoritative content inputs: ${jsonCount} JSON file(s) and ${csvCount} CSV file(s) under \`games/ashenspire/content/\`.`,
   '',
   '## Automated boundary checks',
   '',

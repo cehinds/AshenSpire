@@ -2,14 +2,15 @@ import { gameModule, gameContent } from './gameProfile.js';
 import { resolveGearItem, upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { parseMod } from './loadout.js';
 import { GearIdOf } from './gearIds.js';
-import { GearTypeEffectsEnabled, GearVocabularyEnabled, GearPieceMods, GearModText, GearTypeRow } from './gearEffects.js';
+import { GearTypeEffectsEnabled, GearTypeDefaultsEnabled, GearVocabularyEnabled, GearPieceMods, GearModText, GearTypeRow } from './gearEffects.js';
 import { pieceWeight } from './statProjection.js';
 import { balance } from '../content/balance.js';
 import { ItemRankOf, ItemRankBadge } from './itemRank.js';
 import { breakPropertyText } from './breakMeter.js';
-import { affinityTags } from '../engine/elementRules.js';
+import { AffinityTags as affinityTags } from './elementAffinity.js';
+import { AttributeIdsOf } from './attributeIds.js';
+import { NamedTriggerLines } from './equipmentTriggerLines.js';
 
-const GEAR_ATTRIBUTE_IDS = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
 /**
  * What a resolved armour or shield piece provides, as a short sentence: its rating values first ("3 Poise."), then
  * its attribute grants spelled out ("Gain 1 Dexterity and 1 Constitution."). A piece with nothing concrete to state
@@ -17,9 +18,10 @@ const GEAR_ATTRIBUTE_IDS = ['strength', 'dexterity', 'constitution', 'wisdom', '
  * One formatter for every face that draws this card (reward door, shop, Armoury, inspection).
  */
 export function GearEffectText(registries, values, labels, flavor) {
+  const attributeIds = AttributeIdsOf(registries);
   const entries = Object.entries(values || {}).filter(([, n]) => Number.isFinite(n) && n !== 0);
-  const ratings = entries.filter(([id]) => !GEAR_ATTRIBUTE_IDS.includes(id)).map(([id, n]) => `${n} ${labels[id] || id}`);
-  const grants = entries.filter(([id]) => GEAR_ATTRIBUTE_IDS.includes(id) && values[id] > 0)
+  const ratings = entries.filter(([id]) => !attributeIds.includes(id)).map(([id, n]) => `${n} ${labels[id] || id}`);
+  const grants = entries.filter(([id]) => attributeIds.includes(id) && values[id] > 0)
     .map(([id, n]) => `${n} ${registries.attributes?.get?.(id)?.label || id[0].toUpperCase() + id.slice(1)}`);
   const sentences = [];
   if (ratings.length) sentences.push(`${ratings.join(', ')}.`);
@@ -71,21 +73,24 @@ export function equipmentCardModel(registries, piece) {
     const effect = GearEffectText(registries, receipt.values, labels, piece.blurb);
     bonuses = armor || piece.kind === 'shield' ? [field(effect.text, effect.text, effect.explanation)] : [];
   }
-  const typeEffects = GearTypeEffectsEnabled(registries), typeRow = typeEffects ? GearTypeRow(piece) : null;
+  const typeEffects = GearTypeEffectsEnabled(registries), typeRow = GearTypeDefaultsEnabled(registries) ? GearTypeRow(piece) : null;
   if (typeEffects) {
     // Keep resolved item stats, then show the same type/group and signature rules the runtime reads.
     // A pool mod replaced by a nonzero configured pool is already represented by that receipt.
-    const rules = GearPieceMods(piece).flatMap((raw, index) => {
+    const rules = GearPieceMods(piece, GearTypeDefaultsEnabled(registries)).flatMap((raw, index) => {
       const mod = parseMod(raw), spec = mod && registries.equipment.modFields[mod.field];
       if (!spec) return [];
       const pool = {maxHp:'hp',maxMana:'mp',maxStamina:'sp'}[spec.apply];
       if (pool && (resolvedValues?.[pool] || 0) > 0) return [];
       const text = GearModText(registries, raw);
-      const source = index < (typeRow?.mods.length || 0) ? `${typeRow.label} ${typeRow.group ? 'group' : 'type'}` : 'Item signature';
+      const source = index < (piece.marchTypeCount ?? typeRow?.mods.length ?? 0) ? `${typeRow.label} ${typeRow.group ? 'group' : 'type'}` : 'Item signature';
       return [field(text, text, `${source}. ${spec.blurb}`)];
     });
     bonuses = [...(item ? bonuses : []), ...rules];
   }
+  // A piece that names its triggers prints those lines, as the Armoury does, and no type defaults.
+  const namedLines = NamedTriggerLines(piece);
+  if (namedLines.length) bonuses = namedLines.map(line => field(line, line, line));
   const requirements = Object.entries(piece.requirements?.attributes || {}).map(([id, value]) => `${registries.attributes.get(id)?.shortLabel || id} ${value}`).join(' · ');
   const itemKind = armor ? 'armour' : 'weapon';
   const rank = ItemRankOf(itemKind, piece, piece.classId);

@@ -1,0 +1,121 @@
+{
+  "$note": "Tools reachability gate: which files are roots, which folders are scanned, and the small file trees each case checks. This fixture names fake tools, so it is not a root either.",
+  "rules": {
+    "toolsFolder": "tools/",
+    "atticFolder": "tools/attic/",
+    "topLevelTool": "^tools\\/[^/]+\\.mjs$",
+    "toolSubfile": "^tools\\/[^/]+\\/.+",
+    "textExtension": "\\.(mjs|js|cjs|json|ya?ml|md|txt|sh|bat|html|css)$",
+    "rootFiles": [
+      "package.json",
+      "run.sh",
+      "run.bat"
+    ],
+    "rootFolders": [
+      ".github/",
+      "tests/"
+    ],
+    "notRoots": [
+      "tests/tools-reachability.test.mjs",
+      "tests/fixtures/tools-reachability.json"
+    ],
+    "discoveredTestSuffix": ".test.mjs",
+    "skippedFolders": [
+      "node_modules",
+      "dist",
+      "build",
+      "scratch"
+    ],
+    "dotFolder": ".",
+    "scannedDotFolder": ".github"
+  },
+  "cases": {
+    "transitiveChain": {
+      "files": {
+        "package.json": "{\"scripts\":{\"a\":\"node tools/a.mjs\"}}",
+        "tools/a.mjs": "import './b.mjs'",
+        "tools/b.mjs": "import './lib/helper.mjs'",
+        "tools/lib/helper.mjs": "import '../c.mjs'",
+        "tools/c.mjs": "",
+        "tools/lib/unused.mjs": ""
+      },
+      "reachable": [
+        "tools/a.mjs",
+        "tools/b.mjs",
+        "tools/c.mjs"
+      ],
+      "orphans": []
+    },
+    "wholeNames": {
+      "files": {
+        "run.sh": "node tools/foo-card.mjs",
+        "tools/foo-card.mjs": "",
+        "tools/card.mjs": "",
+        "tools/ard.mjs": ""
+      },
+      "orphans": [
+        "tools/ard.mjs",
+        "tools/card.mjs"
+      ]
+    },
+    "mutualOnly": {
+      "files": {
+        "tests/x.test.mjs": "nothing here",
+        "tools/p.mjs": "see q.mjs",
+        "tools/q.mjs": "see p.mjs"
+      },
+      "orphans": [
+        "tools/p.mjs",
+        "tools/q.mjs"
+      ]
+    },
+    "notRootsOrSubjects": {
+      "files": {
+        "tools/attic/old.mjs": "node tools/a.mjs",
+        "docs/guide.md": "tools/b.mjs",
+        "src/x.js": "tools/c.mjs",
+        "tools/README.md": "tools/d.mjs",
+        "tools/a.mjs": "",
+        "tools/b.mjs": "",
+        "tools/c.mjs": "",
+        "tools/d.mjs": ""
+      },
+      "orphans": [
+        "tools/a.mjs",
+        "tools/b.mjs",
+        "tools/c.mjs",
+        "tools/d.mjs"
+      ]
+    },
+    "selfNotRoot": {
+      "files": {
+        "tests/tools-reachability.test.mjs": "'tools/o.mjs',",
+        "tests/fixtures/tools-reachability.json": "\"tools/o.mjs\"",
+        "tools/o.mjs": ""
+      },
+      "orphans": [
+        "tools/o.mjs"
+      ]
+    },
+    "discoveredTests": {
+      "files": {
+        "tools/x.test.mjs": "import './y.mjs'",
+        "tools/y.mjs": "",
+        "scratch/z.test.mjs": "tools/z.mjs",
+        "tools/z.mjs": ""
+      },
+      "orphans": [
+        "tools/z.mjs"
+      ]
+    },
+    "workflowRoots": {
+      "files": {
+        ".github/workflows/ci.yml": "run: node tools/w.mjs",
+        ".github/actions/x/action.yml": "run: node tools/v.mjs",
+        "tools/w.mjs": "",
+        "tools/v.mjs": ""
+      },
+      "orphans": []
+    }
+  }
+}

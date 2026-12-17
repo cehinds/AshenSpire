@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { rollUpgradeOptions, upgradeStepRng, UPGRADE_KIND_WEIGHTS, UpgradeRarityOdds, UpgradeCategoryOf, UPGRADE_VENDORS } from '../src/model/cardUpgradeSteps.js';
 import { applyUpgradeSteps, upgradeStepsProblems } from '../src/model/cardUpgrade.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const byId = (id) => cards.find((c) => c.id === id);
 const rollMany = (card, applied = [], n = 600, limits = {}) => {
   const out = [];
@@ -22,7 +23,8 @@ test('a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enem
   assert.ok(dmg, 'a Sweep offers a damage step');
   const after = applyUpgradeSteps(sweep, [dmg]);
   assert.equal(after.effects[0].target, 'allEnemies');
-  assert.equal(after.effects[0].amount, 4 + dmg.n, 'the step raises the damage each target takes');
+  const raisedDamage = sweep.effects[0].amount + dmg.n;
+  assert.equal(after.effects[0].amount, raisedDamage, 'the step raises the damage each target takes');
   // Core Sweep pays 1 SP, below a two-hit card's SP floor, so hits is judged on a 2 SP sweep.
   const wide = { ...sweep, id: 't.wide', cost: 2, staminaCost: 2, effects: [{ op: 'damage', target: 'allEnemies', amount: 6 }] };
   const hits = rollMany(wide).find((s) => s.k === 'hits');

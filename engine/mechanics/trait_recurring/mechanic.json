@@ -21,7 +21,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/combat.js",
-    "symbol": "doPlayCard"
+    "file": "src/model/cardUpgrade.js",
+    "symbol": "applyFx"
   }
 }

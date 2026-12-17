@@ -1,3 +1,4 @@
+import studioProfileDependencies from './fixtures/studio-profile-dependencies.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -5,10 +6,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, r
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const frameworkFiles = [
-    'package.json', 'tools/framework-data-build.mjs', 'tools/lib',
+    'package.json', 'tools/framework-data-build.mjs', 'tools/lib', 'tools/dirorder.mjs',
     'engine/kernel', 'engine/contracts/framework-combat-mechanics.schema.json',
     'content/framework',
 ];
@@ -66,7 +68,10 @@ test('framework validation reports the authored field and leaves generated files
     const generated = resolve(root, 'src/framework/data');
     const invalid = [
         ['accuracy/evasionBase', data => { data.accuracy.evasionBase = '<overflow>'; }],
-        ['accuracy/precisionDecayPerTurn', data => { delete data.accuracy.precisionDecayPerTurn; }],
+        ['accuracy/precisionTooltip', data =>
+        {
+            data.accuracy.precisionTooltip = 'Loses {precisionDecayPerTurn}.';
+        }],
         ['accuracy/precisionTooltip', data => { data.accuracy.precisionTooltip = 'Loses {unknownRule} each turn.'; }],
         ['counter/stackFraction', data => { data.counter.stackFraction = -0.1; }],
         ['reflect/stackCap', data => { data.reflect.stackCap = 4.5; }],
@@ -123,9 +128,11 @@ test('framework tuning stays live across portable restore while each run keeps i
 {
     const root = fixture(t, [
         ...frameworkFiles.filter(file => !file.startsWith('engine/')),
-        'engine', 'src', 'games/ashenspire', 'content/source',
-        'tools/game-config.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
+        'engine', 'src', 'games/ashenspire', 'games/ashenspire/content',
+        ...studioProfileDependencies, 'tools/game-config.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
+        RULE_VOCAB_CONFIG_PATH,
         'tests/helpers/config-lifetime-probe.mjs', 'tests/fixtures/dev-profile-73ef.json.gz',
+        'tests/fixtures/config-lifetime-reaction-card.json',
     ]);
     const profileBuild = () => runOk(root, 'tools/game-config.mjs', 'build');
     const profileCheck = () => runOk(root, 'tools/game-config.mjs', 'check');

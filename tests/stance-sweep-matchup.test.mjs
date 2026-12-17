@@ -1,11 +1,11 @@
 // Owner ruling 2026-11-01 ("Counter and smash"): in the stances module, Sweep beats Counter and Smash,
-// and nothing else. The matchup table is data (engine/modules/stances/defaults.json); the guide quotes it.
+// and nothing else. The matchup table is data (games/ashenspire/modules/stances/defaults.json); the guide quotes it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const defaults = JSON.parse(read('engine/modules/stances/defaults.json'));
+const defaults = JSON.parse(read('games/ashenspire/modules/stances/defaults.json'));
 const beats = (attacker, defender) => !!defaults.matchups[attacker]?.includes(defender);
 
 test('Sweep beats Counter and Smash', () => {
@@ -19,5 +19,5 @@ test('Sweep does not beat Defend, Attack or Prepared', () => {
 });
 
 test('the stances guide quotes the shipped matchup default', () => {
-  assert.ok(read('engine/modules/stances/guide.md').includes(`default \`${JSON.stringify(defaults.matchups)}\``));
+  assert.ok(read('games/ashenspire/modules/stances/guide.md').includes(`default \`${JSON.stringify(defaults.matchups)}\``));
 });

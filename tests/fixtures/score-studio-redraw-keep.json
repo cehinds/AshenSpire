@@ -1,0 +1,13 @@
+{
+  "$note": "A pane's in-place redraw keeps scroll positions and focus of the matching fresh elements.",
+  "testNames": {
+    "scroll": "scroll positions of scrolled elements are put back on the fresh pane",
+    "focus": "the focused element is focused again with its selection",
+    "unscrolled": "an unscrolled pane restores nothing",
+    "missing": "a changed structure skips what no longer exists"
+  },
+  "scrollTop": 240,
+  "scrollLeft": 12,
+  "selectionStart": 1,
+  "selectionEnd": 3
+}

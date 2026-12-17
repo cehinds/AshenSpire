@@ -1,6 +1,8 @@
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import { equippedIn } from '../model/loadout.js';
-import { combatRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
+
+const combatRules = balance.combatRules;
 
 const positive = value => Number.isFinite(value) ? Math.max(0, value) : 0;
 // Elemental resist is a percent like weakness, capped with armour resistances.

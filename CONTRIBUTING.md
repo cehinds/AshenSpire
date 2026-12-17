@@ -13,12 +13,13 @@
 3. **Engine stays headless.** Nothing under `src/engine/` may reference `document`, `window`, `localStorage`, or timers. If a change can't be tested headlessly (`node tests/run-node.mjs`, or `tests/index.html` in a browser), it doesn't belong in the engine.
 4. **Content is data.** A new card, relic, **status**, enemy, or event is a data object in one `src/content/` file, validated against its schema (spec §3.14). If you find yourself writing imperative per-entity code, extend the effect/formula/trigger DSL instead (spec §3.4–3.7) — or, as a last resort, use the budgeted `scripts.js` escape hatch (<5% of content, justified in a comment).
 5. **Tests green before merge.** `node tests/run-node.mjs` exits 0 (DEVELOPER.md, *Run & test*; `tests/index.html` runs the engine suite in a browser). New mechanics ship with new assertions.
+6. **Code follows [CODE-STYLE.md](CODE-STYLE.md).** Rules, numbers and player text live in config, not code; Allman braces, vertical lists, split ternaries, no repeats, and comments of 2 lines at most, in every file a change touches.
 
 ## Coordination and release boundary
 
 How work is branched, reviewed, and merged is the [Branch model](#branch-model)
 below.
-A session merges its own PRs into `dev` once they are reviewed, mergeable and
+A session merges its own PRs into `dev` once they are mergeable and
 green (rule 6 below, standing approval, owner, 2026-10-13), then
 promotes `dev` to `review` (the pinned "Dev code review" session then carries `review` to `test`); only the owner merges to `release` or `main`,
 creates a release tag, or publishes a release.
@@ -35,9 +36,9 @@ worker/<topic>/<task> (local) ──► worker/<topic>/<task> (origin) ──►
 | `worker/<parent-topic>/<task>` | One worker's task, cut from its parent branch (`worker/CdCiPipelines/branch-cleanup` for `chore/CdCiPipelines`) and pushed to origin. Only the orchestrator merges it into the parent. The local copy and worktree are removed once the parent merges into `dev`. The origin copy is deleted by `worker-branch-cleanup.yml` on a push to `test` (unchanged: it runs when `review` is promoted to `test`). |
 | `main` | Always playable. Merge-only from `release`. Tag releases here (`v0.1.0` = M1, `v0.2.0` = M2, …). |
 | `release` | Staging. Promoted from `test` (owner only), through an `rc/<version>` branch pinned at the tested RC SHA (docs/RELEASE-CHECKLIST.md), when a milestone's acceptance criteria (spec §9) are met; only fixes land here before merging to `main`. |
-| `dev` | Default integration branch. All feature PRs target `dev`. A `feature/*`, `chore/*` or `fix/*` PR merges once it is reviewed by another agent or session, conflicts are resolved and fast checks are green; the session merges it itself (rule 6, standing approval, owner, 2026-10-13). |
+| `dev` | Default integration branch. All feature PRs target `dev`. A `feature/*`, `chore/*` or `fix/*` PR merges once its conflicts are resolved and fast checks are green; the session merges it itself (rule 6, standing approval, owner, 2026-10-13). Code review happens on `review`, not per PR (owner, 2026-12-06). |
 | `alternative/dev`, `alternative/test` | Frozen historical branches (owner, 2026-10-09). Their approved combat perspective is now the default on regular `dev` and `test`. Bring all new work to `dev`; do not push, merge, sync or dispatch branch-writing jobs to either retired branch. Existing named variants retain their separate rules below. |
-| `review` | Long-lived branch between `dev` and `test` (owner, 2026-11-07). Owned by the pinned "Dev code review" Claude Code session, which is read-only on code: it reviews what each `dev` → `review` promotion brought in and, when clean, promotes `review` → `test` with a PR it merges (merge commit). Sessions that merge a PR into `dev` promote `dev` → `review` (rule 6). Nothing is fixed on `review`: a finding is fixed by a `chore/*` branch cut from `dev`, a PR into `dev`, a new promotion to `review`, review, then on to `test`. No CI workflows run on `review`; the heavy CI stays on `test`. If the merge auto-deletes `review`, `restore-test-branch.yml` recreates it at `test`'s tip (which contains it after a review → test merge). |
+| `review` | Long-lived branch between `dev` and `test` (owner, 2026-11-07). Owned by the pinned "Dev code review" Claude Code session, which is read-only on code: it reviews what each `dev` → `review` promotion brought in and, when clean, promotes `review` → `test` with a PR it merges (merge commit). Sessions that merge a PR into `dev` promote `dev` → `review` (rule 6). Nothing is fixed on `review`: a finding is fixed by a `chore/*` branch cut from `dev`, a PR into `dev`, a new promotion to `review`, review, then on to `test`. On `review`, `tests.yml` runs the core suite and the discovered shards (owner, 2026-11-27); the heavy CI stays on `test`. If the merge auto-deletes `review`, `restore-test-branch.yml` recreates it at `test`'s tip (which contains it after a review → test merge). |
 | `test` | Where the heavy CI runs: every push to `test` runs the long suites, and raises the build ordinal (the fourth number) by one (`version-advance.yml`). Only `review` promotions land here (a `review` → `test` PR the review session merges, rule 6), and `release` is promoted from `test` (owner only, through a pinned `rc/<version>` branch). If `test` is ever deleted, `restore-test-branch.yml` recreates it from `release`, so a fix that landed only on `release` must be merged back into `dev` (a `release` → `dev` PR) before the next promotion; then every heavy run tests what `review` holds; balance experiments go on their own `experiment/<topic>` branch cut from `dev` (cherry-pick winners back), never on `test`. Force-pushes allowed only on a `feature/*` branch only you have pushed to (a rebase onto `dev`); nowhere else. |
 | `feature/<topic>` | One unit of work, branched from `dev`. Prefix milestone work with it, e.g. `feature/m1-combat-slice`, `feature/m2-map-gen`. `fix/*` and `chore/*` branches follow the same rules. After a successful feature build, CI publishes the current branch at `https://cehinds.github.io/AshenSpire/branches/<branch>/latest/` as a sandboxed preview: it runs in an iframe without same-origin access, and progress is not kept. The build is served as text, never as a page on the site. It is refreshed after successful code builds; stale previews are omitted. No open PR is required. |
 
@@ -154,41 +155,48 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
 
 1. **Open it ready for review, never as a draft.** Say in the body what is
    unverified rather than hiding it behind draft status.
-2. **Have it reviewed before you call it done.** Spawn a review agent, or
-   message another live session, with the PR number; verify each finding
-   against the diff, fix what stands, push, and note the review's outcome in
-   the PR (who reviewed, what changed, what was declined and why).
+2. **Review happens on `review`, not per pull request** (owner, 2026-12-06).
+   A PR into `dev` needs no review by another agent or session before it
+   merges. The pinned "Dev code review" session reviews what each `dev` →
+   `review` promotion brought in. A session may still ask `ashen-reviewer`
+   for a second look at a risky diff; then verify each finding against the
+   diff, fix what stands, and note the outcome in the PR.
 3. **Keep it mergeable.** Whenever anything else lands on the base branch,
    merge the base into your branch (or rebase, on a branch only you have
    pushed to), resolve every conflict yourself, and regenerate the derived
    files with the tooling, never by hand, in the order the CHANGELOG.md
-   header gives. The *receipt* is the PR's CHANGELOG.md entry, which names
-   the build it shipped in; the *box* is `buildordinal.json`, which the
-   build writes. Stamp the receipt with the box as it stands on your branch,
-   and do not commit `buildordinal.json`: another merge moves it, so a
-   matched stamp goes stale the moment a neighbour lands. After your merge,
-   the build-stamp workflow rebuilds `dev`, re-points your receipt to the
-   build it actually shipped in, and pushes that to `dev`. Commit the source,
-   the receipt and the generated changelog module, **never the built HTML**:
+   header gives. The *receipt* is the PR's own fragment,
+   `changelog.d/<N>.md`: one receipt line linking the PR, with no stamp
+   ([changelog.d/README.md](changelog.d/README.md)). The *box* is
+   `buildordinal.json`, which the build writes. Do not edit `CHANGELOG.md`,
+   `src/content/changelog.generated.js` or commit `buildordinal.json`: every
+   merge moves them, so an open PR that touches them conflicts each time a
+   neighbour lands. After your merge, the build-stamp workflow folds your
+   fragment into `CHANGELOG.md`, stamps it with the build it shipped in,
+   deletes the fragment and pushes that to `dev`. `receipts.yml` fails a PR
+   with no fragment, or with its receipt written into `CHANGELOG.md`. Commit
+   the source and the fragment, **never the built HTML**:
    it is ignored on `dev`, and CI builds it and publishes it as the
    `dev-standalone-<commit>` workflow artifact. The owner never resolves a
    conflict.
 
-   After each build stamp on `dev`, `pr-restamp.yml` does this for an open pull request
-   that conflicts: it merges `dev`, moves the receipt to the newest date group and
-   re-stamps it to the box (`tools/pr-restamp.mjs`, owner, 2026-10-13). It resolves
-   conflicts only in the three derived files, and it pushes only when the set of
-   non-derived files the pull request changes against `dev` is the same set before and
-   after the merge. Anything else, or a failed check,
-   is left to you; the bot posts one comment on the pull request.
+   A PR with a fragment does not conflict when the stamp moves `dev`, so no
+   bot re-stamps it. The `pr-restamp.yml` bot is retired: its `GITHUB_TOKEN`
+   pushes started no checks on the PR. An older PR whose receipt is still in
+   CHANGELOG.md moves it into `changelog.d/<N>.md` when it next merges `dev`.
 4. **Keep it green.** A failing test or gate is yours to root-cause and fix;
    "flake" is not a diagnosis. Never skip or quarantine a test to get green.
+   The one way to switch a test off is `tests/registry.json`, with its reason;
+   old tests that pin retuned numbers are switched off there until a
+   data-driven test replaces them (owner, 2026-11-28; docs/DATA-DRIVEN-TESTS.md).
    Stages (owner, 2026-10-11; DEVELOPER.md, *Which checks gate a pull request*
    lists each check):
    - **PR into `dev` and push to `dev`: smoke, about five minutes or less.**
-     `tests.yml`'s core suite and discovered shards (`--no-slow`), `receipts.yml`,
+     `tests.yml`'s ten critical dev cases (the check is still named `core suite`), `receipts.yml`,
      `dev-preview.yml`'s preview build and fast gates, `quick-start.yml`, and
      `art-migrate.yml`'s intake. A PR is gated by these alone.
+   - **Push to `review`: the discovered test shards** (`tests.yml`, `--no-slow`),
+     moved off `dev` (owner, 2026-11-27). A red here is fixed on a `chore/*` PR into `dev`.
    - **Push to `test`: the heavy functional suites.** `ci.yml`'s test-stage
      jobs (3-OS tests, all discovered shards, tool self-tests, the bundler parse
      gate, the real-browser checks), `dev-preview.yml`'s reachability gates,
@@ -212,17 +220,26 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    - **Standing merge approval.** The owner no longer approves each PR; this
      replaced the 2026-10-11 per-PR review gate. A `feature/*`, `chore/*` or
      `fix/*` PR, in any letter case (`Feature/`, `Chore/`, `FIX/` …), merges
-     into `dev` once rules 1–4 hold (reviewed by another agent or session,
-     conflicts resolved, fast checks green). Send the owner the PR link, the
-     preview link and fresh screenshots of anything visible, but do not stop
-     and wait. `main` stays owner-only.
-     `pr-restamp.yml` may keep an open PR current after a build stamp when
-     conflicts are limited to the three derived files. It refuses (exit 3)
-     any update that adds to or drops from the set of non-derived files the PR
-     changes against `dev`; later `dev` commits enter the head as `dev`'s
-     content.
+     into `dev` once rules 1–4 hold (conflicts resolved, fast checks green;
+     review happens on `review`, owner, 2026-12-06). Send the owner the PR
+     link, the preview link and fresh screenshots of anything visible, but do
+     not stop and wait. `main` stays owner-only.
    - Once rules 1–4 hold, merge the PR into `dev` yourself. Use a merge
      commit.
+   - **Or label it `merge-on-green` and let the merge bot merge it.** Sessions
+     may not poll CI, so once the PR is ready (conflicts resolved, receipt
+     written), add the label. `merge-on-green.yml` merges it with a merge
+     commit pinned to the head it judged, as soon as that head's fast checks
+     (`core suite`, `receipts`, `preview`, `stage decision`, `quick start input
+     count (real browser)`) have all passed. A failed check leaves it open for
+     you to fix; a conflict gets one comment per head commit. It merges with
+     `GITHUB_TOKEN` (no secret to create). A merge made with that token starts
+     no push workflows, so the bot then dispatches each workflow that runs on a
+     push to `dev` (build-stamp, architecture-sync and the rest). GitHub does not
+     let that token merge a change under `.github/workflows/`, so such a PR gets
+     one comment and you merge it yourself. The lists live in
+     `.github/merge-on-green.json`. The bot does not promote: the session, or
+     the main session, still promotes `dev` → `review` as below.
    - Wait for `architecture-sync` to settle: every push to `dev` starts a
      run that commits a refreshed `docs/ARCHITECTURE-CURRENT-DEV.md` back to
      `dev`, and a newer push cancels the older run. Promote only when the
@@ -286,9 +303,8 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
 Owner's rule, 2026-09-26. The built HTML (the root `AshenSpire.html`, and
 every HTML under `build/` and `dist/`, with the `packs/` and `objects/` the
 pack-shaped build writes beside it; docs/EXTERNAL-ASSETS-PLAN.md step 8e) is
-never committed: a pull request carries source, `buildordinal.json`, the
-regenerated `src/content/changelog.generated.js` and its CHANGELOG receipt,
-and regenerated source modules when their authoritative data changes. Built
+never committed: a pull request carries source, its receipt fragment
+`changelog.d/<N>.md`, and regenerated source modules when their authoritative data changes. Built
 HTML remains ignored. CI builds every pull request into `dev` and every
 push to `dev`, `test`, `release` and `main`, runs the gates that read a build,
 and uploads the result as the `<branch>-standalone-<commit>` workflow
@@ -327,13 +343,13 @@ still tracked there and need their own cleanup. The oversized #1781 files were r
 
 Full walkthroughs live in [DEVELOPER.md](DEVELOPER.md); a plain "to change X, edit Y" table is in [docs/MANUAL-EDITING.md](docs/MANUAL-EDITING.md). Short version:
 
-- **Card:** add a row to `content/source/cards/<class>Cards.json` (`heraldCards`, `reaverCards`, `starseerCards`, `armamentCards`, `colorlessCards`, `corruptedCards`) — id, name, cost, type, rarity, effect opcodes, text template, upgrade override — then `node tools/content-build.mjs` (launch does it). `src/content/cards/<class>.js` is a re-export, not a place to author; `rogue.js` holds builder functions and stays JS.
-- **Relic:** add a row to `content/source/relics.json` — id, rarity, passives, text template — then `node tools/content-build.mjs` (launch does it). Its combat trigger is a property rule sharing the id (a `nodes.csv` row + `nodeEffects.json` + a `tagging.csv` line; DEVELOPER.md "Add a relic"). `src/content/relics.js` is a re-export, not a place to author. Flasks and stances: `flasks.json`, `stances.json` the same way.
-- **Status:** add a row to `content/source/statuses.json` — stack mode, decay, optional meter/modifiers/hooks — then `node tools/content-build.mjs` (launch does it). No engine code. `src/content/statuses.js` only joins the compiled rows with the expansion rows.
-- **Enemy:** add a row to `content/source/act<N>Enemies.json` — hp range, poiseMax, weighted move table with `maxConsecutive` — then `node tools/content-build.mjs` (launch does it). `src/content/enemies/act<N>.js` is a re-export, not a place to author.
-- **Core enemy (pack):** edit its character sheet `games/ashenspire/packs/core/enemies/<id>.json` (stats, equipment, deck, reserve) and run `node tools/enemy-sheets.mjs --write`; the sheets own the enemy rows of `characters.json` (DEVELOPER.md, *Editing enemies*).
-- **Class:** edit its row in `content/source/classes.json` (stats, starting kit, `cardPool`), then `node tools/content-build.mjs`. `src/content/classes.js` is a re-export and keeps only `LOCKED_CLASSES`.
-- **Event:** add to `content/source/events.json` — text + choices, each choice a list of run-level effects — and its choice ids to `content/source/eventChoiceIds.json` (same length as `choices`), then `node tools/content-build.mjs` (launch does it). Quest chains and history gates: `questChains.json`, `eventSpeakers.json`, `eventHistoryRequirements.json`, `eventChoiceHistoryRequirements.json` (DEVELOPER.md "Add an event"). `src/content/events.js` is a shim, not a place to author.
+- **Card:** add a row to `games/ashenspire/content/cards/<class>Cards.json` (`heraldCards`, `reaverCards`, `starseerCards`, `armamentCards`, `colorlessCards`, `corruptedCards`) — id, name, cost, type, rarity, effect opcodes, text template, upgrade override — then `node tools/content-build.mjs` (launch does it). `src/content/cards/<class>.js` is a re-export, not a place to author; `rogue.js` holds builder functions and stays JS.
+- **Relic:** add a row to `games/ashenspire/content/relics.json` — id, rarity, passives, text template — then `node tools/content-build.mjs` (launch does it). Its combat trigger is a property rule sharing the id (a `nodes.csv` row + `nodeEffects.json` + a `tagging.csv` line; DEVELOPER.md "Add a relic"). `src/content/relics.js` is a re-export, not a place to author. Flasks and stances: `flasks.json`, `stances.json` the same way.
+- **Status:** add a row to `games/ashenspire/content/statuses.json` — stack mode, decay, optional meter/modifiers/hooks — then `node tools/content-build.mjs` (launch does it). No engine code. `src/content/statuses.js` only joins the compiled rows with the expansion rows.
+- **Enemy:** add a row to `games/ashenspire/content/act<N>Enemies.json` — hp range, poiseMax, weighted move table with `maxConsecutive` — then `node tools/content-build.mjs` (launch does it). `src/content/enemies/act<N>.js` is a re-export, not a place to author.
+- **Core enemy (pack):** edit its character sheet `games/ashenspire/packs/core/characters/<id>.json` (stats, equipment, deck, reserve) and run `node tools/character-sheets.mjs --write`; the sheets own the enemy rows of `characters.json` (DEVELOPER.md, *Editing enemies*).
+- **Class:** edit its row in `games/ashenspire/content/classes.json` (stats, starting kit, `cardPool`), then `node tools/content-build.mjs`. `src/content/classes.js` is a re-export and keeps only `LOCKED_CLASSES`.
+- **Event:** add to `games/ashenspire/content/events.json` — text + choices, each choice a list of run-level effects — and its choice ids to `games/ashenspire/content/eventChoiceIds.json` (same length as `choices`), then `node tools/content-build.mjs` (launch does it). Quest chains and history gates: `questChains.json`, `eventSpeakers.json`, `eventHistoryRequirements.json`, `eventChoiceHistoryRequirements.json` (DEVELOPER.md "Add an event"). `src/content/events.js` is a shim, not a place to author.
 
 Then add the id to the relevant reward/encounter pool and, for anything with new mechanics, an assertion in `tests/engine.test.js`.
 

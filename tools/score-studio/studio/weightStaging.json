@@ -1,0 +1,14 @@
+{
+  "$note": "Weights staging toolbar config, read by studio/weightStaging.js: toolbar button ids, workspace tab name, error separator, and StudioText groups.",
+  "buttonIds": {
+    "apply": "btn-weights-apply",
+    "discard": "btn-weights-discard",
+    "acceptRanks": "btn-weights-accept-ranks"
+  },
+  "weightsTab": "weights",
+  "errorSeparator": " ",
+  "textGroups": {
+    "actions": "weightsTab.actions",
+    "staging": "weightsTab.staging"
+  }
+}

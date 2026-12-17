@@ -1,0 +1,69 @@
+{
+  "$note": "Names and words the Combat feel editor test uses; the rules and catalog it edits are the game's own files.",
+  "sectionId": "combatFeel",
+  "catalogSectionId": "hitReactionBlocks",
+  "rulesFile": "games/ashenspire/content/combatFeel.json",
+  "catalogFile": "content/config/ui/presentation/hitReactionBlocks.json",
+  "rulesKey": "reactions",
+  "sizesEntryKey": "Hit sizes",
+  "idKey": "id",
+  "blocksKey": "blocks",
+  "kindKey": "kind",
+  "whenKey": "when",
+  "templatesKind": "hitReactions",
+  "newTemplate": "tint",
+  "newId": "frostHit",
+  "editedRule": "hit",
+  "editedKind": "flash",
+  "editedParam": "color",
+  "editedValue": "#7fc8ff",
+  "textEncoding": "utf8",
+  "jsonIndentKey": "jsonIndent",
+  "catalogPath": "components",
+  "badRule": {
+    "id": "badRule",
+    "blocks": [
+      {
+        "kind": "noSuchKind"
+      },
+      {
+        "kind": "scale",
+        "x": 9
+      }
+    ],
+    "ms": -5
+  },
+  "expectProblemPaths": [
+    "ms",
+    "blocks",
+    "blocks"
+  ],
+  "triStates": {
+    "any": "",
+    "yes": "true",
+    "no": "false"
+  },
+  "triStateType": "triState",
+  "triStateField": {
+    "path": "when.crit",
+    "label": "Broken",
+    "type": "triState"
+  },
+  "titles": {
+    "entries": "Combat feel lists a Hit sizes entry and one entry per rule, by id",
+    "types": "every setting type in the block catalog has an input in the blocks field",
+    "save": "saving a changed block writes only that block's value",
+    "template": "New copies a template as a full rule without an extends key",
+    "problems": "a rule the game would refuse is reported on its field; the game's rules pass",
+    "tri": "a yes, no or any condition writes true, false or removes the key",
+    "catalog": "Hit reaction blocks lists one fixed entry per kind and the defaults",
+    "rebuild": "saving the rules or the catalog rebuilds the generated content"
+  },
+  "blockListType": "blockList",
+  "extendsKey": "extends",
+  "changeEvent": "change",
+  "fileUrlStart": "file:///",
+  "backslash": "\\",
+  "slash": "/",
+  "noExtension": ""
+}

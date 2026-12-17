@@ -14,8 +14,10 @@ import {
 } from './startingStatConfig.js';
 import { combatRatingRows, resolveCombatRatings, combatRatingProblems, applyItemRatingConfig } from './combatRatings.js';
 import { materializeCardValueBonuses } from './attackCardDamage.js';
+import { balance as authoredBalance } from '../content/balance.js';
 import { RATING_STAT_IDS, resolvedRuleRow } from './derivedStats.js';
 import { STAT_ROW_NO_MAX, hasRetiredOpeningHand, withoutRetiredOpeningHand } from './statRows.js';
+import { battlefield } from '../config/battleTuning.js';
 import { FORMATION_DEFAULTS, FORMATION_FIELDS, FORMATION_PRESETS, FORMATION_ROWS } from './formationLayout.js';
 import { gateOpen, ownKey, ownOn, withoutUnowned } from './settingOverrides.js';
 import { shopConfigRows, cloneShops, shopSettingsProblems, shopOverridesSetAside } from './shopKinds.js';
@@ -24,24 +26,8 @@ export const ADVANCED_CONFIG_PREFIX = 'gameConfig.';
 export const ADVANCED_CONFIG_SCHEMA_VERSION = 1;
 
 const PRESENTATION_DEFAULTS = Object.freeze({
-  ...FORMATION_DEFAULTS,
-  playerSpriteScale: 1,
-  enemySpriteScale: 2,
-  playerSpawnRow: 'F',
-  enemySpawnRow: 'F',
-  playerSpawnColumn: '1',
-  enemySpawnColumn: '6',
-  showFormationGrid: false,
-  movementEnabled: false, movementNeedsSelection: true, movementCostsAction: true,
-  tileActivation: 'hold', moveActivation: 'hold', selectionColor: '#59bd75',
-  rowAScale: 1, rowBScale: 1, rowCScale: 1, rowDScale: 1, rowEScale: 1, rowFScale: 1,
-  frontOffsetX: 0, frontOffsetY: 0, backOffsetX: 0, backOffsetY: 0,
-  frontLayer: 0, backLayer: 200,
-  rowALayer: 0, rowBLayer: 0, rowCLayer: 0, rowDLayer: 0, rowELayer: 0, rowFLayer: 0,
-  gridShape: 'wide-rhombus', gridLayer: 'behind',
-  playerGridColor: '#0000ff', enemyGridColor: '#ff0000',
-  settingsWidthPercent: 100,
-  settingsHeightPercent: 100,
+    ...FORMATION_DEFAULTS,
+    ...battlefield.presentation,
 });
 
 const word = (value) => String(value)
@@ -925,10 +911,6 @@ function progressionRows(bundle) {
   ];
 }
 
-const LEGACY_BALANCE_PATHS = new Set([
-  'levelUp.pointsPerLevel',
-]);
-
 // ---- PER-CLASS VALUES THAT WIN OVER A GLOBAL, BY A SWITCH (2026-09-23) -----
 //
 // A class's strike bias replaces the default — but nothing on screen said which was in
@@ -1021,8 +1003,28 @@ function withGates(rows, bundle) {
   });
 }
 
+// Balance paths that get no generated Advanced row: Studio-only tables and retired rows.
+// The lists live in balanceUi advancedRows; a bundle without them uses the authored ones.
+function advancedRowRules(bundle)
+{
+  const bundleRules = bundle.balance?.ui?.advancedRows;
+  return bundleRules ?? authoredBalance.ui.advancedRows;
+}
+
+function generatedBalanceRowFilter(bundle)
+{
+  const rules = advancedRowRules(bundle);
+  const legacyPaths = new Set(rules.legacyPaths);
+  return (row) =>
+  {
+    const studioOnly = rules.studioOnlyPrefixes.some((prefix) => row.searchPath.startsWith(prefix));
+    return !studioOnly && !legacyPaths.has(row.searchPath);
+  };
+}
+
 export function advancedConfigRows(bundle) {
-  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle).filter((row) => !row.searchPath.startsWith('ui.') && !LEGACY_BALANCE_PATHS.has(row.searchPath));
+  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle)
+    .filter(generatedBalanceRowFilter(bundle));
   return withGates([...combatRatingRows(bundle), ...startingStatRows(bundle), ...handRulesRows(), ...prologueRows(), ...progressionRows(bundle), ...explicitRows(bundle), ...presentationRows(), ...balanceOwnRows(bundle), ...shopConfigRows(bundle), ...consumableConfigRows(bundle), ...generated], bundle);
 }
 
@@ -1047,12 +1049,28 @@ export function advancedConfigOwns(bundle) {
   return OWNS_BY_BUNDLE.get(bundle);
 }
 
-export function advancedConfigSettings(settings = {}, additionalKeys = []) {
-  const entries = withoutSupersededLegacy(Object.entries(settings).filter(([key]) => key.startsWith(ADVANCED_CONFIG_PREFIX)));
-  for (const key of additionalKeys) {
-    // `statTierSize` is the retired tier dial (ruleset 6); it is never exported.
-    if (key === 'statTierSize' || settings[key] === undefined) continue;
-    entries.push([`settings.${key}`, settings[key]]);
+const RETIRED_TIER_SIZE_KEY = 'statTierSize';
+const SETTINGS_EXPORT_PREFIX = 'settings.';
+
+function isExportedSettingKey(settings, key)
+{
+  // A `gameConfig.*` row is already exported under its own key; the tier dial is retired.
+  const isGameConfigKey = key.startsWith(ADVANCED_CONFIG_PREFIX);
+  return !isGameConfigKey && key !== RETIRED_TIER_SIZE_KEY && settings[key] !== undefined;
+}
+
+export function advancedConfigSettings(settings = {}, additionalKeys = [])
+{
+  const gameConfigEntries = Object.entries(settings)
+    .filter(([key]) => key.startsWith(ADVANCED_CONFIG_PREFIX));
+  const entries = withoutSupersededLegacy(gameConfigEntries);
+  for (const key of additionalKeys)
+  {
+    if (!isExportedSettingKey(settings, key))
+    {
+      continue;
+    }
+    entries.push([`${SETTINGS_EXPORT_PREFIX}${key}`, settings[key]]);
   }
   return Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
 }
@@ -1272,8 +1290,15 @@ export function configuredContentBundle(bundle, settingsOrSnapshot = {}) {
   if (bundle.legacyProgression) {
     // Derive legacy card formula baselines from the captured faces, then apply
     // the same settings. New grade costs must not rewrite old saved cards.
-    const legacy = configuredContentBundle({ ...bundle, ...bundle.legacyProgression,
-      legacyProgression: undefined, balance: { ...bundle.balance, progression: undefined } }, settingsOrSnapshot);
+    // The run's own equipment deals legacy cards too, so their baselines see a staff's magic.
+    const legacySource = {
+      ...bundle,
+      ...bundle.legacyProgression,
+      legacyProgression: undefined,
+      balance: { ...bundle.balance, progression: undefined },
+      dealingEquipment: [bundle.equipment],
+    };
+    const legacy = configuredContentBundle(legacySource, settingsOrSnapshot);
     configured.legacyProgression = { ...bundle.legacyProgression,
       cards: legacy.cards, relics: legacy.relics, classes: legacy.classes,
       classSkillFeats: legacy.classSkillFeats, classMastery: legacy.classMastery,

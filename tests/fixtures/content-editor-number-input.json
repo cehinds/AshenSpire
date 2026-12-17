@@ -1,0 +1,56 @@
+{
+  "titles": {
+    "partial": "partial text such as a blank, a minus, a point or a trailing point is accepted while typing",
+    "typing": "typing 0.85 one character at a time writes 0.85 once and never 0 or 8",
+    "negative": "typing -1.5 writes -1.5",
+    "comma": "a decimal comma is read as a point",
+    "blank": "a blank box writes its blank when allowed and reverts to the last value when not",
+    "invalid": "text that is not a number reverts on blur and flashes the hint",
+    "caret": "the box text is never reassigned while typing, so the caret stays put",
+    "debounce": "a settled number is written after the debounce without leaving the box",
+    "steps": "arrow keys step by the field step, Shift by ten times and Alt by a tenth",
+    "round": "a stepped value carries no float noise",
+    "wheel": "the wheel steps the value only while the box is focused"
+  },
+  "partials": [
+    "",
+    "-",
+    ".",
+    "0.",
+    "1.0",
+    "-0.",
+    ","
+  ],
+  "notPartials": [
+    "a",
+    "1.2.3",
+    "--1",
+    "1e5"
+  ],
+  "typedText": "0.85",
+  "typedNumber": 0.85,
+  "negativeText": "-1.5",
+  "negativeNumber": -1.5,
+  "commaText": "0,5",
+  "commaNumber": 0.5,
+  "initial": 2,
+  "badText": "abc",
+  "debounceMs": 5,
+  "waitMs": 40,
+  "step": 1,
+  "steps": {
+    "up": 3,
+    "shiftUp": 12,
+    "altUp": 2.1,
+    "down": 1
+  },
+  "roundA": 0.1,
+  "roundB": 0.2,
+  "roundSum": 0.3,
+  "up": "ArrowUp",
+  "down": "ArrowDown",
+  "enter": "Enter",
+  "wheelUp": -100,
+  "wheelDown": 100,
+  "valueProperty": "value"
+}

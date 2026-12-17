@@ -1,4 +1,4 @@
-// Core 2 with Ward switched off (content/source/fixCoreMechanics.json ward.enabled:false): a wardDamage effect
+// Core 2 with Ward switched off (games/ashenspire/content/fixCoreMechanics.json ward.enabled:false): a wardDamage effect
 // drains Poise (engine/actions.js), so card text reads it as Poise damage. This is a display projection only:
 // the effects, previews and engine are untouched, and any profile that keeps Ward (Current, v2) reads as authored.
 import { fixCoreWardDisabled } from './fixCoreMechanics.js';

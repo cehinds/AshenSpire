@@ -11,7 +11,12 @@ const priced = (cost) => Number.isSafeInteger(cost) && cost > 0;
 export function eligibleWeaponArts(registries) {
   const tag = registries.balance.equipment.cardMounts?.extractableTag || 'extractable';
   const ids = new Set((registries.equipment.armaments || []).flatMap((piece) => piece.weaponCardPackage?.weaponArtDefaults || []));
-  return [...ids].filter((id) => (registries.cards.get(id)?.tags || []).includes(tag));
+  return [...ids].filter((id) => {
+    const def = registries.cards.get(id);
+    return !def?.disabled
+      && registries.cards?.isOperational?.(id) !== false
+      && (def?.tags || []).includes(tag);
+  });
 }
 
 export function armamentPurchasePlan(registries, run, item, kind = 'armament') {

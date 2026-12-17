@@ -71,7 +71,7 @@ Some later tasks require a field-by-field mapping before implementation. This pl
 
 | Layer | Responsibilities | Forbidden dependencies/behavior |
 |---|---|---|
-| `content/source/` | Canonical rows and configuration versions | Executable scripts, callbacks, embedded SQL, duplicate authoritative facts |
+| `games/ashenspire/content/` | Canonical rows and configuration versions | Executable scripts, callbacks, embedded SQL, duplicate authoritative facts |
 | `src/content/generated/` | Build-generated data transport | Manual edits; hand-authored overrides |
 | `src/model/` | Schemas, registry indexes, tags, pure calculations, domain plans and existing validated commit primitives | DOM, UI imports, browser storage |
 | `src/engine/commands/` (NEW) | Validated feature command boundaries over domain primitives | DOM, display text construction, audio, navigation |
@@ -106,7 +106,7 @@ Rules:
 
 ### 5.1 Proposed UI/service relations
 
-Names below are new logical relation names. Use lower-camel CSV basenames in `content/source/` to match the current generator. Do not add an entire table if the pilot does not yet use it.
+Names below are new logical relation names. Use lower-camel CSV basenames in `games/ashenspire/content/` to match the current generator. Do not add an entire table if the pilot does not yet use it.
 
 | Relation | Columns and key | Dependencies/constraints |
 |---|---|---|
@@ -315,7 +315,7 @@ Edit/create:
 - NEW `docs/refactor/MIGRATION-MAP.csv`: `path,symbol,currentResponsibility,targetOwner,taskId,consumers,status`.
 - NEW `docs/refactor/AUTHORITY-MAP.csv`: `factOrRelation,currentSource,candidateKeys,canonicalSource,derivedConsumers,migrationTask`.
 - Inspect `SPEC.md:93` (layers), `SPEC.md:970` (presentation), `DEVELOPER.md`, component architecture doc; verify anchors in current checkout.
-- Inventory every tracked `src/`, `content/source/`, and relevant style file using companion source map. Include all modal constructors, raw HTML paths, `.style` assignments, direct `run`/`meta`/combat writes, hard-coded labels/tuning, and framework imports.
+- Inventory every tracked `src/`, `games/ashenspire/content/`, and relevant style file using companion source map. Include all modal constructors, raw HTML paths, `.style` assignments, direct `run`/`meta`/combat writes, hard-coded labels/tuning, and framework imports.
 
 Procedure: enumerate → classify → trace callers → identify behavior → assign one later task. Use AST inspection or manual confirmation for writes; regex alone misses aliases and array mutation.
 
@@ -349,7 +349,7 @@ NEW `content/schema/manifest.json`, `content/schema/relations.json`, `src/model/
 
 Instructions:
 
-1. Keep schema manifests outside `content/source/` so today's compiler does not mistake them for game tables.
+1. Keep schema manifests outside `games/ashenspire/content/` so today's compiler does not mistake them for game tables.
 2. Define a typed parser path for normalized tables. String IDs stay strings, including `001` and text resembling booleans/numbers. Define optional cells explicitly; do not treat zero as absent.
 3. Preserve legacy parsing until each table is migrated. Reject duplicate CSV/JSON owners with the same relation ID; today's basename-to-output mapping can otherwise collide.
 4. Validate all normalized rows together before emitting. Add row/key/path diagnostics for invalid FKs, duplicate keys, unknown columns, contradictory tag constraints, missing layouts/actions, and unsupported schema versions.
@@ -494,7 +494,7 @@ Acceptance: both entry paths, all control kinds, stored category selection, keyb
 
 Prerequisite: 10. Suggested branches, executed serially: `feature/armoury-models`, then `feature/creation-models`.
 
-Existing anchors: `src/ui/screens/equipment.js:337` buildArmoury, `:621` mountEquipment; `src/ui/models/ArmouryModels.js`; `src/ui/components/armouryComponents.js`; `src/model/armouryLayout.js`; `src/model/equipmentUi.js`; `src/model/inventoryPresentation.js`; `src/model/loadout.js`; `content/source/armouryUi.json:1`; `src/ui/screens/customize.js:63`; `src/model/characterCreation.js`, `creationBrief.js`, `attributes.js`; `src/ui/components/statAllocationCard.js`; `content/source/characterCreation.json`.
+Existing anchors: `src/ui/screens/equipment.js:337` buildArmoury, `:621` mountEquipment; `src/ui/models/ArmouryModels.js`; `src/ui/components/armouryComponents.js`; `src/model/armouryLayout.js`; `src/model/equipmentUi.js`; `src/model/inventoryPresentation.js`; `src/model/loadout.js`; `games/ashenspire/content/armouryUi.json:1`; `src/ui/screens/customize.js:63`; `src/model/characterCreation.js`, `creationBrief.js`, `attributes.js`; `src/ui/components/statAllocationCard.js`; `games/ashenspire/content/characterCreation.json`.
 
 NEW `src/ui/viewModels/ArmouryViewModel.js`, `CharacterCreationViewModel.js`, `src/engine/commands/equipmentCommands.js`, and `characterCreationCommands.js`.
 

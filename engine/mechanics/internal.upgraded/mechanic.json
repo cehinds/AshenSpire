@@ -20,7 +20,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/model/deckRules.js",
-    "symbol": "commitDeckEditDraft"
+    "file": "src/engine/combat/combatDebug.js",
+    "symbol": "RestoreInstance"
   }
 }

@@ -1,0 +1,43 @@
+{
+  "$note": "New weapons made from the shipped templates over the real files, in memory.",
+  "sectionId": "weapons",
+  "kindId": "weapons",
+  "newWeapon": {
+    "templateId": "twoHander",
+    "id": "qaClaymore",
+    "name": "Qa Claymore"
+  },
+  "oneHander": {
+    "templateId": "weaponBase",
+    "id": "qaBlade",
+    "name": "Qa Blade"
+  },
+  "expected": {
+    "csvColumns": {
+      "id": "qaClaymore",
+      "name": "Qa Claymore",
+      "physicalDamageType": "slashing",
+      "range": "melee"
+    },
+    "gearName": "Qa_Claymore",
+    "handsRequired": 2,
+    "oneHandsRequired": 1,
+    "compatibility": "attack-v1",
+    "weaponType": "greatsword"
+  },
+  "clashId": "STRAIGHTSWORD",
+  "titles": {
+    "shipped": "every shipped weapon reads as one record with a row, a gear entry and a package",
+    "twoHanded": "a two-handed weapon is written to the row, the gear list, the package and the type",
+    "oneHanded": "a one-handed weapon states one hand in its package",
+    "caseClash": "an id that differs from a shipped weapon only in letter case is refused"
+  },
+  "encoding": "utf8",
+  "homes": {
+    "$note": "The join home ids this test reads.",
+    "piece": "piece",
+    "gear": "gear",
+    "package": "package",
+    "type": "type"
+  }
+}

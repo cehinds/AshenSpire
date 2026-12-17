@@ -108,6 +108,7 @@ test('atRange without range mechanics counts every pair as melee', () => {
 test('the predicate grammar admits the new fields and refuses bad ones', () => {
   assert.deepEqual(problemsOf({ p: 'inStance', of: 'target', stance: 'idle' }), []);
   assert.deepEqual(problemsOf({ p: 'inStance', of: 'self', stance: 'defend', snapshot: 'beforePlay' }), []);
+  assert.deepEqual(problemsOf({ p: 'inStance', of: 'owner', stance: 'skill' }), []);
   assert.deepEqual(problemsOf({ p: 'atRange', range: 'reach' }), []);
   assert.deepEqual(problemsOf({ p: 'atRange', range: 'reach', of: 'target' }), []);
   assert.equal(problemsOf({ p: 'atRange', range: 'far' }).length, 1);

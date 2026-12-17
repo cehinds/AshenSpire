@@ -1,0 +1,99 @@
+{
+  "$note": "Temp data for score-studio-start-option-save.test.mjs: files and snapshots to save, load and refuse.",
+  "snapshotOption": {
+    "fileName": "",
+    "option": {
+      "id": "my-template",
+      "label": "My template",
+      "hint": "Starts from my work",
+      "snapshot": {
+        "base": "snapshot",
+        "snapshot": {
+          "savedAt": "2026-12-10T00:00:00.000Z",
+          "studioSaveRevision": "rev",
+          "scoring": {},
+          "customCards": [
+            {
+              "id": "mine"
+            }
+          ],
+          "removedRecords": {
+            "item": [
+              "sword"
+            ]
+          }
+        }
+      }
+    },
+    "expectedSnapshot": {
+      "scoring": {},
+      "customCards": [
+        {
+          "id": "mine"
+        }
+      ],
+      "removedRecords": {
+        "item": [
+          "sword"
+        ]
+      }
+    }
+  },
+  "projectFile": {
+    "fileName": "Exported Project.json",
+    "option": {
+      "kind": "ashenspire.studioProject",
+      "id": "exported-project",
+      "name": "Exported Project",
+      "snapshot": {
+        "savedAt": "2026-12-10T00:00:00.000Z",
+        "scoring": {},
+        "customDecks": []
+      }
+    },
+    "expectedId": "exported-project"
+  },
+  "recipeOnly": {
+    "fileName": "From Elsewhere.json",
+    "option": {
+      "base": "game",
+      "clear": [
+        "decks"
+      ]
+    },
+    "expectedId": "from-elsewhere"
+  },
+  "invalid": {
+    "fileName": "bad.json",
+    "option": {
+      "id": "bad",
+      "snapshot": {
+        "base": "moon",
+        "clear": [
+          "dragons"
+        ]
+      }
+    },
+    "mustMention": [
+      "moon",
+      "dragons"
+    ]
+  },
+  "titles": {
+    "save": "saving a snapshot option writes one file and one parent entry, and New reproduces it",
+    "load": "loading a {name} file adds it with an id from its name",
+    "invalid": "a file with several problems is refused with all of them and nothing changes",
+    "clash": "an id that is taken is refused and nothing changes"
+  },
+  "tokens": {
+    "tempPrefix": "start-option-save-",
+    "loadCases": [
+      "recipeOnly",
+      "projectFile"
+    ],
+    "shipped": "../tools/score-studio/projects/startOptions/",
+    "fileSuffix": ".json",
+    "scoringFile": "../games/ashenspire/content/scoring.json",
+    "scoringKey": "scoring"
+  }
+}

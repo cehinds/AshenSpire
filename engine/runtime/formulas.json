@@ -29,7 +29,8 @@
       "result": "named combat metric * per",
       "metrics": ["weaponDamage", "negativeStatusTypes", "negativeStatusStacks", "damageTakenThisTurn", "sameCardPlays", "cardsPlayed", "distinctTypes", "manaSpent", "staminaSpent", "evadeStackGain"]
     },
-    "traitBonus": { "fields": { "base": "value, required", "pct": "number as a fraction, required" }, "result": "base + max(floor(base * pct), 1) for base > 0, else base" }
+    "traitBonus": { "fields": { "base": "value, required", "pct": "number as a fraction, required" }, "result": "base + max(floor(base * pct), 1) for base > 0, else base" },
+    "statOf": { "fields": { "key": "attribute, rating or derived-stat id, required", "of": "entity ref, required", "per": "number, optional, default 1" }, "result": "the entity's value for key (attributes, then ratings, then derivedStats) * per; 0 when the entity lacks the key" }
   },
   "context": {
     "entities": "Map of entity ref to { hp, maxHp, block, mana, maxMana, statuses: { id: { stacks } } }.",

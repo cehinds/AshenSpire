@@ -1,0 +1,107 @@
+{
+    "$note": "Recorded arrangement. Parts use beats and semitone offsets from the selected bed and variant. Transpose shifts the entire score. Tempo multiplier scales the bed tempo. Render after editing.",
+    "context": "rest",
+    "tempoMultiplier": 1,
+    "transpose": 0,
+    "bars": 7,
+    "meter": 4,
+    "seed": 17,
+    "reverb": {
+        "room": 0.93,
+        "damp": 0.35
+    },
+    "gain": 0.9,
+    "bed": "rest",
+    "variant": 1,
+    "floor": {
+        "level": 1,
+        "bass": true,
+        "drone": true,
+        "thump": true,
+        "bassVel": 0.55
+    },
+    "parts": [
+        {
+            "beat": 1,
+            "root": 12,
+            "cut": true,
+            "motif": "goldbough",
+            "stretch": 0.85,
+            "vel": 0.52,
+            "rev": 0.6,
+            "instrument": "cello"
+        },
+        {
+            "instrument": "cello",
+            "beat": 15,
+            "motif": "forsaken",
+            "root": 14,
+            "stretch": 0.6,
+            "legato": 1,
+            "unfinished": false,
+            "note": {
+                "vel": 0.5,
+                "rev": 0.55,
+                "pan": -0.15,
+                "a": 1,
+                "r": 3
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 0,
+            "beats": 14,
+            "root": -12,
+            "note": {
+                "vowel": "oo",
+                "vel": 0.12,
+                "rev": 0.65,
+                "pan": -0.2,
+                "a": 5,
+                "r": 5
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 0,
+            "beats": 14,
+            "root": -5,
+            "note": {
+                "vowel": "oo",
+                "vel": 0.12,
+                "rev": 0.65,
+                "pan": 0.2,
+                "a": 5,
+                "r": 5
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 14,
+            "beats": 14,
+            "root": -12,
+            "note": {
+                "vowel": "oo",
+                "vel": 0.12,
+                "rev": 0.65,
+                "pan": -0.2,
+                "a": 5,
+                "r": 5
+            }
+        },
+        {
+            "instrument": "choir",
+            "beat": 14,
+            "beats": 14,
+            "root": -5,
+            "note": {
+                "vowel": "oo",
+                "vel": 0.12,
+                "rev": 0.65,
+                "pan": 0.2,
+                "a": 5,
+                "r": 5
+            }
+        }
+    ]
+}

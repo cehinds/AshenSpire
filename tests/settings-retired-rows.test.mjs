@@ -41,7 +41,8 @@ test('each removed row\'s value is authored content, at the default the row had'
   assert.equal(balance.levelUp.offerBonusCard, false, 'Level Up · Bonus card');
   assert.equal(balance.levelUp.pointsPerLevel, 1, 'Level-up value');
   assert.ok(balance.equipment.swapCostRules.some((rule) => rule.id === balance.equipment.swapCostRule), 'Weapon swap cost');
-  assert.deepEqual({ ...deckRules.defaults }, { deckEditing: true, deckEditingWhere: 'free', deckMinSize: 10, deckMinUnlimited: false,
+  assert.equal(balance.deck.editing, false, 'Deck editing, off by owner ruling 2026-11-28');
+  assert.deepEqual({ ...deckRules.defaults }, { deckEditing: balance.deck.editing, deckEditingWhere: 'free', deckMinSize: 10, deckMinUnlimited: false,
     deckMaxSize: 40, deckMaxUnlimited: true, playInDeckOrder: false, classSpellPowerCopies: 1 });
   assert.deepEqual({ seconds: VICTORY_XP_DEFAULTS.seconds, pauseMs: VICTORY_XP_DEFAULTS.pauseMs, readySeconds: VICTORY_XP_DEFAULTS.readySeconds,
     formulaTerms: VICTORY_XP_DEFAULTS.formulaTerms, visibleRows: VICTORY_XP_DEFAULTS.visibleRows },

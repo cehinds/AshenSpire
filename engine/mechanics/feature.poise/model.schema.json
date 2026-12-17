@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "current": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "point"
+    },
+    "max": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "maximum"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-attach": "entity"
+}

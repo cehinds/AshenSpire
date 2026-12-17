@@ -2,5 +2,15 @@
   "id": "ashen.kernel",
   "version": "1.0.0",
   "contracts": "../contracts/game-profile.json",
-  "implementation": "gameConfig.js"
+  "implementation": "gameConfig.js",
+  "$note_foundation": "The fallback provider every game profile carries; its turn policy comes from the turns module defaults.",
+  "foundation": {
+    "id": "ashen.foundation",
+    "version": "1.0.0",
+    "hpOwner": "foundation",
+    "gameplayImplementation": "legacy-adapter",
+    "portable": false,
+    "attackDamage": 5
+  },
+  "turnsDefaults": "../modules/turns/defaults.json"
 }

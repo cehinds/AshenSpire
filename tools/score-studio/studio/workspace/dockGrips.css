@@ -1,0 +1,10 @@
+/* The mockup indents each nested pane head 4px more than its parent, so the grips sat in a
+   staircase. One column: every head starts at the section labels' edge. Loaded after the mockup. */
+:root {
+  --dock-grip-edge: 10px;
+}
+.node-head,
+.node .node > .node-head,
+.node .node .node > .node-head {
+  padding-left: var(--dock-grip-edge);
+}

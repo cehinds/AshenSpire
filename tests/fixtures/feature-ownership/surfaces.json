@@ -1,0 +1,189 @@
+{
+  "$note": "What each Score Studio surface hides for a project with Poise off, and shows with it on. The game file is the project's own copy.",
+  "gameFile": "games/ashenspire/game.json",
+  "poiseOffGame": {
+    "features": {
+      "enabled": {
+        "poise": false
+      }
+    }
+  },
+  "titles": {
+    "effects": "the effect picker drops the Poise effects and statuses when Poise is off",
+    "events": "the event picker drops the Poise events when Poise is off",
+    "cardEffects": "the card effects picker drops the Poise effects when Poise is off",
+    "stanceBonus": "the stance bonus numbers drop the Poise key when Poise is off",
+    "fields": "the Game rules forms hide the Poise fields when Poise is off and keep the saved choice",
+    "entries": "the Stat formulas list drops the Poise row when Poise is off",
+    "enemies": "the Enemies editor drops the Poise number and the Poise weakness when Poise is off",
+    "audit": "the audit names an off-feature effect on a card as using an off feature",
+    "reader": "a stat switched off in the project is hidden from the stat lists and shows again when switched on",
+    "editor": "the list editor offers the off rows, flips only the flag, and never offers a retired row"
+  },
+  "effects": {
+    "hidden": [
+      "effect:poiseDamage",
+      "effect:stagger",
+      "effect:gainPoise",
+      "effect:restorePoise",
+      "effect:gainBarrier",
+      "status:barrier",
+      "status:staggered"
+    ]
+  },
+  "events": {
+    "hidden": [
+      "poiseBroken",
+      "enemyStaggered"
+    ]
+  },
+  "stillShown": {
+    "effects": [
+      "effect:damage",
+      "effect:gainWard"
+    ],
+    "events": [
+      "blockBroken"
+    ]
+  },
+  "stanceBonus": {
+    "file": "../games/ashenspire/content/fixCoreMechanics.json",
+    "rowsPath": [
+      "stanceBenefits"
+    ],
+    "configuredSkip": [
+      "version"
+    ],
+    "hidden": [
+      "poiseDamageBonus"
+    ],
+    "stillShown": [
+      "damageMultiplier",
+      "blockMultiplier"
+    ]
+  },
+  "encoding": "utf8",
+  "fields": {
+    "hidden": [
+      {
+        "section": "enemies",
+        "path": "stats.poiseMax"
+      },
+      {
+        "section": "mechanicsGuard",
+        "path": "requiresPoise"
+      },
+      {
+        "section": "weapons",
+        "path": "piece.poiseThreshold"
+      },
+      {
+        "section": "armour",
+        "path": "piece.poiseThreshold"
+      }
+    ],
+    "userHidden": {
+      "section": "enemies",
+      "path": "stats.name"
+    }
+  },
+  "entries": {
+    "section": {
+      "id": "derivedStats",
+      "file": "derivedStatRules.json",
+      "entries": [
+        {
+          "each": "rules",
+          "keyPrefix": "stat: "
+        }
+      ],
+      "fields": [],
+      "fixedEntries": true
+    },
+    "fileRoot": {
+      "rules": {
+        "hp": {
+          "base": 1
+        },
+        "poise": {
+          "base": 2
+        },
+        "draw": {
+          "base": 3,
+          "enabled": false
+        }
+      }
+    },
+    "hidden": [
+      "stat: poise"
+    ],
+    "stillShown": [
+      "stat: hp"
+    ],
+    "switchedOff": "stat: draw"
+  },
+  "enemies": {
+    "poiseField": {
+      "section": "enemies",
+      "path": "stats.poiseMax"
+    },
+    "weaknessEffects": [
+      "damage",
+      "poise"
+    ],
+    "weaknessHidden": "poise",
+    "configFile": "../tools/score-studio/contentEditor/enemiesSection.json"
+  },
+  "audit": {
+    "systemModules": {
+      "stagger": {
+        "poise": false
+      }
+    },
+    "card": {
+      "id": "auditFixture",
+      "name": "Audit Fixture",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        }
+      ],
+      "triggers": [
+        {
+          "on": "youDealDamage",
+          "do": [
+            {
+              "op": "poiseDamage",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    "reason": "Uses an off feature: poiseDamage"
+  },
+  "optionList": {
+    "kind": "statRows",
+    "file": "games/test/content/derivedStatRules.json",
+    "root": {
+      "rules": {
+        "hp": {
+          "base": 1
+        },
+        "draw": {
+          "base": 3,
+          "enabled": false
+        },
+        "energy": {
+          "base": 3
+        }
+      }
+    },
+    "off": "draw",
+    "retired": "energy",
+    "on": "hp",
+    "flag": "enabled",
+    "kept": "base"
+  }
+}

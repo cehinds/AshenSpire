@@ -344,7 +344,12 @@ export const UI_ICON_LABELS = Object.freeze({
   'historic-sun': 'Sun', 'historic-skull': 'Skull', 'historic-eye': 'Eye',
   'historic-hot-springs': 'Rest', 'historic-scales': 'Scales', 'historic-chest': 'Chest',
 });
+// An unknown value written like an icon id is a missing icon: it shows nothing, never its id.
+// Free text, a letter in capitals or a symbol still shows as written.
+const ICON_ID_SHAPE = /^[a-z]+(?:-[a-z]+)*$/;
 export function uiIconText(value) {
   const id = uiIconId(value);
-  return UI_ICON_LABELS[id] || String(value || '');
+  if (UI_ICON_LABELS[id]) return UI_ICON_LABELS[id];
+  const written = String(value || '');
+  return ICON_ID_SHAPE.test(written) ? '' : written;
 }

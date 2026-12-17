@@ -1,0 +1,14 @@
+{
+  "$note": "The inspector's Add Feature dropdown config, read by studio/addFeatureList.js: note prefix, gainBarrier op, selector, text groups, and default pick-best flag.",
+  "scoringNotePrefix": "$",
+  "keySeparator": ".",
+  "gainBarrierOp": "gainBarrier",
+  "groupOptionSelector": "optgroup option",
+  "textGroups": {
+    "addFeature": "editorDock.addFeature",
+    "effects": "editorDock.addFeature.effects",
+    "weightsGroups": "weightsTab.groups",
+    "rowLabels": "weightsTab.rowLabels"
+  },
+  "defaultPickBest": false
+}

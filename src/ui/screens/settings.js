@@ -1,3 +1,4 @@
+import groups from '../../../games/ashenspire/ui/settings/groups.json' with { type: 'json' };
 import { combatPacingChanges } from '../../model/autoCombatPolicy.js';
 import { MarkSelected, RovingList } from '../selection.js';
 import { settingsRowAvailable, activeSettingsProfile } from '../models/SettingsCapabilitiesModel.js';
@@ -26,8 +27,13 @@ import { renderAboutSection, renderChangelogSection } from './about.js';
 import { AUDIO_DEFAULTS, resolveMusicEnabled } from '../audio.js';
 import { openModal, button, settingRowOpenHtml, settingLabelStackHtml } from '../kit/index.js';
 import { OpenConfirmationModal } from '../components/confirmationModal.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { settingsRowShowsHelp, stepCategory } from '../models/SettingsWorkspaceModel.js';
+import {
+  MarkStatusEvent,
+  StatusEventAttribute,
+  WatchSettingsRowHints,
+} from '../settingsRowHint.js';
 import { cardLevelsWithOverrides, cardSizingExport, cardSizingExportPath } from '../models/CardSizeModel.js';
 import {
   ApplySeedPatch, BuildSeedPatch, CommitNumberRow, CreateSettingsDraftModel,
@@ -103,6 +109,18 @@ let deferredCardSizeNotice = null;
 // there is nothing under their key to export or take away.
 const CONTROL_ROW_TYPES = new Set(['button', 'action', 'sceneList']);
 
+// Both Export buttons (Advanced and the Done prompt) write this same file: every stored setting.
+function saveEveryStoredSetting(currentSettings)
+{
+  const includeKeys = SETTINGS_ROWS
+    .filter((row) => !CONTROL_ROW_TYPES.has(row.type))
+    .map((row) => row.key);
+  return saveAdvancedConfigFile(currentSettings, {
+    build: { contentVersion: contentBundle.version },
+    includeKeys,
+  });
+}
+
 /**
  * hiddenTuningKeys(settings, debug) → stored keys this build has no row for:
  * every row of a debug-only section (tuning or not — `creationAutoAdvance`, say),
@@ -170,101 +188,17 @@ bindSettingsRowHooks({ musicEnabledCondition, artQualityHtml, appliedHtml, tapCo
 export { resolveGraceRefill };
 
 
-// ---- categories: a heading is DERIVED from what is under it (#78) ----------
-//
-// This used to be a hand-written list of six names, and `renderSettings` looked
-// up `SETTINGS_ROWS.filter(r => r.cat === cat)`. A name in that list with no rows and no
-// section rendered a LONE HEADING — the author did the data-driven thing and got
-// a promise with nothing behind it, in silence.
-//
-// So the list is no longer authored. A category EXISTS because something is
-// filed under it: a `cat:` on a row, or a section below. What stays authored is
-// the ORDER, which is a design decision and not derivable — and a name in the
-// order that nothing files under is a defect that fails by name at boot
-// (assertSurfaces, src/ui/surfaces.js), not a heading over nothing.
-//
-// Adding a settings row under a brand-new category needs NO edit here: the
-// heading appears, after the ordered ones, in the order its first row appears.
-//
-// SECTIONS are categories whose contents are code rather than rows.
-// Profile is a title-screen route; Settings no longer duplicates that drawer.
-// About carries the AI-use acknowledgement, rendered from its one home in
-// src/content/aiDisclosure.js — the same text the store page shows (#69).
-//
-// `tip` IS THE ONE THING A SECTION HAS TO WRITE, and it is the honest edge of
-// clause 7 on this screen. A category made of rows derives its tooltip from the
-// rows filed under it — the author writes nothing. A section has no rows to
-// read, so its one sentence is authored here, where its code already is. That
-// is Law 0 clause 2 exactly: a section is a WORD, not a row, and a word costs
-// an edit. Say it out loud rather than pretend the whole screen is free.
-const SECTIONS = {
-  Changelog: { mount: 'set-changelog-mount', needs: null,
-    tip: 'Newest player-visible changes first.' },
-  About: { mount: 'set-about-mount', needs: null,
-    tip: 'Version, credits, and how AI was used to make this game.' },
-};
-
-const ADVANCED_GROUPS = Object.freeze([
-  // ---- ONE HOME PER SETTING (owner, 2026-09-23) ----------------------------
-  //
-  // "a lot of the advanced settings have settings duplicated in multiple
-  // sections making it hard to tell which does what." Sixteen tabs became
-  // thirteen, read top to bottom as: the run's content (opening, character,
-  // combat, hand, defence, rewards, equipment, world), then how it is drawn
-  // (interface, battlefield, layout), then files and diagnostics.
-  //
-  //   Rules      gone — its skills, talents and XP went to Progression, its
-  //              relic values to Equipment, rest / co-op / gauntlet / endless
-  //              to World, costs and deck limits to Combat.
-  //   Gameplay   gone — each preference joined the subject it changes.
-  //   Tuning     gone — the swap-cost rule sits with the swap-cost numbers.
-  //   Card size  folded into Layout with the wireframe and window sizes: every
-  //              "how big is it drawn" control in one tab.
-  //   Debug      folded into Import, export & debug.
-  //
-  // Where two rows still touch one quantity (the tier dial and each stat's
-  // own tier; the legacy poise meter and the ratings breaks; the fallback hand
-  // size and the hand rules) they now share a topic and the row note names
-  // the winner. Rows that moved nothing are retired: off the screen, still
-  // importable.
-  //
-  // A retired tab id resolves through `activeAdvancedGroup`, so a profile that
-  // last had "Rules" open lands on the first tab rather than a blank panel.
-  { id: 'Opening', label: t('settings.group.Opening'), tip: tFull('settings.group.Opening') },
-  // Progression, Rewards, Equipment and World went with their rows (owner, 2026-11-20):
-  // Core 2 drew none of them, and their values are authored content now.
-  { id: 'Deck', label: t('settings.group.Deck'), tip: tFull('settings.group.Deck') },
-  // The four Range rules moved here from General › Combat (owner, 2026-11-20): they change the
-  // next run's rules, not how a fight looks.
-  { id: 'Range', label: t('settings.group.Range'), tip: tFull('settings.group.Range') },
-  // The four map rows, split from Interface (owner, 2026-11-20).
-  { id: 'Map', label: t('settings.group.Map'), tip: tFull('settings.group.Map') },
-  { id: 'Interface', label: t('settings.group.Interface'), tip: tFull('settings.group.Interface') },
-  { id: 'Text', label: t('settings.group.Text'), tip: tFull('settings.group.Text') },
-  { id: 'Export', label: t('settings.group.Export'), tip: tFull('settings.group.Export') },
-  // Author and QA dials (owner, 2026-11-20): the wireframe choices, card sizes and their export,
-  // the settings window and the creation shortcut. Dev and test builds only.
-  { id: 'Developer', label: t('settings.group.Developer'), tip: tFull('settings.group.Developer') },
-  { id: 'Sync', label: t('settings.group.Sync'), tip: tFull('settings.group.Sync') },
-  { id: 'Changelog', label: t('settings.group.Changelog'), tip: tFull('settings.group.Changelog') },
-  { id: 'About', label: t('settings.group.About'), tip: tFull('settings.group.About') },
-]);
-
-// ---- DEBUG-ONLY SECTIONS (owner, 2026-09-24) --------------------------------
-// "most of the advanced features probably should be locked behind a debug flag
-// that should only appear in dev and test builds. main should not have them."
-// A release build keeps the player-facing parts of Advanced — how the map, HUD,
-// cards and lore text look and confirm — plus Changelog and About. Every
-// tuning, rules, layout, import/export, diagnostics and sync section is shown
-// only where `pageDebug()` is true (src/ui/buildChannel.js says where that is).
-// Stored values are untouched either way: hiding a section changes what is
-// drawn, never what a profile holds.
-// Deck (SPEC §14.1) is a player choice, not tuning: Play in deck order is its
-// one row (the editor's limits are authored in content/deckRules.js). Range is dev and
-// test only (owner, 2026-11-20): release players lose the four rows; the values stay.
-export const RELEASE_ADVANCED_GROUP_IDS = Object.freeze(['Deck', 'Map', 'Interface', 'Text', 'Changelog', 'About']);
-/** Groups with their own mounted panel instead of rows. */
-const MOUNTED_ADVANCED_GROUPS = Object.freeze({ Changelog: 'set-changelog-mount', About: 'set-about-mount', Sync: 'set-sync-mount' });
+const SECTIONS = groups.sections;
+const visibleGroups = groups.advanced.filter(group => group.shown);
+const ADVANCED_GROUPS = Object.freeze(visibleGroups.map(group => ({
+    id: group.id,
+    label: t(group.labelId),
+    tip: UiFullText(group.labelId),
+})));
+export const RELEASE_ADVANCED_GROUP_IDS = Object.freeze(
+    visibleGroups.filter(group => group.release).map(group => group.id),
+);
+const MOUNTED_ADVANCED_GROUPS = Object.freeze(groups.mounts);
 
 /**
  * switchHtml({ label, on, key, attrs }) → a boolean setting as a real checkbox with role="switch" (owner,
@@ -355,7 +289,7 @@ export function SettingsGroupLabel(row) {
 export function SettingsGroupButtonRow(id) {
   const spec = SETTINGS_GROUP_MODALS[id];
   return {
-    cat: 'Advanced', key: `groupModal.${id}`, type: 'button', label: t(spec.labelId), note: tFull(spec.labelId),
+    cat: 'Advanced', key: `groupModal.${id}`, type: 'button', label: t(spec.labelId), note: UiFullText(spec.labelId),
     btn: (settings = {}) => {
       const changed = SettingsGroupRows(id).filter((row) => rowModified(settings, row)).length;
       return changed ? t('settings.groupModal.changed', { count: changed }) : t('settings.groupModal.allDefault');
@@ -569,20 +503,11 @@ export function storedAdvancedTopic(settings, groupId) {
   return settings?.[`settingsAdvancedSubgroup.${groupId}`];
 }
 
-export const CATEGORY_ORDER = ['General', 'Accessibility', 'Advanced'];
-
-// The groups the General tab's first picker offers, in the order it offers
-// them. ONE HOME: the tab's row filter, the picker, the stored-value migration
-// and Reset-this-group all read this list, and a fifth group is one entry here
-// plus a branch in `generalGroups`. They were four separate `['Display',
-// 'Audio']` literals before Combat existed, which is four places for a fifth
-// group to be forgotten in.
-// Custom sections declare their stored keys for group reset and Reset all.
-// Their controls own validation and persistence rather than ordinary row widgets.
-export const CUSTOM_GENERAL_GROUPS = Object.freeze({
-  'Game rules': Object.freeze(['newGameProfile', 'importedGameProfile']),
-});
-export const GENERAL_GROUPS = ['Display', 'Combat', 'Audio', ...Object.keys(CUSTOM_GENERAL_GROUPS)];
+export const CATEGORY_ORDER = groups.categories;
+export const CUSTOM_GENERAL_GROUPS = Object.freeze(Object.fromEntries(
+    Object.entries(groups.custom).map(([key, names]) => [key, Object.freeze(names)]),
+));
+export const GENERAL_GROUPS = [...groups.general, ...Object.keys(CUSTOM_GENERAL_GROUPS)];
 
 /** The General group a stored value names, or the first one. Never undefined:
  *  a bag written by an older build can hold a group this one dropped. */
@@ -593,7 +518,9 @@ export function generalGroup(settings) {
 
 // W1a names the first category Display, as its id already is. (It read "Game"
 // from f17d9a2e; restoring that is one entry here.)
-const CATEGORY_LABELS = { 'Game rules': t('gameProfile.settings.title') };
+const CATEGORY_LABELS = Object.fromEntries(
+    Object.entries(groups.categoryLabels).map(([category, key]) => [category, t(key)]),
+);
 
 function categoryLabel(cat) {
   return CATEGORY_LABELS[cat] || cat;
@@ -678,18 +605,54 @@ export function musicEnabledCondition(settings = {}) {
   return `Music on · volume ${volume}%.`;
 }
 
-export function resolveArmamentsPresentation(settings = {}) {
-  return ['radial', 'fixed'].includes(settings.armamentsPresentation)
-    ? settings.armamentsPresentation : 'radial';
+
+const ARMAMENTS_PLACEMENT_KEY = 'armamentsPhonePlacement';
+const ARMAMENTS_PRESENTATION_KEY = 'armamentsPresentation';
+
+// A stored armaments choice stands only when balanceUi still lists it.
+function resolveArmamentsChoice(settings, key)
+{
+  const setting = UI_DEFAULTS.armaments[key];
+  const stored = settings[key];
+  return setting.choices.includes(stored)
+    ? stored
+    : setting.def;
 }
 
-export function resolveArmamentsPhonePlacement(settings = {}) {
-  return ['left', 'center', 'right'].includes(settings.armamentsPhonePlacement)
-    ? settings.armamentsPhonePlacement : 'left';
+export function resolveArmamentsPresentation(settings = {})
+{
+  return resolveArmamentsChoice(settings, ARMAMENTS_PRESENTATION_KEY);
+}
+
+export function resolveArmamentsPhonePlacement(settings = {})
+{
+  return resolveArmamentsChoice(settings, ARMAMENTS_PLACEMENT_KEY);
 }
 
 function rowNote(settings, row) {
   return typeof row.note === 'function' ? row.note(settings) : row.note;
+}
+
+const FULLSCREEN_ROW_TEXT_ID = 'settings.row.fullscreen';
+const FULLSCREEN_UNSUPPORTED_TEXT_ID = 'settings.fullscreen.unsupported';
+const FULLSCREEN_REFUSED_TEXT_ID = 'settings.fullscreen.refused';
+
+// A supported browser repeats the row's own note, so its hover text says it once.
+function fullscreenStatusText(supported)
+{
+  return supported
+    ? UiFullText(FULLSCREEN_ROW_TEXT_ID)
+    : UiFullText(FULLSCREEN_UNSUPPORTED_TEXT_ID);
+}
+
+// Unsupported is drawn, not hover-only: it explains why the switch is off.
+function unsupportedFullscreenStatusHtml(key)
+{
+  const id = `set-${esc(key)}-status`;
+  const eventAttribute = StatusEventAttribute(true);
+  const text = esc(fullscreenStatusText(false));
+  return `<span class="ls-hint set-note" id="${id}" data-fullscreen-status`
+    + ` aria-live="polite"${eventAttribute}>${text}</span>`;
 }
 
 // ---- A ROW THAT DOES NOTHING RIGHT NOW IS DISABLED, AND SAYS WHY ----------
@@ -1000,7 +963,7 @@ export function allResettableKeys(stored = {}) {
 export function confirmResetAll(onConfirm, returnFocusElement = document.activeElement) {
   return OpenConfirmationModal({
     title: t('settings.resetAll.title'),
-    message: tFull('settings.resetAll.title'),
+    message: UiFullText('settings.resetAll.title'),
     confirmLabel: t('settings.resetAll.confirm'),
     cancelLabel: t('common.cancel'),
     tone: 'danger',
@@ -1121,7 +1084,15 @@ export function settingsRowHtml(settings, r, doc = globalThis.document) {
     extra,
   });
   const modified = rowModified(settings, r);
-  const rowOpen = (extraClass = '', attrs = '') => settingRowOpenHtml({ key: r.key, extraClass, modified, attrs });
+  const noteTitle = note
+    ? ` title="${esc(stripTags(note))}"`
+    : '';
+  const rowOpen = (extraClass = '', attrs = '') => settingRowOpenHtml({
+    key: r.key,
+    extraClass,
+    modified,
+    attrs: `${noteTitle}${attrs}`,
+  });
   if (r.type === 'color') {
     const value = /^#[0-9a-f]{6}$/i.test(settings[r.key] || '') ? settings[r.key] : r.def;
     return `${rowOpen()}${stack()}<span class="r-trail"><input type="color" class="set-color" data-key="${esc(r.key)}" value="${value}" aria-label="${esc(r.label)}"></span></div>`;
@@ -1281,7 +1252,7 @@ export function settingsRowHtml(settings, r, doc = globalThis.document) {
       <span class="as-labelstack">
         <span class="ls-label">${esc(r.label)}</span>
         <span class="ls-hint set-note">${note}</span>
-        <span class="ls-hint set-note" id="set-${esc(r.key)}-status" data-fullscreen-status aria-live="polite">On iPhone, use Safari’s Share menu → Add to Home Screen, then launch the saved game icon.</span>
+        ${unsupportedFullscreenStatusHtml(r.key)}
       </span>
       <span class="r-trail">${switchHtml({ label: r.label, on: false, attrs: ` data-key="${esc(r.key)}" data-action="1" aria-describedby="set-${esc(r.key)}-status" disabled` })}</span>
     </div>`;
@@ -1452,7 +1423,10 @@ function artQualityHtml(settings) {
   // refreshApplied) draws the button busy from the shared in-flight flag.
   const busy = retryRunning() ? ' aria-disabled="true" aria-busy="true"' : '';
   const retry = `<button type="button" class="as-btn" data-art-retry aria-describedby="set-artQuality-tier"${retryOffered() ? '' : ' hidden'}${busy}>${esc(t('art.retry'))}</button>`;
-  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status aria-live="polite">${esc(tierStatus(settings))}</span> ${retry}`;
+  // A failed load is an event: its line stays drawn beside Retry.
+  const failedAttribute = StatusEventAttribute(retryOffered());
+  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status`
+    + ` aria-live="polite"${failedAttribute}>${esc(tierStatus(settings))}</span> ${retry}`;
   if (!wantsHighRes(settings)) return tier;
   return `${tier} ${artFolderHtml(settings)}`;
 }
@@ -1674,21 +1648,12 @@ function shownCategories(saves) {
 // where it sits instead of matching a pattern by luck. "Effects & pacing" used
 // to catch the Combat rows too; those are `cat: 'Combat'` now, and Title screen
 // is named for the one thing it holds.
-const SETTINGS_TOPIC_LABELS = Object.freeze({
-  interface: () => 'Interface',
-  titleScreen: () => 'Title screen',
-  map: () => t('settings.group.Map'),
-  hud: () => 'HUD',
-  autoCombat: () => t('settings.topic.autoCombat'),
-  animation: () => 'Animation & effects',
-  combatLog: () => t('combat.log.title'),
-  armaments: () => 'Armaments',
-  audio: () => 'Audio',
-  tooltips: () => 'Tooltips',
-  touchGestures: () => 'Touch gestures',
-  readability: () => 'Readability',
-  motionColour: () => 'Motion & colour',
-});
+const SETTINGS_TOPIC_LABELS = Object.freeze(Object.fromEntries(
+    Object.entries(groups.topics).map(([name, topic]) => [
+        name,
+        () => topic.labelId ? t(topic.labelId) : topic.label,
+    ]),
+));
 
 /** SettingsTopicIds() → every topic id a row may name (tests hold each row to it). */
 export function SettingsTopicIds() {
@@ -2100,9 +2065,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     btn.setAttribute('aria-disabled', String(!capability.supported));
     const status = btn.closest('.set-row')?.querySelector('[data-fullscreen-status]');
     if (status) {
-      status.textContent = message || (capability.supported
-        ? 'Fill the screen when this browser allows it.'
-        : 'Fullscreen is unavailable in this browser. On iPhone, Add to Home Screen provides the closest app-like view.');
+      status.textContent = message || fullscreenStatusText(capability.supported);
+      MarkStatusEvent(status, Boolean(message) || !capability.supported);
     }
   };
 
@@ -2615,10 +2579,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       btn.textContent = 'Saving…';
-      const result = await saveAdvancedConfigFile(panelSettings || settings, {
-        build: { contentVersion: contentBundle.version },
-        includeKeys: SETTINGS_ROWS.filter((row) => row.cat === 'Advanced' && !CONTROL_ROW_TYPES.has(row.type)).map((row) => row.key),
-      });
+      const result = await saveEveryStoredSetting(panelSettings || settings);
       btn.disabled = false;
       btn.textContent = result.ok ? (result.method === 'save-as' ? 'Saved' : 'Downloaded') : 'Unavailable';
       showSettingsNotice(result.ok
@@ -2961,7 +2922,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
         const result = await toggleFullscreen();
         syncFullscreen(result.ok || result.reason === 'unsupported'
           ? ''
-          : 'Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+          : UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
         return;
       }
       const now = btn.checked;
@@ -3010,7 +2971,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
   const onResize = () => { refreshApplied(container, settings); };
   window.addEventListener('resize', onResize);
   const onFullscreenChange = () => syncFullscreen();
-  const onFullscreenError = () => syncFullscreen('Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+  const onFullscreenError = () => syncFullscreen(UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
+  const stopRowHints = WatchSettingsRowHints(container);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   document.addEventListener('fullscreenerror', onFullscreenError);
@@ -3025,6 +2987,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
     document.removeEventListener('fullscreenerror', onFullscreenError);
     document.removeEventListener('webkitfullscreenerror', onFullscreenError);
+    stopRowHints();
     if (claimedRing) setTabRing(null);
     nav?.release();
     obs.disconnect();
@@ -3215,10 +3178,7 @@ export function openSettings({ meta, onChange, saves = null, onOffline = null, p
     skip.addEventListener('click', () => { prompt.close(); door.close(); });
     exportButton.addEventListener('click', async () => {
       exportButton.disabled = true;
-      const result = await saveAdvancedConfigFile(panelSettings || settings, {
-        build: { contentVersion: contentBundle.version },
-        includeKeys: SETTINGS_ROWS.filter(row => !CONTROL_ROW_TYPES.has(row.type)).map(row => row.key),
-      });
+      const result = await saveEveryStoredSetting(panelSettings || settings);
       exportButton.disabled = false;
       if (result.ok) { prompt.close(); door.close(); }
       else exportButton.textContent = 'Try export again';

@@ -2,6 +2,10 @@ import { LAYERED_SCENES, INTRO_LAYERED_SCENES, LAYERED_TIME_FILTERS, LAYERED_WEA
 import { locationPresentation } from '../content/generated/locationPresentation.js';
 import { combatEnvironment, mapTerrainSetting } from './environmentArt.js';
 import { hasProfile } from './locationPresentation.js';
+import {
+  ApplySceneBackdropOverride,
+  MatchBackdropRule,
+} from './combatBackdropOverrides.js';
 
 const nodeProfiles = new Map(locationPresentation.nodeProfiles.map(row => [row.nodeId, row.profileId]));
 // One table names the layered scene (its backdrop and ground travel together)
@@ -26,7 +30,29 @@ export function layeredCombatScene(run = {}, environment) {
   }
   const binding = INTRO_LAYERED_SCENES[nodeId];
   let sceneId = typeof binding === 'string' ? binding : binding?.sceneId;
+  let ruleExtraLayers = [];
   if (!sceneId && node?.layeredSceneId) sceneId = node.layeredSceneId;
+  if (!sceneId) {
+    const profile = nodeProfiles.get(nodeId);
+    const [authoredRegion, authoredSetting] = profile?.split('/') || [];
+    const regionId = authoredRegion || run.environmentRegionId || environment?.region?.id;
+    const terrain = mapTerrainSetting(run, nodeId, node);
+    const ruleHit = MatchBackdropRule({
+      seatId: run.seatId || environment?.seatId || '',
+      regionId: regionId || '',
+      nodeType: node?.type || '',
+      nodeTags: Array.isArray(node?.tags) ? node.tags : [],
+      terrain: terrain || '',
+      timeId: run.presentationTimeId || '',
+      weatherId: run.presentationWeatherId || '',
+      seedString: run.seedString || '',
+      nodeId: nodeId || '',
+    });
+    if (ruleHit && LAYERED_SCENES[ruleHit.sceneId]) {
+      sceneId = ruleHit.sceneId;
+      ruleExtraLayers = ruleHit.extraLayers || [];
+    }
+  }
   if (!sceneId) {
     const profile = nodeProfiles.get(nodeId);
     const [authoredRegion, authoredSetting] = profile?.split('/') || [];
@@ -34,17 +60,13 @@ export function layeredCombatScene(run = {}, environment) {
     const taggedSetting = Array.isArray(node?.tags) ? node.tags.find(tag => REGION_SETTINGS[regionId]?.[tag]) : null;
     const typeSetting = node?.type === 'boss' ? 'dungeon' : node?.type === 'merchant' ? 'city'
       : ['fight', 'elite', 'monster'].includes(node?.type) ? 'road' : null;
-    // The terrain under the node (map.js records it on travel) beats the node
-    // type. A region with a painted scene for it but no layered one (a bridge,
-    // a shore, a mine) answers with null so the atlas scene is drawn; one with
-    // neither keeps its road.
     let terrain = mapTerrainSetting(run, nodeId, node);
     if (terrain && !REGION_SETTINGS[regionId]?.[terrain]) terrain = hasProfile(regionId, terrain) ? 'atlas' : null;
     if (terrain === 'atlas') return null;
     const setting = authoredSetting || node?.settingId || taggedSetting || terrain || typeSetting;
     sceneId = REGION_SETTINGS[regionId]?.[setting];
   }
-  return dressLayeredScene(run, LAYERED_SCENES[sceneId], binding);
+  return ApplySceneBackdropOverride(dressLayeredScene(run, LAYERED_SCENES[sceneId], binding), ruleExtraLayers);
 }
 
 // Decorative choices never consume the engine's RNG (same hash as environmentArt.js).

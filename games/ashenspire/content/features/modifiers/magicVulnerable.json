@@ -1,0 +1,51 @@
+{
+  "id": "magicVulnerable",
+  "name": "Magic Vulnerable",
+  "extends": "statusBase",
+  "$note": "Magic Vulnerable raises magic-school HP damage taken by the amount its effect gave, for a few turns.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "computeAttackDamage"
+  },
+  "statusId": "magicVulnerable",
+  "values": {
+    "turns": 2
+  },
+  "fields": {
+    "values.turns": {
+      "label": "Turns",
+      "hint": "Turns Magic Vulnerable lasts."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Magic Vulnerable",
+      "icon": "vulnerable",
+      "tint": "#8b7cd6",
+      "stackMode": "refresh",
+      "decay": {
+        "duration": "{values.turns}"
+      },
+      "instancePresentation": {
+        "valueToken": "percent",
+        "durationToken": "turns"
+      },
+      "schoolDamageVulnerability": {
+        "school": "magic"
+      },
+      "tooltip": "Magic-school HP damage is increased while this lasts."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacked",
+      "do": [
+        {
+          "method": "raiseByGrant",
+          "quantity": "magicDamageTaken"
+        }
+      ]
+    }
+  ]
+}

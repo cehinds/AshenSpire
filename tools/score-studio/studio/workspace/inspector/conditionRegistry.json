@@ -1,0 +1,93 @@
+{
+  "$note": "The one registry of the condition rows (inspector/conditionTree.js): which predicates it offers, their parameters and words, the all/any groups, and which predicates each field context offers. A param's `choices` names a picker list in conditionTree.js. To offer another predicate, add a row to predicates and its id to a context's kinds; no code changes.",
+  "predicates": [
+    {
+      "id": "inStance",
+      "label": "In stance",
+      "params": [
+        {
+          "key": "stance",
+          "choices": "stances",
+          "placeholder": "pick stance…"
+        }
+      ]
+    },
+    {
+      "id": "cardTagIs",
+      "label": "Card has tag",
+      "params": [
+        {
+          "key": "tag",
+          "choices": "tags",
+          "placeholder": "pick tag…"
+        }
+      ]
+    },
+    {
+      "id": "cardTypeIs",
+      "label": "Card is type",
+      "params": [
+        {
+          "key": "type",
+          "choices": "cardTypes",
+          "placeholder": "pick type…"
+        }
+      ]
+    }
+  ],
+  "defaultGroup": "all",
+  "tagCreateContext": "condition",
+  "groups": [
+    {
+      "id": "all",
+      "label": "ALL",
+      "childrenKey": "preds"
+    },
+    {
+      "id": "any",
+      "label": "ANY",
+      "childrenKey": "preds"
+    }
+  ],
+  "contexts": {
+    "modifier": {
+      "noneLabel": "Always",
+      "kinds": ["inStance", "cardTagIs", "cardTypeIs"],
+      "groups": ["all", "any"]
+    },
+    "grantCards": {
+      "noneLabel": null,
+      "kinds": ["cardTagIs", "cardTypeIs"],
+      "groups": ["all", "any"]
+    },
+    "grantState": {
+      "noneLabel": "Always",
+      "kinds": ["inStance"],
+      "groups": ["all", "any"]
+    }
+  },
+  "text": {
+    "addChild": "+",
+    "addChildTip": "Add a condition to this group",
+    "remove": "×",
+    "removeTip": "Remove this condition",
+    "kindTip": "Change the condition",
+    "paramTip": "Change the value",
+    "searchKind": "Search conditions",
+    "searchValue": "Search values",
+    "wrapTip": "Add another condition: wraps this one in a group",
+    "addChildLabel": "Add a condition",
+    "incompleteTip": "Incomplete: pick a value for every chip"
+  },
+  "classes": {
+    "tree": "condition-tree",
+    "row": "line-row condition-row",
+    "children": "condition-children",
+    "param": "condition-param",
+    "note": "ctl condition-note",
+    "group": "is-group",
+    "addButton": "condition-add",
+    "incomplete": "is-incomplete",
+    "placeholder": "is-placeholder"
+  }
+}

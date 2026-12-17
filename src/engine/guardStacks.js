@@ -79,12 +79,30 @@ export function decayCounterStacks(ctx, entity) {
   return before - next;
 }
 
-/**
- * The stacks one Counter play grants under the card-stack rule (owner 2026-11-15): stacksByCard[id] (else stacksPerCard), +stacksUpgradeBonus when the card is
- * upgraded, clamped to 1..stacksMax. 0 when the fight plays the Block-as-stacks rule (the caller then reads the Block held). Each grant is clamped; stacks held are not.
- */
-export function CounterStackGrant(ctx, card) {
-  return CounterStacksForCard(FixCoreCounterStacks(ctx), card?.cardId || card?.id, !!card?.upgraded);
+// The played card's tags: its own, else its definition's.
+function playedCardTags(ctx, cardId, card)
+{
+  if (Array.isArray(card?.tags))
+  {
+    return card.tags;
+  }
+  const cards = ctx?.registries?.cards;
+  return cards?.has?.(cardId)
+    ? cards.get(cardId).tags
+    : [];
+}
+
+// One Counter play's stacks under the card-stack rule (CounterStacksForCard), clamped per grant.
+// 0 under the Block-as-stacks rule, where the caller reads the Block held.
+export function CounterStackGrant(ctx, card)
+{
+  const cardId = card?.cardId || card?.id;
+  return CounterStacksForCard(
+    FixCoreCounterStacks(ctx),
+    cardId,
+    !!card?.upgraded,
+    playedCardTags(ctx, cardId, card),
+  );
 }
 
 /** Removes Counter stacks (a covered hit spends consumePerHit); returns the number removed. Emits counterStacksChanged. */

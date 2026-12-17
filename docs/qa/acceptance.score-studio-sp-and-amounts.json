@@ -15,20 +15,20 @@
   "scenes": [
     {
       "name": "feint-sp-zero",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.feint\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.feint\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.feint\"]"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 500
           }
         },
         {
-          "click": "#edit-sp"
+          "click": "[data-field=\"spCost\"] button.ctl"
         },
         {
           "wait": {
@@ -42,55 +42,61 @@
           "key": "0"
         },
         {
-          "key": "Tab"
+          "key": "Enter"
         },
         {
           "wait": {
-            "ms": 600
+            "ms": 700
           }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "SP chip reads x0 0 on a multi-hit card",
-          "selector": "#cost-score-sp",
-          "matches": "^×0\\s*0$"
+          "label": "SP cost field reads 0",
+          "selector": "[data-field=\"spCost\"] button.ctl",
+          "matches": "^0"
+        },
+        {
+          "kind": "text",
+          "label": "Inspector header scores a 0 SP card at CP 5 (no cost charged)",
+          "selector": ".d-head",
+          "matches": "CP\\s*5(?!\\d)"
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors (missing card art 404s ignored: art packs are not fetched on this machine)",
+          "label": "No console errors (missing card art ignored: art packs are not fetched on this machine)",
           "max": 0,
           "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
+            "Failed to load resource"
           ]
         }
       ],
       "failure": [
         {
           "kind": "text",
-          "label": "SP chip charges a cost at 0 SP",
-          "selector": "#cost-score-sp",
-          "matches": "-\\d"
+          "label": "Inspector header charges a negative cost at 0 SP",
+          "selector": ".d-head",
+          "matches": "CP\\s*-\\d"
         }
       ]
     },
     {
       "name": "brace-sp-two",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.brace\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.brace\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.brace\"]"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 500
           }
         },
         {
-          "click": "#edit-sp"
+          "click": "[data-field=\"spCost\"] button.ctl"
         },
         {
           "wait": {
@@ -104,55 +110,83 @@
           "key": "2"
         },
         {
-          "key": "Tab"
+          "key": "Enter"
         },
         {
           "wait": {
-            "ms": 600
+            "ms": 700
           }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "SP chip reads x2 -8 (2 x the SP weight)",
-          "selector": "#cost-score-sp",
-          "matches": "^×2\\s*-8$"
+          "label": "SP cost field reads 2",
+          "selector": "[data-field=\"spCost\"] button.ctl",
+          "matches": "^2"
+        },
+        {
+          "kind": "text",
+          "label": "Inspector header scores 2 SP at CP -19 (2 x the SP weight)",
+          "selector": ".d-head",
+          "matches": "CP\\s*-19(?!\\d)"
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors (missing card art 404s ignored: art packs are not fetched on this machine)",
+          "label": "No console errors (missing card art ignored: art packs are not fetched on this machine)",
           "max": 0,
           "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
+            "Failed to load resource"
           ]
         }
       ],
       "failure": [
         {
           "kind": "text",
-          "label": "SP chip ignores the typed 2",
-          "selector": "#cost-score-sp",
-          "matches": "^×2\\s*0$"
+          "label": "Inspector header ignores the typed 2",
+          "selector": ".d-head",
+          "matches": "CP\\s*-9(?!\\d)"
         }
       ]
     },
     {
       "name": "arcane-spark-damage-one",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.spark\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.spark\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.spark\"]"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 500
           }
         },
         {
-          "click": "#active-features-list [data-eff-amt]"
+          "click": ".effect-row[data-effect=\"0\"] button:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Control+A"
+        },
+        {
+          "key": "5"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".effect-row[data-effect=\"0\"] button:nth-of-type(2)"
         },
         {
           "wait": {
@@ -166,60 +200,55 @@
           "key": "1"
         },
         {
-          "key": "Tab"
+          "key": "Enter"
         },
         {
           "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "wait": {
-            "ms": 600
+            "ms": 700
           }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "Damage row keeps 1 (the chip re-reads the stored amount)",
-          "selector": "#active-features-list .feature-row .feature-count",
-          "includes": "×1"
+          "label": "Damage row keeps 1",
+          "selector": ".effect-row[data-effect=\"0\"]",
+          "matches": "^Damage1\\D"
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors (missing card art 404s ignored: art packs are not fetched on this machine)",
+          "label": "No console errors (missing card art ignored: art packs are not fetched on this machine)",
           "max": 0,
           "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
+            "Failed to load resource"
           ]
         }
       ],
       "failure": [
         {
           "kind": "text",
-          "label": "Damage snapped back to 3",
-          "selector": "#active-features-list .feature-row .feature-count",
-          "matches": "^×3$"
+          "label": "Damage did not take the typed 1",
+          "selector": ".effect-row[data-effect=\"0\"]",
+          "matches": "^Damage5\\D"
         }
       ]
     },
     {
       "name": "arcane-spark-damage-zero",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.spark\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.spark\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.spark\"]"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 500
           }
         },
         {
-          "click": "#active-features-list [data-eff-amt]"
+          "click": ".effect-row[data-effect=\"0\"] button:nth-of-type(2)"
         },
         {
           "wait": {
@@ -233,41 +262,36 @@
           "key": "0"
         },
         {
-          "key": "Tab"
+          "key": "Enter"
         },
         {
           "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "wait": {
-            "ms": 600
+            "ms": 700
           }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "Damage row keeps 0 (the chip re-reads the stored amount)",
-          "selector": "#active-features-list .feature-row .feature-count",
-          "includes": "×0"
+          "label": "Damage row keeps 0",
+          "selector": ".effect-row[data-effect=\"0\"]",
+          "matches": "^Damage0\\D"
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors (missing card art 404s ignored: art packs are not fetched on this machine)",
+          "label": "No console errors (missing card art ignored: art packs are not fetched on this machine)",
           "max": 0,
           "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
+            "Failed to load resource"
           ]
         }
       ],
       "failure": [
         {
           "kind": "text",
-          "label": "Damage snapped back to 3",
-          "selector": "#active-features-list .feature-row .feature-count",
-          "matches": "^×3$"
+          "label": "Damage snapped back to 1",
+          "selector": ".effect-row[data-effect=\"0\"]",
+          "matches": "^Damage1\\D"
         }
       ]
     }

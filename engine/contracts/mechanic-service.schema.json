@@ -14,7 +14,8 @@
         "properties": {
           "on": {
             "type": "string",
-            "pattern": "^(command|event)\\.[A-Za-z0-9_.:-]+$"
+            "pattern": "^((command|event|timer)\\.[A-Za-z0-9_.:-]+|tick)$",
+            "description": "command.<name> or event.<slug>.<event>; on a runtime.time tick game also tick and timer.<id> (engine/runtime/SPEC.md section 6)."
           },
           "when": {
             "type": "object"

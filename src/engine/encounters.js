@@ -1,3 +1,4 @@
+import { WorldEncounters } from '../config/worldPresets.js';
 // src/engine/encounters.js — encounter + reward rolls, shop stock, unknown
 // nodes, shrine math (SPEC §3.8, §6)
 //
@@ -12,6 +13,7 @@
 //
 // Headless: no document/window/localStorage/timers.
 
+import { encounterRules } from '../config/battleTuning.js';
 import { passiveMult, passiveFlag } from '../model/registries.js';
 import { relicInRewardPool } from '../model/schemas.js';
 import { eventChoiceRequirementMet, EVENT_CHOICE_HISTORY_KIND } from '../model/quests.js';
@@ -20,9 +22,25 @@ import { eligibleWeaponArts } from '../model/armamentTrading.js';
 import { carriedIds } from '../model/loadout.js';
 import { skillSchools, rarityUnlockedAt } from '../model/skills.js';
 import { cardRewardPlan } from '../model/rewardplan.js';
+import { EvaluateRewardRules } from '../model/rewardRules.js';
 
 // ---------------------------------------------------------------------------
 // Encounters
+
+/**
+ * Keep the configured tail of normal encounters on a run, including older saves.
+ * @param {string[]} history The mutable run history.
+ * @param {string} encounterId The new encounter.
+ */
+export function RememberEncounter(history, encounterId)
+{
+    const limit = encounterRules.historyWindow;
+    history.push(encounterId);
+    if (history.length > limit)
+    {
+        history.splice(0, history.length - limit);
+    }
+}
 // ---------------------------------------------------------------------------
 
 /**
@@ -36,15 +54,17 @@ export function rollEncounter(registries, rng, { pool, seat, act, exclude = [] }
   if (act !== undefined) throw new Error('rollEncounter: `act` is retired — pass the seat (SPEC §13.2)');
   if (typeof seat !== 'string' || !seat) throw new Error('rollEncounter: a seat id is required (SPEC §13.2)');
   const inSeatPool = (e) => e.pool === pool && e.seat === seat;
-  let candidates = registries.encounters.all().filter((e) => inSeatPool(e) && !exclude.includes(e.id));
+  const eligible = WorldEncounters(registries.encounters.all().filter(inSeatPool));
+  let candidates = eligible.filter((e) => !exclude.includes(e.id));
   if (candidates.length === 0) {
-    candidates = registries.encounters.all().filter(inSeatPool);
+    candidates = eligible;
   }
   if (candidates.length === 0) throw new Error(`No encounters in pool '${pool}' for seat '${seat}'`);
-  const total = candidates.reduce((a, e) => a + e.weight, 0);
+  const weightOf = row => encounterRules.useEncounterWeights ? row.weight : 1;
+  const total = candidates.reduce((a, e) => a + weightOf(e), 0);
   let r = rng.float('enemyAI') * total;
   for (const e of candidates) {
-    r -= e.weight;
+    r -= weightOf(e);
     if (r < 0) return e.id;
   }
   return candidates[candidates.length - 1].id;
@@ -59,6 +79,31 @@ export function rollRuneReward(registries, rng, pool, relicIds) {
   const range = registries.balance.rewards.cinders[pool];
   const base = rng.int('misc', range[0], range[1]);
   return Math.floor(base * passiveMult(registries, relicIds, 'runeGainMult'));
+}
+
+/**
+ * Evaluate composable reward rules (`balance.rewards.customRules`), named loot tables,
+ * and per-enemy drop overrides (`balance.rewards.enemyDrops`) for a combat victory or event.
+ */
+export function RollDynamicCombatRewards(registries, rng, run, context = {}) {
+  const rewardsConfig = registries?.balance?.rewards || {};
+  const state = run ? (run.rewardRuleState ||= {}) : {};
+  return EvaluateRewardRules({
+    rewardsConfig,
+    event: context.event || 'combatWon',
+    context: {
+      act: run?.actNumber ?? 1,
+      floor: run?.floor ?? 1,
+      classId: run?.class ?? 'reaver',
+      pool: context.pool || 'normal',
+      enemyIds: context.enemyIds || [],
+      resetFightCounters: true,
+      ...context,
+    },
+    rng,
+    state,
+    includeBaseRewards: Boolean(context.includeBaseRewards),
+  });
 }
 
 // The door's rarity odds live in the model (model/rewardOdds.js), so a reader
@@ -103,6 +148,13 @@ function pickWithAffinity(rng, options, affinity) {
  * With `tierId` (model/levelLists.js: 'act1'..), after the rarity roll the rarity's candidates are narrowed to that tier's combat-power
  * rank band; a band with none left keeps the whole rarity pool. The filter draws nothing. Absent `tierId`: unfiltered, as before.
  */
+function isCardPoolOperational(registries, id, def)
+{
+  if (!def || def.disabled === true) return false;
+  if (registries.cards?.isOperational?.(id) === false) return false;
+  return true;
+}
+
 export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [], flatRarity = false, combatExpansionVersion = 1, tierId = null }) {
   const bal = registries.balance.rewards;
   let count = bal.cardChoices;
@@ -116,6 +168,7 @@ export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [
   const byRarity = {};
   for (const id of cardPool) {
     const def = registries.cards.get(id);
+    if (!isCardPoolOperational(registries, id, def)) continue;
     (byRarity[def.rarity] = byRarity[def.rarity] || []).push(id);
   }
   const rarities = Object.keys(weights).filter((r) => byRarity[r] && byRarity[r].length && weights[r] > 0);
@@ -136,7 +189,10 @@ export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [
       }
     }
     let options = byRarity[rarity].filter((id) => !picks.includes(id));
-    if (!options.length) continue;
+    if (!options.length) {
+      if (rarities.every((r) => byRarity[r].every((id) => picks.includes(id)))) break;
+      continue;
+    }
     if (tierId) options = FilterToBand('cards', tierId, options);
     picks.push(pickWithAffinity(rng, options, affinity));
   }
@@ -216,6 +272,7 @@ export function rollSkillDraftIds(registries, rng, { classId, loadout, skillId, 
   const byRarity = {};
   for (const id of registries.classes.get(classId).cardPool) {
     const def = registries.cards.get(id);
+    if (!isCardPoolOperational(registries, id, def)) continue;
     // Authored ability grades are earned by their own persisted lesson offer.
     // Legacy proficiency drafts apply the old rank overlay and cannot grant them.
     if(registries.progressionEnabled&&def.gradeProfiles)continue;
@@ -366,7 +423,7 @@ export function buildShopStock(registries, rng, run) {
 
   const relicPool = registries.relics
     .all()
-    .filter((r) => relicInRewardPool(r) && ['common', 'uncommon', 'rare'].includes(r.rarity) && !run.relics.includes(r.id))
+    .filter((r) => !r.disabled && relicInRewardPool(r) && ['common', 'uncommon', 'rare'].includes(r.rarity) && !run.relics.includes(r.id))
     .map((r) => r.id);
   const relics = [];
   for (let i = 0; i < bal.relicStock && relicPool.length; i++) {
@@ -385,7 +442,7 @@ export function buildShopStock(registries, rng, run) {
   const removeCost = bal.removeBase + bal.removeStep * (run.removesPurchased || 0);
   const owned = new Set(carriedIds(run.loadout));
   const armamentPool = (registries.equipment.armaments || [])
-    .filter((piece) => !owned.has(piece.id) && bal.armamentCost?.[piece.rarity]);
+    .filter((piece) => !piece.disabled && !owned.has(piece.id) && bal.armamentCost?.[piece.rarity]);
   const armaments = [];
   for (let i = 0; i < (bal.armamentStock || 0) && armamentPool.length; i++) {
     const piece = rng.pick('shop', armamentPool);
@@ -412,7 +469,8 @@ function rollShopCards(registries, rng, classId, count, combatExpansionVersion =
     .all()
     .filter((c) => c.class === 'colorless' && SHOP_RARITIES.includes(c.rarity) && !artIds.has(c.id) && (c.minCombatExpansionVersion || 1) <= combatExpansionVersion)
     .map((c) => c.id);
-  const pool = [...registries.classes.get(classId).cardPool, ...colorless];
+  const pool = [...registries.classes.get(classId).cardPool, ...colorless]
+    .filter((id) => isCardPoolOperational(registries, id, registries.cards.get(id)));
   const out = [];
   while (out.length < count && pool.length) {
     const id = rng.pick('shop', pool);

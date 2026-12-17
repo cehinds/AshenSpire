@@ -1,0 +1,18 @@
+{
+  "startingKit": {
+    "log": "f8a0803dfecdd07c",
+    "events": 187
+  },
+  "startingKitHound": {
+    "log": "808bba6e172865b5",
+    "events": 193
+  },
+  "everyRelic": {
+    "log": "6e587927208ff5e7",
+    "events": 67
+  },
+  "everyRelicBoss": {
+    "log": "2b54ec02ad13a7be",
+    "events": 129
+  }
+}

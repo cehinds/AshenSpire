@@ -1,3 +1,4 @@
+import studioProfileDependencies from './fixtures/studio-profile-dependencies.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -6,13 +7,26 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { tryAcquire, lockEnv, lockPath, TOKEN_ENV } from '../tools/lib/build-lock.mjs';
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = mkdtempSync(join(tmpdir(), 'ashen-generated-writers-'));
 process.on('exit', () => rmSync(fixture, { recursive: true, force: true }));
 // Exercise the production CLIs and their import-only ROOT discovery entirely
 // outside the repository. No test probe may collide with a shared importer.
-for (const name of ['src', 'engine', 'games/ashenspire', 'content/source', 'tools/base-cards.mjs', 'tools/game-config.mjs', 'tools/catalog-json.mjs', 'tools/lib']) {
+const SANDBOX_PATHS = [
+  'src',
+  'engine',
+  'games/ashenspire',
+  'games/ashenspire/content',
+  'tools/base-cards.mjs',
+  ...studioProfileDependencies, 'tools/game-config.mjs',
+  'tools/catalog-json.mjs',
+  'tools/lib',
+  'tools/dirorder.mjs',
+  RULE_VOCAB_CONFIG_PATH,
+];
+for (const name of SANDBOX_PATHS) {
   const out = join(fixture, name); mkdirSync(dirname(out), { recursive: true });
   cpSync(join(root, name), out, { recursive: true });
 }

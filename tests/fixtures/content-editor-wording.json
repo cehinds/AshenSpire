@@ -1,0 +1,175 @@
+{
+  "$note": "Fixtures for tests/content-editor-wording.test.mjs and tests/content-editor-string-usage.test.mjs.",
+  "csv": {
+    "lines": [
+      "# a comment, with \"quotes\"",
+      "id,extends,short,full,tip",
+      "",
+      "house.skip,,Skip,Skip this reward.,",
+      "reward.skip,house.skip,,\"Leave it, take nothing.\",",
+      "# ---- a divider ----",
+      "reward.title,,{amount} Cinders,You found {amount} Cinders.,"
+    ],
+    "lineEnding": "\r\n",
+    "edit": {
+      "row": 2,
+      "column": 3,
+      "text": "Gain {amount} Cinders, \"now\".",
+      "encoded": "\"Gain {amount} Cinders, \"\"now\"\".\""
+    },
+    "multiline": {
+      "text": "First line.\nSecond line.",
+      "encoded": "\"First line.\\nSecond line.\""
+    },
+    "shortRow": "broken.row,,Only three"
+  },
+  "lint": {
+    "clean": "Leave it, take nothing.",
+    "dash": "Leave it — take nothing.",
+    "longShort": "A button label far too long to fit on any button",
+    "wordy": "One. Two. Three sentences here."
+  },
+  "tokens": {
+    "text": "Pay {cost} for {name} and {mystery}.",
+    "samples": {
+      "cost": 40,
+      "name": "Ash Wolf"
+    },
+    "preview": "Pay 40 for Ash Wolf and {mystery}."
+  },
+  "usage": {
+    "ids": {
+      "reward.title": {
+        "short": {
+          "sites": 2,
+          "open": false,
+          "tokens": [
+            "amount",
+            "bonus"
+          ],
+          "always": [
+            "bonus"
+          ]
+        }
+      },
+      "reward.skip": {
+        "full": {
+          "sites": 1,
+          "open": true,
+          "tokens": [],
+          "always": []
+        }
+      }
+    }
+  },
+  "expectedFlags": [
+    {
+      "kind": "missing",
+      "form": "short",
+      "token": "amount"
+    },
+    {
+      "kind": "unused",
+      "form": "",
+      "token": "bonus"
+    }
+  ],
+  "source": {
+    "calls": {
+      "t": "short",
+      "tFull": "full",
+      "UiTooltipTitle": "tip"
+    },
+    "lines": [
+      "import { UiTooltipTitle as translateTip } from './strings.js';",
+      "const a = t('alpha.one');",
+      "const b = t('alpha.two', { count, name: player.name, 'quoted': 1, nested: { inner: 2 } });",
+      "const c = tFull(\"alpha.two\", { count, label: `x ${ y({ z }) }`, list: [1, 2] });",
+      "const d = t('alpha.three', tokens);",
+      "const e = t('alpha.four', { ...base, extra });",
+      "const f = obj.t('alpha.five', { skip });",
+      "const g = t('alpha.two', { count });",
+      "const h = translateTip('alpha.six', { level });",
+      "const i = tFull('alpha.seven', null);"
+    ],
+    "expected": {
+      "alpha.one": {
+        "short": {
+          "sites": 1,
+          "open": false,
+          "tokens": [],
+          "always": []
+        }
+      },
+      "alpha.two": {
+        "short": {
+          "sites": 2,
+          "open": false,
+          "tokens": [
+            "count",
+            "name",
+            "nested",
+            "quoted"
+          ],
+          "always": [
+            "count"
+          ]
+        },
+        "full": {
+          "sites": 1,
+          "open": false,
+          "tokens": [
+            "count",
+            "label",
+            "list"
+          ],
+          "always": [
+            "count",
+            "label",
+            "list"
+          ]
+        }
+      },
+      "alpha.three": {
+        "short": {
+          "sites": 1,
+          "open": true,
+          "tokens": [],
+          "always": []
+        }
+      },
+      "alpha.four": {
+        "short": {
+          "sites": 1,
+          "open": true,
+          "tokens": [
+            "extra"
+          ],
+          "always": [
+            "extra"
+          ]
+        }
+      },
+      "alpha.six": {
+        "tip": {
+          "sites": 1,
+          "open": false,
+          "tokens": [
+            "level"
+          ],
+          "always": [
+            "level"
+          ]
+        }
+      },
+      "alpha.seven": {
+        "full": {
+          "sites": 1,
+          "open": false,
+          "tokens": [],
+          "always": []
+        }
+      }
+    }
+  }
+}

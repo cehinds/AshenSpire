@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "game.5dfc6089-d5b7-4b85-b992-b4376fabae89",
+  "name": "The Sunwing Isles",
+  "modules": [
+    {
+      "id": "grid",
+      "version": 1,
+      "enabled": true,
+      "settings": {}
+    },
+    {
+      "id": "garden",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "title": "The Beacon Orchard",
+        "glow": "#77f4e3",
+        "scramble": 4,
+        "seed": 27
+      }
+    },
+    {
+      "id": "story",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "title": "The Sunwing Isles",
+        "ink": "#ffe19d",
+        "scenes": [
+          {
+            "id": "nest",
+            "title": "The last egg of summer",
+            "text": "A golden egg cracks in your saddlebag. A beak pokes through, then a pair of wings. Far below your skyship the islands are drifting out of reach of one another. The hatchling whistles a note that makes the brass compass spin.",
+            "choices": [
+              {
+                "label": "Whistle the note back",
+                "to": "sing"
+              },
+              {
+                "label": "Turn the ship toward the orchard",
+                "to": "land"
+              }
+            ]
+          },
+          {
+            "id": "sing",
+            "title": "A chorus in the clouds",
+            "text": "Something vast answers from above. A flight of sunwings wheels around your ship. Their shadows stripe the sails like branches. Your little passenger leans toward the rail.",
+            "choices": [
+              {
+                "label": "Lift the hatchling into the wind",
+                "to": "flock"
+              },
+              {
+                "label": "Follow the flock home",
+                "to": "home"
+              }
+            ]
+          },
+          {
+            "id": "land",
+            "title": "The keeper of the orchard",
+            "text": "The keeper is up a pear tree, polishing the last of the glass lanterns. “Every island remembers its place when the lights come on,” she says. “But the little one gets to choose where it belongs.”",
+            "choices": [
+              {
+                "label": "Offer the hatchling a perch",
+                "to": "home"
+              },
+              {
+                "label": "Carry it to the highest branch",
+                "to": "dawn"
+              }
+            ]
+          },
+          {
+            "id": "flock",
+            "title": "A place in the sky",
+            "text": "For a breath the little bird falls. Then the flock dives beneath it and a hundred wings carry it up. At every summer crossing, a golden feather lands on your deck.",
+            "choices": []
+          },
+          {
+            "id": "home",
+            "title": "A nest of charts",
+            "text": "The hatchling settles into your rolled maps. By autumn it can tow the ship on a windless day. Between you, you chart seven new islands and give each a name in two languages.",
+            "choices": []
+          },
+          {
+            "id": "dawn",
+            "title": "A second sunrise",
+            "text": "The hatchling sings to the first lantern. One by one the others answer, until the orchard shines bright enough to cast a shadow eastward. The islands sail back into their old harbors.",
+            "choices": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity",
+      "version": 1,
+      "enabled": true,
+      "settings": {
+        "title": "Voyage log",
+        "limit": 4
+      }
+    },
+    {
+      "id": "journal",
+      "version": 1,
+      "enabled": true,
+      "settings": {}
+    }
+  ]
+}

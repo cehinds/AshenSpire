@@ -8,7 +8,8 @@ export const GearGainBonus = (entity, kind) => Math.max(0, Number(GearProps(enti
 export const GearProps = entity => (entity && entity.kind !== 'enemy' ? entity.itemProps || null : null);
 
 /** The state a gear condition reads, from the player as it stands now. */
-export const GearState = (ctx, entity) => GearConditionState(entity, GearProps(entity)?.mainWeaponType);
+export const GearState = (ctx, entity) =>
+  GearConditionState(entity, GearProps(entity)?.mainWeaponType, ctx);
 
 /**
  * GearReceiptAdd(ctx, source, target, carrier, { ratingId, ar, effects }) -> the damage the worn gear adds to one hit before stance, status and defence:

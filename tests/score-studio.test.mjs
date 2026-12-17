@@ -10,6 +10,14 @@ import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { ValidateScoringConfig, GetActiveScoring, SetCustomScoring, ClearCustomScoring, HasCustomScoring } from '../src/model/activeScoring.js';
 import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
 import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
+import { StudioSourcePaths } from './helpers/score-studio-source.mjs';
+import { StudioText } from '../tools/score-studio/studioText.js';
+import {
+    SCORE_STUDIO_TREES,
+    SCORE_STUDIO_TIMING_ASSETS,
+    StudioTimingAsset,
+} from '../tools/pages-site.mjs';
+import pagesSiteConfig from '../tools/pages-site.json' with { type: 'json' };
 
 test('activeScoring: validates config, activates override for ScoreCard, and cleanly reverts', () => {
   ClearCustomScoring();
@@ -40,12 +48,12 @@ test('activeScoring: validates config, activates override for ScoreCard, and cle
 test('score-studio-save: reads/writes custom paths inside repo and rejects escaping paths', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ashen-studio-'));
   try {
-    mkdirSync(join(dir, 'content/source'), { recursive: true });
-    writeFileSync(join(dir, 'content/source/scoring.json'), JSON.stringify(shippedScoring), 'utf8');
+    mkdirSync(join(dir, 'games/ashenspire/content'), { recursive: true });
+    writeFileSync(join(dir, 'games/ashenspire/content/scoring.json'), JSON.stringify(shippedScoring), 'utf8');
 
     const loaded = readStudioConfig(dir);
     assert.equal(loaded.scoringExists, true);
-    assert.equal(loaded.scoringPath, 'content/source/scoring.json');
+    assert.equal(loaded.scoringPath, 'games/ashenspire/content/scoring.json');
     assert.equal(loaded.artLayersExists, false);
 
     assert.throws(() => readStudioConfig(dir, { scoringPath: '../outside.json' }), /escapes the repository root/);
@@ -53,15 +61,15 @@ test('score-studio-save: reads/writes custom paths inside repo and rejects escap
       const otherDrive = dir[0].toUpperCase() === 'Z' ? 'Y:/outside.json' : 'Z:/outside.json';
       assert.throws(() => readStudioConfig(dir, { scoringPath: otherDrive }), /escapes the repository root/);
     }
-    assert.throws(() => saveStudioScoring(dir, { path: 'content/source/scoring.txt', scoring: shippedScoring, rebuild: false }), /must be a \.json file/);
-    assert.throws(() => saveStudioScoring(dir, { path: 'content/source/custom.json', scoring: {}, rebuild: false }), /Invalid scoring configuration/);
+    assert.throws(() => saveStudioScoring(dir, { path: 'games/ashenspire/content/scoring.txt', scoring: shippedScoring, rebuild: false }), /must be a \.json file/);
+    assert.throws(() => saveStudioScoring(dir, { path: 'games/ashenspire/content/custom.json', scoring: {}, rebuild: false }), /Invalid scoring configuration/);
 
-    const saved = saveStudioScoring(dir, { path: 'content/source/custom-scoring.json', scoring: shippedScoring, rebuild: false });
-    assert.equal(saved.path, 'content/source/custom-scoring.json');
-    assert.equal(JSON.parse(readFileSync(join(dir, 'content/source/custom-scoring.json'), 'utf8')).version, shippedScoring.version);
+    const saved = saveStudioScoring(dir, { path: 'games/ashenspire/content/custom-scoring.json', scoring: shippedScoring, rebuild: false });
+    assert.equal(saved.path, 'games/ashenspire/content/custom-scoring.json');
+    assert.equal(JSON.parse(readFileSync(join(dir, 'games/ashenspire/content/custom-scoring.json'), 'utf8')).version, shippedScoring.version);
 
     const art = saveStudioArtLayers(dir, { artLayers: { version: 1, layers: [{ id: 'l1', assetId: 'Z.effect.5', opacity: 50 }] } });
-    assert.equal(art.path, 'content/source/cardArtLayers.json');
+    assert.equal(art.path, 'games/ashenspire/content/cardArtLayers.json');
     assert.equal(art.layerCount, 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -70,55 +78,69 @@ test('score-studio-save: reads/writes custom paths inside repo and rejects escap
 
 test('pages-site publishScoreStudio extracts every module tree transitively imported by Score Studio', () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const pagesSrc = readFileSync(join(root, 'tools/pages-site.mjs'), 'utf8');
-  const treesMatch = pagesSrc.match(/const SCORE_STUDIO_TREES = \[([^\]]+)\]/);
-  assert.ok(treesMatch, 'SCORE_STUDIO_TREES constant must exist in tools/pages-site.mjs');
-  const extractedTrees = [...treesMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const extractedTrees = [...SCORE_STUDIO_TREES];
   const index = readFileSync(join(root, 'tools/score-studio/index.html'), 'utf8');
   const preview = index.match(/<iframe id="effects-timing-frame"[^>]+data-src="([^"]+)"/)?.[1];
   assert.ok(preview, 'Score Studio loads the shared Effects Timing page');
   const markup = readFileSync(join(root, preview), 'utf8');
   const previewModule = resolve(dirname(join(root, preview)), markup.match(/<script type="module" src="([^"]+)"/)[1]);
   const previewStyles = resolve(dirname(join(root, preview)), markup.match(/rel="stylesheet" href="([^"]+)"/)[1]);
-  const timings = pagesSrc.match(/const SCORE_STUDIO_TIMING_FILES = \[([^\]]+)\]/);
-  assert.ok(timings);
-  const timingFiles = [...timings[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const timingFiles = pagesSiteConfig.scoreStudioTimingFiles;
   for (const path of [join(root, preview), previewModule, previewStyles]) {
     assert.ok(timingFiles.includes(relative(root, path).replaceAll('\\', '/')), 'Published Studio includes ' + path);
   }
   extractedTrees.push(...timingFiles);
 
   const seen = new Set();
-  const queue = [join(root, 'tools/score-studio/studio.js'), previewModule];
-  const importRe = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g;
+  // studio.js loads its manifest modules with import() at boot, so walk them too.
+  const queue = [
+    ...StudioSourcePaths(),
+    join(root, 'tools/score-studio/bootReload.js'),
+    join(root, 'tools/score-studio/studioTextApply.js'),
+    previewModule,
+  ];
+  const importPatterns = [
+    /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
+    /import\(\s*['"](\.[^'"]+)['"]\s*\)/g,
+  ];
   while (queue.length) {
     const file = queue.pop();
-    if (seen.has(file) || !existsSync(file)) continue;
+    if (seen.has(file)) continue;
+    assert.ok(existsSync(file), file);
     seen.add(file);
     const rel = relative(root, file).replace(/\\/g, '/');
     assert.ok(
       extractedTrees.some((t) => rel === t || rel.startsWith(`${t}/`)),
       `Score Studio imports "${rel}" which is not covered by SCORE_STUDIO_TREES (${extractedTrees.join(', ')})`
     );
+    if (!/\.(?:js|mjs)$/.test(file)) continue;
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(importRe)) {
-      const target = resolve(dirname(file), m[1]);
-      if (existsSync(target)) queue.push(target);
+    for (const importRe of importPatterns) {
+      for (const m of src.matchAll(importRe)) {
+        const target = resolve(dirname(file), m[1]);
+        queue.push(target);
+      }
     }
+  }
+  for (const path of [pagesSiteConfig.settingsCatalog, pagesSiteConfig.wordingSuggestions])
+  {
+    assert.ok(seen.has(join(root, path)), path);
   }
   assert.ok(seen.size > 10, `Expected transitive module closure > 10 files, got ${seen.size}`);
 
   const scene = alternativeArtCatalog.scenes['ashen-crown-1'].devices.desktop.layers.map(({ id }) => alternativeArtCatalog.sceneLayers[id].path);
   const actors = ['reaver-default', 'fellWarden', 'wanderingSoldier', 'blightHound'].map(id => alternativeArtCatalog.sprites[id].path);
-  const timingAssetsMatch = pagesSrc.match(/const SCORE_STUDIO_TIMING_ASSETS = new Set\(\[([^\]]+)\]\)/);
-  assert.ok(timingAssetsMatch);
-  const timingAssets = [...timingAssetsMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const timingAssets = [...SCORE_STUDIO_TIMING_ASSETS];
   assert.deepEqual([...timingAssets].sort(), [...scene, ...actors].sort(), 'Pages hydrates exactly the fixture actors and scene');
   const manifest = JSON.parse(readFileSync(join(root, 'art-manifest.json'), 'utf8'));
   for (const id of [...timingAssets, ...Object.values(RECIPIENT_EFFECT_ATLAS).map(entry => entry.asset)]) {
+    assert.ok(StudioTimingAsset(id), id);
     assert.ok(manifest.assets[id]?.common || manifest.assets[id]?.light, id + ' is available to the Studio hydrator');
   }
-  assert.match(pagesSrc, /id\.startsWith\('assets\/recipient-effects\/'\)/);
+  for (const id of Object.keys(manifest.assets).filter(path => /^assets\/recipient-effects\//.test(path)))
+  {
+    assert.ok(StudioTimingAsset(id), id);
+  }
 });
 
 test('weights staging: Apply replays only staged differences onto the applied config, and clears only rank pins', async () => {
@@ -282,6 +304,68 @@ test('weights tab: the multiply-instead switch stores flat or multiplier, and th
   assert.deepEqual(ValidateScoringConfig(scoring), []);
 });
 
+test('weights tab: cost, effect and status rows switch to the multiplier form and back without a stray change', async () => {
+  const { weightSentence, weightExample, SetWeightForm } = await import('../tools/score-studio/weightExamples.js');
+  const { ScoringDiffPaths, MergePendingScoring } = await import('../tools/score-studio/weightsStaging.js');
+  const applied = structuredClone(shippedScoring);
+  const repo = shippedScoring;
+  // Stage the switch as applyWeightEdit does: a pending copy next to the base it came from.
+  const pending = structuredClone(applied);
+  SetWeightForm(pending.costs.sp, repo.costs.sp, true);
+  assert.deepEqual([pending.costs.sp.multiplier, pending.costs.sp.weight], [true, 0], 'on starts at the no-change weight 0');
+  pending.costs.sp.weight = -0.1;
+  SetWeightForm(pending.effects.block, repo.effects.block, true);
+  SetWeightForm(pending.statuses.vulnerable, repo.statuses.vulnerable, true);
+  assert.deepEqual(ScoringDiffPaths(applied, pending).sort(), ['costs.sp.multiplier', 'costs.sp.weight', 'effects.block.multiplier', 'effects.block.weight', 'statuses.vulnerable.multiplier', 'statuses.vulnerable.weight']);
+  assert.deepEqual(ValidateScoringConfig(pending), []);
+  // Apply: the merged config scores SP as P x -0.1 per SP, so the stronger card pays more.
+  const merged = MergePendingScoring(applied, applied, pending);
+  const low = ScoreCard({ ...BaseFace(), sp: 1, dmg: 5 }, merged), high = ScoreCard({ ...BaseFace(), sp: 1, dmg: 40 }, merged);
+  assert.equal(low.parts.SP, low.positive * -0.1);
+  assert.equal(high.parts.SP, high.positive * -0.1);
+  assert.ok(high.parts.SP < low.parts.SP);
+  // The words and the worked example name the multiplier form, with the selected card's positive score when given.
+  assert.deepEqual(weightSentence('costs', 'sp', merged), { before: '', mid: '× P per SP', after: '' });
+  assert.deepEqual(weightSentence('effects', 'block', merged, 'block'), { before: '', mid: '× P per', after: 'Block' });
+  assert.deepEqual(weightSentence('statuses', 'vulnerable', merged), { before: '', mid: '× P per stack', after: '' });
+  assert.equal(weightExample('costs', 'sp', merged, 'SP'), 'Positive score 20: 2 SP = -4 pts');
+  assert.equal(weightExample('costs', 'sp', merged, 'SP', { name: 'Strike', positive: 14 }), 'Strike (positive score 14): 2 SP = -2.8 pts');
+  assert.equal(weightSentence('costs', 'mp', merged).mid, 'pts per MP', 'a flat row keeps its words');
+  // The multi-effect bonus switches the same way.
+  const counted = structuredClone(applied);
+  SetWeightForm(counted.effectCount, repo.effectCount, true);
+  counted.effectCount.weight = 0.1;
+  assert.equal(weightSentence('rank', 'effectCount', counted).mid, '× P per extra effect');
+  assert.equal(weightExample('rank', 'effectCount', counted, 'Multi-Effect Bonus', { name: 'Strike', positive: 10 }), 'Strike (positive score 10): 3 effects = 2 pts');
+  SetWeightForm(counted.effectCount, repo.effectCount, false);
+  assert.deepEqual(counted, applied);
+  // Every weighted tag multiplies: a flat tag with no multiplier key switches to pMultiplier (P x n, per hit when it counts hits).
+  const { SetTagForm, TagMultiplierKey } = await import('../tools/score-studio/weightExamples.js');
+  const tagged = structuredClone(applied);
+  const blunt = tagged.tags['damage:blunt'];
+  const key = TagMultiplierKey(blunt, repo.tags['damage:blunt']) || 'pMultiplier';
+  assert.equal(key, 'pMultiplier');
+  SetTagForm(blunt, key, true);
+  assert.deepEqual([blunt.weight, blunt.pMultiplier, blunt.per], [0, 0, 'hit']);
+  blunt.pMultiplier = 0.1;
+  assert.deepEqual(ValidateScoringConfig(tagged), []);
+  assert.deepEqual(weightSentence('tags', 'damage:blunt', tagged), { before: 'adds', mid: '× positive score per', after: '' });
+  assert.equal(weightExample('tags', 'damage:blunt', tagged, 'Blunt', { name: 'Strike', positive: 10 }), 'Strike (positive score 10): 3 hits = +3 pts');
+  const hit = ScoreCard({ ...BaseFace(), dmg: 10, hits: 2, tags: ['damage:blunt'] }, tagged);
+  assert.equal(hit.parts['damage:blunt'], hit.positive * 0.1 * 2);
+  SetTagForm(blunt, key, false, repo.tags['damage:blunt']);
+  assert.deepEqual([blunt.weight, 'pMultiplier' in blunt], [repo.tags['damage:blunt'].weight, false], 'off restores the repo flat weight, so on then off stages nothing');
+  SetTagForm(blunt, key, false);
+  assert.equal(blunt.weight, 0, 'without a repo tag to restore, off is flat 0');
+  SetTagForm(blunt, key, false, repo.tags['damage:blunt']);
+  // Switching back restores the repo's flat weight and drops the flag, so nothing is left staged.
+  SetWeightForm(pending.costs.sp, repo.costs.sp, false);
+  SetWeightForm(pending.effects.block, repo.effects.block, false);
+  SetWeightForm(pending.statuses.vulnerable, repo.statuses.vulnerable, false);
+  assert.deepEqual(ScoringDiffPaths(applied, pending), []);
+  assert.deepEqual(pending, applied);
+});
+
 test('studio restore: a draft with the old naming tables takes the repo naming and drops prefix / suffix', async () => {
   const { RefreshRestoredNaming, NamingIsStale } = await import('../tools/score-studio/weightsStaging.js');
   const { CardName } = await import('../src/model/combatPower.js');
@@ -385,10 +469,6 @@ test('Ward and Bonus Poise (barrier / gainBarrier / bonusPoise tag) are separate
   assert.match(weightExample('statuses', 'barrier', shippedScoring), /^3 stacks = /);
   assert.ok(cardCombatPower['core.moteShield'].raw >= 18, 'Mote Shield scores both Ward and Bonus Poise');
   assert.ok(cardCombatPower['core.hallowedWard'].raw >= 9, 'Hallowed Ward scores its gainBarrier Bonus Poise');
-
-  const studioSrc = readFileSync(new URL('../tools/score-studio/studio.js', import.meta.url), 'utf8');
-  assert.match(studioSrc, /restorePoise:\s*\{\s*part:\s*'block',\s*weight:\s*'block'\s*\}/, 'restorePoise is mapped in EFFECT_SCORE_KEYS');
-  assert.match(studioSrc, /eff\.op === 'gainBarrier'\s*\?\s*wanted\s*:\s*authoredAmountForFace/, 'gainBarrier edits stacks directly without x5 Poise scaling');
 });
 
 test('score-studio loading state: initial HTML shows card loading UI and loadingState helpers summarize art progress', async () => {
@@ -432,27 +512,54 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
   assert.equal(done.percent, 100);
 
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<span id="draft-status" class="studio-pill is-loading">Loading…<\/span>/, 'top bar starts in loading state before JS executes');
+  assert.match(html, /<div class="studio-boot-state" id="studio-boot-state" role="status" aria-live="polite" aria-busy="true">/, 'workspace well renders a loading indicator from frame 1');
+  assert.match(html, /Loading Score Studio…/, 'workspace loading indicator announces Loading Score Studio…');
+  assert.match(html, /<span id="draft-status" class="studio-pill is-loading" data-text="menus\.topbar\.draftLoading"><\/span>/, 'top bar starts in loading state');
+  assert.equal(StudioText('menus.topbar.draftLoading'), 'Loading…', 'the loading pill reads Loading… from Studio text');
   assert.match(html, /<div id="cards-loading" class="studio-loading-state" role="status" aria-live="polite" aria-busy="true">/, 'cards loading placeholder renders on first paint');
   assert.match(html, /<div id="cards-grid" class="cards-grid" hidden><\/div>/, 'cards grid stays hidden until populated');
   assert.match(html, /<div id="cards-art-loading" class="studio-loading-bar" role="status" aria-live="polite" hidden>/, 'art loading bar starts hidden until cards render');
   assert.match(html, /<div id="items-loading" class="studio-loading-state studio-loading-compact" role="status" aria-live="polite" aria-busy="true">/, 'items loading state renders initially');
-
-  const studioSrc = readFileSync(new URL('../tools/score-studio/studio.js', import.meta.url), 'utf8');
-  assert.match(studioSrc, /deriveFaceFromDef:\s*def\s*=>\s*withRebalancePreviewRegistry\(\(\)\s*=>\s*cardDefToFace\(clone\(def\),\s*state\.scoring\)\)/, 'rebalance derives faces from detached cards without leaking preview cache changes');
 });
 
 test('score-studio app menubar preserves approved commands, context selectors and export actions', () => {
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
-  for (const id of ['menu-file', 'menu-edit', 'menu-view', 'menu-tools', 'menu-git', 'menu-test']) {
-    assert.match(html, new RegExp(`id="${id}"`), `menu bar exposes #${id}`);
+  const menuTable = JSON.parse(readFileSync(
+    new URL('../tools/score-studio/studio/menuCommands.json', import.meta.url),
+    'utf8',
+  ));
+  const headings = ['file', 'edit', 'view', 'deck', 'cards', 'tools', 'window', 'help'];
+  for (const name of headings) {
+    assert.match(html, new RegExp(`id="menu-${name}"`), `menu bar exposes #menu-${name}`);
+    assert.match(
+      html,
+      new RegExp(`id="studio-${name}-menu"`),
+      `menu bar holds #studio-${name}-menu`,
+    );
+  }
+  assert.deepEqual(
+    menuTable.menus.map((menu) => menu.id),
+    headings,
+    'the table lists the menus in the bar order',
+  );
+  const toolsMenu = menuTable.menus.find((menu) => menu.id === 'tools');
+  const submenus = toolsMenu.entries.filter((entry) => entry.kind === 'menu');
+  assert.deepEqual(
+    submenus.map((entry) => entry.panelId),
+    [
+      'studio-git-menu',
+      'studio-test-menu',
+    ],
+    'Git and Test are submenus built under Tools at run time',
+  );
+  for (const id of ['menu-git', 'menu-test']) {
+    assert.doesNotMatch(html, new RegExp(`id="${id}"`), `#${id} is no longer a top-level heading`);
   }
   for (const id of [
-    'studio-file-menu', 'studio-edit-menu', 'studio-view-menu', 'studio-tools-menu', 'studio-git-menu', 'studio-test-menu',
     'gallery-type-cards', 'gallery-type-items',
     'btn-auto-balance-cards', 'btn-auto-balance-items', 'btn-generate-cards',
-    'btn-batch-generate-cards', 'btn-batch-generate-items', 'btn-custom-decks',
-    'btn-export-repo', 'btn-download-json', 'btn-decks-export-json',
+    'btn-batch-generate-cards', 'btn-batch-generate-items',
+    'btn-export-repo', 'btn-download-json',
     'btn-save-names', 'btn-download-art',
     'restore-names-menu', 'btn-restore-names', 'btn-restore-names-apply',
   ]) {

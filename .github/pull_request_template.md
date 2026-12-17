@@ -2,6 +2,8 @@
 
 <what changed and why, in a few lines>
 
+Literals: no file's count rose (`literalRatchet` suite, CODE-STYLE.md *Literal ratchet*).
+
 ## Acceptance criteria
 
 Request: <the owner's exact words>

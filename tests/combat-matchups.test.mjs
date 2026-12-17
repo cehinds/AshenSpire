@@ -203,7 +203,7 @@ test('lethal contact allows source cleansing while dead targets receive no rider
 });
 
 test('current tactical rules follow the authoritative JSON', () => {
-  const source = JSON.parse(readFileSync(new URL('../content/source/combatMatchups.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/combatMatchups.json', import.meta.url), 'utf8'));
   const withoutNotes = value => Array.isArray(value) ? value.map(withoutNotes)
     : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => !key.startsWith('$')).map(([key, entry]) => [key, withoutNotes(entry)])) : value;
   assert.deepEqual(withoutNotes(combatMatchups), withoutNotes(source));

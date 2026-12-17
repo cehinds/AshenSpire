@@ -372,9 +372,10 @@ test('the strict guard catches a same-date rise when a lower receipt\'s stamp is
   } finally { rmSync(dir, {recursive:true, force:true}); }
 });
 
-test('build-stamp.yml adds exactly the three derived files, never the built HTML or everything', () => {
+test('build-stamp.yml adds the derived files and folded fragments, never the built HTML', () => {
   assert.match(WORKFLOW, /git add -- buildordinal\.json CHANGELOG\.md src\/content\/changelog\.generated\.js/);
-  assert.doesNotMatch(WORKFLOW, /git add (-A|\.|--all)\b/);
+  assert.match(WORKFLOW, /git add -A -- changelog\.d\n/);
+  assert.doesNotMatch(WORKFLOW, /git add (-A|--all)?\s*(\.|--\s*\.)?\s*$/m);
   assert.doesNotMatch(WORKFLOW, /\.html/, 'the built HTML is never named by this workflow');
 });
 

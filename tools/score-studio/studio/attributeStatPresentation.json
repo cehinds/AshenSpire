@@ -1,0 +1,9 @@
+{
+  "$note": "Field names of a derived-stat table's presentation rows that the Studio reads for labels, order and group.",
+  "fields": {
+    "label": "label",
+    "shortLabel": "shortLabel",
+    "order": "order",
+    "group": "group"
+  }
+}

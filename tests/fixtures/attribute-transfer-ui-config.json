@@ -1,0 +1,23 @@
+{
+  "$note": "The transfer UI's export row and methods, and the names of the tests that check their texts.",
+  "rowId": "attributes",
+  "methods": [
+    "SaveAs",
+    "Load",
+    "Import",
+    "Export"
+  ],
+  "rowTextPath": "{base}.rows.{row}.label",
+  "actionTextPath": "{base}.actions.{key}.label",
+  "names": {
+    "words": "every word of the transfer UI has a text",
+    "problems": "every problem a read can answer with has words",
+    "menu": "the toolbar menu names the four actions and each has a label",
+    "dialog": "the Import / export dialog has an attributes row with words for each action"
+  },
+  "tokens": {
+    "base": "{base}",
+    "row": "{row}",
+    "key": "{key}"
+  }
+}

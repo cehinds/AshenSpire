@@ -1,0 +1,8 @@
+{
+  "$note": "A character override is Unsaved only when it differs from what the draft last held.",
+  "titles": {
+    "saved": "a saved override is no longer unsaved and an edit after the save is"
+  },
+  "override": { "id": "sampleKnight", "loadout": { "mainHand": "sampleSword" } },
+  "edit": { "id": "sampleKnight", "loadout": { "mainHand": "sampleAxe" } }
+}

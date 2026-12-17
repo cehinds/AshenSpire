@@ -26,35 +26,8 @@
 //               was only ever B minor's relative — and fades into the loop.
 // Added layers: cello lead, choir (the one extra layer). The earlier bell is gone.
 // Original material.
-import { Score } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat } from './_motifs.mjs';
+import track from './victory.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'victory';
-const v = 2;
-const g = ingame(context, v);
-
-const s = new Score({ bpm: g.bpm, bars: 7, seed: 89, reverb: { room: 0.92, damp: 0.35 }, gain: 0.9 });
-
-// The floor: the game's own victory bed, the whole loop.
-inGameBeat(s, context, { variant: v });
-
-// NAMES, complete — the only time in the score.
-const names = motif(g.root, 'names');
-names[names.length - 1][1] = 6; // hold the finished B
-const choir = { vowel: 'ah', rev: 0.65, a: 1.2, r: 3 };
-s.line('choir', 1, names, { legato: 1.05, note: { ...choir, vel: 0.28, pan: 0.15 } });
-s.line('choir', 1, names.map(([m, b]) => [m + 12, b]), { legato: 1.05, note: { ...choir, vel: 0.14, pan: -0.15 } });
-
-// GOLDBOUGH, whole this once: the rise, and the octave it is always denied.
-const gold = g.root + 3; // D4, the relative major
-const cello = { vel: 0.62, rev: 0.5, pan: -0.15, a: 0.3, r: 1 };
-s.line('cello', 9, [...motif(gold, 'goldbough'), [gold + 12, 5]], { legato: 0.98, note: cello });
-
-// The warmth it bought: a brief D major "ah" under the octave.
-for (const [i, pan] of [[0, -0.2], [4, 0.05], [7, 0.2]])
-  s.note('choir', 17.5, 4.5, gold + i, { ...choir, vel: 0.14, pan, a: 1.5 });
-
-// The uneasy close: the octave falls to the minor tonic.
-s.note('cello', 23.5, 4, g.root + 12, { ...cello, vel: 0.5, a: 0.8, r: 2.5 });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

@@ -17,22 +17,52 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { ChangeAttribute } from '../src/engine/liveStats.js';
+import { fixCoreRules } from '../src/model/fixCoreRulesCache.js';
 import { applyStatus } from '../src/engine/statuses.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { cardPlainText } from '../src/ui/components/card.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { spellTraditions } from '../src/content/generated/spellTraditions.js';
+import { PrimaryChannelAttribute, FINESSE_CHANNEL, MAGIC_CHANNEL } from '../src/model/attributeCatalog.js';
 
 const profile = Profile.resolveGameProfile('default');
 const registries = Profile.bindGameProfileRegistries(createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)), profile);
 const META = { gameProfileUnlocks: { [profile.id]: { completedRunIds: ['a', 'b', 'c'] } } };
 
-function fight(classId, { ownProfile = profile, attributes = {} } = {}) {
+// The shipped catalog merges INT and WIS into Mind. Exercise the old two-source
+// rule with two active attributes, so each side can still vary independently.
+const arcaneStat = spellTraditions.traditions.arcane.attribute;
+const divineStat = PrimaryChannelAttribute(MAGIC_CHANNEL);
+
+function splitSchools(t)
+{
+    assert.notEqual(arcaneStat, divineStat);
+    const { divine } = spellTraditions.traditions;
+    const original = divine.attribute;
+    t.after(() =>
+    {
+        divine.attribute = original;
+    });
+    divine.attribute = divineStat;
+    return [arcaneStat, divineStat];
+}
+
+function fight(classId, { ownProfile = profile, attributes = {}, schools } = {}) {
   const reg = ownProfile === profile ? registries : Profile.bindGameProfileRegistries(createRegistries(Profile.applyGameProfileToContent(contentBundle, ownProfile)), ownProfile);
   const run = createRunState({ registries: reg, classId, seed: 31, profileMeta: META });
   run.relics = [];
   Object.assign(run.attributes, attributes);
+  if (schools)
+  {
+    run.fixCoreRules = structuredClone(fixCoreRules(run));
+    run.fixCoreRules.ratings.prAttributes = schools;
+  }
   rederivePools(reg, run, 'face colour fixture');
   const combat = createRunCombat({ registries: reg, run, rng: createRng(31), enemyIds: ['wanderingSoldier'] });
+  if (schools)
+  {
+    combat.fixCoreRules.ratings.prAttributes = [...schools];
+  }
   primeAccuracyRolls(combat, { count: 2 });
   dispatch(combat, { type: 'setReactions', enabled: false });
   const enemy = combat.enemies[0];
@@ -69,7 +99,16 @@ function isolateAttributeColours(world) {
   delete world.combat.fixCoreRules.stanceBenefits;
   delete world.combat.fixCoreRules.elements;
   world.combat.stanceRules = { ...world.combat.stanceRules, offensiveRating: 0 };
+  // The run face reads the same element stages as the hit, so the run drops them too.
+  const { elements, ...runRules } = fixCoreRules(world.run);
+  world.run.fixCoreRules = runRules;
 }
+// Owner ruling 2026-11-28: Cinder Dart stores 1:1 damage; its upgrade's damage rounds to the base 1.
+const CINDER_DART_DAMAGE = 1;
+const CINDER_DART_UPGRADED_DAMAGE = 1;
+const CINDER_DART_RANK3_DAMAGE = 3;
+// Owner ruling 2026-11-28: Stance Echo's Smash branch stores the 3 it plays.
+const STANCE_ECHO_SMASH_DAMAGE = 3;
 const unitDamageProfile = (modules = {}) => Profile.resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
   ...modules,
   effects: { spellTraditionsVersion: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1 },
@@ -84,9 +123,11 @@ test('a face outside combat is always black', () => {
 
 test('attributes and gear alone leave a combat number black', () => {
   const world = fight('starseer');
+  // The stance's offensive rating is a fight effect; without it only attributes and gear remain.
+  isolateAttributeColours(world);
   // The static face (run rules) and the live preview agree on core.venomSpray, so the figure carries no mark.
   const live = damageClasses(world, 'core.venomSpray');
-  assert.deepEqual(live, ['black'], 'the always-on Divine WIS bonus is part of the baseline');
+  assert.deepEqual(live, ['black'], 'the always-on Divine bonus is part of the baseline');
   assert.equal(damageClasses(world, 'core.venomSpray').length, 1);
 });
 
@@ -98,6 +139,7 @@ test('a fight boost turns the number green', () => {
 
 test('a fight debuff on the player turns the number red', () => {
   const world = fight('starseer');
+  isolateAttributeColours(world);
   ChangeAttribute(world.combat, world.combat.player, 'wisdom', -2);
   assert.deepEqual(damageClasses(world, 'core.venomSpray'), ['down']);
 });
@@ -132,13 +174,13 @@ test('a triggered relic effect that raises a hit turns the number green', () => 
 });
 
 for (const [label, cardId, attributes, matching, other] of [
-  ['Arcane', 'cometFragment', { intelligence: 2, wisdom: 8 }, 'intelligence', 'wisdom'],
-  ['Divine', 'blightTouch', { intelligence: 8, wisdom: 2 }, 'wisdom', 'intelligence'],
-  ['shared INT', 'core.cinderDart', { intelligence: 8, wisdom: 2 }, 'intelligence', 'wisdom'],
-  ['shared WIS', 'core.cinderDart', { intelligence: 2, wisdom: 8 }, 'wisdom', 'intelligence'],
-]) test(`${label} faces use their own always-on baseline and colour only relevant fight changes`, () => {
+  ['Arcane', 'cometFragment', { [arcaneStat]: 2, [divineStat]: 8 }, arcaneStat, divineStat],
+  ['Divine', 'blightTouch', { [arcaneStat]: 8, [divineStat]: 2 }, divineStat, arcaneStat],
+  ['shared Arcane higher', 'core.cinderDart', { [arcaneStat]: 8, [divineStat]: 2 }, arcaneStat, divineStat],
+  ['shared Divine higher', 'core.cinderDart', { [arcaneStat]: 2, [divineStat]: 8 }, divineStat, arcaneStat],
+]) test(`${label} faces use their own always-on baseline and colour only relevant fight changes`, t => {
   const ownProfile = unitDamageProfile();
-  const world = fight('starseer', { ownProfile, attributes });
+  const world = fight('starseer', { ownProfile, schools: splitSchools(t), attributes });
   // Unit side/physical scales isolate split rounding; original tests retain full stance/colour coverage.
   isolateAttributeColours(world);
   assert.equal(world.combat.gameProfile.modules.gear.typeEffectsVersion, 1);
@@ -163,20 +205,21 @@ for (const [label, cardId, attributes, matching, other] of [
   assert.deepEqual(reduced.classes, ['down']);
 });
 
-test('live spell power reaches the damage quote and landed hit exactly once', () => {
+test('live spell power reaches the damage quote and landed hit exactly once', t => {
+  const schools = splitSchools(t);
   const cases = [
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, delta: 0 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 9, delta: 3 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 2, wisdom: 8 }, stat: 'wisdom', boost: 1, delta: 1 },
-    { cardId: 'core.cinderDart', attributes: { intelligence: 8, wisdom: 2 }, stat: 'intelligence', boost: 1, delta: 1 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, delta: 1 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 3 },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 3, poisePolicy: 'disabled' },
-    { cardId: 'cometFragment', attributes: { intelligence: 2, wisdom: 8 }, stat: 'intelligence', boost: 1, status: true, delta: 1, poisePolicy: 'historical' },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, delta: 0 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 9, delta: 3 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: divineStat, boost: 1, delta: 1 },
+    { cardId: 'core.cinderDart', attributes: { [arcaneStat]: 8, [divineStat]: 2 }, stat: arcaneStat, boost: 1, delta: 1 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, delta: 1 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 3 },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 3, poisePolicy: 'disabled' },
+    { cardId: 'cometFragment', attributes: { [arcaneStat]: 2, [divineStat]: 8 }, stat: arcaneStat, boost: 1, status: true, delta: 1, poisePolicy: 'historical' },
   ];
   const ownProfile = unitDamageProfile({ stances: { advantageMultiplier: 1, defenseMitigation: 0 } });
   for (const { cardId, attributes, stat, boost, status, delta, poisePolicy } of cases) {
-    const world = fight('starseer', { ownProfile, attributes });
+    const world = fight('starseer', { ownProfile, schools, attributes });
     const { combat, enemy } = world;
     isolateAttributeColours(world);
     if (poisePolicy === 'disabled') combat.fixCoreRules.poise.weaponPoiseEnabled = false;
@@ -202,18 +245,25 @@ test('live spell power reaches the damage quote and landed hit exactly once', ()
   }
 });
 
-test('a genuine incoming Dev profile keeps its max(INT, WIS) face and live colours', () => {
+for (const [higher, lower] of [[arcaneStat, divineStat], [divineStat, arcaneStat]])
+test(`a genuine incoming Dev profile uses the higher attribute (${higher}) on the face and in live colours`, t => {
   const ownProfile = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/dev-profile-6727a255.json.gz', import.meta.url))));
   const hash = ownProfile.hash;
-  const world = fight('starseer', { ownProfile, attributes: { intelligence: 8, wisdom: 2 } });
+  const world = fight('starseer', {
+    ownProfile,
+    schools: splitSchools(t),
+    attributes: { [higher]: 8, [lower]: 2 },
+  });
   assert.equal(world.combat.fixCoreRules.spellTraditionsVersion, undefined);
+  // Necrotic's cut and the stance advantage are combat-only; isolate them so only attributes colour the face.
+  isolateAttributeColours(world);
   const before = damageFace(world, 'blightTouch');
   assert.equal(before.value, before.baseline);
   assert.deepEqual(before.classes, ['black']);
-  ChangeAttribute(world.combat, world.combat.player, 'wisdom', 2);
+  ChangeAttribute(world.combat, world.combat.player, lower, 2);
   assert.deepEqual(damageClasses(world, 'blightTouch'), ['black'], 'the lower attribute remains below the legacy max');
-  ChangeAttribute(world.combat, world.combat.player, 'intelligence', 4);
-  assert.deepEqual(damageClasses(world, 'blightTouch'), ['up'], 'legacy Decay still gains INT');
+  ChangeAttribute(world.combat, world.combat.player, higher, 4);
+  assert.deepEqual(damageClasses(world, 'blightTouch'), ['up'], 'legacy Decay still gains from the greater attribute');
   assert.equal(ownProfile.hash, hash);
   assert.equal(ownProfile.modules.effects.spellTraditionsVersion, undefined);
 });
@@ -242,8 +292,8 @@ test('current Sceptre damage enters the spell baseline once, while a triggered G
   assert.equal(world.combat.gameProfile.modules.effects.spellTraditionsVersion, 1);
   const calm = damageFace(world, 'core.cinderDart');
   const base = calm.preview.faceRules.faceDefinition;
-  assert.equal(base.effects[0].amount, 3, 'the selected card before combat Gear projection');
-  assert.equal(calm.preview.resolvedDefinition.effects[0].amount, 4, 'Sceptre adds exactly one base damage');
+  assert.equal(base.effects[0].amount, CINDER_DART_DAMAGE, 'the selected card before combat Gear projection');
+  assert.equal(calm.preview.resolvedDefinition.effects[0].amount, CINDER_DART_DAMAGE + 1, 'Sceptre adds exactly one base damage');
   assert.equal(calm.baseline, calm.value);
   assert.deepEqual(calm.classes, ['black']);
   assert.deepEqual(damageTints(cardFaceLines(calm.preview.resolvedDefinition, calm.preview, world.registries).find(row => row.kind === 'damage').html, calm.preview), ['black'], 'the renderer also accepts its already projected live definition');
@@ -257,7 +307,7 @@ test('current Sceptre damage enters the spell baseline once, while a triggered G
   lit.preview.faceRules.faceDefinition.effects[0].amount = 999;
   const card = world.combat.piles.hand.at(-1);
   const quote = previewCard(world.combat, card.instanceId, world.enemy.id);
-  assert.equal(quote.faceRules.faceDefinition.effects[0].amount, 3, 'baseline metadata is detached');
+  assert.equal(quote.faceRules.faceDefinition.effects[0].amount, CINDER_DART_DAMAGE, 'baseline metadata is detached');
   const expected = quote.values.find(row => row.op === 'damage').perTargetHitDamages[world.enemy.id].reduce((sum, amount) => sum + amount, 0);
   const before = world.enemy.hp;
   world.combat.player.energy = world.combat.player.stamina = world.combat.player.mana = 100;
@@ -267,13 +317,13 @@ test('current Sceptre damage enters the spell baseline once, while a triggered G
 
 test('the pre-Gear baseline preserves an upgraded copy, card rank and the selected effect variant', () => {
   const ownProfile = unitDamageProfile({ progression: { cardRanks: true } });
-  for (const [instance, amount] of [[{ upgraded: true }, 4], [{ rank: 3 }, 5]]) {
+  for (const [instance, amount] of [[{ upgraded: true }, CINDER_DART_UPGRADED_DAMAGE], [{ rank: 3 }, CINDER_DART_RANK3_DAMAGE]]) {
     const world = fight('starseer', { ownProfile });
     isolateAttributeColours(world);
     const face = damageFace(world, 'core.cinderDart', instance);
     const card = world.combat.piles.hand.at(-1);
     const projected = Profile.projectGameCard(world.combat, card);
-    assert.equal(projected.effects[0].amount, amount, 'the upgraded/ranked card differs from the raw registry');
+    assert.equal(projected.effects[0].amount, amount, 'the upgraded/ranked card reads its own stored damage');
     assert.deepEqual(face.preview.faceRules.faceDefinition.effects, projected.effects);
     assert.equal(face.preview.resolvedDefinition.effects[0].amount, amount + 1, 'Sceptre applies after upgrade/rank');
     assert.equal(face.value, face.baseline);
@@ -288,7 +338,7 @@ test('the pre-Gear baseline preserves an upgraded copy, card rank and the select
   assert.equal(base.activeEffectVariant, live.activeEffectVariant, 'the same variant is selected before Gear');
   assert.deepEqual(base.effects, base.effectVariants[0].effects);
   assert.equal(base.effects[0].op, 'damage', 'the selected Smash branch replaces the base branch');
-  assert.equal(base.effects[0].amount, 12);
+  assert.equal(base.effects[0].amount, STANCE_ECHO_SMASH_DAMAGE);
 });
 
 test('faceDefinition retains fallback cards and instance proposal changes through the same resolver', () => {
@@ -361,7 +411,8 @@ for (const policy of ['current', 'saved attribute rule', 'saved disabled traditi
   assert.notEqual(snapshot.accuracy, rules.accuracy);
   assert.notEqual(snapshot.accuracy.precisionWeights, rules.accuracy.precisionWeights);
   assert.equal(Object.hasOwn(snapshot, 'spellTraditionsVersion'), Object.hasOwn(before, 'spellTraditionsVersion'));
-  const accuracyGain = policy === 'saved attribute rule' ? 5 + 2 * world.combat.player.attributes.dexterity
+  const finesseStat = PrimaryChannelAttribute(FINESSE_CHANNEL, world.registries);
+  const accuracyGain = policy === 'saved attribute rule' ? 5 + 2 * world.combat.player.attributes[finesseStat]
     : policy === 'saved disabled tradition' ? 4 : 1;
   assert.equal(world.combat.gameProfile.modules.gear.typeEffectsVersion, 1);
   assert.equal(world.combat.player.itemProps.gainBonus?.evade, undefined, 'ordinary Light armour has no gain bonus');

@@ -11,7 +11,7 @@
 // No generic eyebrow and no generic "review this change" line: the eyebrow is
 // a concrete consequence tag or nothing, and every review here names its
 // target and its exact cost or change. The words live in
-// content/source/uiStrings.csv like every other sentence.
+// games/ashenspire/content/uiStrings.csv like every other sentence.
 
 import { t } from '../strings.js';
 
@@ -41,6 +41,8 @@ const BUY = Object.freeze({
   cardCopy: Object.freeze({ question: 'shop.review.buy.cardCopy', message: 'shop.review.buy.cardCopy.message' }),
   // The Blacksmith's copy row names its card already, so its review says what happens to that card.
   cardCopyChosen: Object.freeze({ question: 'shop.review.buy.cardCopyChosen', message: 'shop.review.buy.cardCopyChosen.message' }),
+  // The trader's card removal service (owner 2026-11-28).
+  cardRemoval: Object.freeze({ question: 'shop.review.buy.cardRemoval', message: 'shop.review.buy.cardRemoval.message' }),
 });
 const SMITH_RANK = Object.freeze({ card: 'smith.review.rank.card', item: 'smith.review.rank.item' });
 
@@ -48,6 +50,7 @@ const SMITH_RANK = Object.freeze({ card: 'smith.review.rank.card', item: 'smith.
 const SHELF_KIND = Object.freeze({
   combatCards: 'card', weaponArts: 'card', relics: 'relic', potions: 'flask',
   weapons: 'armament', armaments: 'armament', armor: 'armour', rankUps: 'rankUp', cardCopies: 'cardCopy',
+  cardRemovals: 'cardRemoval',
 });
 
 /** ShopPurchaseKind(shelfKind) → the purchaseReview kind for a merchant or Blacksmith shelf. Throws on an unknown shelf. */

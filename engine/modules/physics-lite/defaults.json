@@ -1,0 +1,10 @@
+{
+    "unitsPerPixel": 100,
+    "bounds": {
+        "left": 0,
+        "top": 0,
+        "right": 320,
+        "bottom": 240
+    },
+    "edge": "bounce"
+}

@@ -1,0 +1,19 @@
+{
+  "$note": "Word wrap persistence and wrapped line height measurement for the Code view.",
+  "storageKey": "studio.workspace.codeWrap",
+  "storedOff": "off",
+  "storedOn": "on",
+  "defaultOn": true,
+  "mirrorClass": "code-mirror",
+  "mirrorSelector": ".code-mirror",
+  "tagDiv": "div",
+  "empty": "",
+  "emptyLineGlyph": "\u00a0",
+  "lineBreak": "\n",
+  "unitPx": "px",
+  "zero": 0,
+  "one": 1,
+  "maxMeasuredLines": 2500,
+  "avgCharRatio": 0.62,
+  "fallbackFontPx": 12
+}

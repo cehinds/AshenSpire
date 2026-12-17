@@ -1,0 +1,16 @@
+{
+  "$note": "Step back and Restart from here. Both rebuild the fight by replaying its recorded commands (the debug actions among them) and its live edits in place, so the fight is the one the same commands would make again. Words are in studioText workspaceHosted.rewind.",
+  "limits": {
+    "$note": "maxStepsBack is how many times in a row Step back may be pressed before a command is played again; maxCommands is the longest fight it will replay.",
+    "maxStepsBack": 50,
+    "maxCommands": 400
+  },
+  "checkpoints": {
+    "$note": "The game keeps a checkpoint of the fight (a combat snapshot) every everyCommands commands, and Step back mounts the nearest one in the page and plays the few commands after it, so no reload is needed. Off, or with no checkpoint at or before the point, Step back reloads the game and plays the fight from its start.",
+    "enabled": true,
+    "everyCommands": 5,
+    "restoreTimeoutMs": 4000
+  },
+  "outputSource": "game",
+  "outputLevel": "info"
+}

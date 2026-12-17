@@ -1,0 +1,51 @@
+{
+  "$note": "Score Studio's boot, read by studio/boot.js: the draft pill, loading/error classes, wording keys, and on GitHub Pages (no local server) the repo controls that hide because nothing can be written to the repo; Download JSON in the More menu is how work leaves the studio there.",
+  "draftStatusId": "draft-status",
+  "loadingMode": "loading",
+  "classes": {
+    "hidden": "hidden",
+    "loading": "is-loading",
+    "dirty": "is-dirty"
+  },
+  "textGroup": "menus.boot",
+  "textKeys": {
+    "cardsTitle": "cardsTab.loading.title",
+    "itemsTitle": "itemsTab.loading.title",
+    "itemsDetail": "itemsTab.loading.detail",
+    "draftLoading": "menus.topbar.draftLoading"
+  },
+  "webMode": {
+    "$note": "Hidden in web mode: the game-write buttons (gameWriteButtonIds) and the More menu's repo section.",
+    "hiddenSectionSelector": "#more-menu .menu-section"
+  },
+  "bootFailure": {
+    "$note": "Visible error card rendered inside the workspace well (or gallery) when boot fails.",
+    "wellId": "well",
+    "galleryId": "gallery",
+    "alertRole": "alert",
+    "lineBreak": "\n",
+    "copiedResetMs": 1500,
+    "classes": {
+      "wrap": "studio-boot-state is-error",
+      "card": "studio-boot-error-card",
+      "title": "studio-boot-title",
+      "message": "studio-boot-message",
+      "hint": "studio-boot-detail",
+      "actions": "studio-boot-actions",
+      "copyButton": "ctl studio-boot-copy",
+      "button": "ctl studio-boot-reload"
+    }
+  },
+  "gameWriteButtonIds": [
+    "btn-export-repo",
+    "btn-save-art",
+    "btn-revert",
+    "btn-rebal-save-repo",
+    "btn-weights-save",
+    "btn-weights-load-saved",
+    "btn-weights-export-game",
+    "btn-weights-accept-ranks",
+    "btn-subclass-export"
+  ],
+  "$note_gameWriteButtonIds": "Every button that writes or reads the game's own files through the local server. They are hidden online and in any Studio project but the default one; add a new game-writing button here and nowhere else."
+}

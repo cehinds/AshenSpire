@@ -1,0 +1,5 @@
+{
+  "$note": "How the test card-copy helper tags a copied card: the tag family and an empty scope.",
+  "family": "card",
+  "scope": ""
+}

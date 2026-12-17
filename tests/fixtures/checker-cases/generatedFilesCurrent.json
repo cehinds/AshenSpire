@@ -1,0 +1,39 @@
+[
+  {
+    "name": "generatedFilesCurrent reports a stale generator and skips an off one",
+    "check": "generatedFilesCurrent",
+    "configs": {},
+    "criteria": {
+      "detailLines": 1,
+      "commands": [
+        {
+          "name": "currentGenerator",
+          "argv": [
+            "--eval",
+            "process.exitCode = 0"
+          ]
+        },
+        {
+          "name": "staleGenerator",
+          "argv": [
+            "--eval",
+            "process.exitCode = 1"
+          ]
+        },
+        {
+          "name": "offGenerator",
+          "argv": [
+            "--eval",
+            "process.exitCode = 1"
+          ]
+        }
+      ],
+      "off": {
+        "offGenerator": "switched off by the checker fixture"
+      }
+    },
+    "failing": [
+      "staleGenerator"
+    ]
+  }
+]

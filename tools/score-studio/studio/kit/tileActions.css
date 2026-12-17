@@ -1,0 +1,71 @@
+/* Shared gallery tile actions: hover checkbox (top-left) and three-dot button (top-right). */
+body.studio-body .has-tile-actions
+{
+    position: relative;
+}
+body.studio-body .tile-action-check
+{
+    position: absolute;
+    top: var(--tile-inset, 6px);
+    left: var(--tile-inset, 6px);
+    z-index: 3;
+    width: var(--tile-check-size, 16px);
+    height: var(--tile-check-size, 16px);
+    margin: 0;
+    accent-color: var(--st-good);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity .12s ease;
+}
+body.studio-body .has-tile-actions:hover .tile-action-check,
+body.studio-body .has-tile-actions:focus-within .tile-action-check,
+body.studio-body .has-tile-selection .tile-action-check,
+body.studio-body .has-tile-actions.is-tile-checked .tile-action-check
+{
+    opacity: 1;
+}
+body.studio-body .has-tile-actions.is-tile-checked
+{
+    border-color: var(--st-good);
+    box-shadow: 0 0 0 1px var(--st-good);
+}
+body.studio-body .tile-action-more
+{
+    position: absolute;
+    top: var(--tile-inset, 6px);
+    right: var(--tile-inset, 6px);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tile-more-size, 22px);
+    height: var(--tile-more-size, 22px);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--st-muted);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .12s ease, background .1s ease, color .1s ease, border-color .1s ease;
+}
+body.studio-body .has-tile-actions:hover .tile-action-more,
+body.studio-body .has-tile-actions:focus-within .tile-action-more,
+body.studio-body .tile-action-more[aria-expanded="true"]
+{
+    opacity: 1;
+}
+body.studio-body .tile-action-more:hover,
+body.studio-body .tile-action-more[aria-expanded="true"]
+{
+    background: var(--st-surface-2);
+    border-color: var(--st-border);
+    color: var(--st-text);
+}
+/* A card tile's old per-tile select box is replaced by the shared checkbox. */
+body.studio-body .has-tile-actions .card-select-control
+{
+    display: none;
+}

@@ -1,0 +1,150 @@
+{
+  "$note": "Inline Game rules editing in Score Studio: card text terms link to their Wording rows, and rules-driven pickers open their Game rules entry beside Properties.",
+  "request": "I could not find the wording rules for keywords. I want to change game rules (wording, triggers) from Properties and the other menus that use them.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Clicking Block in a card's text opens its Wording row to edit in place",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.brace\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".card-text-link:has-text(\"Block\") >> nth=-1"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Block and {block} both link to a Wording row",
+          "selector": ".card-text-link[data-wording-row=\"combat.protection.block\"]",
+          "min": 2
+        },
+        {
+          "kind": "visible",
+          "label": "The wording popover opens",
+          "selector": ".wording-popover"
+        },
+        {
+          "kind": "text",
+          "label": "The popover names the Block row",
+          "selector": ".wording-popover",
+          "includes": "combat.protection.block"
+        },
+        {
+          "kind": "count",
+          "label": "Short, Full and Tip each get a box",
+          "selector": ".wording-popover-input",
+          "eq": 3
+        },
+        {
+          "kind": "within",
+          "label": "The popover stays on screen",
+          "selector": ".wording-popover",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Plain words such as Gain are linked (more than Block and {block})",
+          "selector": ".card-text-link",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "name": "Edit this rule on the Target picker opens Master tags at the target's tag",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.brace\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "[data-field=\"target\"] button.ctl"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".picker-action"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Game rules shows the targeting.self tag",
+          "selector": "#tab-content",
+          "includes": "targeting.self"
+        },
+        {
+          "kind": "visible",
+          "label": "Properties stays open beside Game rules",
+          "selector": "[data-field=\"target\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The picker is still open after Edit this rule",
+          "selector": ".picker-action"
+        }
+      ]
+    }
+  ]
+}

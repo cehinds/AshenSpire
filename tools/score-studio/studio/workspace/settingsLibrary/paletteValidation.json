@@ -1,0 +1,17 @@
+{
+    "sheets": "src/content/styleColors.json",
+    "graphics": "src/content/uiColors.json",
+    "join": " · ",
+    "dot": ".",
+    "empty": "Keep the palette groups and their named colors.",
+    "invalid": "Choose a hex or numeric RGB color.",
+    "invalidKey": "Use a palette variable name beginning with --paint-.",
+    "rgb": "Use a six-digit hex color.",
+    "six": [
+        "prologue.bannerHex",
+        "prologueSceneEditor.defaultBanner",
+        "CombatLogPaletteModel.player",
+        "CombatLogPaletteModel.enemy",
+        "CombatLogPaletteModel.background"
+    ]
+}

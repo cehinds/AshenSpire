@@ -2,8 +2,8 @@
 // content: enemies, encounters, boss pool and combat scenery. An act is a seat
 // at a tier: `run.actNumber` is the tier, `run.seatOrder[tier - 1]` the seat.
 // The seat table and the causeway region are authored in
-// content/source/seats.json (what `baseTier` means and why the causeway is data
-// are in content/source/CONTENT-NOTES.md, "Seats"); content-build compiles it
+// games/ashenspire/content/seats.json (what `baseTier` means and why the causeway is data
+// are in games/ashenspire/content/CONTENT-NOTES.md, "Seats"); content-build compiles it
 // to src/content/generated/seats.js. Edit the JSON; this file freezes the table
 // and keeps the region checks.
 //

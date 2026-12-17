@@ -1,0 +1,11 @@
+{
+  "format": "ashenspire-save-transfer",
+  "version": 1,
+  "epoch": 2,
+  "entries": {
+    "sote_meta_v1": "{\"schemaVersion\":4,\"settings\":{\"prologueSeen\":true,\"seenTutorial\":true,\"autoCombat\":true,\"accent\":\"crimson\",\"cardArtStyle\":\"Legacy\"},\"results\":[{\"victory\":false,\"seed\":\"IXC50J\",\"class\":\"reaver\",\"className\":\"Reaver\",\"act\":3,\"floor\":12,\"fightsWon\":16,\"damageDealt\":627,\"damageTaken\":100,\"name\":\"Forsaken\",\"custom\":false,\"ascension\":0,\"bosses\":[\"furnaceSaint\",\"glassRegent\"],\"maxClassLevel\":0,\"bossGroups\":{},\"runId\":\"aa777c87-9233-48c6-bcec-9462b8ae685e\",\"finishId\":\"aa777c87-9233-48c6-bcec-9462b8ae685e\",\"gameProfileId\":\"core\",\"gameProfileHash\":\"sha256:ebbb30e0d647f627201ab8ae95c169eee25b66c83d68ebee8c2da83ed5b115ac\"}],\"discoveredArmaments\":[],\"discoveryReceipts\":[],\"enemyKnowledge\":{\"version\":1,\"enemies\":{}},\"settingsChoiceBuild\":\"0.7.5.740\",\"gameProfileUnlocks\":{\"core\":{\"completedRunIds\":[\"aa777c87-9233-48c6-bcec-9462b8ae685e\"]}}}",
+    "sote_run_v1": null,
+    "sote_run_v1_s2": null,
+    "sote_run_v1_s3": null
+  }
+}

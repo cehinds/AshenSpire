@@ -1,5 +1,5 @@
 // Element identity rules, read side (W25, owner 2026-11-14): which element a hit carries and the numbers of
-// content/source/fixCoreMechanics.json `elements`. Pure and headless; the engine effects live in
+// games/ashenspire/content/fixCoreMechanics.json `elements`. Pure and headless; the engine effects live in
 // src/engine/elementIdentity.js. A fight copies the rules into itself when it is created, so a fight (or a run
 // profile) without an `elements` block keeps every pre-W25 behaviour: ElementRulesOf returns null.
 import { fixCoreEnabled, StatusCapsLifted } from './fixCoreMechanics.js';

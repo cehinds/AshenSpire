@@ -1,0 +1,24 @@
+{
+  "$note": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+  "classId": "reaver",
+  "runs": [
+    {
+      "classId": "reaver",
+      "seed": 4101,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "6049b028e6eb592d2ed06056f2c00bbbfe89ab6e7983deb1907deb32e4658934"
+    },
+    {
+      "classId": "reaver",
+      "seed": 4102,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "06ec768379622b11ee05bf15312b5a6ae2797711041df33a1d88f6466eec5b5d"
+    }
+  ]
+}

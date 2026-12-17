@@ -1,0 +1,68 @@
+{
+  "$note": "Cases for the Studio loadouts file: the loadouts a Save writes, the edit that follows, and what the server refuses.",
+  "loadouts": [
+    {
+      "id": "loadout_qa_one",
+      "kind": "loadout",
+      "name": "QA loadout one",
+      "assignedClassId": "starseer",
+      "itemKeys": [
+        "armour:reaver.vigil",
+        "weapon:core.blade"
+      ],
+      "deployMode": "replaceStarting",
+      "notes": "",
+      "createdAt": "2026-11-26T06:58:28.756Z",
+      "updatedAt": "2026-11-26T06:58:28.756Z"
+    }
+  ],
+  "editedItemKeys": [
+    "armour:reaver.vigil"
+  ],
+  "refusedLoadouts": [
+    {
+      "label": "not an array",
+      "loadouts": "loadout_qa_one",
+      "message": "loadouts must be an array of"
+    },
+    {
+      "label": "an item key that is not text",
+      "loadouts": [
+        {
+          "id": "loadout_bad",
+          "name": "Bad",
+          "itemKeys": [
+            7
+          ]
+        }
+      ],
+      "message": "loadouts must be an array of"
+    },
+    {
+      "label": "a loadout without an id",
+      "loadouts": [
+        {
+          "name": "No id",
+          "itemKeys": []
+        }
+      ],
+      "message": "loadouts must be an array of"
+    },
+    {
+      "label": "two loadouts with one id",
+      "loadouts": [
+        {
+          "id": "loadout_same",
+          "name": "One",
+          "itemKeys": []
+        },
+        {
+          "id": "loadout_same",
+          "name": "Two",
+          "itemKeys": []
+        }
+      ],
+      "message": "unique ids"
+    }
+  ]
+}

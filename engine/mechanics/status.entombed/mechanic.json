@@ -20,7 +20,7 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/model/cardFaceText.js",
-    "symbol": "fail"
+    "file": "src/content/statuses.js",
+    "source": "src/content/combatStatusRules.js"
   }
 }

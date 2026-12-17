@@ -1,0 +1,99 @@
+{
+  "$note": "Neutral registry and facts for the context menu tests. Texts are real studioText keys; no card ids.",
+  "registry": {
+    "targets": [
+      {
+        "id": "badge",
+        "selector": ".fixture-badge",
+        "menu": "badgeMenu"
+      },
+      {
+        "id": "tile",
+        "selector": ".fixture-tile[data-fixture-id]",
+        "menu": "tileMenu"
+      }
+    ],
+    "menus": {
+      "badgeMenu": [
+        {
+          "id": "weight",
+          "labelKey": "contextMenu.tile.edit",
+          "action": "editWeight"
+        }
+      ],
+      "tileMenu": [
+        {
+          "id": "first",
+          "labelKey": "contextMenu.tile.edit",
+          "action": "firstAction",
+          "enabledFact": "canFirst",
+          "hintKey": "contextMenu.tile.deleteOff"
+        },
+        {
+          "separator": true
+        },
+        {
+          "headingKey": "contextMenu.hover.group"
+        },
+        {
+          "id": "hidden",
+          "labelKey": "contextMenu.tile.edit",
+          "action": "hiddenAction",
+          "visibleFact": "showHidden"
+        },
+        {
+          "id": "group",
+          "labelKey": "contextMenu.tile.addToDeck",
+          "submenu": [
+            {
+              "source": "rows",
+              "action": "pickRow",
+              "emptyKey": "contextMenu.tile.noDecks"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "factCases": [
+    {
+      "name": "everything on with two rows",
+      "facts": {
+        "canFirst": true,
+        "showHidden": true,
+        "rows": [
+          {
+            "id": "rowA",
+            "label": "Row A"
+          },
+          {
+            "id": "rowB",
+            "label": "Row B",
+            "disabled": true
+          }
+        ]
+      },
+      "expect": [
+        "first:on",
+        "separator",
+        "heading",
+        "hidden:on",
+        "group:on>rowA:on,rowB:off"
+      ]
+    },
+    {
+      "name": "first off, hidden row dropped, no rows",
+      "facts": {
+        "canFirst": false,
+        "showHidden": false,
+        "rows": []
+      },
+      "expect": [
+        "first:off",
+        "separator",
+        "heading",
+        "group:on>rows:off"
+      ]
+    }
+  ]
+}

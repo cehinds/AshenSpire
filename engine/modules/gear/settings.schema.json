@@ -2,6 +2,7 @@
   "type": "object",
   "properties": {
     "typeEffectsVersion": { "type": "integer", "enum": [1] },
+    "weaponTypeDefaults": { "type": "boolean", "description": "False: a weapon or armour carries only the mods its own row lists, not its type or group defaults. Absent: on." },
     "mode": {
       "enum": [
         "legacy",
@@ -159,12 +160,12 @@
           "minimum": 0,
           "maximum": 100
         },
-        "strength": {
+        "might": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
-        "dexterity": {
+        "agility": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -174,12 +175,7 @@
           "minimum": 0,
           "maximum": 100
         },
-        "wisdom": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "intelligence": {
+        "mind": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -218,14 +214,13 @@
       "required": [
         "ar",
         "dr",
-        "poise",
-        "strength",
-        "dexterity",
-        "constitution",
-        "wisdom",
-        "intelligence"
+        "poise"
       ],
-      "additionalProperties": false
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
     },
     "tags": {
       "type": "object",
@@ -314,34 +309,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -418,34 +390,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -510,34 +459,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -600,34 +526,11 @@
             },
             "bonus": {
               "type": "object",
-              "properties": {
-                "strength": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "dexterity": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "constitution": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "wisdom": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "intelligence": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                }
-              },
-              "additionalProperties": false
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
             }
           },
           "required": [],

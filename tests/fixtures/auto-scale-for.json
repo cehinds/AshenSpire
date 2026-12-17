@@ -1,0 +1,49 @@
+{
+  "titles": [
+    "a line with no auto scale setting follows its text box",
+    "a line's own auto scale overrides the text box, and blank inherits"
+  ],
+  "section": "keyword",
+  "inherit": {},
+  "behaviours": {
+    "shrink": "shrink",
+    "fixed": "fixed",
+    "grow": "grow"
+  },
+  "words": {
+    "on": "on",
+    "off": "off"
+  },
+  "boxOn": {
+    "autoScale": true,
+    "fitBehaviour": "shrink"
+  },
+  "boxOff": {
+    "autoScale": false,
+    "fitBehaviour": "shrink"
+  },
+  "fit": {
+    "section": "rules",
+    "key": "fit"
+  },
+  "blankRules": [
+    {
+      "targets": { "sections": ["keyword"], "cardTypes": [], "cardIds": [] },
+      "fit": { "autoScale": "" }
+    }
+  ],
+  "offRules": [
+    {
+      "targets": { "sections": ["keyword"], "cardTypes": [], "cardIds": [] },
+      "fit": { "autoScale": "off" }
+    }
+  ],
+  "onRules": [
+    {
+      "targets": { "sections": ["keyword"], "cardTypes": [], "cardIds": [] },
+      "fit": { "autoScale": "on" }
+    }
+  ],
+  "targets": { "sections": "sections", "cardTypes": "cardTypes", "cardIds": "cardIds" },
+  "cardType": ""
+}

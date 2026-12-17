@@ -1,0 +1,54 @@
+{
+  "$note": "The Item kind (gear): what the gallery, explorer and tile menu need to list items.",
+  "id": "item",
+  "order": {
+    "sections": 5,
+    "picker": 2
+  },
+  "source": {
+    "list": "items",
+    "idField": "key",
+    "nameField": "name"
+  },
+  "tile": {
+    "contentId": "items",
+    "typeKey": "gallery.toolbar.typeItems",
+    "gallery": "items",
+    "orderKey": "items",
+    "face": true,
+    "sized": true
+  },
+  "explorer": {
+    "folder": "equipment",
+    "folded": true
+  },
+  "pane": {
+    "feature": "items",
+    "home": {
+      "zone": "center"
+    }
+  },
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "selectionState": "selectedItemKey",
+    "recordPath": []
+  },
+  "actions": {
+    "new": null,
+    "menu": [
+      "edit",
+      "duplicate",
+      "addToLoadout",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "separator",
+      "copyJson",
+      "exportJson",
+      "separator",
+      "delete"
+    ]
+  }
+}

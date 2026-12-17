@@ -1,0 +1,21 @@
+{
+    "fallbackMoveSp": 1,
+    "queueLimit": 16,
+    "allowRetreat": true,
+    "preferRetreatOnlyWhenCrowded": true,
+    "useRetreatWeight": true,
+    "fallbackWhenAllMovesRepeat": true,
+    "situationalWeights": false,
+    "defendManeuver": "defend",
+    "smashManeuver": "smash",
+    "healOperation": "heal",
+    "$note": {
+        "fallbackMoveSp": "SP cost when the move and stance provide no price. Use a positive whole number.",
+        "queueLimit": "Maximum moves per enemy turn in SP pool mode. Single-action turns keep their one move.",
+        "allowRetreat": "Offer authored retreat moves to the planner.",
+        "preferRetreatOnlyWhenCrowded": "Offer retreats only when closer than the preferred range. The maximum distance remains binding.",
+        "useRetreatWeight": "Use the alternate retreat weight when supplied.",
+        "fallbackWhenAllMovesRepeat": "Allow repeats when every affordable move is at its limit. Disable to end the plan.",
+        "situationalWeights": "Use the enemy module low HP threshold and defend, heal and smash bonuses when choosing moves."
+    }
+}

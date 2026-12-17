@@ -1,0 +1,58 @@
+{
+  "$note": "Stylesheet rules that keep modals tight. Each case names a file and the patterns it must or must not hold.",
+  "testNames": {
+    "spacing": "shared modal head/foot and modal screens tighten spacing",
+    "density": "desktop density does not pad the shared modal head and foot back out",
+    "rewardConfirm": "card reward confirms in a modal by default"
+  },
+  "tokensFile": "../content/config/ui/tokens.json",
+  "tokensCssFile": "../styles/tokens.generated.css",
+  "barToken": {
+    "group": "touch",
+    "name": "modalBarPadBlockPx",
+    "css": "--modal-bar-pad-block"
+  },
+  "spacingCases": [
+    {
+      "file": "../styles/kit.css",
+      "matches": [
+        "\\.modal-head,\\s*\\.as-head[\\s\\S]{0,200}padding:\\s*var\\(--modal-bar-pad-block\\) var\\(--modal-inset\\)",
+        "\\.modal-foot,\\s*\\.as-foot[\\s\\S]{0,200}padding:\\s*var\\(--modal-bar-pad-block\\) var\\(--modal-inset\\)",
+        "\\.armoury-position-card \\.r-trail[\\s\\S]{0,80}flex-direction:\\s*row",
+        "\\.deck-view-modal \\.modal-foot[\\s\\S]{0,40}display:\\s*none",
+        "\\.deck-view-modal \\.pile-body \\.as-cardgrid[\\s\\S]{0,80}row-gap:\\s*8px"
+      ],
+      "absent": [
+        "--modal-bar-pad-block\\s*:"
+      ]
+    },
+    {
+      "file": "../styles/ui.css",
+      "matches": [
+        "\\.set-row-reset\\[hidden\\][\\s\\S]{0,40}display:\\s*none !important",
+        "\\.set-preview\\s*\\{[\\s\\S]{0,40}display:\\s*none"
+      ],
+      "absent": []
+    },
+    {
+      "file": "../styles/player-polish.css",
+      "matches": [
+        "\\.merchant-category-dock[\\s\\S]{0,120}flex-wrap:\\s*nowrap",
+        "\\.class-pick > \\.glyph[\\s\\S]{0,40}display:\\s*none"
+      ],
+      "absent": []
+    }
+  ],
+  "densityCases": [
+    {
+      "file": "../styles/density.css",
+      "matches": [],
+      "absent": [
+        "\\.modal-(head|foot)\\s*\\{\\s*padding-block"
+      ]
+    }
+  ],
+  "rewardConfirm": {
+    "modalStyle": "modal"
+  }
+}

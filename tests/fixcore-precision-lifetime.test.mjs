@@ -110,7 +110,7 @@ test('Precision affects hit chance but never per-hit damage or live damage on a 
   const after = profileDamageReceipt(ctx, ctx.player, target, 5, card);
   assert.equal(after.raw, before.raw); assert.equal(after.amount, before.amount);
   primeAccuracyRolls(ctx); applyAttackDamage(ctx, ctx.player, target, 5, [], card);
-  assert.equal(100 - target.hp, 3); // base 5 halved by the Core base-damage scale, rounded up
+  assert.equal(100 - target.hp, 5); // the card value lands 1:1
 });
 
 test('Core Precision stacks and the Precision technique tag bypass neither Block nor Poise', () => {

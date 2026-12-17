@@ -1,0 +1,36 @@
+{
+  "$note": "Cases for text parts: sections and rules, the parts they make, which rule governs a section and the rule a + Rule button builds.",
+  "titles": [
+    "each active text section becomes one selectable part",
+    "the most specific rule is the one that governs a section",
+    "a section with no rule is governed by global",
+    "a new rule targets the selected sections and card types"
+  ],
+  "parts": { "panelSection": "cardTextBox", "kind": "text" },
+  "targets": { "sections": "sections", "cardTypes": "cardTypes" },
+  "sections": [
+    { "id": "title", "label": "Title", "active": true, "selector": ".title" },
+    { "id": "keyword", "label": "Keyword line", "active": true, "selector": ".keyword" },
+    { "id": "hidden", "label": "Hidden", "active": false, "selector": ".hidden" }
+  ],
+  "expectedParts": [
+    { "id": "title", "label": "Title", "selector": ".title", "section": "cardTextBox", "kind": "text" },
+    { "id": "keyword", "label": "Keyword line", "selector": ".keyword", "section": "cardTextBox", "kind": "text" }
+  ],
+  "rules": [
+    { "targets": { "sections": ["keyword"], "cardTypes": [] } },
+    { "targets": { "sections": ["keyword"], "cardTypes": ["power"] } },
+    { "targets": { "sections": ["title"], "cardTypes": [] } }
+  ],
+  "governing": [
+    { "section": "keyword", "cardType": "power", "index": 1 },
+    { "section": "keyword", "cardType": "attack", "index": 0 },
+    { "section": "title", "cardType": "power", "index": 2 }
+  ],
+  "ungoverned": { "section": "reminder", "cardType": "power", "index": -1 },
+  "build": {
+    "sections": ["keyword", "title"],
+    "cardTypes": ["power"],
+    "rule": { "targets": { "sections": ["keyword", "title"], "cardTypes": ["power"] } }
+  }
+}

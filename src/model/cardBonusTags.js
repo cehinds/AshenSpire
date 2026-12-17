@@ -1,4 +1,4 @@
-import { BarrierPoisePerStack } from './combatRatings.js';
+import { StatusFaceScale } from './features/statusFace.js';
 import { statusPresentationDefinition } from './statusPresentation.js';
 import { cardSummaryContext } from './playingCard.js';
 import { withChargedEffects } from './cardFaceText.js';
@@ -64,7 +64,7 @@ export function cardBonusTags(def, preview = null, registries = null, rules = nu
       }
       const live = status === 'precision' && core && Number.isInteger(preview?.entryPrecision) ? preview.entryPrecision : null;
       const formula = null; // the entry grant is exactly the authored stacks (owner, 2026-10-31); the stat mix is Precision, not a stack count
-      const count = live ?? (status === 'barrier' ? base * BarrierPoisePerStack(registries) : base), name = definition(status)?.name || status; // Barrier stacks read as Poise (owner, 2026-11-15)
+      const count = live ?? base * StatusFaceScale(status, registries), name = definition(status)?.name || status; // Barrier stacks read as Poise (owner, 2026-11-15)
       add(status, { count, formula, entry: status,
         text: `On changing stance, gain ${count}${formula ? ' + ' + formula : ''} ${name}. Repeating the same stance grants none.` });
     }

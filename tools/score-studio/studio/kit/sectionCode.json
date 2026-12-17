@@ -1,0 +1,46 @@
+{
+  "$note": "The </> code view any Systems section can opt into: an icon in the section header swaps the section's content for its JSON in an editable box; Apply checks and writes it, Cancel goes back. Words are common.codeView.<name>.",
+  "indent": 2,
+  "maxHeightPx": 320,
+  "iconVariant": "icon",
+  "classes": {
+    "toggle": "sys-code-toggle",
+    "toggleOn": "is-open",
+    "panel": "sys-code-panel",
+    "text": "sys-code-text",
+    "actions": "sys-code-actions",
+    "error": "sys-code-error",
+    "hiddenContent": "is-code-hidden"
+  },
+  "dataKeys": {
+    "section": "section",
+    "action": "action"
+  },
+  "actions": {
+    "toggle": "code-toggle",
+    "apply": "code-apply",
+    "cancel": "code-cancel"
+  },
+  "selectors": {
+    "toggleOf": "[data-section=\"{id}\"][data-action=\"code-toggle\"]",
+    "panelOf": "[data-section=\"{id}\"].sys-code-panel",
+    "text": ".sys-code-text",
+    "error": ".sys-code-error",
+    "apply": "[data-action=\"code-apply\"]",
+    "cancel": "[data-action=\"code-cancel\"]"
+  },
+  "idToken": "{id}",
+  "textPath": "common.codeView",
+  "pathJoin": ".",
+  "textNames": {
+    "toggleGlyph": "toggleGlyph",
+    "toggleTip": "toggleTip",
+    "applyGlyph": "applyGlyph",
+    "applyTip": "applyTip",
+    "cancelGlyph": "cancelGlyph",
+    "cancelTip": "cancelTip",
+    "badJson": "badJson"
+  },
+  "detailToken": "detail",
+  "insertPosition": "afterend"
+}

@@ -1,3 +1,4 @@
+import { PaintText, UiPaint } from './uiPaint.js';
 import { mobileFloorLayer } from './models/MobileFloorModel.js';
 import { uiConfig } from '../config/generated/ui.js';
 import { alternativeArtCatalog } from './alternativeArtCatalog.js';
@@ -105,16 +106,16 @@ export function alternativeBackdropHtml(sceneId = 'hollow-weald-1') {
   const device = scene.devices[mobile ? 'phone' : 'desktop'];
   const layers = combatSceneLayers(device);
   // The fill's sources are set when the backdrop is fitted (first paint loads each file once).
-  const image = (layer, attr) => `<image ${attr}="${layer.id}" ${attr === 'data-layer' ? `href="${alternativeArtUrl(sceneArtPath(alternativeArtCatalog.sceneLayers[layer.id], mobile))}" ` : ''}x="${layer.x}" y="${layer.y}" width="${layer.width}" height="${layer.height}"/>`;
+  const image = (layer, attr) => `<image ${attr}="${layer.id}" ${attr === 'data-layer' ? `href="${alternativeArtUrl(sceneArtPath(alternativeArtCatalog.sceneLayers[layer.id], mobile))}" ` : ''}x="${layer.x}" y="${layer.y}" width="${layer.width}" height="${layer.height}" onerror="this.setAttribute('display','none')"/>`;
   // Zooming the art out can leave bare edges. `fill` repeats the far sky and the
   // ground at the old, closer framing, blurred once and static, behind the sharp
   // layers; `edge` feathers the sharp layers into it only where an edge shows.
   const fill = layers.filter(layer => ['far', 'ground'].includes(alternativeArtCatalog.sceneLayers[layer.id].kind));
-  return `<div class="backdrop alternative-backdrop" data-region="${scene.region}" data-scene="${sceneId}" aria-hidden="true">
+  return PaintText(UiPaint.alternativeArt)`<div class="backdrop alternative-backdrop" data-region="${scene.region}" data-scene="${sceneId}" aria-hidden="true">
     <svg class="alternative-scene" viewBox="0 0 ${device.width} ${device.height}" focusable="false">
       <defs><filter id="alternative-scene-fill-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
         <filter id="alternative-scene-edge-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
-        <mask id="alternative-scene-edge" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="14000" height="14000"><rect class="alternative-scene-edge" x="-5000" y="-5000" width="12000" height="12000" fill="#fff" filter="url(#alternative-scene-edge-blur)"/></mask></defs>
+        <mask id="alternative-scene-edge" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="14000" height="14000"><rect class="alternative-scene-edge" x="-5000" y="-5000" width="12000" height="12000" fill="@paint(fill)" filter="url(#alternative-scene-edge-blur)"/></mask></defs>
       <g class="alternative-scene-fill" display="none" filter="url(#alternative-scene-fill-blur)">${fill.map(layer => image(layer, 'data-fill-layer')).join('')}</g>
       <g class="alternative-scene-main">${layers.map(layer => `<g class="alternative-scene-layer" data-depth="${layer.depth}">${image(layer, 'data-layer')}</g>`).join('')}</g>
     </svg></div>${alternativeCardFadeHtml()}`;

@@ -1,0 +1,98 @@
+{
+  "$note": "Phone QA for the Decks pane.",
+  "request": "Customize > Decks on phone: deck tiles, tile menu, rules warnings, selection bar, and stats.",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "tile-menu-duplicate-and-rules",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Phone Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-tile-menu"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".deck-tile-popup .deck-tile-popup-item:nth-child(3)"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Deck tiles show cost curves",
+          "selector": "#props .deck-tile-curve"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck rules warning chip shows",
+          "selector": "#props .deck-rule-chip"
+        },
+        {
+          "kind": "text",
+          "label": "Duplicated deck is created",
+          "selector": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-workspace-name",
+          "includes": "Phone Deck"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

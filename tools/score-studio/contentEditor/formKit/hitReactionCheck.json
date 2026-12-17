@@ -1,0 +1,10 @@
+{
+  "$note": "Where the hitReaction check finds the block catalog it judges a rule against, and which rule field each kind of problem sits under.",
+  "catalogFile": "content/config/ui/presentation/hitReactionBlocks.json",
+  "catalogPath": "components",
+  "lengthPath": "ms",
+  "blocksPath": "blocks",
+  "checkName": "hitReaction",
+  "ruleIdKey": "id",
+  "ruleBlocksKey": "blocks"
+}

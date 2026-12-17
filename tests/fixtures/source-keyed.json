@@ -1,0 +1,32 @@
+{
+  "$note": "Open in Code on a keyed path shows the key's value as its own editable JSON document.",
+  "testNames": {
+    "load": "a keyed path loads as the key's value, not the whole module file",
+    "editable": "a keyed path under the content roots is editable and a plain path is unchanged",
+    "missing": "a keyed path whose key is missing does not load",
+    "save": "a keyed source saves through the content file route with its own path"
+  },
+  "moduleFile": "games/ashenspire/content/settings/alpha.json",
+  "key": "balanceOne",
+  "missingKey": "balanceNone",
+  "keySeparator": "#",
+  "moduleDoc": {
+    "balanceOne": {
+      "keep": 1
+    },
+    "balanceTwo": [
+      3
+    ]
+  },
+  "keyText": "{\n  \"keep\": 1\n}\n",
+  "newText": "{\n  \"keep\": 5\n}\n",
+  "plainEditable": "games/ashenspire/content/fixCoreMechanics.json",
+  "plainSource": "src/model/focusMana.js",
+  "okStatus": 200,
+  "notFoundStatus": 404,
+  "jsonIndent": 2,
+  "saveRoute": "/__content/file",
+  "noProblem": "",
+  "emptyBody": "",
+  "sourceFilesModule": "../tools/score-studio/studio/workspace/nav/sourceFiles.js"
+}

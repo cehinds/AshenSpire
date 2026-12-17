@@ -1262,6 +1262,8 @@
         "name": "Sidestep",
         "class": "colorless",
         "rarity": "common",
+        "wither": 3,
+        "costGrowth": { "stamina": 1, "perUse": 1, "max": 3, "scope": "card" },
         "cost": 1,
         "costRule": "fixed",
         "staminaCost": 1,
@@ -1277,6 +1279,7 @@
           }
         ],
         "textTemplate": "Gain {base.evade} Evade. Exhaust.",
+        "faceTemplate": ["Gain {base.evade} Evade, +1 SP/play.", "Max +3."],
         "icon": "shield",
         "flavor": "Footwork of the weald's narrow river crossings.\n\nBridge keepers taught travelers to turn sideways when a laden cart passed. During the fighting, the movement became a way to let steel pass just as closely. It requires little ground, and leaves little room for doubt.\n\nThe river took those who stepped twice."
       },
@@ -3800,7 +3803,7 @@
           {
             "op": "block",
             "target": "self",
-            "amount": 10
+            "amount": 4
           }
         ],
         "upgradeMenu": ["fx:reaction", "fx:unethereal", "blk"],
@@ -4042,7 +4045,7 @@
           {
             "op": "block",
             "target": "self",
-            "amount": 12
+            "amount": 5
           }
         ],
         "textTemplate": "Gain {block} Block. No ally loses {loseHp} HP.",
@@ -4554,10 +4557,10 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 8
+            "amount": 2
           }
         ],
-        "textTemplate": "Deal {damage} damage. Costs 1 more Stamina each play (up to +3).",
+        "textTemplate": "Deal {damage} damage.",
         "icon": "attack",
         "flavor": "An exacting stroke of the Citadel's formal duels.\n\nA duelist was expected to end the matter before fatigue spoiled the prescribed line. Those forced to repeat it found the weapon heavier on each return. The body paid for an elegance that the watching Court rarely questioned.\n\nA perfect motion does not become easier.",
         "damageSchool": "physical",
@@ -4925,7 +4928,7 @@
           {
             "op": "damage",
             "target": "allEnemies",
-            "amount": 8
+            "amount": 1
           }
         ],
         "textTemplate": "Spend all your Stamina. Deal {damage} damage to that many enemies.",
@@ -5421,10 +5424,10 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 6
+            "amount": 1
           }
         ],
-        "textTemplate": "Smash: deal 12 damage. Otherwise gain {damage} Block.",
+        "textTemplate": "Smash: deal 3 damage. Otherwise gain {damage} Block.",
         "icon": "attack",
         "flavor": "An answering form of the Bastion's shield yard.\n\nThe same turn of the shoulder served different purposes under different weights. With a raised weapon it drove forward; behind a settled guard it closed the opening. Instructors judged the footing before they corrected the hands.\n\nThe body gives a motion its meaning.",
         "damageSchool": "physical",
@@ -5439,7 +5442,7 @@
               {
                 "op": "damage",
                 "target": "enemy",
-                "amount": 12
+                "amount": 3
               }
             ],
             "textTemplate": "Deal {damage} damage."
@@ -5453,7 +5456,7 @@
               {
                 "op": "block",
                 "target": "self",
-                "amount": 6
+                "amount": 2
               }
             ],
             "textTemplate": "Gain {block} Block."
@@ -5567,11 +5570,11 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 12
+            "amount": 2
           }
         ],
-        "textTemplate": "If Mana was paid, deal {damage} damage. Otherwise gain 8 Block.",
-        "faceTemplate": ["Mana paid: deal {damage} damage.", "Otherwise gain 8 Block."],
+        "textTemplate": "If Mana was paid, deal {damage} damage. Otherwise gain 3 Block.",
+        "faceTemplate": ["Mana paid: deal {damage} damage.", "Otherwise gain 3 Block."],
         "icon": "skill",
         "flavor": "A borrowed cadence of the Observatory's armed attendants.\n\nSome attendants could kindle a spell along the motion of a blade. Others repeated the same motion without its light and found it settled into a serviceable guard. Both remained in the drills after the teachers stopped distinguishing them.\n\nThe hand remembers whether it carried fire.",
         "damageSchool": "physical",
@@ -5587,7 +5590,7 @@
               {
                 "op": "damage",
                 "target": "enemy",
-                "amount": 12
+                "amount": 2
               }
             ],
             "textTemplate": "Deal {damage} damage."
@@ -5601,7 +5604,7 @@
               {
                 "op": "block",
                 "target": "self",
-                "amount": 8
+                "amount": 3
               }
             ],
             "textTemplate": "Gain {block} Block."
@@ -5714,7 +5717,7 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 8
+            "amount": 2
           },
           {
             "op": "enterStance",
@@ -6659,7 +6662,7 @@
           {
             "op": "block",
             "target": "self",
-            "amount": 8
+            "amount": 3
           }
         ],
         "textTemplate": "Gain {block} Block and guard allies for {base.guard-allies} turn. With no allies, only the Block applies.",
@@ -7593,12 +7596,12 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 6
+            "amount": 1
           },
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 6,
+            "amount": 1,
             "if": {
               "p": "inStance",
               "stance": "smash"
@@ -7839,7 +7842,7 @@
           {
             "op": "block",
             "target": "self",
-            "amount": 6
+            "amount": 2
           }
         ],
         "costGrowth": {
@@ -7856,8 +7859,8 @@
           "textTemplate": "Gain {block} Block; keep it {base.retain-block} turn.",
           "faceTemplate": ["Gain {block} Block.", "Keep it {base.retain-block} turn."]
         },
-        "textTemplate": "Gain {block} Block; keep it {base.retain-block} turn. Costs 1 more Stamina each play (up to +2).",
-        "faceTemplate": ["Gain {block} lasting Block.", "+1 Stamina each play."],
+        "textTemplate": "Gain {block} Block; keep it {base.retain-block} turn.",
+        "faceTemplate": ["Gain {block} lasting Block.", "+1 Stamina each play.", "Max +2."],
         "icon": "shield",
         "flavor": "A settled guard of the Citadel's long watches.\n\nThe bridge guards learned to hold their shields through the quiet between assaults without letting the shoulders slacken. Their stance preserved work already done instead of demanding it anew. The practice remained useful when the bridges became a frozen road.\n\nThe pause does not belong to the attacker."
       },
@@ -8592,7 +8595,7 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 6
+            "amount": 1
           }
         ],
         "textTemplate": "Deal {damage} damage.",
@@ -8653,10 +8656,11 @@
           {
             "op": "damage",
             "target": "enemy",
-            "amount": 12
+            "amount": 1,
+            "breakBlock": 8
           }
         ],
-        "textTemplate": "Deal {damage} damage.",
+        "textTemplate": "Break {breakBlock} Block. Deal {damage} damage.",
         "icon": "attack",
         "damageSchool": "physical",
         "exposureBuildupPerHit": 0,

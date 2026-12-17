@@ -1,0 +1,126 @@
+{
+  "$note": "The topbar's Git branch menu, Run target menu and status pill (studio/deployTopbar.js and its helpers): page ids, classes, run targets with their actions, feature flags and storage keys. Words live in studioText/deployLists.json under topbar.",
+  "textRoot": "deployLists",
+  "keySeparator": ".",
+  "dialogFields": {
+    "branch": "branch"
+  },
+  "featureBranchPrefix": "feature/",
+  "commitShortLength": 7,
+  "branchList": {
+    "$note": "The Manage branches list: its scrolling box, the class of the no-match note and what splits a search into words.",
+    "listClass": "project-list",
+    "noteClass": "studio-muted",
+    "queryBreak": "\\s+"
+  },
+  "mountId": "studio-deploybar",
+  "rightMountId": "studio-topbar-right",
+  "ids": {
+    "branchMain": "vs-branch-btn",
+    "branchCaret": "vs-branch-caret",
+    "runMain": "top-play",
+    "runCaret": "vs-run-caret",
+    "pill": "status-pill",
+    "publish": "btn-publish"
+  },
+  "classes": {
+    "split": "vs-split",
+    "splitMain": "vs-split-main",
+    "splitMainRun": "vs-split-main is-run",
+    "caret": "vs-split-caret",
+    "caretRun": "vs-split-caret is-run",
+    "pill": "ws-status-pill",
+    "publish": "studio-publish-btn",
+    "pillLive": "is-live",
+    "pillDot": "ws-status-dot",
+    "menuRight": "is-right"
+  },
+  "values": {
+    "menuPopup": "menu",
+    "false": "false",
+    "wordSeparator": " "
+  },
+  "storageKeys": {
+    "target": "ashenspire:scoreStudioRunTarget:v1",
+    "projectTarget": "scoreStudio:projectRunTarget:v1",
+    "flags": "ashenspire:scoreStudioFeatureFlags:v1"
+  },
+  "defaultTarget": "localOverlay",
+  "projectDefaultTarget": "projectOverlay",
+  "actions": {
+    "projectOverlay": "projectOverlay",
+    "localOverlay": "localOverlay",
+    "stock": "stock",
+    "featureBranch": "featureBranch",
+    "openUrl": "openUrl"
+  },
+  "targets": [
+    {
+      "$note": "Run targets in menu order. `action` says what Run does; `openUrl` targets open `url` in a new tab. `usesLocalServer` targets need the editor-write server.",
+      "id": "localOverlay",
+      "action": "localOverlay",
+      "usesLocalServer": true
+    },
+    {
+      "$note": "Run posts the open project's rules to the overlay route, then opens Play. Only a project other than the default one shows it.",
+      "id": "projectOverlay",
+      "action": "projectOverlay",
+      "usesLocalServer": true,
+      "onlyInProject": true
+    },
+    {
+      "id": "devBuild",
+      "action": "openUrl",
+      "url": "https://cehinds.github.io/AshenSpire/dev/latest/",
+      "usesLocalServer": false
+    },
+    {
+      "id": "testBuild",
+      "action": "openUrl",
+      "url": "https://cehinds.github.io/AshenSpire/test/latest/",
+      "usesLocalServer": false
+    },
+    {
+      "id": "stock",
+      "action": "stock",
+      "usesLocalServer": true
+    },
+    {
+      "$note": "Run commits Studio's saved files and pushes the current feature branch; it needs a feature branch (the prefix above) and offers New branch when there is none.",
+      "id": "featureBranch",
+      "action": "featureBranch",
+      "usesLocalServer": true
+    }
+  ],
+  "flags": [
+    {
+      "$note": "Feature flags shown as checkboxes under the Run menu; `default` is the first-visit state, kept in this browser. `shown` is false until the launched game reads the flag, so no checkbox does nothing.",
+      "id": "expandedCombat",
+      "shown": false,
+      "default": true
+    },
+    {
+      "id": "classlessLoadouts",
+      "shown": false,
+      "default": true
+    },
+    {
+      "id": "debugHud",
+      "shown": false,
+      "default": false
+    }
+  ],
+  "openUrlTarget": "_blank",
+  "openUrlFeatures": "noopener",
+  "views": {
+    "play": "play"
+  },
+  "tones": {
+    "success": "success",
+    "error": "error",
+    "info": "info",
+    "warning": "warning"
+  },
+  "errorToastDurationMs": 0,
+  "notePrefix": "$"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ashenspire.settings.defenses",
+  "title": "AshenSpire defenses settings",
+  "type": "object",
+  "required": [
+    "balancePoise"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$note": {
+      "type": "string"
+    },
+    "balancePoise": {
+      "type": "object"
+    }
+  }
+}

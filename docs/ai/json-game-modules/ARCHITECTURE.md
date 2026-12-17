@@ -6,7 +6,7 @@
 
 The target kernel is generic infrastructure: typed contracts, scheduler, transactions, deterministic RNG and bounded portable execution. The current `engine/kernel` resolves, validates, hashes and pins JSON profiles; it is not yet the complete gameplay scheduler or portable rules VM. It contains no heroes or Ashen game content. Versioned contracts define the target command, operation, value, state-owner and adapter surfaces.
 
-The target game-neutral always-installed foundation supplies minimal gameplay providers: HP, baseline attack/pass actions, targets, enemy response/AI fallback, outcomes, activity launcher, log, inspect and basic presentation with procedural stand-ins. These providers are not user switches. The current `engine/foundation/foundation.json` and configured host adapter provide part of this fallback contract; full standalone and cross-engine foundation conformance is still acceptance work. Foundation declares mandatory fallback presentation contracts and target geometry; the web adapter renders procedural lowpoly stand-ins. Browser objects and rendering code stay outside portable gameplay. Technical scheduling belongs to the kernel; gameplay turn policy belongs to the foundation/provider binding and feature contributions. The full Ashen profile permits multiple SP/MP card plays and End Turn. One baseline command advances the technical fallback opportunity; that is not a product one-card-per-turn rule.
+The target game-neutral always-installed foundation supplies minimal gameplay providers: HP, baseline attack/pass actions, targets, enemy response/AI fallback, outcomes, activity launcher, log, inspect and basic presentation with procedural stand-ins. These providers are not user switches. The foundation descriptor in `engine/kernel/kernel.json`, the `turns` module defaults and the configured host adapter provide part of this fallback contract; full standalone and cross-engine foundation conformance is still acceptance work. Foundation declares mandatory fallback presentation contracts and target geometry; the web adapter renders procedural lowpoly stand-ins. Browser objects and rendering code stay outside portable gameplay. Technical scheduling belongs to the kernel; gameplay turn policy belongs to the foundation/provider binding and feature contributions. The full Ashen profile permits multiple SP/MP card plays and End Turn. One baseline command advances the technical fallback opportunity; that is not a product one-card-per-turn rule.
 
 Modules are reusable feature implementations and declarative rules. Bundles are data-only module selections, exact pins, settings and pack references. Packs contain game definitions. The public name ashen.core@1.0.0 resolves to the Ashen bundle; it does not name a monolithic executable core module. No second implementation of cards, HP or progression belongs in that bundle.
 
@@ -16,12 +16,6 @@ Modules are reusable feature implementations and declarative rules. Bundles are 
 engine/
   kernel/
   contracts/
-  foundation/
-    foundation.json
-    guide.md
-    rules.json
-    standins.json
-    cases.json
   modules/<id>/
     module.json
     settings.schema.json
@@ -169,7 +163,7 @@ The bundle excerpt intentionally omits other required core-selected modules; it 
 
 Combat is a composed capability pipeline, not a duplicate state-owning mega-module. Enemy AI uses foundation planning plus declared profile policies and enabled behavior contributions. Do not invent toggles for every helper, log panel or editor file. Any needed new capability has a named owner before integration. Inventory belongs to equipment; cards own card collections; cross-family rewards use their respective public commands.
 
-The current `ashen.core@1.0.0` bundle selects cards, resources, stats, defenses, stances, effects, statuses, equipment, class-selection, progression, routes, rest, shops, rewards, art, animation, intent and reactions. The catalog also contains advanced-ui, audio, character-creation, damage-types, dialogue, dungeons, multiplayer, posture and quests, but the configured resolver rejects these unsupported additions. These are package IDs, not a second enable registry. There is no presentation, combat, inspect or editor helper toggle: basic presentation/inspect/log belong to foundation, combat is composition, and editors belong to cards/equipment with rest access policy.
+The current `ashen.core@1.0.0` bundle selects cards, resources, stats, defenses, stances, effects, statuses, equipment, class-selection, progression, routes, rest, shops, rewards, art, animation, intent and reactions. The catalog also contains advanced-ui, audio, character-creation, damage-types, dialogue, dungeons, posture and quests (multiplayer is parked in `tools/attic/modules/`), but the configured resolver rejects these unsupported additions. These are package IDs, not a second enable registry. There is no presentation, combat, inspect or editor helper toggle: basic presentation/inspect/log belong to foundation, combat is composition, and editors belong to cards/equipment with rest access policy.
 
 ## Explicit disabling and provider compilation
 

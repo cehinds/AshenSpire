@@ -1,0 +1,48 @@
+{
+  "$note": "Names and records for tests/character-rename.test.mjs.",
+  "names": {
+    "camel": "a new character's id is its name in camelCase, made unique",
+    "rename": "renaming moves the record and the project lists that name it",
+    "refused": "a stock id, a clash and a bad id are refused",
+    "locked": "the id field of a stock character says why it is disabled"
+  },
+  "names_to_ids": [
+    ["Ashen Knight", "ashenKnight"],
+    ["new character", "newCharacter"],
+    ["", "character"]
+  ],
+  "takenId": "ashenKnight",
+  "takenResult": "ashenKnight2",
+  "stockId": "stockOne",
+  "record": {
+    "id": "newCharacter",
+    "name": "Ashen Knight",
+    "builtin": false,
+    "enemy": false,
+    "presentation": {
+      "art": "newCharacter"
+    }
+  },
+  "other": {
+    "id": "otherOne"
+  },
+  "newId": "ashenKnight",
+  "badIds": [
+    "9lives",
+    "has space",
+    ""
+  ],
+  "decks": [
+    {
+      "id": "deckOne",
+      "assignedClassId": "newCharacter"
+    }
+  ],
+  "loadouts": [
+    {
+      "id": "loadoutOne",
+      "assignedClassId": "someoneElse"
+    }
+  ],
+  "lockedTextKey": "idLocked"
+}

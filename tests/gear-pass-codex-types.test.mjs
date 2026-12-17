@@ -103,31 +103,33 @@ test('classification preserves the 38 authored item signatures from the equipmen
   assert.equal(createHash('sha256').update(JSON.stringify(mods)).digest('hex'), '52b4453ae54a7c80aa8f1618a182d4e33c65a85d9f336d3bdcfb99c00c2404bc');
 });
 
+// Owner ruling 2026-11-28: Core Strike stores its 1:1 damage, 1.
+const CORE_STRIKE_DAMAGE = 1;
 test('Codex Sword adds one damage to real Core Strike without applying the signature reserved for Sweep', () => {
-  assert.equal(world().card('core.strike').effects.find(e => e.op === 'damage').amount, 6);
+  assert.equal(world().card('core.strike').effects.find(e => e.op === 'damage').amount, CORE_STRIKE_DAMAGE);
   const sword = world({ right: 'broadsword' });
   assert.deepEqual(pieceById('broadsword').mods, ['sweep.hitWeak=+1']);
-  assert.equal(sword.card('core.strike').effects.find(e => e.op === 'damage').amount, 7);
+  assert.equal(sword.card('core.strike').effects.find(e => e.op === 'damage').amount, CORE_STRIKE_DAMAGE + 1);
 });
 
 test('Moon Glaives adds exactly one hit and Iron Knuckles applies its damage base once', () => {
   const glaives = world({ right: 'moonGlaives' }).card('core.strike').effects.find(e => e.op === 'damage');
-  assert.equal(glaives.amount, 6);
+  assert.equal(glaives.amount, CORE_STRIKE_DAMAGE);
   assert.equal(glaives.hits, 2, 'old strike.hits=3 is not applied to configured Core cards');
   const plain = world().card('core.strike'), claws = world({ right: 'ironKnuckles' }).card('core.strike');
   assert.equal(plain.cost, 1); assert.equal(claws.cost, plain.cost, 'Claws no longer change Stamina cost');
-  assert.equal(plain.effects.find(e => e.op === 'damage').amount, 6);
-  assert.equal(claws.effects.find(e => e.op === 'damage').amount, 5);
+  assert.equal(plain.effects.find(e => e.op === 'damage').amount, CORE_STRIKE_DAMAGE);
+  assert.equal(claws.effects.find(e => e.op === 'damage').amount, CORE_STRIKE_DAMAGE - 1, 'claws cardDamage -1');
 });
 
-test('Storm Sceptre no longer grants Ward and still gives one Prepared Focus', () => {
+test('Storm Sceptre no longer grants Ward, and staffs and sceptres carry no Prepared Mana cut', () => {
   const storm = world({ right: 'stormSceptre' });
   assert.equal(storm.summary.turnGrants.filter(g => g.phase === 'start' && g.status === 'ward').reduce((n, g) => n + g.amount, 0), 0);
   const spell = world().card('core.spark');
   for (const equipped of [storm, world({ right: 'stormSceptre', left: 'ashStaff' })]) {
     const prepared = ApplyGearCardRules(equipped.summary.cardRules, spell, { stance: 'prepared' });
-    assert.equal(prepared.gearManaRules.length, 1, 'staff/sceptre share the built-in Focus');
-    assert.equal(GearManaCost(prepared, 3), 2);
+    assert.equal(prepared.gearManaRules, undefined, 'Initiate tags own the Prepared Mana cut (owner, 2026-11-27)');
+    assert.equal(GearManaCost(prepared, 3), 3);
     assert.equal(GearManaCost(ApplyGearCardRules(equipped.summary.cardRules, spell, { stance: 'idle' }), 3), 3);
   }
 });
@@ -140,9 +142,12 @@ test('Codex tomes and talismans each grant one Ward at turn start', () => {
 });
 
 test('Codex armour grants only authored Block and keeps its distinct group and signature effects', () => {
-  for (const [id, block] of [['cinderforgedPlate', 0], ['wyrmscaleMail', 0], ['ringmailHauberk', 1], ['huntersHide', 0], ['sagesRobe', 0]]) {
+  // Each row is the armour's flat Block on top of Defend's authored Block (#3039 restored it to 10).
+  const authoredDefend = registries.cards.get('core.defend').effects.find(e => e.op === 'block').amount;
+  for (const [id, flatBlock] of [['cinderforgedPlate', 0], ['wyrmscaleMail', 0], ['ringmailHauberk', 1], ['huntersHide', 0], ['sagesRobe', 0]]) {
     const piece = pieceById(id), equipped = world({ armor: id, classId: piece.classId });
-    assert.equal(equipped.card('core.defend').effects.find(e => e.op === 'block').amount, block, id);
+    const defendBlock = equipped.card('core.defend').effects.find(e => e.op === 'block').amount;
+    assert.equal(defendBlock, authoredDefend + flatBlock, id);
     if (id === 'sagesRobe') {
       assert.equal(equipped.mods.maxMana, 0, 'the robe group has no flat Mana');
       assert.equal(equipped.combat.player.statuses.ward?.stacks, 1, 'the robe signature grants Ward');

@@ -1,0 +1,6 @@
+{
+  "request": "An include cycle is refused.",
+  "scenes": {
+    "$include": "cycle-a.json"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$note": "The New project dialog's Start from choices: this parent lists one file per option, in the order to try them (the dialog sorts by each file's order). To add an option, drop a file beside this one and list it here. Read by startOptions.js.",
+  "kind": "scoreStudio.startOptions",
+  "formatVersion": 1,
+  "options": [
+    "game.json",
+    "empty.json",
+    "blank.json"
+  ],
+  "required": [
+    "id",
+    "snapshot"
+  ],
+  "$note_clears": "What each name in a recipe's clear list does to the new project's snapshot, once per record kind: removedCardIds lists the built-in ids a project drops, field is emptied to a list, removedRecords lists the built-in ids of a record kind a project drops. emptyFields lists further snapshot fields a clear empties, such as the custom cards a stored snapshot carries.",
+  "clears": {
+    "cards": {
+      "mode": "removedCardIds",
+      "field": "removedCardIds",
+      "recordKind": "card",
+      "emptyFields": [
+        "customCards"
+      ]
+    },
+    "decks": {
+      "mode": "emptyList",
+      "field": "customDecks"
+    },
+    "loadouts": {
+      "mode": "emptyList",
+      "field": "loadouts"
+    },
+    "characters": {
+      "mode": "removedRecords",
+      "recordKind": "character",
+      "emptyFields": [
+        "characterOverrides"
+      ]
+    },
+    "classes": {
+      "mode": "removedRecords",
+      "recordKind": "class",
+      "emptyFields": [
+        "customClasses"
+      ]
+    },
+    "items": {
+      "mode": "removedRecords",
+      "recordKind": "item",
+      "emptyFields": [
+        "editedItems"
+      ]
+    }
+  },
+  "removedRecordsField": "removedRecords",
+  "bases": [
+    "game",
+    "snapshot"
+  ],
+  "$note_bases": "The base a recipe starts from: game is the workspace as it is now (or the shipped game when something is cleared); snapshot is a stored project snapshot named in the recipe.",
+  "schemaFile": "startOption.schema.json",
+  "jsonImportOptions": {
+    "with": {
+      "type": "json"
+    }
+  },
+  "defaults": {
+    "order": 1000000,
+    "default": false,
+    "hint": "",
+    "label": ""
+  },
+  "fileExtension": ".json",
+  "idFallback": "option",
+  "save": {
+    "$note": "Where Studio writes a new option: the folder (from the repository root), the endpoint of a local server started with --editor-write, the parent file it lists the option in, the note written into each file and the size limit.",
+    "folder": "tools/score-studio/projects/startOptions",
+    "endpoint": "/__studio/start-options",
+    "parentFile": "startOptions.json",
+    "label": "Start options",
+    "fileNote": "A start option made in Score Studio. See README.md in this folder.",
+    "maxBytes": 16777216
+  },
+  "snapshotBase": "snapshot",
+  "words": {
+    "$note": "Tokens the start option code uses, so it holds no literals: joiners, field names, type names, events, http words and limits.",
+    "keyJoiner": ".",
+    "sentenceJoiner": " ",
+    "listJoiner": ", ",
+    "pathJoiner": "/",
+    "idJoiner": "-",
+    "idLength": 44,
+    "snapshotMarker": "scoring",
+    "recipeMarker": "base",
+    "idField": "id",
+    "snapshotField": "snapshot",
+    "types": {
+      "object": "object",
+      "string": "string"
+    },
+    "events": {
+      "cancel": "cancel"
+    },
+    "encoding": "utf8",
+    "lineEnd": "\n",
+    "jsonIndent": 2,
+    "http": {
+      "post": "POST",
+      "jsonType": "application/json",
+      "contentTypeHeader": "Content-Type",
+      "badRequest": 400,
+      "conflict": 409,
+      "tooLarge": 413
+    }
+  },
+  "keys": {
+    "$note": "Studio text keys (studioText/projects.json) the start option code reads.",
+    "unknownBase": "projects.startOption.unknownBase",
+    "unknownClear": "projects.startOption.unknownClear",
+    "noSnapshot": "projects.startOption.noSnapshot",
+    "badScoring": "projects.startOption.badScoring",
+    "fileProblem": "projects.startOption.fileProblem",
+    "unreadable": "projects.startOption.unreadable",
+    "tooLarge": "projects.startOption.tooLarge",
+    "idTaken": "projects.startOption.idTaken",
+    "readOnly": "projects.startOption.readOnly",
+    "saveFailed": "projects.startOption.saveFailed",
+    "loadFailed": "projects.startOption.loadFailed",
+    "notJson": "projects.startOption.notJson",
+    "saved": "projects.startOption.saved",
+    "loaded": "projects.startOption.loaded",
+    "loadButton": "projects.startOption.loadButton",
+    "problemsHeading": "projects.startOption.problemsHeading",
+    "close": "projects.startOption.close",
+    "saveDialog": {
+      "heading": "projects.startOption.saveDialog.heading",
+      "nameLabel": "projects.startOption.saveDialog.nameLabel",
+      "namePlaceholder": "projects.startOption.saveDialog.namePlaceholder",
+      "hintLabel": "projects.startOption.saveDialog.hintLabel",
+      "hintPlaceholder": "projects.startOption.saveDialog.hintPlaceholder",
+      "save": "projects.startOption.saveDialog.save",
+      "cancel": "projects.startOption.saveDialog.cancel",
+      "note": "projects.startOption.saveDialog.note"
+    }
+  }
+}

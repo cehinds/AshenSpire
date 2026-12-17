@@ -40,10 +40,10 @@ for (const outfit of manifest.outfits) {
   }
   outfits[outfit.id] = { frames, menu };
 }
-// The manifest's authored home is content/source/paintedOutfits.json;
+// The manifest's authored home is games/ashenspire/content/paintedOutfits.json;
 // tools/content-build.mjs compiles it to src/content/generated/paintedOutfits.js
 // (src/content/paintedOutfits.js re-exports it as PAINTED_OUTFITS).
-writeFileSync(resolve(root, 'content/source/paintedOutfits.json'), JSON.stringify(outfits, null, 2) + '\n');
+writeFileSync(resolve(root, 'games/ashenspire/content/paintedOutfits.json'), JSON.stringify(outfits, null, 2) + '\n');
 const build = spawnSync(process.execPath, [resolve(root, 'tools/content-build.mjs')], { stdio: 'inherit' });
 if (build.status !== 0) process.exit(build.status ?? 1);
 console.log(`Shipped ${Object.keys(outfits).length} painted outfits.`);

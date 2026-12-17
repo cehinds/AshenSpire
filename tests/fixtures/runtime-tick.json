@@ -1,0 +1,297 @@
+{
+    "$note": "Data for tests/runtime-tick.test.mjs: the fixed-step clock and timer queue (engine/runtime/clock.js, timerQueue.js; SPEC.md sections 3 and 9; MG-F3.1).",
+    "testName": {
+        "advances": "tick advances time.tick by steps and takes dtMs from the runtime settings",
+        "handlers": "tick handlers run once per step and timer.<id> handlers on the step the timer falls due",
+        "sameStep": "timers due on the same step fire in id order",
+        "unchangedInput": "tick leaves the caller's state unchanged",
+        "determinism": "10,000 ticks with fixed inputs give the stored state hash, every run",
+        "chunks": "one tick call of n steps equals many calls adding up to n",
+        "turnsRefuse": "a turns runtime, the default, refuses tick",
+        "v1Refuse": "tick needs runtime.state v2",
+        "badDtMs": "a tick runtime needs dtMs as a whole number of milliseconds",
+        "badSteps": "tick steps must be a whole number of at least 0",
+        "noClock": "the clock and timer queue never read the host clock",
+        "sameStepCancel": "a timer cancelled by an earlier timer on the same step does not fire, and the emptied queue leaves no field",
+        "serviceContract": "tick and timer.<id> handlers pass the mechanic service contract"
+    },
+    "runtime": {
+        "stateVersion": "v2",
+        "environment": "test",
+        "time": "tick",
+        "dtMs": 20
+    },
+    "turnsRuntime": {
+        "stateVersion": "v2",
+        "environment": "test"
+    },
+    "v1Runtime": {
+        "stateVersion": "v1",
+        "time": "tick",
+        "dtMs": 20
+    },
+    "badDtMs": [
+        0,
+        16.5,
+        null
+    ],
+    "$note_badDtMs": "null stands for a runtime given no dtMs.",
+    "badSteps": [
+        -1,
+        2.5
+    ],
+    "slug": "clock-probe",
+    "startCommand": "clock-probe.start",
+    "boostCommand": "clock-probe.boost",
+    "mechanic": {
+        "manifest": {
+            "id": "clock-probe"
+        },
+        "service": {
+            "handlers": [
+                {
+                    "on": "command.start",
+                    "do": [
+                        {
+                            "op": "schedule",
+                            "id": "a",
+                            "delay": 3,
+                            "payload": {
+                                "gain": 2
+                            }
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "b",
+                            "delay": 5
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "c",
+                            "delay": 5
+                        }
+                    ]
+                },
+                {
+                    "on": "command.boost",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.sum",
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "on": "tick",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.ticks",
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "on": "timer.a",
+                    "do": [
+                        {
+                            "op": "random",
+                            "path": "entities.board.components.dice.roll",
+                            "min": 1,
+                            "max": 6
+                        },
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.sum",
+                            "amount": "$entity.board.dice.roll"
+                        },
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.gained",
+                            "amount": "$gain"
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "a",
+                            "delay": 3,
+                            "payload": {
+                                "gain": "$gain"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "on": "timer.b",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.b",
+                            "amount": 1
+                        },
+                        {
+                            "op": "set",
+                            "path": "entities.board.components.dice.last",
+                            "value": "b"
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "b",
+                            "delay": 5
+                        }
+                    ]
+                },
+                {
+                    "on": "timer.c",
+                    "do": [
+                        {
+                            "op": "add",
+                            "path": "entities.board.components.dice.c",
+                            "amount": 1
+                        },
+                        {
+                            "op": "set",
+                            "path": "entities.board.components.dice.last",
+                            "value": "c"
+                        },
+                        {
+                            "op": "cancel",
+                            "id": "b"
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "b",
+                            "delay": 2
+                        },
+                        {
+                            "op": "schedule",
+                            "id": "c",
+                            "delay": 7
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "start": {
+        "rng": {
+            "seed": 20261210,
+            "cursor": 0
+        },
+        "time": {
+            "tick": 0,
+            "dtMs": 16
+        },
+        "entities": {
+            "board": {
+                "tags": [
+                    "board"
+                ],
+                "components": {
+                    "dice": {}
+                }
+            }
+        }
+    },
+    "dicePath": "entities.board.components.dice",
+    "timeField": "time",
+    "advanceSteps": 7,
+    "firstDueStep": 3,
+    "$note_firstDueStep": "Timer a waits 3 steps after start; b and c wait 5 and share a step.",
+    "sameStep": 5,
+    "sameStepEvents": [
+        "tick",
+        "timer.b",
+        "timer.c"
+    ],
+    "determinism": {
+        "steps": 10000,
+        "inputEvery": 1000,
+        "$note_inputEvery": "The fixed input: boost runs after every this many steps.",
+        "chunkSteps": 100,
+        "expectedHash": "c68f5e6b6780ad6dd72faead19826d58969c48f78c214409e406ee058ed313c3"
+    },
+    "noClock": {
+        "files": [
+            "engine/runtime/clock.js",
+            "engine/runtime/timerQueue.js"
+        ],
+        "words": [
+            "Date",
+            "performance",
+            "setTimeout",
+            "setInterval",
+            "requestAnimationFrame",
+            "Math.random"
+        ]
+    },
+    "repoRootFromTests": "../",
+    "fileEncoding": "utf8",
+    "sameStepLast": "c",
+    "errors": {
+        "turns": "needs runtime.time tick",
+        "v1": "needs runtime.state v2",
+        "dtMs": "needs dtMs",
+        "steps": "tick steps must be"
+    },
+    "cancelProbe": {
+        "slug": "cancel-probe",
+        "startCommand": "cancel-probe.start",
+        "steps": 2,
+        "events": [
+            "tick",
+            "tick",
+            "timer.a"
+        ],
+        "mechanic": {
+            "manifest": {
+                "id": "cancel-probe"
+            },
+            "service": {
+                "handlers": [
+                    {
+                        "on": "command.start",
+                        "do": [
+                            {
+                                "op": "schedule",
+                                "id": "a",
+                                "delay": 2
+                            },
+                            {
+                                "op": "schedule",
+                                "id": "b",
+                                "delay": 2
+                            }
+                        ]
+                    },
+                    {
+                        "on": "timer.a",
+                        "do": [
+                            {
+                                "op": "cancel",
+                                "id": "b"
+                            }
+                        ]
+                    },
+                    {
+                        "on": "timer.b",
+                        "do": [
+                            {
+                                "op": "set",
+                                "path": "entities.board.components.dice.last",
+                                "value": "b"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "serviceSchemaPath": "engine/contracts/mechanic-service.schema.json",
+    "badHandlerKeys": [
+        "tick.extra",
+        "timer.",
+        "heal"
+    ],
+    "timersField": "timers"
+}

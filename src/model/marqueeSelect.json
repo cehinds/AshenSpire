@@ -1,0 +1,9 @@
+{
+    "$note": "Marquee select: mode touch picks a part the box touches, inside only a part wholly inside it. A part that holds another picked part is dropped, so the innermost parts are picked.",
+    "mode": "touch",
+    "modes": {
+        "touch": "touch",
+        "inside": "inside"
+    },
+    "tolerance": 0.5
+}

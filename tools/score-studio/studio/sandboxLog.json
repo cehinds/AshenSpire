@@ -1,0 +1,7 @@
+{
+  "$note": "The text keys of the Sandbox's first log line, read by sandbox.js: the edited card test, a Test deck run, and an empty deck refused.",
+  "started": "sandboxTab.log.started",
+  "startedDeck": "sandboxTab.log.startedDeck",
+  "noCard": "sandboxTab.log.noCard",
+  "emptyDeck": "sandboxTab.log.emptyDeck"
+}

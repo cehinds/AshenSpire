@@ -1,9 +1,8 @@
 import { ValidLevelRewardRules } from './classLevelBonus.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
-import { validateVerifiedProfile as validateResolvedGameProfile, IsCanonicalVerifiedProfile } from './verifiedProfiles.js';
+import { validateVerifiedProfile as validateResolvedGameProfile } from './verifiedProfiles.js';
 import * as GameConfig from '../../engine/kernel/gameConfig.js';
 import { gameModule, gameContent } from './gameProfile.js';
-import { configuredModule } from './profileModule.js';
 import { upgradeStepsProblems } from './cardUpgrade.js';
 import { compactRun, expandStoredRun } from './runStorage.js';
 import { recordCollectedCards, collectedCardProblems } from './collectedCards.js';
@@ -13,20 +12,22 @@ import {abilityDraftClaimProblems} from './abilityDraftReceipts.js';
 import { classMilestoneProblems } from './classMilestones.js';
 import { retiredAttackSlots } from './cardRemoval.js';
 import { advancedConfigSnapshot, coreAdvancedConfigSnapshot } from './advancedConfig.js';
-import { reactionRulesSnapshot, reactionRulesProblems } from '../content/combatCardTraits.js';
-import { snapshotRangePolicy, rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
-import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
+import { reactionRulesProblems } from '../content/combatCardTraits.js';
+import { rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
+import { featureCatalog } from '../content/generated/featureCatalog.js';
+import { MigrateRunFeatures, StampFeatureModelVersions } from './features/featureMigrations.js';
+import {
+  ConfiguredReactionRulesVersion,
+  HasReactionRulesVersion,
+  PROGRESSION_RULES_VERSION,
+  RunCombatExpansionRules,
+  RunGameProfile,
+  RunLevelRewardRules,
+  RunProgressionRules,
+  RunRangePolicy,
+  RunReactionRules,
+} from './runRuleCopies.js';
 
-// Only the separate canonical brand plus deep freeze authorizes this copy.
-// Normalization already established finite, acyclic plain data; preserve -0,
-// array holes and every value while creating a fresh graph for the run.
-function copyCanonical(value) {
-  if (!value || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map(copyCanonical);
-  const copy = {};
-  for (const key of Object.keys(value)) copy[key] = copyCanonical(value[key]);
-  return copy;
-}
 // src/model/state.js — run/combat state factories + (de)serialization (SPEC §3.3, §3.12)
 //
 // State stores INSTANCE data referencing definitions by id only:
@@ -42,9 +43,16 @@ import { bindTurnStamina } from './turnStamina.js';
 // The classic loader can reach state while the loadout facade is initializing.
 // Read its exports when a run is created/restored, after that cycle settles.
 import * as Loadout from './loadout.js';
+import { ResolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
 import { chargeKindForFlask, createFlaskCharges, flaskCapacity } from './gracerefill.js';
 import { syncFlaskGrowth } from './flaskgrowth.js';
-import { classAttributePreset, creationModeSnapshot, defaultCreationModeId, normalizeRunAttributes } from './attributes.js';
+import {
+  classAttributePreset,
+  creationModeSnapshot,
+  defaultCreationModeId,
+  normalizeRunAttributes,
+  TakeAttributeMigration,
+} from './attributes.js';
 import {
   createDerivedStatRuleSnapshot,
   restoreDerivedStatRuleSnapshot,
@@ -69,7 +77,11 @@ import { classLibraryProblems } from './classLibraryState.js';
 import { combatSnapshotProblems, bringStancesForward } from './combatSnapshot.js';
 import { createAshenBlightState, ashenBlightProblems, effectiveAshenBlightAttributes, ashenBlightBonuses } from './ashenBlight.js';
 import { ensureExpandedStarterCoverage } from './combatExpansionStarter.js';
-import { createCombatExpansionRuleSnapshot, bringCombatExpansionRulesForward, combatExpansionRulesProblems, backfillCombatStatusRuleRows } from './combatExpansionRules.js';
+import {
+  bringCombatExpansionRulesForward,
+  combatExpansionRulesProblems,
+  backfillCombatStatusRuleRows,
+} from './combatExpansionRules.js';
 import { bringRangesForward } from './combatRanges.js';
 import { defaultSeatOrder, seatOrderProblems } from './seats.js';
 import { bringShopStockForward, shopStockProblems } from './shopKinds.js';
@@ -140,7 +152,7 @@ export const MAX_CARD_RANK = 99;
 // (model/runStorage.js); a 25 save loads unchanged, an older build keeps a 26 one.
 // 27: a run owns only the armour it acquired. A 26-or-older save is given, at
 // the load door, the unworn sets the old rule let it own (engine/save.js).
-export const RUN_SCHEMA_VERSION = 27;
+export const RUN_SCHEMA_VERSION = 28;
 
 // Schema versions named for the version that FIRST carries each field. A run is
 // "pre-X" when its schemaVersion is below RUN_SCHEMA_X (migrateRunSchema).
@@ -178,6 +190,8 @@ const RUN_SCHEMA_CONSUMABLES = 16;
 const RUN_SCHEMA_TRAINING_POOL = 18;
 // Attuned sigils first appear in v19.
 const RUN_SCHEMA_ATTUNED_SIGILS = 19;
+// The stored form may carry gameProfileRef (model/runStorage.js) first in v26.
+export const RUN_SCHEMA_PROFILE_REF = 26;
 // Armour owned by acquisition only (shared sets included) first applies in v27.
 export const RUN_SCHEMA_ACQUIRED_ARMOUR = 27;
 
@@ -187,8 +201,34 @@ export function createIdGen(prefix = 'i') {
   return () => `${prefix}${++n}`;
 }
 
-export function createCardInstance(cardId, upgraded = false, idGen) {
-  return { instanceId: idGen ? idGen() : `c_${cardId}_${Math.floor(Math.random() * 1e9)}`, cardId, upgraded: !!upgraded };
+// Ids for a card made without a generator (tests and tools): a counter, so a seeded run replays.
+const FALLBACK_INSTANCE_PREFIX = 'c_';
+const FALLBACK_INSTANCE_DELIMITER = '_';
+const fallbackInstanceNumbers = createIdGen('');
+
+function fallbackInstanceId(cardId)
+{
+    const number = fallbackInstanceNumbers();
+    return `${FALLBACK_INSTANCE_PREFIX}${cardId}${FALLBACK_INSTANCE_DELIMITER}${number}`;
+}
+
+/**
+ * One owned card.
+ * @param {string} cardId The card's id.
+ * @param {boolean} [upgraded] Whether it starts upgraded.
+ * @param {Function} [idGen] The run's instance-id generator.
+ * @returns {object} The card instance.
+ */
+export function createCardInstance(cardId, upgraded = false, idGen)
+{
+    const instanceId = idGen
+        ? idGen()
+        : fallbackInstanceId(cardId);
+    return {
+        instanceId,
+        cardId,
+        upgraded: !!upgraded,
+    };
 }
 
 /** Build a deck of card instances from an array of card ids. */
@@ -199,6 +239,19 @@ export function createDeck(cardIds, idGen = createIdGen('d')) {
 // ---------------------------------------------------------------------------
 // Run state (SPEC §3.12 save shape)
 // ---------------------------------------------------------------------------
+
+// A configured class's fixed spread is its own pool on the selected mode: every live attribute
+// starts at the mode's baseline, so the pool is whatever the spread adds above that.
+function fixedAttributePool(fixedAttributes, modeSnapshot, registries)
+{
+  const values = Object.values(fixedAttributes);
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const floorTotal = modeSnapshot.baseline * registries.attributes.ids().length;
+  return {
+    bonusPool: total - floorTotal,
+    maximum: Math.max(...values),
+  };
+}
 
 /**
  * createRunState({ seed, classId, registries }) → new run at floor 0, act 1.
@@ -224,27 +277,33 @@ export function createRunState({
   startingRelicId = undefined,
   startingAbilityIds = undefined,
   profileMeta = {},
+  // Read-only reference runs may keep a deep-frozen canonical profile uncopied.
+  shareFrozenProfile = false,
+  // The Studio deployment to honour; unset reads the one this build shipped with.
+  studioDeployment = undefined,
+  // A measurement run (Studio) is not a player's pick, so the profile's class locks do not apply.
+  ignoreClassLocks = false,
 }) {
   if (![1, 2].includes(combatExpansionVersion)) throw new Error('combatExpansionVersion must be 1 or 2');
   if (![null, 1].includes(enemyKnowledgeVersion)) throw new Error('enemyKnowledgeVersion must be 1 or null');
   if (![null, 1, 2].includes(reactionRulesVersion) || (reactionRulesVersion >= 1 && combatExpansionVersion !== 2)) throw new Error('Reaction rules require an expanded run');
   const profileSubject = { gameProfile };
   const configured = isConfiguredRun(profileSubject);
-  const newLevelRewards = configured && gameModule(profileSubject, 'progression')?.characterLevels
-    ? registries.balance.levelUp?.characterLevelRewards : null;
-  if (newLevelRewards && !ValidLevelRewardRules(newLevelRewards)) throw new Error('Invalid character level-reward rules');
+  const deployedCardIds = ResolveDeployedStartingCardIds(registries, classId, studioDeployment);
+  const deployed = deployedCardIds.length > 0;
+  const levelRewardRules = RunLevelRewardRules(registries, gameProfile);
   // A configured profile (Core 2) fights expanded combat with the profile's own
   // reaction rules whatever the caller asked — engine/combat.js createCombat
   // forces the same — so the run and every checkpoint its fights write agree.
   // A run born v1 against a v2 fight failed validation at the load door and
   // was archived (tools/slot-load-door.mjs, 2026-11-07).
-  if (configured) {
+  if (configured)
+  {
     combatExpansionVersion = 2;
-    const reactions = configuredModule(profileSubject, 'reactions');
-    reactionRulesVersion = reactions && reactions.chainLimit > 0 ? 2 : null;
+    reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
   }
   if (configured) enemyKnowledgeVersion = null;
-  if (!gameProfileClassAvailable(profileSubject, profileMeta, classId)) throw new Error(`Class '${classId}' is locked in this profile`);
+  if (!ignoreClassLocks && !gameProfileClassAvailable(profileSubject, profileMeta, classId)) throw new Error(`Class '${classId}' is locked in this profile`);
   const fixedAttributes = gameModule(profileSubject, 'class-selection')?.mode === 'configured' ? gameProfileAttributes(profileSubject, classId) : null;
   if (gameModule(profileSubject, 'class-selection')?.mode === 'configured' && !fixedAttributes) throw new Error(`Configured class '${classId}' has no attributes`);
   if (fixedAttributes && requestedAttributes && Object.entries(fixedAttributes).some(([key,value]) => requestedAttributes[key] !== value)) throw new Error('Configured creation uses fixed attributes');
@@ -257,7 +316,11 @@ export function createRunState({
     ? classAttributePreset(registries, classId, selectedAttributeMode)
     : normalizeRunAttributes({ class: classId, attributeMode: selectedAttributeMode, attributes: requestedAttributes }, registries).attributes;
   const attributeModeSnapshot = creationModeSnapshot(registries, selectedAttributeMode);
-  if (fixedAttributes) Object.assign(attributeModeSnapshot, { baseline: 1, bonusPool: Object.values(fixedAttributes).reduce((a,b)=>a+b,0)-5, minimum: 1, maximum: Math.max(...Object.values(fixedAttributes)) });
+  if (fixedAttributes)
+  {
+    const fixedPool = fixedAttributePool(fixedAttributes, attributeModeSnapshot, registries);
+    Object.assign(attributeModeSnapshot, fixedPool);
+  }
   const idGen = createIdGen('rc');
   const baseStartingKit = resolveStartingKit(registries, classId, startingKitId, profileMeta);
   const hands = resolveCreationHands(registries, classId, configured ? undefined : startingHands, baseStartingKit, profileMeta);
@@ -289,16 +352,35 @@ export function createRunState({
   const startingRunMods = Loadout.runMods(registries, loadout, classId);
   const equipmentPoolBonuses = Object.fromEntries(Loadout.EQUIPMENT_POOL_FIELDS.map((field) => [field, startingRunMods[field]]));
   const oldMaxHp = classDef.maxHp + equipmentPoolBonuses.maxHp;
-  const run = {
-    // Only normalized factories prove canonical JSON's domain. Raw verified
-    // snapshots may retain metadata, so every other input keeps native cloning.
-    ...(gameProfile ? { gameProfile: IsCanonicalVerifiedProfile(gameProfile) && Object.isFrozen(gameProfile)
-      ? copyCanonical(gameProfile) : structuredClone(gameProfile), runId: runId || globalThis.crypto.randomUUID() } : {}),
+  const rangePolicy = RunRangePolicy(
+    gameProfile,
     combatExpansionVersion,
-    ...(combatExpansionVersion === 2 && gameModule(profileSubject, 'effects')?.fixCoreVersion === 1
-      ? { rangePolicy: snapshotRangePolicy(gameProfile.fixCoreRules?.range ?? fixCoreMechanics.range, profileMeta.settings || {}) } : {}),
-    ...([1, 2].includes(reactionRulesVersion) ? { reactionRulesVersion, ...(reactionRulesVersion === 2 ? { reactionRules: reactionRulesSnapshot() } : {}) } : {}),
-    ...(combatExpansionVersion === 2 ? { ashenBlight: createAshenBlightState(), combatExpansionRules: createCombatExpansionRuleSnapshot() } : {}),
+    profileMeta.settings || {},
+  );
+  const reactionRules = RunReactionRules(reactionRulesVersion);
+  const progressionRules = RunProgressionRules(registries);
+  const run = {
+    ...(gameProfile
+      ? { gameProfile: RunGameProfile(gameProfile, shareFrozenProfile), runId: runId || globalThis.crypto.randomUUID() }
+      : {}),
+    combatExpansionVersion,
+    ...(rangePolicy
+      ? { rangePolicy }
+      : {}),
+    ...(HasReactionRulesVersion(reactionRulesVersion)
+      ? {
+        reactionRulesVersion,
+        ...(reactionRules
+          ? { reactionRules }
+          : {}),
+      }
+      : {}),
+    ...(combatExpansionVersion === 2
+      ? {
+        ashenBlight: createAshenBlightState(),
+        combatExpansionRules: RunCombatExpansionRules(combatExpansionVersion),
+      }
+      : {}),
     advancedConfigSnapshot: { ...(configured ? coreAdvancedConfigSnapshot : advancedConfigSnapshot)(profileMeta.settings || {}), breakMeterVersion: combatExpansionVersion === 2 ? 2 : 1 },
     schemaVersion: RUN_SCHEMA_VERSION,
     contentVersion: registries.contentVersion,
@@ -321,11 +403,19 @@ export function createRunState({
     // and the attribute points waiting to be assigned at a shrine. Written
     // only by model/levelup.js. A fresh run is level 1 with nothing waiting.
     level: { xp: 0, level: 1, unspentPoints: 0 },
-    ...(newLevelRewards ? { levelRewardRuleSnapshot: structuredClone(newLevelRewards) } : {}),
+    ...(levelRewardRules
+      ? { levelRewardRuleSnapshot: levelRewardRules }
+      : {}),
     // THE SKILL LEDGER (plan phase 4a): { [trackId]: { xp, level, pendingDrafts } },
     // written only by model/skills.js awardSkillXp. Empty until a hit lands.
     skills: {},
-    ...(registries.balance.progression ? { progressionRulesVersion: 1, progressionRuleSnapshot: structuredClone(registries.balance.progression), classMilestones: {} } : {}),
+    ...(progressionRules
+      ? {
+        progressionRulesVersion: PROGRESSION_RULES_VERSION,
+        progressionRuleSnapshot: progressionRules,
+        classMilestones: {},
+      }
+      : {}),
     // Last claimed class level whose separate feat/technique offer was issued.
     classRewardLevels: {},
     // The class tree's picks (plan phase 5b): the core zone's own tagging rows.
@@ -356,7 +446,7 @@ export function createRunState({
     smithingStonesRefined: 0, // refined Smithing Stones (SPEC §15.3)
     itemUpgradeLevels: {},
     smithingRewardClaims: [],
-    deck: configured ? [] : Loadout.startingDeckRefs(registries, loadout, classId).map((ref) => ({ ...createCardInstance(ref.cardId, false, idGen), ...ref })),
+    deck: configured ? [] : Loadout.startingDeckRefs(registries, loadout, classId, studioDeployment).map((ref) => ({ ...createCardInstance(ref.cardId, false, idGen), ...ref })),
     sideboard: [], // owned cards the deck editor took out of the deck (SPEC §14.1)
     // SPEC §14.3: owned sigils not installed anywhere, and the sigil slots cut
     // into items ({ [itemRef]: (sigilId|null)[] }, keyed like itemMounts).
@@ -430,13 +520,19 @@ export function createRunState({
     derivedStatOptions,
     preserveDeficits: false,
   });
+  // A deployed list replaces the opening deck outright, before the setup below
+  // stamps it: no gear grants and no minted starters.
+  if (deployed)
+  {
+    deployDeck(run, deployedCardIds, idGen);
+  }
   // Starting choices must see package and weapon grants, because those cards
   // count toward copy limits and distinct-family eligibility.
   Loadout.reconcileGrantedCards(registries, run);
   // Starter families keep their weak action-only face even when their reward
   // catalogue defaults to an advanced Mana-costing profile.
   if (run.progressionRulesVersion === 1) for (const inst of run.deck) if (registries.cards.get(inst.cardId).gradeProfiles) inst.abilityRank = 0;
-  for (const ref of configured ? [] : startingAbilityRefs(registries, run, startingAbilityIds, profileMeta.settings || {})) {
+  for (const ref of configured || deployed ? [] : startingAbilityRefs(registries, run, startingAbilityIds, profileMeta.settings || {})) {
     run.deck.push({ ...createCardInstance(ref.cardId, false, idGen), ...ref });
   }
   // Stamp only after every opening card exists. Starting ability grades own
@@ -448,8 +544,13 @@ export function createRunState({
   // deck exists — and "bound cards are dealt first, in sourceOrder" is a
   // statement about the deck a run BEGINS with, not about later arrivals.
   Loadout.orderStartingDeck(registries, run);
-  if (!configured) ensureExpandedStarterCoverage(registries, run);
+  if (!configured && !deployed) ensureExpandedStarterCoverage(registries, run);
+  const stampedDeployedDeck = run.deck;
   initializeGameProfileRun(registries, run, { profileMeta });
+  if (deployed)
+  {
+    run.deck = stampedDeployedDeck;
+  }
   // Core: the authored deck exists now; add what the worn gear's grantedCards lend (owner 2026-10-19).
   if (configured) {
     Loadout.reconcileGrantedCards(registries, run);
@@ -469,8 +570,17 @@ export function createRunState({
   // The projection, LAST: stampDeck and orderStartingDeck have just composed
   // the opening deck, and the collection is a copy of that deck.
   syncZones(run);
+  StampFeatureModelVersions(run, featureCatalog);
   closeLedger(run);
   return run;
+}
+
+function deployDeck(run, cardIds, idGen)
+{
+  run.deck = createDeck(cardIds, idGen);
+  run.startingDeckDeployed = true;
+  run.sideboard = [];
+  run.equipmentAttackSlotCount = 0;
 }
 
 function derivedOptions(registries, extra = {}) {
@@ -533,7 +643,18 @@ function derivedStatContext(run, registries, snapshot, derivedStatOptions) {
   const existingIsCurrent = existing && existing.rulesetVersion >= 3 && existing.rulesetVersion <= currentRuleset;
   let restoredExisting = null;
   if (existing) restoredExisting = restoreDerivedStatRuleSnapshot(existing, derivedOptions(registries, effectiveDerivedStatOptions));
-  return { effectiveAttributes, blightStaminaPenalty, effectiveDerivedStatOptions, existingIsCurrent, restoredExisting, classDef, liveEquipmentMods };
+  // Pools priced on seats a migration just moved are re-derived under the run's own rules.
+  const persistedPoolsStale = TakeAttributeMigration(run);
+  return {
+    effectiveAttributes,
+    blightStaminaPenalty,
+    effectiveDerivedStatOptions,
+    existingIsCurrent,
+    persistedPoolsStale,
+    restoredExisting,
+    classDef,
+    liveEquipmentMods,
+  };
 }
 
 /** Phase: equipment pool bonuses and deficits, inferred once for saves that predate them. */
@@ -626,7 +747,7 @@ function inferMaxHpAdjustment(run, ctx, hpEquipmentBonus) {
 /** Phase: persisted pools checked against the run's own derived-stat snapshot. */
 function validateDerivedSnapshot(run, ctx, hpEquipmentBonus) {
   const { effectiveAttributes, blightStaminaPenalty, existingIsCurrent, restoredExisting, classDef } = ctx;
-  if (existingIsCurrent && run.derivedStatRuleSnapshot) {
+  if (existingIsCurrent && run.derivedStatRuleSnapshot && !ctx.persistedPoolsStale) {
     const restored = restoredExisting;
     const expectedByKey = [
       ['maxMana', 'mana'],
@@ -712,6 +833,17 @@ function resolveDerivedReceipt(run, registries, ctx) {
   return receipt;
 }
 
+// The new maximum less the absolute deficit the old pool carried; full when there was no old pool.
+function poolWithDeficit(newMax, oldMax, oldValue)
+{
+  if (!Number.isFinite(oldMax) || !Number.isFinite(oldValue))
+  {
+    return newMax;
+  }
+  const deficit = Math.max(0, oldMax - oldValue);
+  return Math.max(0, newMax - deficit);
+}
+
 /** Phase: write the derived maxima onto the run and carry (or reset) the current pools. */
 function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficitsAbsent, preserveDeficits) {
   const { effectiveAttributes, blightStaminaPenalty, classDef } = ctx;
@@ -726,6 +858,8 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
   const oldHp = run.hp;
   const oldManaMax = run.maxMana;
   const oldMana = run.mana;
+  const oldStaminaMax = run.maxStamina;
+  const oldStamina = run.stamina;
   run.derivedStatRuleSnapshot = structuredClone(receipt);
   // MAX-HP HOME 2 of 3 (the deriving one), and the SECOND writer at run
   // creation — it replaces the classDef+equipment value createRunState set two
@@ -771,11 +905,17 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
     });
     run.hp = run.maxHp;
   }
-  if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0 && Number.isFinite(oldMana)) {
+  const migratedPools = ctx.persistedPoolsStale && preserveDeficits;
+  if (migratedPools) {
+    run.mana = poolWithDeficit(run.maxMana, oldManaMax, oldMana);
+  } else if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0
+    && Number.isFinite(oldMana)) {
     const legacyRatio = Math.max(0, Math.min(1, oldMana / oldManaMax));
     run.mana = Math.max(0, Math.min(run.maxMana, Math.round(legacyRatio * run.maxMana)));
   } else run.mana = run.maxMana;
-  run.stamina = run.maxStamina;
+  run.stamina = migratedPools
+    ? poolWithDeficit(run.maxStamina, oldStaminaMax, oldStamina)
+    : run.maxStamina;
   if (equipmentDeficitsAbsent) {
     run.equipmentPoolDeficits = {
       hp: Math.max(0, run.maxHp - run.hp),
@@ -798,7 +938,7 @@ export function initializeRunDerivedStats(run, registries, {
   inferMaxHpAdjustment(run, ctx, hpEquipmentBonus);
 
   validateDerivedSnapshot(run, ctx, hpEquipmentBonus);
-  if (existingIsCurrent && run.derivedStatRuleSnapshot
+  if (existingIsCurrent && !ctx.persistedPoolsStale && run.derivedStatRuleSnapshot
     && run.maxHp !== undefined && run.hp !== undefined
     && run.maxMana !== undefined && run.mana !== undefined
     && run.maxStamina !== undefined && run.stamina !== undefined
@@ -821,8 +961,11 @@ export function initializeRunDerivedStats(run, registries, {
  * are allowed through untouched — this is a floor, not a whitelist.
  */
 export const RUN_SHAPE = [
+  // Feature model versions above 1 (model/features/featureMigrations.js); absent means 1.
+  { key: 'featureModelVersions', type: 'object', optional: true },
   { key: 'collectedCardIds', type: 'array', optional: true },
   { key: 'starterCardIds', type: 'array', optional: true },
+  { key: 'startingDeckDeployed', type: 'boolean', optional: true },
   { key: 'deckEditorOrder', type: 'object', optional: true },
   { key: 'gameProfile', type: 'object', optional: true },
   { key: 'rangePolicy', type: 'object', optional: true },
@@ -835,12 +978,16 @@ export const RUN_SHAPE = [
   { key: 'rewardOfferHistory', type: 'object', optional: true },
   // Owner 2026-11-20: one-time card copies a copy relic queued (model/cardCopyService.js); absent means none waiting.
   { key: 'pendingCardCopies', type: 'number', optional: true },
+  // How many cards the run has paid a trader to remove (model/cardRemovalService.js); absent means none.
+  { key: 'removesPurchased', type: 'number', optional: true },
   { key: 'contentVersion', type: 'string' },
   { key: 'seed', type: 'number' },
   { key: 'streamCounters', type: 'object' },
   { key: 'class', type: 'string' },
   { key: 'startingKitId', type: 'string' },
   { key: 'startingKitSnapshot', type: 'object' },
+  // The profile hash a re-pinned run's starting kit was born on; the kit is not checked again.
+  { key: 'startingKitProfileHash', type: 'string', optional: true },
   // Optional as a pair only so pre-attribute saves can migrate as one block.
   { key: 'attributeMode', type: 'string', optional: true },
   { key: 'attributeModeSnapshot', type: 'object', optional: true },
@@ -1991,12 +2138,22 @@ export function initializeRunFlaskCharges(run, registries) {
   return run.flaskCharges;
 }
 
+// The feature upgrades a load applied, carried to the load door's ledger and deleted there.
+export const FEATURE_UPGRADES_KEY = 'featureModelUpgrades';
+
 /**
- * deserializeRun(json) → run object. Throws on parse failure, unknown
+ * deserializeRun(json, lookup, { featureCatalog, keepFeatureUpgrades }) → run object. Throws on parse failure, unknown
  * schemaVersion, or a run that doesn't match RUN_SHAPE (save.js turns any
  * throw here into an archive-and-refuse, so a bad save is never silently lost).
  */
-export function migrateRunSchema(run) {
+export function migrateRunSchema(
+  run,
+  {
+    featureCatalog: catalog = featureCatalog,
+    keepFeatureUpgrades = false,
+  } = {},
+)
+{
   if (!run || typeof run !== 'object') throw new Error('Corrupt run save');
   const v = run.schemaVersion;
   if (!Number.isInteger(v) || v < RUN_SCHEMA_FIRST || v > RUN_SCHEMA_VERSION) {
@@ -2073,6 +2230,10 @@ export function migrateRunSchema(run) {
   if (preShopKinds) bringShopStockForward(run);
   // Status rows added to the shipped rule table after a v2 run began join its frozen copy.
   if (run.combatExpansionVersion === 2) for (const holder of [run, run.combatPendingOutcome?.snapshot, run.combatEntered?.snapshot]) backfillCombatStatusRuleRows(holder);
+  // Feature steps run before the shape check, so a later tightened check never refuses a save
+  // that a step was written to fix.
+  const featureUpgrades = MigrateRunFeatures(run, catalog);
+  StampFeatureModelVersions(run, catalog);
   const problems = validateRunShape(run, { legacy, preLedger, preHpLedger, preEquipmentPools, preSeats, preZones, preSkills, preCoreTags, preXpLevels, preSideboard, preRefinedStones, preShopKinds, preSigils, preConsumables, preTrainingPool, preAttunedSigils });
   if (preTrainingPool && (run.trainingPool === undefined || run.trainingPool === null)) run.trainingPool = 0;
   if (preAttunedSigils && (run.attunedSigils === undefined || run.attunedSigils === null)) run.attunedSigils = [];
@@ -2088,6 +2249,12 @@ export function migrateRunSchema(run) {
     run.level = { xp: 0, level: 1 + (Number.isInteger(run.levelUps) && run.levelUps > 0 ? run.levelUps : 0), unspentPoints: 0 };
   }
   if (problems.length) throw new Error(`Malformed run save: ${problems.join('; ')}`);
+  delete run[FEATURE_UPGRADES_KEY];
+  // Only the load door reads the upgrades; other readers must not write them back into bytes.
+  if (keepFeatureUpgrades && featureUpgrades.length > 0)
+  {
+    run[FEATURE_UPGRADES_KEY] = featureUpgrades;
+  }
   // The projection is re-derived at every load. A schema-7 save that carried
   // zones disagreeing with its legacy fields (an edit by hand; serializeRun
   // cannot write one) is brought back to what the authoritative fields say,
@@ -2103,8 +2270,8 @@ export function migrateRunSchema(run) {
   return run;
 }
 
-export function deserializeRun(json, lookup = null) {
-  return migrateRunSchema(expandStoredRun(JSON.parse(json), lookup));
+export function deserializeRun(json, lookup = null, options = {}) {
+  return migrateRunSchema(expandStoredRun(JSON.parse(json), lookup), options);
 }
 
 // ---------------------------------------------------------------------------

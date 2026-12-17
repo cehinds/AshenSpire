@@ -1,0 +1,59 @@
+{
+  "$note": "Cases for the section save helpers. Each section owns one part: the list owns attributes, formulas own derivedStatRules, triggers own one attribute's triggeredRules.",
+  "saved": {
+    "attributes": [
+      { "id": "might", "label": "Might", "triggeredRules": [] },
+      { "id": "agility", "label": "Agility", "triggeredRules": [{ "id": "a" }] }
+    ],
+    "derivedStatRules": { "rules": { "ar": { "might": 1 } } },
+    "coreStats": { "kept": true }
+  },
+  "draft": {
+    "attributes": [
+      { "id": "might", "label": "Force", "triggeredRules": [] },
+      { "id": "agility", "label": "Agility", "triggeredRules": [{ "id": "a" }, { "id": "b" }] }
+    ],
+    "derivedStatRules": { "rules": { "ar": { "might": 2 } } },
+    "coreStats": { "kept": false }
+  },
+  "dirtyCases": [
+    { "name": "the list is dirty when an attribute differs", "section": "list", "attributeId": "might", "expected": true },
+    { "name": "formulas are dirty when a weight differs", "section": "formulas", "attributeId": "might", "expected": true },
+    { "name": "triggers of an unchanged attribute are clean", "section": "triggers", "attributeId": "might", "expected": false },
+    { "name": "triggers of a changed attribute are dirty", "section": "triggers", "attributeId": "agility", "expected": true }
+  ],
+  "cleanCase": { "name": "a section equal to its saved copy is clean", "section": "formulas", "attributeId": "might" },
+  "noBaselineCase": { "name": "with no saved copy nothing is dirty", "section": "list", "attributeId": "might", "expected": false },
+  "saveCases": [
+    {
+      "name": "the list save sends the draft attributes and keeps the rest saved",
+      "section": "list",
+      "attributeId": "might",
+      "expectedKeys": { "attributes": "draft", "derivedStatRules": "saved", "coreStats": "saved" }
+    },
+    {
+      "name": "the formulas save sends the draft rules and keeps the rest saved",
+      "section": "formulas",
+      "attributeId": "might",
+      "expectedKeys": { "attributes": "saved", "derivedStatRules": "draft", "coreStats": "saved" }
+    }
+  ],
+  "triggerSaveCase": {
+    "section": "triggers",
+    "name": "the triggers save swaps in only that attribute's rules",
+    "attributeId": "agility",
+    "expectedAttributes": [
+      { "id": "might", "label": "Might", "triggeredRules": [] },
+      { "id": "agility", "label": "Agility", "triggeredRules": [{ "id": "a" }, { "id": "b" }] }
+    ]
+  },
+  "triggerResetCase": {
+    "section": "triggers",
+    "name": "the triggers reset puts back only that attribute's rules",
+    "attributeId": "agility",
+    "expectedAttributes": [
+      { "id": "might", "label": "Force", "triggeredRules": [] },
+      { "id": "agility", "label": "Agility", "triggeredRules": [{ "id": "a" }] }
+    ]
+  }
+}

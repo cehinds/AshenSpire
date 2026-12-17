@@ -1,0 +1,724 @@
+{
+  "$note": "Rule rows and cases for the formula row helpers (tools/score-studio/studio/attributeFormulaRows.js).",
+  "attributeIds": [
+    "might",
+    "agility",
+    "mind"
+  ],
+  "perLevelKey": "perLevel",
+  "keepAtZero": [
+    "perLevel"
+  ],
+  "rangeKeys": [
+    "min",
+    "max"
+  ],
+  "rows": {
+    "draw": {
+      "base": 3,
+      "min": 2,
+      "max": 10,
+      "mind": 1,
+      "might": 0,
+      "perLevel": 0
+    },
+    "hand": {
+      "base": 3,
+      "byClass": {
+        "reaver": {
+          "base": 3,
+          "mind": 1
+        }
+      },
+      "attributeBaseline": 4,
+      "mind": 2,
+      "perLevel": 0.5
+    },
+    "bare": {
+      "base": 0
+    },
+    "hp": {
+      "base": 35,
+      "constitution": 10,
+      "perLevel": 5,
+      "rounding": "floor"
+    },
+    "neg": {
+      "base": -2,
+      "might": 0.5,
+      "agility": -1,
+      "rounding": "ceil",
+      "min": 1
+    }
+  },
+  "termCases": [
+    {
+      "name": "a zero weight is hidden, and min and max are not terms",
+      "row": "draw",
+      "expected": [
+        {
+          "key": "mind",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "byClass and other keys are never terms; per level follows the attributes",
+      "row": "hand",
+      "expected": [
+        {
+          "key": "mind",
+          "weight": 2
+        },
+        {
+          "key": "perLevel",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "name": "a row with only a base has no terms",
+      "row": "bare",
+      "expected": []
+    }
+  ],
+  "unusedCases": [
+    {
+      "name": "a row lists the keys it does not use, zero weights included",
+      "row": "draw",
+      "expected": [
+        "might",
+        "agility",
+        "perLevel"
+      ]
+    },
+    {
+      "name": "a bare row lists every term key",
+      "row": "bare",
+      "expected": [
+        "might",
+        "agility",
+        "mind",
+        "perLevel"
+      ]
+    }
+  ],
+  "setCases": [
+    {
+      "name": "adding a term keeps every other key",
+      "row": "draw",
+      "key": "agility",
+      "weight": 1,
+      "expected": {
+        "base": 3,
+        "min": 2,
+        "max": 10,
+        "mind": 1,
+        "might": 0,
+        "perLevel": 0,
+        "agility": 1
+      }
+    },
+    {
+      "name": "changing a term keeps its place",
+      "row": "hand",
+      "key": "mind",
+      "weight": 3,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 3,
+        "perLevel": 0.5
+      }
+    },
+    {
+      "name": "a zero attribute weight removes the key",
+      "row": "hand",
+      "key": "mind",
+      "weight": 0,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "perLevel": 0.5
+      }
+    },
+    {
+      "name": "a zero per-level weight stays as a zero",
+      "row": "hand",
+      "key": "perLevel",
+      "weight": 0,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 2,
+        "perLevel": 0
+      }
+    },
+    {
+      "name": "a missing row becomes a row with the one term",
+      "row": "missing",
+      "key": "might",
+      "weight": 1,
+      "expected": {
+        "might": 1
+      }
+    }
+  ],
+  "rangeCases": [
+    {
+      "name": "min and max show in range-key order",
+      "row": "draw",
+      "expected": [
+        {
+          "key": "min",
+          "value": 2
+        },
+        {
+          "key": "max",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "name": "a row without bounds has no entries",
+      "row": "bare",
+      "expected": []
+    }
+  ],
+  "groups": [
+    {
+      "id": "one",
+      "labelKey": "g.one",
+      "open": true,
+      "ruleIds": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "two",
+      "labelKey": "g.two",
+      "open": true,
+      "ruleIds": [
+        "c",
+        "d"
+      ]
+    },
+    {
+      "id": "empty",
+      "labelKey": "g.empty",
+      "open": true,
+      "ruleIds": [
+        "z"
+      ]
+    }
+  ],
+  "otherGroup": {
+    "id": "other",
+    "labelKey": "g.other",
+    "open": false
+  },
+  "groupCases": [
+    {
+      "name": "ids split by group in the group's own order, empty groups left out",
+      "ruleIds": [
+        "d",
+        "b",
+        "a"
+      ],
+      "expected": [
+        {
+          "id": "one",
+          "ids": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "two",
+          "ids": [
+            "d"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an unlisted id falls into the other group, which closes by default",
+      "ruleIds": [
+        "a",
+        "q",
+        "c",
+        "r"
+      ],
+      "expected": [
+        {
+          "id": "one",
+          "ids": [
+            "a"
+          ]
+        },
+        {
+          "id": "two",
+          "ids": [
+            "c"
+          ]
+        },
+        {
+          "id": "other",
+          "ids": [
+            "q",
+            "r"
+          ],
+          "isOther": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "no ids give no groups",
+      "ruleIds": [],
+      "expected": []
+    }
+  ],
+  "vocab": {
+    "attributes": [
+      {
+        "id": "might",
+        "label": "STR",
+        "name": "Might"
+      },
+      {
+        "id": "agility",
+        "label": "DEX",
+        "name": "Agility"
+      },
+      {
+        "id": "constitution",
+        "label": "CON",
+        "name": "Constitution"
+      }
+    ],
+    "perLevelKey": "perLevel",
+    "baseKey": "base",
+    "roundingKey": "rounding",
+    "defaultRounding": "floor",
+    "termKeys": [
+      "might",
+      "agility",
+      "constitution",
+      "perLevel"
+    ],
+    "roundWords": [
+      "floor",
+      "ceil",
+      "round"
+    ],
+    "errorCodes": {
+      "empty": "empty",
+      "garbage": "garbage",
+      "unknownVar": "unknownVar"
+    },
+    "syntax": {
+      "empty": "",
+      "plus": "+",
+      "minus": "-",
+      "joinPlus": " + ",
+      "joinMinus": " - ",
+      "multiplySigns": [
+        "×",
+        "*"
+      ],
+      "levelWords": [
+        "lvl",
+        "level"
+      ],
+      "levelLabel": "Lvl",
+      "wrapOpen": "(",
+      "wrapClose": ")"
+    },
+    "suggest": {
+      "kinds": {
+        "attribute": "attribute",
+        "level": "level",
+        "round": "round"
+      }
+    }
+  },
+  "formatCases": [
+    {
+      "name": "a stat row prints its rounding, base and terms",
+      "row": "hp",
+      "expected": "floor(35 + 10×CON + 5×Lvl)"
+    },
+    {
+      "name": "a row with no rounding prints the default",
+      "row": "bare",
+      "expected": "floor(0)"
+    },
+    {
+      "name": "negative weights and base print with a minus",
+      "row": "neg",
+      "expected": "ceil(-2 + 0.5×STR - 1×DEX)"
+    }
+  ],
+  "parseCases": [
+    {
+      "name": "a round wrapper around base and two terms",
+      "text": "floor(35 + 10×CON + 5×Lvl)",
+      "expected": {
+        "ok": true,
+        "base": 35,
+        "terms": {
+          "constitution": 10,
+          "perLevel": 5
+        },
+        "rounding": "floor"
+      }
+    },
+    {
+      "name": "ceil and round words, any case",
+      "text": "CEIL(2×str)",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "might": 2
+        },
+        "rounding": "ceil"
+      }
+    },
+    {
+      "name": "no wrapper leaves rounding unset",
+      "text": "4 + dex",
+      "expected": {
+        "ok": true,
+        "base": 4,
+        "terms": {
+          "agility": 1
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "n×VAR, VAR×n, n*VAR and a bare VAR",
+      "text": "round(1×STR + DEX×2 + 3*CON + Level)",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "might": 1,
+          "agility": 2,
+          "constitution": 3,
+          "perLevel": 1
+        },
+        "rounding": "round"
+      }
+    },
+    {
+      "name": "attribute ids work as well as short labels",
+      "text": "constitution×2",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "constitution": 2
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "leading and mixed signs, repeated variables add",
+      "text": "-3 + -2×STR - STR + +1",
+      "expected": {
+        "ok": true,
+        "base": -2,
+        "terms": {
+          "might": -3
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "an unknown variable names itself",
+      "text": "floor(2×LUCK)",
+      "expected": {
+        "ok": false,
+        "errorCode": "unknownVar",
+        "detail": "LUCK"
+      }
+    },
+    {
+      "name": "empty text",
+      "text": "   ",
+      "expected": {
+        "ok": false,
+        "errorCode": "empty",
+        "detail": ""
+      }
+    },
+    {
+      "name": "garbage text",
+      "text": "2 ?? 3",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "2 ?? 3"
+      }
+    },
+    {
+      "name": "an unknown wrapper word is garbage",
+      "text": "sqrt(4)",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "sqrt(4)"
+      }
+    },
+    {
+      "name": "a dangling sign is garbage",
+      "text": "3 +",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "3 +"
+      }
+    },
+    {
+      "name": "a term with three parts is garbage",
+      "text": "2×STR×3",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "2×STR×3"
+      }
+    }
+  ],
+  "roundTripRows": [
+    {
+      "name": "round trip: hp",
+      "row": "hp"
+    },
+    {
+      "name": "round trip: neg",
+      "row": "neg"
+    },
+    {
+      "name": "round trip: bare",
+      "row": "bare"
+    },
+    {
+      "name": "round trip: hand",
+      "row": "hand"
+    }
+  ],
+  "replaceCases": [
+    {
+      "name": "replacing a formula keeps min, max and byClass and zeroes absent terms",
+      "row": "hand",
+      "text": "ceil(4 + 3×STR)",
+      "expected": {
+        "base": 4,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 2,
+        "perLevel": 0,
+        "might": 3,
+        "rounding": "ceil"
+      }
+    }
+  ],
+  "suggestCases": [
+    {
+      "name": "a word at the start offers the rounding wrappers and matching attributes",
+      "text": "c",
+      "caret": 1,
+      "force": false,
+      "expected": {
+        "word": "c",
+        "start": 0,
+        "end": 1,
+        "items": [
+          {
+            "kind": "round",
+            "key": "ceil",
+            "insert": "ceil("
+          },
+          {
+            "kind": "attribute",
+            "key": "constitution",
+            "insert": "CON"
+          }
+        ]
+      }
+    },
+    {
+      "name": "prefix matches rank before contains matches",
+      "text": "2×l",
+      "caret": 3,
+      "force": false,
+      "expected": {
+        "word": "l",
+        "start": 2,
+        "end": 3,
+        "items": [
+          {
+            "kind": "level",
+            "key": "perLevel",
+            "insert": "Lvl"
+          },
+          {
+            "kind": "attribute",
+            "key": "agility",
+            "insert": "DEX"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rounding wrappers are left out after the expression has started",
+      "text": "2×STR + f",
+      "caret": 9,
+      "force": false,
+      "expected": {
+        "word": "f",
+        "start": 8,
+        "end": 9,
+        "items": []
+      }
+    },
+    {
+      "name": "the level word matches by its words and label, any case",
+      "text": "1×LE",
+      "caret": 4,
+      "force": false,
+      "expected": {
+        "word": "LE",
+        "start": 2,
+        "end": 4,
+        "items": [
+          {
+            "kind": "level",
+            "key": "perLevel",
+            "insert": "Lvl"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a full name matches too",
+      "text": "1×might",
+      "caret": 7,
+      "force": false,
+      "expected": {
+        "word": "might",
+        "start": 2,
+        "end": 7,
+        "items": [
+          {
+            "kind": "attribute",
+            "key": "might",
+            "insert": "STR"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty word lists nothing unless forced",
+      "text": "2×",
+      "caret": 2,
+      "force": false,
+      "expected": {
+        "word": "",
+        "start": 2,
+        "end": 2,
+        "items": []
+      }
+    },
+    {
+      "name": "a forced empty word lists everything, wrappers excluded mid-expression",
+      "text": "2×",
+      "caret": 2,
+      "force": true,
+      "expected": {
+        "word": "",
+        "start": 2,
+        "end": 2,
+        "items": [
+          {
+            "kind": "attribute",
+            "key": "might",
+            "insert": "STR"
+          },
+          {
+            "kind": "attribute",
+            "key": "agility",
+            "insert": "DEX"
+          },
+          {
+            "kind": "attribute",
+            "key": "constitution",
+            "insert": "CON"
+          },
+          {
+            "kind": "level",
+            "key": "perLevel",
+            "insert": "Lvl"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a number is not a word to complete",
+      "text": "10",
+      "caret": 2,
+      "force": true,
+      "expected": {
+        "word": "10",
+        "start": 0,
+        "end": 2,
+        "items": []
+      }
+    },
+    {
+      "name": "the caret in the middle of a word takes the whole word",
+      "text": "floor(DEX)",
+      "caret": 8,
+      "force": false,
+      "expected": {
+        "word": "DEX",
+        "start": 6,
+        "end": 9,
+        "items": [
+          {
+            "kind": "attribute",
+            "key": "agility",
+            "insert": "DEX"
+          }
+        ]
+      }
+    }
+  ]
+}

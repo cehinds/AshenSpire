@@ -1,0 +1,432 @@
+{
+    "$note": "Writes a value at a state path. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "set",
+    "cases": [
+        {
+            "name": "writes a component field",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "entities.hero.components.stats.hp",
+                "value": 7
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "hp": 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "creates records on the way",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.flags.intro.seen",
+                "value": true
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "flags": {
+                            "intro": {
+                                "seen": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "reads path keys and the value from variables",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "entities.$who.components.stats.speed",
+                "value": "$speed"
+            },
+            "with": {
+                "who": "hero",
+                "speed": 4
+            },
+            "expect": {
+                "state": {
+                    "entities": {
+                        "hero": {
+                            "components": {
+                                "stats": {
+                                    "speed": 4
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "writes a list member by index",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.board.cells.1",
+                "value": 9
+            },
+            "expect": {
+                "state": {
+                    "globals": {
+                        "board": {
+                            "cells": [
+                                1,
+                                9,
+                                3
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses a root core ops may not write",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "scene.id",
+                "value": "x"
+            },
+            "expect": {
+                "error": "must start at one of entities, globals, mechanics"
+            }
+        },
+        {
+            "name": "refuses an unknown entity",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "entities.ghost.components.stats.hp",
+                "value": 1
+            },
+            "expect": {
+                "error": "unknown entity 'ghost'"
+            }
+        },
+        {
+            "name": "refuses a whole root",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals",
+                "value": {}
+            },
+            "expect": {
+                "error": "names a whole root"
+            }
+        },
+        {
+            "name": "refuses an index past the list",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.board.cells.3",
+                "value": 4
+            },
+            "expect": {
+                "error": "not an index of the list"
+            }
+        },
+        {
+            "name": "refuses a list index that is not canonical",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": null,
+                        "cells": [
+                            1,
+                            2
+                        ]
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.board.cells.01",
+                "value": 9
+            },
+            "expect": {
+                "error": "'01', which is not an index of the list"
+            }
+        },
+        {
+            "name": "refuses a reserved key",
+            "state": {
+                "globals": {
+                    "board": {
+                        "score": 1
+                    }
+                }
+            },
+            "step": {
+                "op": "set",
+                "path": "globals.board.__proto__.score",
+                "value": 2
+            },
+            "expect": {
+                "error": "uses the reserved key '__proto__'"
+            }
+        }
+    ]
+}

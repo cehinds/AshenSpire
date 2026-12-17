@@ -1,0 +1,126 @@
+{
+  "$note": "The workspace gallery's tiles (studio/workspace/gallery/*.js): the mockup's tile markup, which Studio data feeds each section, what its tile menu does. The kinds, their order, New tiles, faces and sizes come from the kind registry (galleryConfig.js). Words are in studioText/workspaceGallery.json.",
+  "classlessId": "colorless",
+  "$note_classlessId": "The class id of a record with no class.",
+  "classes": {
+    "$note": "The mockup's tile classes. cardShape and faceArt are the one visual change: card tiles hold a real card face (css/cardShape.css).",
+    "tile": "tile",
+    "selected": "selected",
+    "current": "current",
+    "justAdded": "just-added",
+    "faceArt": "art face",
+    "cardShape": "card-shape",
+    "cardTiles": "card-tiles",
+    "preview": "preview",
+    "badge": "badge kind",
+    "activeBadge": "active",
+    "check": "check",
+    "more": "more",
+    "name": "name",
+    "meta": "meta",
+    "staleChip": "text-warn-chip",
+    "newTile": "tile new-tile",
+    "newStack": "new-stack",
+    "newButton": "ctl new-btn",
+    "modePrefix": "as-",
+    "searchEmpty": "is-search-empty"
+  },
+  "attributes": {
+    "key": "key",
+    "$note_key": "The data attribute that holds an entry's id on its tile."
+  },
+  "gesture": {
+    "middle": 1,
+    "edit": "Edit in tab",
+    "fork": "Open independent copy",
+    "references": "Find references",
+    "tip": "Select to inspect. Double-click to edit. Middle-click for a copy. Alt+click for references.",
+    "space": " "
+  },
+  "selectors": {
+    "activeTile": ".tile.current[data-key]",
+    "grid": "#grid",
+    "sectionNode": ".c-section[data-node]",
+    "sectionPane": ".c-panel[data-pane]",
+    "hiddenFrame": "[hidden]",
+    "tiles": ":scope > .tiles",
+    "head": ":scope > .c-head",
+    "headCount": ".n",
+    "tileControls": "button, input, select, label",
+    "tileByKey": ".tile[data-key=\"{key}\"]",
+    "newCardButton": "#btn-new-card",
+    "workspaceTile": "#frame .tile[data-tile-kind]",
+    "currentTiles": "#frame .tile[data-tile-kind=\"{kind}\"]"
+  },
+  "modes": {
+    "$note": "How a section shows its tiles when Row B has not chosen one; the views are in galleryViews.json.",
+    "default": "grid"
+  },
+  "limits": {
+    "previewLines": 4,
+    "flashMs": 1600,
+    "faceMargin": "300px"
+  },
+  "tileMenu": {
+    "$note": "The icon glyph of each Studio tile action in the menu; an action with none shows a plus.",
+    "icons": {
+      "edit": "✎",
+      "duplicate": "⧉",
+      "setActive": "✓",
+      "addToDeck": "+",
+      "addToLoadout": "+",
+      "toggleLocalDeploy": "⇪",
+      "useArtFor": "▣",
+      "adjustArt": "⤢",
+      "clearArt": "✕",
+      "goToJson": "↗",
+      "peekJson": "◐",
+      "goToCode": "‹›",
+      "findReferences": "⌕",
+      "copyJson": "{}",
+      "exportJson": "⤓",
+      "delete": "🗑"
+    },
+    "defaultIcon": "+",
+    "unwired": [
+      "toggleLocalDeploy"
+    ],
+    "$note_unwired": "Studio tile actions the workspace shows disabled: Studio has no handler for them yet.",
+    "anchorId": "tile-menu"
+  },
+  "revisionSeparator": "|",
+  "textKeys": {
+    "$note": "Text keys the gallery's rows and tiles read that are not built from a kind id.",
+    "classSeparator": "workspaceGallery.meta.classSeparator",
+    "cardMeta": "workspaceGallery.meta.card",
+    "cardMetaUnscored": "workspaceGallery.meta.cardUnscored",
+    "classBuiltIn": "workspaceGallery.meta.classBuiltIn",
+    "classCustom": "workspaceGallery.meta.classCustom",
+    "activeBadge": "workspaceGallery.badge.active",
+    "activeBadgeTip": "workspaceGallery.badge.activeTip",
+    "previewEmptyPrefix": "workspaceGallery.preview.empty",
+    "hiddenByFilter": "workspaceGallery.empty.hiddenByFilter"
+  },
+  "selectorTokens": {
+    "key": "{key}",
+    "kind": "{kind}"
+  },
+  "scrollOptions": {
+    "block": "nearest"
+  },
+  "layout": {
+    "revealPadding": 58,
+    "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",
+    "combinedClass": "gallery-combined",
+    "combinedSelector": ":scope > .gallery-combined",
+    "tilesClass": "tiles",
+    "emptyClass": "empty"
+  },
+  "keep": {
+    "$note": "How a redrawn Cards view reuses its tiles. A tile is kept while its row is the same; a changed row gets a new tile that takes the old one's place once its images are decoded (decodeTimeoutMs at most). imageTag is the element whose decode is waited for; selection is shown by classes on the kept tile.",
+    "imageTag": "img",
+    "decodeTimeoutMs": 1500,
+    "checkSelector": "input.check",
+    "keySeparator": ":"
+  }
+}

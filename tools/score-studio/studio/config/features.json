@@ -1,0 +1,26 @@
+{
+  "$note": "Shared feature kinds, Add Feature value prefixes and separator, read by studio/kit/features.js.",
+  "separator": ":",
+  "stringType": "string",
+  "applyStatusOp": "applyStatus",
+  "kinds": {
+    "effect": "effect",
+    "status": "status",
+    "keyword": "keyword",
+    "tag": "tag",
+    "cost": "cost"
+  },
+  "valuePrefixes": {
+    "effect": "effect",
+    "status": "status",
+    "keyword": "kw",
+    "tag": "tag"
+  },
+  "prefixToKind": {
+    "effect": "effect",
+    "status": "status",
+    "kw": "keyword",
+    "tag": "tag"
+  },
+  "unknownKindError": "Score Studio feature kind is unknown: "
+}

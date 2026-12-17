@@ -1,5 +1,7 @@
 import { RetreatRulesActive } from './fixCoreMechanics.js';
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { GateBlockBreakFace } from './blockBreakFace.js';
+import { ExpandCustomTags } from './customTags.js';
 import { applyBaseManaPolicy } from './cardManaPolicy.js';
 import { cardRank, primaryEffectIndex, rankBonus, rankedEffects } from './cardRank.js';
 export { cardRank, primaryEffectIndex, rankBonus };
@@ -14,6 +16,8 @@ import { applyAbilityGrade } from './abilityGrades.js';
 // Headless: no document/window/localStorage/timers.
 
 import { applyActionCosts } from './actionCosts.js';
+import { ExpandBundleRecipes, RecipeIndex, ThrowRecipeProblems } from './recipes.js';
+import { CardChargeRules } from './chargedCost.js';
 import { REGISTRY_TYPES, PASSIVE_KEYS } from './schemas.js';
 import { tagIndex } from './tags.js';
 import { tagService } from './tagService.js';
@@ -93,7 +97,18 @@ function makeRegistry(typeName, defs, key = 'id') {
   }
   return Object.freeze({
     type: typeName,
-    size: byId.size,
+    get size() {
+      return byId.size;
+    },
+    /** Debug tools only: puts a definition in place of the one with its id, or adds it. */
+    Replace(def) {
+      if (!def || typeof def[key] !== 'string') {
+        const got = JSON.stringify(def && def[key]);
+        throw new Error(`Every ${typeName} def must have a string ${key} (got ${got})`);
+      }
+      byId.set(def[key], deepFreeze(def));
+      return def;
+    },
     get(id) {
       const d = byId.get(id);
       if (!d) throw new Error(`Unknown ${typeName} id '${id}'`);
@@ -157,7 +172,7 @@ const TYPE_SINGULAR = {
  * every object carrying its `tags` array.
  *
  * This is the join, resolved eagerly, exactly once, at boot — the ORM's
- * navigation property, made concrete. content/source/tagging.csv stays the ONLY
+ * navigation property, made concrete. games/ashenspire/content/tagging.csv stays the ONLY
  * home a tag is authored in (an object arriving with its own `tags` is refused
  * by model/tags.js), and every object comes out of here with a real array, so a
  * mechanic reading `obj.tags` never guards for undefined and never has to know
@@ -176,7 +191,7 @@ const EQUIPMENT_ITEM_FAMILIES = new Set(['armament', 'armour']);
 function stampTags(bundle) {
   const { families, index, kinds: kindsOf, keyOf } = tagIndex(bundle);
   // PROPERTY TAGS NEVER JOIN `tags`. They are the one domain that confers
-  // behaviour (the property root in content/source/nodes.csv), and their one reader is the
+  // behaviour (the property root in games/ashenspire/content/nodes.csv), and their one reader is the
   // mount path (engine/properties.js). Stamped onto `propertyTags` instead —
   // and only when an object holds any — so every existing reader of `tags`
   // (chips, the card/weapon fit check, the class leaning the starting deck
@@ -225,8 +240,11 @@ function stampTags(bundle) {
 }
 
 export function createRegistries(contentBundle) {
-  const bundle = projectAttackCardDamageBundle(resolveEnemyMoveSources(contentBundle || {}));
+  const expansion = ExpandBundleRecipes(contentBundle || {});
+  ThrowRecipeProblems(expansion.problems);
+  const bundle = projectAttackCardDamageBundle(resolveEnemyMoveSources(expansion.bundle));
   const registries = {};
+  registries.recipes = RecipeIndex(bundle.recipes);
   registries.proposalStatusRules = deepFreeze(bundle.proposalStatusRules || {});
 
   // The tag join, resolved once for every collection tagFamilies.csv names.
@@ -438,7 +456,18 @@ export function createRegistries(contentBundle) {
   // resolution authority moved to the framework (src/framework/termOverlay.js).
   registries.frameworkTerms = createEntityTermOverlay(bundle);
 
-  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({...contentBundle,...contentBundle.legacyProgression,legacyProgression:undefined,balance:{...contentBundle.balance,...contentBundle.legacyProgression.balance,progression:undefined}});
+  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({
+    ...contentBundle,
+    ...contentBundle.legacyProgression,
+    legacyProgression: undefined,
+    balance: {
+      ...contentBundle.balance,
+      ...contentBundle.legacyProgression.balance,
+      progression: undefined
+    },
+    // The run's own equipment deals legacy cards too, so a staff package can make one magical.
+    dealingEquipment: [contentBundle.equipment]
+  });
   return Object.freeze(registries);
 }
 
@@ -581,6 +610,18 @@ const resolveCache = new WeakMap();
 // A run keeps resolving new keys (play counts, upgrades, mods), so the per-registries map is bounded: at the cap it
 // is emptied before the next insert. Every entry is derivable, so a clear costs a re-resolve and nothing else.
 const RESOLVE_CACHE_LIMIT = 4096;
+/**
+ * Debug tools only: puts `def` in place of the record with its id in the named registry, and drops
+ * the resolved cards derived from the old one, so the next resolve reads the new definition.
+ */
+export function ReplaceRegistryRecord(registries, registryName, def) {
+  registries[registryName].Replace(def);
+  const cache = resolveCache.get(registries);
+  if (registryName !== 'cards' || !cache) return def;
+  const prefix = `${def.id}|`;
+  for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key);
+  return def;
+}
 /** Entries held for these registries (test and diagnostics reader). */
 export const resolveCacheSize = (registries) => resolveCache.get(registries)?.size ?? 0;
 
@@ -599,14 +640,34 @@ export const resolveCacheSize = (registries) => resolveCache.get(registries)?.si
 // upgrade and before the equipment and status mods, so a mod's flat bonus lands on the derived number (not scaled).
 // Cached per input object, so every surface reads the same derived card.
 // Keyed by the input object and the rank, since one base face is priced at every rank it is played at.
-const actionCostCards = new WeakMap();
-function derivedActionCost(def, authored, rank = 0) {
+const actionCostCardsByRules = new WeakMap();
+
+// One cache per charge-rule object: a WeakMap from a definition to its rank map.
+function rulesCache(cachesByRules, chargeRules)
+{
+  if (!cachesByRules.has(chargeRules))
+  {
+    cachesByRules.set(chargeRules, new WeakMap());
+  }
+  return cachesByRules.get(chargeRules);
+}
+
+function rankMapOf(cache, def)
+{
+  if (!cache.has(def))
+  {
+    cache.set(def, new Map());
+  }
+  return cache.get(def);
+}
+
+function derivedActionCost(def, authored, rank = 0, chargeRules = CardChargeRules())
+{
   if (!def || typeof def !== 'object') return def;
-  let byRank = actionCostCards.get(def);
-  if (!byRank) actionCostCards.set(def, (byRank = new Map()));
+  const byRank = rankMapOf(rulesCache(actionCostCardsByRules, chargeRules), def);
   const hit = byRank.get(rank);
   if (hit) return hit;
-  const derived = applyActionCosts(def, authored, { rank });
+  const derived = applyActionCosts(def, authored, { rank, chargeRules });
   byRank.set(rank, derived);
   return derived;
 }
@@ -624,19 +685,32 @@ function singleBreakBase(authored, stable) {
   if (!base) singleBreakBases.set(authored, (base = deepFreeze({ ...authored, ...authored.singleBreak })));
   return base;
 }
-const gradedBases = new WeakMap();
-function gradedBase(legacyBase, abilityRank, stable) {
-  if (!stable) return deepFreeze(applyAbilityGrade(legacyBase, abilityRank));
-  let byRank = gradedBases.get(legacyBase);
-  if (!byRank) gradedBases.set(legacyBase, (byRank = new Map()));
+const gradedBasesByRules = new WeakMap();
+function gradedBase(legacyBase, abilityRank, stable, chargeRules)
+{
+  const grade = () => deepFreeze(applyAbilityGrade(legacyBase, abilityRank, chargeRules));
+  if (!stable)
+  {
+    return grade();
+  }
+  const byRank = rankMapOf(rulesCache(gradedBasesByRules, chargeRules), legacyBase);
   const key = String(abilityRank);
-  let base = byRank.get(key);
-  if (!base) byRank.set(key, (base = deepFreeze(applyAbilityGrade(legacyBase, abilityRank))));
-  return base;
+  if (!byRank.has(key))
+  {
+    byRank.set(key, grade());
+  }
+  return byRank.get(key);
 }
 
 export function resolveCard(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
-  return resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  // An upgrade can carry a Block break of its own, so the gate runs on the resolved card.
+  const resolved = resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  const gated = GateBlockBreakFace(resolved, ruleContext);
+  const customTags = ruleContext?.customTags
+    ?? ruleContext?.balance?.customTags
+    ?? registries?.customTags
+    ?? registries?.balance?.customTags;
+  return ExpandCustomTags(gated, customTags);
 }
 
 function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
@@ -651,7 +725,10 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const stable = !legacyResolved && definition === sourceDefinition; // only an unchanged registry definition may be memoised on identity
   const legacyBase = breakMeterVersion === 1 && authored.singleBreak ? singleBreakBase(authored, stable) : authored;
   const usesAbilityGrade = Array.isArray(authored.gradeProfiles) && (instanceOrRef.abilityRank !== undefined || instanceOrRef.rank === undefined);
-  const base = usesAbilityGrade ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable) : legacyBase;
+  const chargeRules = CardChargeRules(registries);
+  const base = usesAbilityGrade
+    ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable, chargeRules)
+    : legacyBase;
   const mods = instanceOrRef.mods;
   const profileId = instanceOrRef.profileId;
   const smithingLevel = Number.isInteger(instanceOrRef.smithingLevel) ? instanceOrRef.smithingLevel : 0;
@@ -664,7 +741,15 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   // Ramp (SPEC §4.3): a card whose base or upgrade grows with its uses; the run-wide count rides on the instance.
   const hasRamp = mayRamp(definition);
   const playsEver = rampsByRun(definition) ? playsEverOf(instanceOrRef) : 0;
-  if (!hasRamp && !upgradeCount(instanceOrRef) && !(mods && mods.length) && !profileId && !hasCarrier && smithingLevel === 0 && rank === 1 && skillBonus === 0) return applyBaseManaPolicy(registries, derivedActionCost(base, definition, costRankOf(usesAbilityGrade, base, rank)));
+  const costRank = costRankOf(usesAbilityGrade, base, rank);
+  const hasMods = Boolean(mods && mods.length);
+  const plainInstance = !hasRamp && !upgradeCount(instanceOrRef) && !hasMods && !profileId;
+  const unmodified = !hasCarrier && smithingLevel === 0 && rank === 1 && skillBonus === 0;
+  if (plainInstance && unmodified)
+  {
+    const priced = derivedActionCost(base, definition, costRank, chargeRules);
+    return applyBaseManaPolicy(registries, priced);
+  }
 
   let cache = resolveCache.get(registries);
   if (!cache) {
@@ -689,10 +774,13 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const school = typeof instanceOrRef.damageSchool === 'string' ? instanceOrRef.damageSchool : profile?.damageSchool;
   let result = usesAbilityGrade ? base : cardForSchool(base, school);
   if (result !== base) result = deepFreeze(result);
-  if (upgradeCount(instanceOrRef) && !usesAbilityGrade) result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef));
+  if (upgradeCount(instanceOrRef) && !usesAbilityGrade)
+  {
+    result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef), chargeRules);
+  }
   // A ranked ability card's grade owns its numbers; only a drawback-removal step applies to it (review of #2819).
   else if (upgradeCount(instanceOrRef)) result = deepFreeze(ApplyDrawbackSteps(result, upgradeStepsOf(instanceOrRef)));
-  result = derivedActionCost(result, definition, costRankOf(usesAbilityGrade, base, rank));
+  result = derivedActionCost(result, definition, costRank, chargeRules);
   if (profileId) result = applyBasicCardProfile(result, profile, fixCoreRegistries(registries));
   result = applyBaseManaPolicy(registries, result);
   if (mods && mods.length) {
@@ -760,6 +848,10 @@ export function applyCardRank(card, rank, skillBonus = 0) {
 }
 
 /** The upgrade half of resolveCard, split out so mods can layer on top. */
-export function mergeUpgrade(base, steps) {
-  return deepFreeze(applyUpgradeSteps(base, Array.isArray(steps) && steps.length ? steps : [{ k: 'authored' }]));
+export function mergeUpgrade(base, steps, chargeRules = undefined)
+{
+  const upgradeSteps = Array.isArray(steps) && steps.length
+    ? steps
+    : [{ k: 'authored' }];
+  return deepFreeze(applyUpgradeSteps(base, upgradeSteps, chargeRules));
 }

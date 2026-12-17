@@ -37,6 +37,21 @@
       "minimum": 0,
       "maximum": 100
     },
+    "damageWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "blockWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "magicWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
     "baseDamageMultiplier": {
       "type": "number",
       "minimum": 0,

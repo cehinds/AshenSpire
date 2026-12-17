@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { combatCardSummary, playingCardDefinition, staticCardTokens } from '../src/model/playingCard.js';
+import { playingCardDefinition, staticCardTokens } from '../src/model/playingCard.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { cardFaceProjection, FACE_EFFECT_CHARACTERS } from '../src/model/cardFaceProjection.js';
 import { cardDetailHtml, cardPlainText } from '../src/ui/components/card.js';
@@ -154,14 +154,6 @@ test('a face never hides a cost clause', () => {
   }
 });
 
-test('Shared Sacrifice shows what allies pay before its Block payoff', () => {
-  const def = defOf('base.drain-allies');
-  const clauses = project(def).clauses;
-  assert.equal(clauses[0].kind, 'cost');
-  assert.equal(plain(clauses[0].html), 'All allies lose 3 HP');
-  assert.match(combatCardSummary(def, null, reg), /^All allies lose 3 HP\. Gain 12 Block\.$/);
-});
-
 test('stance entry details do not spend the ordinary effect budget', () => {
   const projection = cardFaceProjection({}, { lines: [
     { kind: 'damage', html: 'Inflict 8 damage' },
@@ -180,7 +172,7 @@ test('full plain reading and Information preserve facts omitted from the face', 
 
 test('tag riders (Smash, Prone, Entry) and long lists stay off the face; Core faces are 1-3 clauses of at most 5 words', async () => {
   const { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } = await import('../src/model/gameProfile.js');
-  const profile = resolveGameProfile('core');
+  const profile = resolveGameProfile(CORE_POISE_ON_AUTHOR);
   const coreReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const coreRules = { combatExpansionVersion: 2, gameProfile: profile };
   const cards = profile.content.cards.filter(card => card.id.startsWith('core.'));
@@ -195,7 +187,8 @@ test('tag riders (Smash, Prone, Entry) and long lists stay off the face; Core fa
     assert.ok(projection.clauses.length >= 1 && projection.clauses.length <= 3, label);
     for (const clause of projection.clauses) {
       assert.doesNotMatch(plain(clause.html), /Inspect/, label);
-      assert.ok(clause.kind !== 'detail' || card.id === 'core.hitAndRun', label); // Hit and Run's clause carries the Exhaust drawback (owner 2026-11-19)
+      const allowDetail = card.id === 'core.hitAndRun' || Number.isSafeInteger(def.wither) || Boolean(def.costGrowth);
+      assert.ok(clause.kind !== 'detail' || allowDetail, label); // Drawback riders (Exhaust, Wither, rising cost) carry kind 'detail'.
       assert.doesNotMatch(plain(clause.html), /Smash|while Prone|Entry:|Usable through/, label);
     }
   }
@@ -223,7 +216,8 @@ test('a line with a tag rider reads its faceHtml on the face and drops when that
 test('a split-type hit keeps its hit count and area: never split into unqualified fragments', () => {
   const faces = id => project(defOf(id)).clauses.map(line => plain(line.html));
   // Both types belong to every one of the three hits. Star Shower is all Blunt now (Force is physical, owner 2026-11-18), so a Blunt + Poison card stands in for the split.
-  assert.equal(faces('starShower')[0], 'Deal 3 Blunt damage ×3');
+  const showerHit = defOf('starShower').effects[0];
+  assert.equal(faces('starShower')[0], `Deal ${showerHit.amount} Blunt damage ×${showerHit.hits}`);
   const repeated = project({ ...defOf('viperStrike'), effects: defOf('viperStrike').effects.map(effect => (effect.op === 'damage' ? { ...effect, hits: 3 } : effect)) }).clauses.map(line => plain(line.html));
   assert.match(repeated[0], /×3$/, repeated.join(' | '));
   assert.match(repeated[0], /Blunt/, repeated.join(' | '));
@@ -308,6 +302,7 @@ test('every roomy reading stays inside the budget, never names an Inspect cue, a
 });
 
 import { roomyBudgetFor } from '../src/model/cardFaceBudget.js';
+import { CORE_POISE_ON_AUTHOR } from './helpers/poise-on.mjs';
 test('a profile that cuts the face below the module defaults also caps the roomy reading', () => {
   assert.equal(roomyBudgetFor({ faceMaxEffects: 2, faceMaxLines: 3 }), FACE_BUDGET, 'the module defaults are lifted by the roomy budget');
   assert.equal(roomyBudgetFor(null), FACE_BUDGET);

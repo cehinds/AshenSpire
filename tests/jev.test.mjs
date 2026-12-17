@@ -82,7 +82,7 @@ test('CLI: stdin triage and --human', () => {
 });
 
 test('fast-check list names every required check, in order', () => {
-  assert.deepEqual(FAST_CHECKS.map(c => c.id), ['style-lint', 'content-build', 'config-build', 'game-config', 'tokens-css', 'hud-layout-css', 'framework-data-build', 'build-game', 'bundle-cycles', 'enemy-sheets', 'mechanics-generate', 'uistrings', 'run-node', 'runsim']);
+  assert.deepEqual(FAST_CHECKS.map(c => c.id), ['style-lint', 'content-build', 'config-build', 'game-config', 'tokens-css', 'hud-layout-css', 'framework-data-build', 'build-game', 'bundle-cycles', 'character-sheets', 'mechanics-generate', 'uistrings', 'run-node', 'runsim']);
 });
 
 test('runChecks: pass is 0, an auto-fixable failure is 1, an unmatched one is 2; exit is the max', () => {
@@ -266,11 +266,11 @@ test('classifyConflicts: generated files, changelog, everything else', () => {
   const r = classifyConflicts([
     'src/content/generated/cards.js', 'games/ashenspire/build.summary.json', 'games/ashenspire/game.lock.json',
     'src/content/changelog.generated.js', 'src/framework/data/terms.js', 'CHANGELOG.md',
-    'src/model/combat.js', 'src/framework/data/sub/x.js', 'content/source/cards/a.json',
+    'src/model/combat.js', 'src/framework/data/sub/x.js', 'games/ashenspire/content/cards/a.json',
   ]);
   assert.deepEqual(r.generated, ['src/content/generated/cards.js', 'games/ashenspire/build.summary.json', 'games/ashenspire/game.lock.json', 'src/content/changelog.generated.js', 'src/framework/data/terms.js']);
   assert.deepEqual(r.changelog, ['CHANGELOG.md']);
-  assert.deepEqual(r.other, ['src/model/combat.js', 'src/framework/data/sub/x.js', 'content/source/cards/a.json']);
+  assert.deepEqual(r.other, ['src/model/combat.js', 'src/framework/data/sub/x.js', 'games/ashenspire/content/cards/a.json']);
   assert.deepEqual(classifyConflicts([]), { generated: [], changelog: [], other: [] });
 });
 

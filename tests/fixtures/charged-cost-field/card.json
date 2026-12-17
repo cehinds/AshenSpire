@@ -1,0 +1,25 @@
+{
+  "id": "test.chargedCost",
+  "name": "Charged Cost",
+  "type": "skill",
+  "rarity": "common",
+  "class": "colorless",
+  "costRule": "fixed",
+  "cost": 1,
+  "staminaCost": 3,
+  "manaCost": 0,
+  "tags": [
+    "camp:physical",
+    "maneuver:defend",
+    "range:melee",
+    "targeting:single"
+  ],
+  "effects": [
+    {
+      "op": "block",
+      "target": "self",
+      "amount": 2
+    }
+  ],
+  "textTemplate": "Gain {block} Block."
+}

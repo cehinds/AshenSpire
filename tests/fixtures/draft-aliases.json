@@ -1,0 +1,41 @@
+{
+  "$note": "Old-path Studio drafts move to the keyed path; the offline Studio reads old paths as keyed.",
+  "testNames": {
+    "rebase": "an old-path draft whose base equals today's value moves and takes today's key text as its base",
+    "conflict": "an old-path draft whose base differs keeps its old base, so the save conflicts",
+    "keyedWins": "a keyed draft already there stays and the old-path draft is left alone",
+    "untouched": "paths that are not old balance paths are left alone",
+    "offline": "the offline Studio reads and saves an old balance path as its keyed path"
+  },
+  "map": {
+    "folder": "games/ashenspire/content/settings",
+    "modules": {
+      "alpha": [
+        "balanceOne",
+        "balanceTwo"
+      ]
+    }
+  },
+  "oldPath": "games/ashenspire/content/balanceOne.json",
+  "keyedPath": "games/ashenspire/content/settings/alpha.json#balanceOne",
+  "otherPath": "games/ashenspire/content/fixCoreMechanics.json",
+  "draftText": "{\n  \"keep\": 2\n}\n",
+  "currentText": "{\n  \"keep\": 1\n}\n",
+  "oldBaseSameValue": "{\"keep\":1}",
+  "oldBaseOtherValue": "{\n  \"keep\": 0\n}\n",
+  "keyedDraftText": "{\n  \"keep\": 3\n}\n",
+  "moduleFile": {
+    "$note": "first",
+    "balanceOne": {
+      "keep": 1
+    },
+    "balanceTwo": [
+      3
+    ]
+  },
+  "mapFile": "games/ashenspire/settingsMap.json",
+  "keySeparator": "#",
+  "keepField": "keep",
+  "keepValue": 1,
+  "missingStatus": 404
+}

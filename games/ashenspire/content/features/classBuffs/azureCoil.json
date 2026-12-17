@@ -1,0 +1,70 @@
+{
+  "id": "azureCoil",
+  "name": "Azure Coil",
+  "extends": "classBuffBase",
+  "$note": "Azure Coil gives its holder Block each time a Skill is played.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "azureCoil",
+  "values": {
+    "blockPerStack": 2
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack each time a Skill is played."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Azure Coil",
+      "icon": "madness",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "cardPlayed",
+          "if": {
+            "p": "cardTypeIs",
+            "type": "skill"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "azureCoil",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you play a Skill, gain {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "method": "ifCardTypeIs",
+          "cardType": "skill"
+        },
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}

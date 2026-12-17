@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { frameHoldMs } from '../src/ui/animationPace.js';
 import { enemyExpansion, conceptEnemyIds } from '../src/content/enemyExpansion.js';
 import { ENEMY_POSES } from '../src/content/enemyArt.js';
 import { enemyActionPose } from '../src/model/enemyActionPose.js';
@@ -40,16 +41,21 @@ test('enemy stage settles reactions, extends holds, and keeps defeat terminal', 
   const el = enemyExpansionSprite({ id: 'wanderingSoldier', name: 'Soldier' }, { hp: 10, maxHp: 10 });
   const stage = stageFor(el);
   assert.equal(el.dataset.pose, 'idle');
-  stage.play('attack', 260);
+  // Follow the configured enemy frame floor and round up to a tick of the mock rAF.
+  const clipMs = 260;
+  const frames = enemyExpansion.wanderingSoldier.actions.attack.length;
+  const frameMs = Math.max(frameHoldMs({ enemy: true }), Math.round(clipMs / frames));
+  const tickMs = 16;
+  const nextFrameMs = Math.ceil(frameMs / tickMs) * tickMs;
+  const holdMs = 100;
+  stage.play('attack', clipMs);
   assert.equal(el.dataset.pose, 'attack-01');
-  // Re-pinned 2026-11-02 (sprite pacing): the four frames are held evenly on a rAF clock, each for the frame hold
-  // (125 ms at the default speed and the 550 ms default Animation step, 2026-11-06) instead of the authored 70/60/60/70 weights over 260 ms.
-  tickFrames(t, 130);
+  tickFrames(t, nextFrameMs);
   assert.equal(el.dataset.pose, 'attack-02');
-  stage.hold(100);
-  tickFrames(t, 340);
+  assert.equal(stage.hold(holdMs), true);
+  tickFrames(t, frameMs * frames - nextFrameMs + holdMs - 1);
   assert.equal(el.dataset.pose, 'attack-02', 'a hold freezes the frame and pushes the settle out');
-  tickFrames(t, 140);
+  tickFrames(t, 1);
   assert.equal(el.dataset.pose, 'idle');
   stage.setState({ hp: 10, maxHp: 10, block: 4 });
   assert.equal(el.dataset.pose, 'block-01', 'resting guard uses a painted frame, not a sequence asset name');

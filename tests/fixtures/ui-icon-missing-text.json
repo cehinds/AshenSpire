@@ -1,0 +1,16 @@
+{
+  "$note": "A missing icon id never shows as text; known icons and short literal glyphs still do.",
+  "testNames": {
+    "missingShowsNothing": "uiIconText shows nothing for an icon id that is not known",
+    "knownShowsLabel": "uiIconText still shows a known icon's label",
+    "literalShowsAsWritten": "uiIconText still shows a symbol as written",
+    "emptyShowsNothing": "uiIconText shows nothing for an empty value",
+    "freeTextShowsAsWritten": "uiIconText still shows free text, such as a custom mark, as written"
+  },
+  "missingId": "no-such-icon-anywhere",
+  "knownId": "health",
+  "knownLabel": "HP",
+  "literal": "?",
+  "empty": "",
+  "freeText": "custom mark"
+}

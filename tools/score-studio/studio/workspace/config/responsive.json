@@ -1,0 +1,46 @@
+{
+  "$note": "The workspace page on a phone. The mockup's 600px rules stack the docks under the gallery; these rules make that work on the Studio page, whose body is a flex column and whose empty docks would take the first row.",
+  "phoneMaxWidthPx": 600,
+  "$note_phoneMaxWidthPx": "At or below this width the docks stack under the gallery. Keep in step with the media rule in css/95-responsive.css.",
+  "styleId": "workspace-phone-layout",
+  "$note_styleId": "The id of the style element the rules below are written into.",
+  "chrome": {
+    "$note": "The height of the top bar and toolbar rows above the docks, measured and written to cssVar so the editor row can fill the rest of the screen.",
+    "frameSelector": "#frame",
+    "bodySelector": "#frame .body",
+    "cssVar": "--phone-chrome-height",
+    "unit": "px"
+  },
+  "rules": [
+    {
+      "$note": "The page body is a flex column that would shrink the frame to the window; on a phone the frame grows and the page scrolls.",
+      "selector": "#frame",
+      "declarations": ["flex: none"]
+    },
+    {
+      "$note": "The editor fills the screen under the top rows, never less than 320px; the docks stack below it and the page scrolls to them, so no dock covers the editor.",
+      "selector": "#frame .body",
+      "declarations": ["grid-template-rows: max(320px, calc(100dvh - var(--phone-chrome-height, 0px))) auto auto auto"]
+    },
+    {
+      "$note": "The gallery comes first, so an empty dock never takes its row.",
+      "selector": "#frame .body > .gallery",
+      "declarations": ["order: -1"]
+    },
+    {
+      "$note": "An empty dock takes no row at all.",
+      "selector": "#frame .body > .zone:empty",
+      "declarations": ["display: none"]
+    },
+    {
+      "$note": "Toolbars do not move on a phone: they all draw in the top tray, so grips, the other trays and the float layer are off.",
+      "selector": "#frame .tb-grip, #tray-left, #tray-right, #tray-bottom, #toolbar-floats",
+      "declarations": ["display: none"]
+    },
+    {
+      "$note": "A toolbar wider than the phone wraps its own buttons instead of running off the right edge.",
+      "selector": "#frame .tb-bar, #frame #tb-code, #frame #tb-code .code-toolbar",
+      "declarations": ["flex-wrap: wrap", "max-width: 100%"]
+    }
+  ]
+}

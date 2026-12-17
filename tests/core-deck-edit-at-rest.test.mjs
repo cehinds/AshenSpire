@@ -48,7 +48,7 @@ test('shipped Core Reaver: no unlimited basics; a card has only the copies the r
 
 test('legacy fixture (noncombat + the old unlimited rules): Armoury door, Strike unlimited, as before', () => {
   const run = make(legacy, legacyRegistries);
-  assert.equal(armouryOpensDeckEditor(run, {}), true);
+  assert.equal(armouryOpensDeckEditor(run, { deckEditing: true }), true);
   assert.equal(RestOpensDeckEditor(run), false);
   assert.equal(configuredDeckCopyLimit(run, 'core.strike'), Infinity);
   assert.ok(unlimitedCardIds(run).includes('core.strike'));

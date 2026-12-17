@@ -7,10 +7,16 @@ import { createRegistries } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { createCombat, dispatch, cardChoicePlan } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 
 const CARD = 'base.immediate-stance-transition';
+// The worked picks name the old six maneuvers, so Core plays them (not the stance triangle).
+const CORE_PROFILE_ID = 'core';
 function fight(profileId) {
-  const gameProfile = resolveGameProfile(profileId);
+  const author = profileId === CORE_PROFILE_ID
+    ? CORE_MANEUVERS_ON_AUTHOR
+    : profileId;
+  const gameProfile = resolveGameProfile(author);
   const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, gameProfile)), gameProfile);
   return createCombat({ registries, rng: createRng(311), gameProfile,
     ...(profileId === 'current' ? { combatExpansionVersion: 2, reactionRulesVersion: 1 } : {}),

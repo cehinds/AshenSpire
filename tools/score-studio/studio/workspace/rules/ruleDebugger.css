@@ -1,0 +1,126 @@
+/* Rule Lab uses the active Studio theme and density. */
+.rule-lab :is(.rl-grid, .rl-panel, .rl-library, .rl-saved, .rl-tokens, .rl-row) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+.rule-lab :is(.rl-grid, .rl-panel) {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+}
+.rule-lab :is(.rl-panel, .rl-library) {
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.rule-lab .rl-library { margin-block-end: 10px; }
+.rule-lab :is(.rl-library, .rl-saved, .rule-code) summary {
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 550;
+    line-height: 1.65;
+}
+.rule-lab .rl-saved { border-block-start: 1px solid var(--line); padding-block-start: 6px; }
+.rule-lab .rl-meta { color: var(--muted); font-size: 0.94em; line-height: 1.45; }
+.rule-lab .rl-value { color: var(--green); font-variant-numeric: tabular-nums; }
+.rule-lab .ctl.rl-active {
+    color: var(--amber);
+    border-color: currentColor;
+    background: var(--bg);
+}
+.rule-lab .rl-type {
+    color: var(--rule-color, var(--accent));
+    font-weight: 600;
+    font-size: 0.9em;
+    justify-self: start;
+}
+.rule-lab .rl-library .author-bar, .rule-lab .rl-panel .author-bar,
+.rule-lab .rl-grid .author-bar { flex-wrap: wrap; align-items: end; gap: 6px; }
+.rule-lab .rl-grid .author-field, .rule-lab .rl-library .author-field {
+    min-inline-size: 0;
+    flex: 1 1 9em;
+}
+.rule-lab :is(.rl-grid, .rl-library) :is(input, select) { inline-size: 100%; min-width: 0; }
+.rule-lab :is(.rl-formula, pre.rl-syntax) {
+    margin: 0;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font: 0.95em/1.5 ui-monospace, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-block-size: 34vh;
+    overflow: auto;
+}
+.rule-lab .rl-formula { min-block-size: 7.5em; resize: vertical; }
+.rule-lab .rl-formula:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rule-lab .rl-key { color: var(--accent); }
+.rule-lab .rl-number { color: var(--amber); }
+.rule-lab .rl-string { color: var(--green); }
+.rule-lab .rl-boolean { color: var(--fg); font-weight: 700; }
+.rule-lab .rl-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+}
+.rule-lab .rl-row pre.rl-syntax { padding: 5px; }
+.rule-lab .rl-tokens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+    gap: 5px;
+}
+.rule-lab .rl-tokens .ctl {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    height: auto;
+    padding: 6px 8px;
+    text-align: start;
+    white-space: normal;
+    min-inline-size: 0;
+}
+.rule-lab .rl-tokens .ctl .rl-meta { text-align: start; font-weight: 400; }
+.rule-lab .rl-port,
+.rule-lab .rl-metric {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+.rule-lab .rl-metric {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.94em;
+}
+.rule-lab .rl-metric:not(.rl-value) { color: var(--muted); }
+.rule-lab .rl-port summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.95em;
+}
+.rule-lab .rl-port-grid {
+    margin-block-start: 6px;
+    display: grid;
+    gap: 6px;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+}
+.rule-lab .rl-port-grid :is(.author-field, input, select) {
+    min-inline-size: 0;
+    inline-size: 100%;
+    box-sizing: border-box;
+}
+.rule-lab .rl-port-grid .author-field { display: grid; gap: 3px; }
+.rule-lab .rule-graph > .rl-grid { margin-block-end: 10px; }
+@container (max-width: 470px) {
+    .rule-lab .rl-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .rule-lab .rl-row pre { grid-column: 1 / -1; }
+}

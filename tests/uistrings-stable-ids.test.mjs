@@ -1,6 +1,6 @@
 // tests/uistrings-stable-ids.test.mjs — a reworded label is copy, never identity.
 //
-// Moving the interface's sentences into content/source/uiStrings.csv (#1489)
+// Moving the interface's sentences into games/ashenspire/content/uiStrings.csv (#1489)
 // made every label something a content editor can reword without touching
 // code. Two places had been using a label as an id: the Wireframes topics
 // (persisted as `settingsAdvancedSubgroup.Wireframes`, and the key

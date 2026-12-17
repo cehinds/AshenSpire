@@ -1,0 +1,1988 @@
+{
+  "$note": "Scenarios for the attribute trigger evaluator (src/engine/attributeTriggers.js). Each scenario is one rule and a run of steps; a step is one event with the effect ops it must enqueue and the rolls it consumes.",
+  "attributeId": "might",
+  "defaultDo": [
+    {
+      "op": "draw",
+      "flat": 1,
+      "scaleByAttribute": false
+    }
+  ],
+  "owner": {
+    "id": "hero",
+    "kind": "player",
+    "alive": true,
+    "hp": 100,
+    "maxHp": 100,
+    "attributes": {
+      "might": 4
+    },
+    "statuses": {}
+  },
+  "cards": {
+    "fireSpell": {
+      "id": "fireSpell",
+      "type": "spell",
+      "tags": [
+        "fire"
+      ]
+    },
+    "slash": {
+      "id": "slash",
+      "type": "attack",
+      "tags": []
+    },
+    "frostSpell": {
+      "id": "frostSpell",
+      "type": "spell",
+      "tags": [
+        "frost"
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "group": "when",
+      "name": "any-of whens fire on either event and ignore others",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "playerTurnStart"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "playerTurnEnd"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "when",
+      "name": "an empty any-of never fires",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 string when, flat if and no limit or odds fires every time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 flat if keeps every key as an AND",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell",
+          "cardTag": "fire",
+          "minAttribute": 5
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "attributes": {
+            "might": 5
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 perTurn limit resets each turn",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perTurn": 1
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 once and perCombat limits count the whole fight",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perCombat": 2
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 once limit fires a single time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "once": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 odds roll once and pass or fail by chancePct",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 50
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 odds of 100 and 0 never roll",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 100
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 0
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 do accepts one object as well as a list",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": {
+          "op": "block",
+          "flat": 3,
+          "scaleByAttribute": false
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "a disabled rule never fires",
+      "rule": {
+        "id": "r1",
+        "enabled": false,
+        "when": "cardPlayed"
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "nested all and any combine as AND of an OR",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "any": [
+                {
+                  "minAttribute": 6
+                },
+                {
+                  "cardTag": "fire"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "attributes": {
+            "might": 6
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "attributes": {
+            "might": 6
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "not flips a leaf",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "not": {
+            "cardType": "spell"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "not around an any-of is a none-of",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "not": {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "cardTag": "frost"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an any-of mixes different leaf keys",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": [
+            {
+              "minAttribute": 6
+            },
+            {
+              "maxHpPct": 50
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "hp": 40,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "attributes": {
+            "might": 6
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an empty all holds and an empty any does not",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an empty any never holds",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "leaf keys beside a nesting word must hold too",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell",
+          "not": {
+            "cardTag": "fire"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "a turn limit and a fight limit both bind",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          },
+          {
+            "per": "fight",
+            "max": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "a refused limit leaves the other counters alone",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "fight",
+            "max": 2
+          },
+          {
+            "per": "turn",
+            "max": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "a turn limit above one allows that many per turn",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "turn",
+            "max": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "the older limit object and a limits list both bind",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perTurn": 2
+        },
+        "limits": [
+          {
+            "per": "fight",
+            "max": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "limits",
+      "name": "an unknown per or a bad max is ignored at run time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "era",
+            "max": 1
+          },
+          {
+            "per": "turn",
+            "max": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "odds",
+      "name": "two rolls must both pass, in order",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 50
+          },
+          {
+            "pct": 80
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25,
+            0.5
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 2
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75,
+            0.1
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25,
+            0.9
+          ],
+          "effects": [],
+          "rollsUsed": 2
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a sure entry costs no roll beside a chance entry",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 100
+          },
+          {
+            "pct": 50
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a bare number is one entry",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": 50
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "odds",
+      "name": "a failed roll does not spend a limit",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": [
+          {
+            "pct": 50
+          }
+        ],
+        "limits": [
+          {
+            "per": "fight",
+            "max": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "several dos run in order",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 3,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block",
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "the same dos listed the other way run the other way",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "block",
+            "flat": 3,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "a do with nothing to give is skipped and the rest still run",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "flat": 0,
+            "scaleByAttribute": false
+          },
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "a shared predicate leaf and an old leaf must both hold",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "inStance",
+              "stance": "attack"
+            },
+            {
+              "minAttribute": 3
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "attack",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "sweep",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "stanceId": "attack",
+          "attributes": {
+            "might": 2
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "first card this turn reads the play's ordinal from the card-play event",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "p": "firstCardThisTurn"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed",
+            "ordinalThisTurn": 1
+          },
+          "ownerFields": {
+            "counters": {
+              "cardsPlayedThisTurn": 1
+            }
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "ordinalThisTurn": 2
+          },
+          "ownerFields": {
+            "counters": {
+              "cardsPlayedThisTurn": 2
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "cardTagIs reads the tags the event carries, and not wraps a predicate",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "p": "cardTagIs",
+              "tag": "school:fire"
+            },
+            {
+              "not": {
+                "p": "inStance",
+                "stance": "sweep"
+              }
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:fire"
+            ]
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:frost"
+            ]
+          },
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed",
+            "cardTags": [
+              "school:fire"
+            ]
+          },
+          "stanceId": "sweep",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "raw effects of the game's grammar are enqueued as written",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 2,
+            "target": "enemy"
+          },
+          {
+            "op": "gainBarrier",
+            "amount": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "applyStatus",
+            "gainBarrier"
+          ],
+          "queued": [
+            {
+              "op": "applyStatus",
+              "status": "bleed",
+              "stacks": 2,
+              "target": "enemy"
+            },
+            {
+              "op": "gainBarrier",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "do",
+      "name": "a raw effect and an old amount-form action run side by side",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "bleed",
+            "stacks": 1
+          },
+          {
+            "op": "block",
+            "flat": 2,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "applyStatus",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "when",
+      "name": "a rule waits for an event only the game's closed set names",
+      "rule": {
+        "id": "r1",
+        "when": "healed"
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "healed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "an attribute term of another attribute prices like a passive stat",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "agility": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "attributes": {
+            "agility": 3
+          },
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a level term pays per level above the first",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "might": 1,
+              "perLevel": 1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "ownerFields": {
+            "level": 4
+          },
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a level term reads the combat's character level when the player carries none",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "perLevel": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "characterLevel": 4,
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 7,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a derived stat term reads the owner max",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "hp": 0.1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 10,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a text formula reads like the row",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×might + 1"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "the old scale form is unchanged",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "scaleByAttribute": true,
+            "scale": 2,
+            "flat": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 9,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field leaves a damage action an old action",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "damage",
+            "flat": 2,
+            "note": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "damage"
+          ],
+          "queued": [
+            {
+              "op": "damage",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "stray fields",
+      "name": "a stray field on the gainBlock alias acts like block",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "gainBlock",
+            "flat": 2,
+            "label": "x"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 6,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "refusedByShapeCheck": true
+    },
+    {
+      "group": "formula",
+      "name": "an engine variable name keeps pricing the attribute value",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "attrValue"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ],
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "a fractional result rounds down by default",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1.5,
+              "might": 1
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 5,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "a row with a bad rounding prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1,
+              "might": 1,
+              "rounding": "banana"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text that cannot be read prices 0 and does not throw",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "garbage!!"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "formula",
+      "name": "text naming an unknown attribute prices 0",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": "2×LCK"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ],
+      "refusedByShapeCheck": true,
+      "notWritableAsText": true
+    },
+    {
+      "group": "if",
+      "name": "a shared predicate on the target reads a player target",
+      "rule": {
+        "id": "r1",
+        "when": "hpLost",
+        "if": {
+          "p": "hpBelowPct",
+          "of": "target",
+          "pct": 50
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "hpLost",
+            "targetId": "hero"
+          },
+          "hp": 20,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "hpLost",
+            "targetId": "hero"
+          },
+          "hp": 80,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an any-of with an empty all is always true",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": [
+            {
+              "all": []
+            },
+            {
+              "minAttribute": 5
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an all-of with an empty any is never true",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "any": []
+            },
+            {
+              "minAttribute": 1
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "an action rounding applies to each term before they add",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "agility": 1,
+              "perLevel": 0.5
+            },
+            "rounding": "ceil"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "attributes": {
+            "agility": 1
+          },
+          "ownerFields": {
+            "level": 3
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 2,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "formula",
+      "name": "an action rounding of floor overrides a formula ceil",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "block",
+            "formula": {
+              "base": 1.5,
+              "rounding": "ceil"
+            },
+            "rounding": "floor"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ],
+          "queued": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1,
+              "skipRatingBonus": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "labels": {
+    "titleJoin": ": ",
+    "step": "step ",
+    "effects": " effects",
+    "rolls": " rolls",
+    "whenProbe": "an any-of when is read by HasAttributeTriggersForEvent",
+    "queued": " queued effects"
+  },
+  "whenProbe": {
+    "rule": {
+      "when": {
+        "any": [
+          "cardPlayed",
+          "turnStart"
+        ]
+      }
+    },
+    "heard": "playerTurnStart",
+    "unheard": "enemyDied"
+  },
+  "emptyText": ""
+}

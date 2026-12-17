@@ -1,0 +1,141 @@
+/* The Boxes and List views of the gallery. Cards keep cardShape.css. Loaded after the mockup sheets. */
+/* List: one dense row per entry; the columns come from --list-columns, set from config. */
+.tiles.as-details { grid-template-columns: 1fr; gap: 0; }
+.list-head, .as-details .tile.list-row { display: grid; grid-template-columns: var(--list-columns); align-items: center; gap: 8px; }
+.list-head { padding: 0 34px 4px 32px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); }
+.list-head > .num, .list-cell.num { text-align: right; }
+.as-details .tile.list-row { height: 28px; padding: 0 34px 0 32px; border-radius: 0; border-width: 0 0 1px; background: transparent; align-content: center; gap: 8px; }
+.as-details .tile.list-row:hover { background: var(--raised); }
+.as-details .tile.list-row.selected { background: var(--accent-soft); }
+.list-row > .check, .list-row > .more { top: 50%; transform: translateY(-50%); }
+.list-cell { min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-cell.num { font-family: var(--mono); }
+.list-cell.list-name { color: var(--fg); font-weight: 600; }
+.as-details .tile.new-tile { display: flex; height: 32px; padding: 0 8px; justify-content: start; border-width: 0 0 1px; border-radius: 0; }
+.as-details .new-stack { display: flex; max-width: none; gap: 6px; }
+.as-details .new-tile .ctl.new-btn { height: 24px; }
+/* Boxes: every box is the art over a four-line info strip, so a grid of them fills the row. */
+.tiles.as-boxes { grid-template-columns: repeat(auto-fill, minmax(var(--box-tile-width, 200px), 1fr)); }
+.as-boxes .tile.box-tile { height: auto; padding: 0; gap: 0; align-content: start; overflow: hidden; }
+.as-boxes .tile.new-tile { height: auto; min-height: 120px; }
+.box-art { position: relative; aspect-ratio: 8 / 7; overflow: hidden; container-type: inline-size; background: linear-gradient(160deg, #2a2f3f, #1b1f2a); border-bottom: 1px solid var(--line); }
+/* The face is drawn at the card's 2:3, scaled and moved so the cropped art fills the box. */
+.box-art > .art.face { position: absolute; aspect-ratio: 2 / 3; width: calc(100% / var(--crop-w)); left: calc(-100% * var(--crop-x) / var(--crop-w)); top: calc(-100cqw * var(--crop-y) * 1.5 / var(--crop-w)); pointer-events: none; }
+/* Gear's frame is a fixed size and scaled, so its art well is stretched to the box, not cropped. */
+.box-art-fill > .art.face, .box-art-fill .epc-art { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.box-art-fill as-equipment-card.equipment-poker-card { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+.box-art-fill .epc-frame { position: absolute; inset: 0; width: 100% !important; height: 100% !important; transform: none !important; display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Only the art stays: the face's frame, title, rules, cost and rank badge are the info strip's job. */
+.box-art .ic-plane:not(:has(> .ic-layer[data-component="art"])),
+.box-art .card-title-fade, .box-art .card-footer-backdrop, .box-art .card-tag-rail,
+.box-art .studio-rank-badge, .box-art .epc-frame > :not(.epc-art) { display: none; }
+.box-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: var(--muted); }
+.box-info { display: grid; gap: 2px; padding: 7px 10px 9px; min-width: 0; }
+.box-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.box-cost { flex: none; font-family: var(--mono); font-size: 11px; color: #9db9ff; }
+.box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-cost:empty { display: none; }
+/* The class chip has its own colour, and the active deck list's chip sits under the kind chip. */
+.badge.class { background: var(--violet-soft); color: #c9b2ff; }
+.tile > .badge.active { left: 84px; background: var(--green-soft); color: #8be0b6; cursor: help; }
+/* A class tile's counts wrap instead of being cut off. */
+.tile[data-tile-kind="class"] > .meta { white-space: normal; }
+
+/* The kind badge sits flush left and slides right only when the select box shows. */
+.tile > .kind { left: var(--tile-kind-rest, 8px); transition: left .12s ease; }
+.tile:hover > .kind, .tile.selected > .kind, .tile.demo > .kind, .tile:focus-within > .kind
+{
+  left: var(--tile-kind-shifted, 32px);
+}
+@media (prefers-reduced-motion: reduce) { .tile > .kind { transition: none; } }
+/* The active chip keeps its gap after the kind chip as both slide. */
+.tile > .badge.active { left: var(--tile-active-rest, 60px); transition: left .12s ease; }
+.tile:hover > .badge.active, .tile.selected > .badge.active, .tile:focus-within > .badge.active
+{
+  left: var(--tile-active-shifted, 84px);
+}
+/* A character's chip has its own colour, and an enemy's reads as a warning. */
+.badge.character { background: var(--accent-soft, var(--violet-soft)); color: #9fc4ff; }
+.badge.character.enemy { background: rgba(229, 103, 95, .18); color: var(--red); }
+.tile[data-tile-kind="character"] > .meta { white-space: normal; }
+
+/* Cursor, check mark and inspected highlight communicate independent states. */
+.tile[data-tile-kind]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    scroll-margin-block: 30px;
+}
+.modal.gallery-sheet {
+    width: min(1120px, 96%);
+    max-width: 96%;
+    max-height: 92%;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.sheet-scroll {
+    min-width: 0;
+    max-height: 65vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    scroll-padding: 32px 0 0 min(30vw, 210px);
+}
+.sheet-scroll table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    white-space: nowrap;
+    font-size: 12px;
+}
+.sheet-scroll :is(td, th) {
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    padding: 0;
+    height: 28px;
+}
+.sheet-scroll th {
+    text-align: left;
+    position: sticky;
+    z-index: 1;
+    padding-inline: 8px;
+    background: var(--panel);
+    font-weight: 500;
+}
+.sheet-scroll thead th {
+    top: 0;
+    color: var(--muted);
+    background: var(--raised);
+    text-align: right;
+    font-weight: 600;
+}
+.sheet-scroll th:first-child {
+    left: 0;
+    max-width: min(30vw, 210px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+.sheet-scroll thead th:first-child { z-index: 2; }
+.sheet-scroll tr:is(:hover, :focus-within) > * { background: var(--raised); }
+.sheet-scroll :is(.sheet-cell, .sheet-picker) {
+    width: 100%;
+    height: 100%;
+    min-width: 54px;
+    padding: 3px 6px;
+    font: inherit;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    border: 0;
+    border-radius: 0;
+    color: var(--fg);
+    background: transparent;
+}
+.sheet-scroll .sheet-cell:disabled { color: var(--muted); cursor: default; }
+.sheet-scroll .sheet-cell:hover:enabled { background: var(--accent-soft); }
+.sheet-scroll .sheet-cell.is-edited { color: var(--accent); background: var(--accent-soft); }
+.sheet-scroll :is(.sheet-cell:focus, .sheet-picker) {
+    background: var(--panel);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}

@@ -9,11 +9,17 @@ import * as Actions from './actions.js';
 import * as Matchups from './combatMatchups.js';
 import * as Counter from './counterRule.js';
 import { EvadeSpendPlan } from './stanceHit.js';
+import { PreviewHitBlocked, PreventedHitReceipt } from './previewPrevention.js';
 import { reconcileWardBlock } from '../model/blockPresentation.js';
 import { reflectReturned } from './guardStacks.js';
 import * as Blight from './ashenBlight.js';
 import { ElementPreviewBreak } from './elementIdentity.js';
-import { fixCoreWardDisabled, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
+import {
+  fixCoreWardDisabled,
+  FixCoreStackPoolPoints,
+  FixCoreStackPoolStacks,
+  WARD_STATUS_ID,
+} from '../model/fixCoreMechanics.js';
 import { DefendPoiseFloor, HeldStance } from './stanceBenefits.js';
 import { reviveTokenFor, reviveHp, adjustCount } from '../model/consumables.js';
 
@@ -46,13 +52,16 @@ export function PreviewStateSnapshot(state) {
   return { defender: { ...d, statuses: structuredClone(d.statuses || {}),
     persistentWard: d.persistentWard && { ...d.persistentWard }, persistentPoise: d.persistentPoise && { ...d.persistentPoise },
     ...(d.combatCounter ? { combatCounter: structuredClone(d.combatCounter) } : {}),
-    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) }, riders: [...state.combatRiderTargets] };
+    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) },
+    riders: [...state.combatRiderTargets],
+    prevention: state.prevention };
 }
 export function PreviewStateRestore(state, snapshot) {
   if (!state?.defender || !snapshot) return;
   for (const key of Object.keys(state.defender)) delete state.defender[key];
   Object.assign(state.defender, snapshot.defender);
   state.combatRiderTargets.splice(0, state.combatRiderTargets.length, ...snapshot.riders);
+  state.prevention = snapshot.prevention;
 }
 
 /**
@@ -126,13 +135,31 @@ export function applyReceiptToPreviewTarget(ctx, defender, receipt, attacker = n
   }
   if (!fixCoreEnabled(ctx)) return;
   if (receipt.wardHpAbsorbed > 0) {
-    const wardAfter = Math.max(0, EffectiveWardHp(ctx, defender) - receipt.wardHpAbsorbed);
+    const wardBefore = FixCoreStackPoolPoints(
+      ctx,
+      defender,
+      WARD_STATUS_ID,
+    );
+    const wardAfter = Math.max(0, wardBefore - receipt.wardHpAbsorbed);
     defender.wardHp = wardAfter;
     const nextStatuses = { ...(defender.statuses || {}) };
     if (wardAfter > 0) {
-      const per = FixCoreWardHpPerStack(ctx);
-      if (per > 0 && nextStatuses.ward) nextStatuses.ward = { ...nextStatuses.ward, stacks: Math.ceil(wardAfter / per) };
-    } else {
+      const wardStacks = FixCoreStackPoolStacks(
+        ctx,
+        WARD_STATUS_ID,
+        wardAfter,
+      );
+      const heldWard = nextStatuses[WARD_STATUS_ID];
+      if (wardStacks > 0 && heldWard)
+      {
+        nextStatuses[WARD_STATUS_ID] = {
+          ...heldWard,
+          stacks: wardStacks,
+        };
+      }
+    }
+    else
+    {
       delete nextStatuses.ward;
     }
     defender.statuses = nextStatuses;
@@ -255,6 +282,17 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
     let counterAnswered = false;
     const poiseStart = defender?.persistentPoise?.value ?? 0;
     for (let hit = 0; hit < Math.max(0, Math.floor(hits)); hit++) {
+      const blocked = PreviewHitBlocked(local, defender, previewCtx, {
+        source,
+        attacker,
+        carrier,
+        amount: base,
+      });
+      if (blocked)
+      {
+        receipts.push(PreventedHitReceipt(blocked));
+        continue;
+      }
       if (counterPlan && !counterAnswered && !Counter.counterReturnSpent(defender)) {
         const probe = ProfileCombat.profileDamageReceipt(previewCtx, attacker || source, defender, base, carrier, { forecast: true });
         const bonus = Counter.counterBlockBonus(previewCtx, counterPlan, hit, probe.damageReceipt?.hits?.[0]?.incoming);
@@ -264,7 +302,18 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
         // A Counter that answered is used up for whatever acts after this action in the same detached state.
         if (bonus > 0) defender.combatCounter = { ...defender.combatCounter, charges: 0 };
       }
-      const receipt = ProfileCombat.profileDamageReceipt(previewCtx, attacker || source, defender, base, carrier, { forecast: true });
+      // Flat break applies on the first hit only.
+      const hitCarrier = hit > 0
+        ? ProfileCombat.StripFlatBreakCarrier(carrier)
+        : carrier;
+      const receipt = ProfileCombat.profileDamageReceipt(
+        previewCtx,
+        attacker || source,
+        defender,
+        base,
+        hitCarrier,
+        { forecast: true },
+      );
       receipts.push(receipt);
       const blockBefore = defender?.block || 0;
       if (defender) { applyReceiptToPreviewTarget(ctx, defender, receipt, attacker || source); if (receipt.evaded) SpendPreviewEvade(defender); }
@@ -289,6 +338,7 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
       poiseLoss: modern ? Math.max(0, poiseStart - (defender?.persistentPoise?.value ?? 0)) : 0,
       poiseBreaks: modern && poiseStart > 0 && defender?.persistentPoise?.value === 0,
       hitChance: receipts[0]?.hitChance ?? 1, uncertain: receipts.some(receipt => receipt.uncertain),
+      prevention: receipts.find(receipt => receipt.prevention)?.prevention ?? null,
       hpLossBounds: modern ? [rawTotal, rawTotal]
         : [receipts.reduce((sum, receipt) => sum + receipt.hpLossBounds[0], 0), receipts.reduce((sum, receipt) => sum + receipt.hpLossBounds[1], 0)] };
   }

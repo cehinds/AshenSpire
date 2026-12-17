@@ -1,0 +1,17 @@
+{
+  "$note": "Inputs for tests/studio-vocab-pickable.test.mjs: the rule builder's pickable predicates and effects can be filled in; the group predicates are left to the AND/OR/NOT controls.",
+  "attributeOps": [],
+  "path": "rule",
+  "join": ": ",
+  "when": "cardPlayed",
+  "groupPredicates": [
+    "all",
+    "any",
+    "not"
+  ],
+  "labels": {
+    "predicate": "a pickable predicate can be filled in: ",
+    "effect": "a pickable effect can be filled in: ",
+    "groupsLeftOut": "the group predicates are not offered"
+  }
+}

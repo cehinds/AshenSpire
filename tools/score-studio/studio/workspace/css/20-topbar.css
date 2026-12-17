@@ -1,0 +1,39 @@
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    min-width: 0;
+  }
+  .group { display: flex; gap: 2px; align-items: center; flex: none; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .topbar .menus { justify-self: start; min-width: 0; overflow: hidden; }
+  .topbar-center { justify-self: center; }
+  .topbar-right { justify-self: end; gap: 6px; min-width: 0; }
+  .menus .ctl { height: 26px; }
+  .menu-burger { display: none; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; flex: none; }
+  .grow { flex: 1; min-width: 8px; }
+  .brand { font-weight: 600; margin-right: 6px; flex: none; }
+  .branch-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-center { width: var(--run-w); box-sizing: border-box; }
+  .topbar-center #btn-run { flex: 1 1 auto; min-width: 0; }
+  #btn-branch { width: var(--branch-w); box-sizing: border-box; flex: none; }
+  #btn-branch .branch-name { flex: 1 1 auto; min-width: 0; max-width: none; text-align: left; }
+  #status-pill { width: var(--pill-w); box-sizing: border-box; flex: none; }
+  #run-text, #btn-branch .branch-name, #pill-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .topbar.is-icons #run-text, .topbar.is-icons .branch-name, .topbar.is-icons #pill-text { display: none; }
+  .topbar.is-icons #status-pill { padding: 0; justify-content: center; }
+  #btn-topbar-fold { display: none; gap: 4px; }
+  #btn-topbar-fold .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  #btn-topbar-fold.on .dot { background: var(--green); }
+  .topbar.is-menu .topbar-center, .topbar.is-menu #btn-branch, .topbar.is-menu #status-pill { display: none; }
+  .topbar.is-menu #btn-topbar-fold { display: inline-flex; }
+  .topbar .menus { grid-column: 1; }
+  .topbar-center { grid-column: 2; }
+  .topbar-right { grid-column: 3; }
+  .topbar.is-menu { grid-template-columns: auto minmax(0, 1fr) auto; }
+

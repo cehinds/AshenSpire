@@ -20,6 +20,7 @@
  * and Fullscreen must be the first Display control a player can see
  * (tools/displayfirst.mjs).
  */
+import { CardMounts, TagCardView } from './cardViews.js';
 import { renderCard } from './card.js';
 import { contentBundle } from '../../content/index.js';
 import { createRegistries } from '../../model/registries.js';
@@ -70,6 +71,7 @@ export function mountSettingsPreview(host, settings, onChange) {
   const ensureCard = () => {
     const slot = strip.querySelector('[data-settings-preview-card]');
     if (slot && !slot.firstChild) {
+      TagCardView(slot, CardMounts.settingsPreview);
       try {
         registries ||= createRegistries(contentBundle);
         slot.append(renderCard(registries, { cardId: slot.dataset.settingsPreviewCard, upgraded: false }, { small: true, inspection: false }));

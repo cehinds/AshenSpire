@@ -1,0 +1,52 @@
+{
+    "type": "object",
+    "description": "The world physics-lite moves bodies in (PhysicsLiteModule.Install).",
+    "additionalProperties": false,
+    "properties": {
+        "unitsPerPixel": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "World units in one pixel. Positions, sizes and velocities are whole units, so every machine computes the same result."
+        },
+        "bounds": {
+            "description": "The walls, in pixels; null means no walls.",
+            "oneOf": [
+                {
+                    "type": "null"
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "left",
+                        "top",
+                        "right",
+                        "bottom"
+                    ],
+                    "properties": {
+                        "left": {
+                            "type": "integer"
+                        },
+                        "top": {
+                            "type": "integer"
+                        },
+                        "right": {
+                            "type": "integer"
+                        },
+                        "bottom": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            ]
+        },
+        "edge": {
+            "type": "string",
+            "enum": [
+                "bounce",
+                "stop"
+            ],
+            "description": "What a body does at a wall: bounce flips its velocity on that axis, stop sets it to 0. Either way it is held at the wall."
+        }
+    }
+}

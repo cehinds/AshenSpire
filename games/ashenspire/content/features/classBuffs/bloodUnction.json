@@ -1,0 +1,71 @@
+{
+  "id": "bloodUnction",
+  "name": "Blood Unction",
+  "extends": "classBuffBase",
+  "$note": "Blood Unction puts extra Bleed on whatever its holder's attacks hit this turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "bloodUnction",
+  "values": {
+    "bleedPerHit": 2
+  },
+  "fields": {
+    "values.bleedPerHit": {
+      "label": "Bleed per hit",
+      "hint": "Extra Bleed each of its holder's attacks puts on what it hits."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Blood Unction",
+      "icon": "mana",
+      "stackMode": "refresh",
+      "decay": "perTurnEnd",
+      "hooks": [
+        {
+          "on": "damageDealt",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventSourceIsOwner"
+              },
+              {
+                "p": "eventIsAttack"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "status": "bleed",
+              "stacks": "{values.bleedPerHit}"
+            }
+          ]
+        }
+      ],
+      "tooltip": "Your attacks apply {values.bleedPerHit} extra Bleed per hit this turn."
+    }
+  },
+  "rules": [
+    {
+      "on": "damageDealt",
+      "do": [
+        {
+          "method": "ifItIsSource"
+        },
+        {
+          "method": "ifAttack"
+        },
+        {
+          "method": "applyStatus",
+          "entity": "target",
+          "status": "bleed",
+          "stacks": "{values.bleedPerHit}"
+        }
+      ]
+    }
+  ]
+}

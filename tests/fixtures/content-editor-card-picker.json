@@ -1,0 +1,84 @@
+{
+  "$note": "The Classes card fields list game cards and the open project's custom cards by name.",
+  "titles": {
+    "union": "a union source lists each value once, with the item of the first member that has it",
+    "fields": "the Classes card and armour fields are pickers over named sources",
+    "stored": "the card pickers list a game card in the form the classes file stores",
+    "blank": "the Kit relic picker has an empty None choice"
+  },
+  "file": "cards.json",
+  "text": "[{\"id\":\"sample.alpha\",\"name\":\"Strike\"},{\"id\":\"sample.beta\",\"name\":\"Guard\"}]",
+  "recordsName": "customCardsTest",
+  "records": [
+    {
+      "id": "studio.martial",
+      "name": "Martial Cut"
+    },
+    {
+      "id": "sample.beta",
+      "name": "Guard Again"
+    }
+  ],
+  "source": {
+    "labelField": "name",
+    "any": [
+      {
+        "file": "cards.json"
+      },
+      {
+        "records": "customCardsTest"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "value": "sample.alpha",
+      "name": "Strike"
+    },
+    {
+      "value": "sample.beta",
+      "name": "Guard"
+    },
+    {
+      "value": "studio.martial",
+      "name": "Martial Cut"
+    }
+  ],
+  "sectionId": "classes",
+  "pickerPaths": [
+    "class.startingSignatureCard",
+    "class.abilityCard",
+    "special.value",
+    "outfit.name"
+  ],
+  "pickerType": "select",
+  "pickerSourceKey": "sourceRef",
+  "storedCards": {
+    "recordsName": "customCards",
+    "cards": [
+      {
+        "id": "core.alpha",
+        "name": "Alpha"
+      },
+      {
+        "id": "custom.beta",
+        "name": "Beta"
+      }
+    ],
+    "customRecords": [
+      {
+        "id": "studio.gamma",
+        "name": "Gamma"
+      }
+    ],
+    "fieldPath": "class.abilityCard",
+    "expected": [
+      "alpha",
+      "custom.beta",
+      "studio.gamma"
+    ],
+    "packFile": "packs/core/cards.json"
+  },
+  "blankPath": "class.kitRelic",
+  "blankText": "None"
+}

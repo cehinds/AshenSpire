@@ -1,0 +1,17 @@
+{
+  "$note": "How a mark group's box is edited by hand: the fields it keeps, the size limits (the snap grid is in snapGrid.json). A blank per-mark field inherits the group.",
+  "keys": {
+    "size": "sizeCqw",
+    "offsetX": "offsetXCqw",
+    "offsetY": "offsetYCqw",
+    "overrides": "markOverrides"
+  },
+  "blank": "",
+  "limits": {
+    "minSizeCqw": 3,
+    "maxSizeCqw": 20
+  },
+  "translate": "translate:{x}cqw {y}cqw",
+  "zero": 0,
+  "declaration": "{name}:{value}{unit}"
+}

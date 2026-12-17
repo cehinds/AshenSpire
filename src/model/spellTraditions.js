@@ -1,6 +1,7 @@
 import { spellTraditions as rules } from '../content/generated/spellTraditions.js';
 import { statRow } from './statRows.js';
-import { statRowValue } from './derivedStats.js';
+import { statRowValue, ruleWeights } from './derivedStats.js';
+import { PrimaryChannelAttribute } from './attributeCatalog.js';
 import { PrAttributeView } from './fixCoreMechanics.js';
 import { t } from './strings.js';
 
@@ -60,8 +61,10 @@ function spellRow(ctx, entity) {
 }
 
 function evaluateSpellRow(row, ctx, entity, attributes, card) {
-  const read = card && SpellTraditionsActive(ctx)
-    ? { ...attributes, intelligence: SpellScalingValue(attributes, card) }
+  const rowAttrs = ruleWeights(row).map(([id]) => id);
+  const targetAttr = rowAttrs[0] || PrimaryChannelAttribute('pr', ctx?.registries);
+  const read = card && SpellTraditionsActive(ctx) && targetAttr
+    ? { ...attributes, [targetAttr]: SpellScalingValue(attributes, card) }
     : PrAttributeView(ctx, attributes);
   const level = entity?.kind === 'enemy' ? 1 : ctx?.characterLevel || 1;
   return statRowValue(row, { attributes: read, level, statId: 'pr', lenientAttributes: true }).value;

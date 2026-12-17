@@ -1,0 +1,102 @@
+{
+  "$note": "Fixture cards for exhaust-self, recurring effects, and trigger-condition sync tests.",
+  "enemyId": "wanderingSoldier",
+  "tags": [
+    "camp:physical",
+    "targeting.self",
+    "classification.skill"
+  ],
+  "cards": [
+    {
+      "id": "test.exhaustSelfPlay",
+      "name": "Long Technique",
+      "class": "reaver",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        },
+        {
+          "op": "exhaust",
+          "self": true
+        }
+      ],
+      "keywords": [],
+      "tags": [
+        "camp:physical",
+        "targeting.self",
+        "classification.skill"
+      ],
+      "textTemplate": "Gain {block} Block. Exhaust this card."
+    },
+    {
+      "id": "test.exhaustSelfTrigger",
+      "name": "Turn End Technique",
+      "class": "reaver",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "effects": [],
+      "keywords": [],
+      "tags": [
+        "camp:physical",
+        "targeting.self",
+        "classification.skill"
+      ],
+      "triggers": [
+        {
+          "on": "playerTurnEnd",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            },
+            {
+              "op": "exhaust",
+              "self": true
+            }
+          ]
+        }
+      ],
+      "textTemplate": "When your turn ends: Gain 1 Block. Exhaust this card."
+    },
+    {
+      "id": "test.recurringBlockExhaust",
+      "name": "Enduring Guard",
+      "class": "reaver",
+      "rarity": "common",
+      "type": "skill",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 3,
+          "recurring": true
+        },
+        {
+          "op": "exhaust",
+          "self": true
+        }
+      ],
+      "keywords": [],
+      "tags": [
+        "camp:physical",
+        "targeting.self",
+        "classification.skill"
+      ],
+      "textTemplate": "Every turn: Gain {block} Block. Exhaust this card."
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 // procedural bed (it shares the map's), so no region is ever silent by bug.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import playback from './fixtures/music-playback.json' with { type: 'json' };
 
 const { installWebAudioStub, stubGraph } = await import('../tools/webaudio-stub.mjs');
 installWebAudioStub();
@@ -18,7 +19,7 @@ globalThis.fetch = async (url) => (String(url) === `${FOLDER}/manifest.json`
 
 const { initAudio } = await import('../src/ui/audio.js');
 const { BEDS, MAP_REGIONS, mapMusicContext } = await import('../src/content/music.js');
-const engine = initAudio({ musicVolume: 100, sfxVolume: 100, muteAudio: false });
+const engine = initAudio(playback.enabled);
 
 async function play(context) {
   await engine.configureMusic({ folder: FOLDER });

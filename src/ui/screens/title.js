@@ -1,3 +1,5 @@
+import menuConfig from '../../../games/ashenspire/ui/settings/titleMenu.json' with { type: 'json' };
+import { ActiveWorld } from '../worldView.js';
 import { loadableTitleSlots } from '../models/GameProfileTitleModel.js';
 // src/ui/screens/title.js — folded title menu with load/new slot modal.
 //
@@ -9,7 +11,7 @@ import { beatArmer } from '../../framework/optionDecision.js';
 import { buildStampHtml } from '../components/buildstamp.js';
 import { closeSaveSlotSelector, deleteSlotReview, openSaveSlotSelector, slotFacts, slotOption, slotDoor, slotDecisionDoor } from '../components/saveSlotSelector.js';
 import { el, html, titleMenu } from '../kit/index.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText, UiFormTemplate } from '../strings.js';
 import { saveSlotSelectionModel } from '../models/SaveSlotSelectionModel.js';
 import { UI_COMPONENTS as UI } from '../models/UiComponentId.js';
 import { focusElement } from '../input.js';
@@ -23,7 +25,7 @@ let releaseActiveTitleBack = null;
 // controller player's first press after the startup gate is the quick start),
 // else New, else the first live control. One comma-joined querySelector would
 // answer in document order and only happen to agree.
-const TITLE_DEFAULT_FOCUS = ['.slot-continue', '.slot-quick', '.slot-new', 'button']
+const TITLE_DEFAULT_FOCUS = menuConfig.focusOrder
   .map((s) => `.title-menu ${s}:not([disabled])`);
 export function focusTitleDefault(app, { showCursor = true } = {}) {
   const control = TITLE_DEFAULT_FOCUS.map((s) => app?.querySelector(s)).find(Boolean);
@@ -32,6 +34,30 @@ export function focusTitleDefault(app, { showCursor = true } = {}) {
   if (showCursor) focusElement(control);
   return document.activeElement === control;
 }
+/**
+ * Return the configured actions that can be offered in the current session.
+ * @param {boolean} hasSave Whether a loadable game exists.
+ * @param {string[]} hiddenActions Actions disabled by the active game.
+ * @returns {object[]} Ordered entries for the title kit.
+ */
+export function TitleMenuEntries(hasSave, hiddenActions = [])
+{
+    return menuConfig.entries.filter(entry =>
+        entry.shown
+        && (hasSave || !(entry.needsSave || entry.action === 'continue' || entry.action === 'load'))
+        && !hiddenActions.includes(entry.action)
+    ).map(entry => ({
+        label: entry.labelId ? UiFormTemplate(entry.labelId) : entry.label,
+        className: `title-menu-item ${entry.className || ''}`.trim(),
+        disabled: false,
+        reason: '',
+        attrs: {
+            id: entry.id || null,
+            dataset: { titleAction: entry.action, component: UI.titleMenuItem },
+        },
+    }));
+}
+
 export function mountTitle(app, {
   slots,
   meta,
@@ -47,6 +73,7 @@ export function mountTitle(app, {
   onSettingsChange,
   onCollapse,
   onQuit,
+  hiddenActions = [], // title entries (data-title-action) a switched-off feature hides
   onCompendium,
   onBestiary,
   reopen = null, // 'new' | 'load' — re-open that door after a remount (a delete returns to where it was)
@@ -101,27 +128,15 @@ export function mountTitle(app, {
   // the page keep reading it.
   const menuHtml = () => {
     const continueSlot = occupied()[0]?.slot ?? null;
-    const entry = (label, action, { id = '', className = '', disabled = false, reason = '' } = {}) => ({
-      label,
-      className: `title-menu-item ${className}`.trim(),
-      disabled,
-      reason,
-      attrs: { id: id || null, dataset: { titleAction: action, component: UI.titleMenuItem } },
-    });
+    const entries = TitleMenuEntries(continueSlot != null, hiddenActions);
     const menu = titleMenu({
-      name: 'ASHEN SPIRE',
-      subtitle: 'A roguelike deckbuilder',
-      entries: [
-        ...(continueSlot == null ? [] : [entry(t('common.continue'), 'continue', { className: 'slot-continue' })]),
-        entry('New Game', 'new', { id: 'new-game', className: 'slot-new' }),
-        ...(continueSlot == null ? [] : [entry('Load Game', 'load', { id: 'load-game' })]),
-        entry('Settings', 'settings', { id: 'settings' }),
-        entry('Exit', 'quit', { id: 'quit-game' }),
-      ],
+      name: menuConfig.title,
+      subtitle: ActiveWorld?.subtitle ?? menuConfig.subtitle,
+      entries,
       attrs: { 'data-component': UI.titleBrandLockup },
     });
     const quick = menu.querySelector('#quick-start');
-    if (quick) quick.title = tFull('title.quickstart');
+    if (quick) quick.title = UiFullText('title.quickstart');
     menu.querySelector('.tm-name').dataset.component = UI.titleWordmark;
     menu.querySelector('.tm-name').classList.add('title-glow');
     menu.querySelector('.tm-sub').dataset.component = UI.titleSubtitle;
@@ -131,19 +146,25 @@ export function mountTitle(app, {
     const list = menu.querySelector('ul');
     list.className = 'title-menu';
     list.dataset.component = UI.titleMenu;
-    list.setAttribute('aria-label', 'Ashen Spire main menu');
-    for (const [action, icon] of Object.entries({ history: 'history', collection: 'compendium', settings: 'settings' })) {
-      list.querySelector(`[data-title-action="${action}"]`)?.insertAdjacentHTML('afterbegin', engravedIconHtml(icon));
+    list.setAttribute('aria-label', menuConfig.accessibleName);
+    for (const button of list.querySelectorAll('[data-title-action]'))
+    {
+        const action = button.dataset.titleAction;
+        if (Object.hasOwn(menuConfig.icons, action))
+        {
+            button.insertAdjacentHTML('afterbegin', engravedIconHtml(menuConfig.icons[action]));
+        }
     }
     // W3b: an available Continue is highlighted and its exact save sits beside
     // the menu (below it on narrow hosts); the wordmark above stays centred.
     // With no save this is W3a: the lone centred menu, no empty placeholder.
     const saved = occupied()[0];
-    if (saved) {
-      list.querySelector('.slot-continue')?.classList.add('is-highlighted');
-      const resume = list.querySelector('.slot-continue');
+    const resume = list.querySelector('[data-title-action="continue"]');
+    // A switched-off Continue leaves no entry to highlight.
+    if (saved && resume) {
+      resume.classList.add('is-highlighted');
       const copy = el('span', { class: 'title-save-preview' }, [
-        el('span', { class: 'title-save-heading', text: t('common.continue') }),
+        el('span', { class: 'title-save-heading', text: entries.find(entry => entry.attrs.dataset.titleAction === 'continue').label }),
         el('span', { class: 'title-save-name', text: saved.summary.className }),
         el('span', { class: 'title-save-facts', text: slotFacts(saved.summary) }),
       ]);
@@ -154,7 +175,7 @@ export function mountTitle(app, {
     const tagline = document.createElement('p');
     tagline.className = 'tm-foot title-tagline';
     tagline.dataset.component = UI.titleTagline;
-    tagline.textContent = 'The ember flows upward. Follow it.';
+    tagline.textContent = ActiveWorld?.tagline ?? 'The ember flows upward. Follow it.';
     menu.appendChild(tagline);
     return html(menu);
   };

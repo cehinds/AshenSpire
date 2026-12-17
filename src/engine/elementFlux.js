@@ -9,7 +9,7 @@
 //   each floored after the multiply, and the flux stays (so Fire, Fire, Fire is three fluxed casts after the first)
 //   the flux ends at the end of the player's turn and when the fight ends; a card played on the enemy phase (a Reaction) neither reads nor changes it
 // The state is `player.elementFlux` (a plain string, saved with the fight). The first cast of a chain sets the flux AFTER its own effects resolve, so it is
-// never lifted by the flux it creates. The multiplier is data (content/source/fixCoreMechanics.json `elementFlux`); a fight created before the ruling has no block,
+// never lifted by the flux it creates. The multiplier is data (games/ashenspire/content/fixCoreMechanics.json `elementFlux`); a fight created before the ruling has no block,
 // ElementFluxRules answers null and every function here does nothing. Headless: no document, window or timers; no RNG.
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';

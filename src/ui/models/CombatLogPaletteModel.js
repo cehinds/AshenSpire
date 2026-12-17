@@ -1,14 +1,15 @@
+import { UiPaint } from '../uiPaint.js';
 // Combat log actor colors are presentation preferences. Keep the palette here
 // so every log surface applies the same safe color and contrast rule.
 
 export const COMBAT_LOG_PALETTE_DEFAULTS = Object.freeze({
-  player: '#7fc4ff',
-  enemy: '#ff8d83',
+  player: UiPaint.CombatLogPaletteModel.player,
+  enemy: UiPaint.CombatLogPaletteModel.enemy,
 });
 
 // The drawer is translucent over the scene, so check against a deliberately
 // lighter bound than its usual dark surface to keep names readable everywhere.
-const LOG_BACKGROUND = '#43403d';
+const LOG_BACKGROUND = UiPaint.CombatLogPaletteModel.background;
 const MIN_CONTRAST = 4.5;
 
 function linearChannel(hex, offset) {

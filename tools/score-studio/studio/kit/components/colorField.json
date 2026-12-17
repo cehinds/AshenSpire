@@ -1,0 +1,205 @@
+{
+  "$note": "Config for the shared color field (colorField.js): [name (#hex)][swatch]. namedColors is the list the dropdown offers and the words a typed name may use (curated CSS color names).",
+  "namedColors": [
+    {
+      "name": "black",
+      "hex": "#000000"
+    },
+    {
+      "name": "white",
+      "hex": "#ffffff"
+    },
+    {
+      "name": "gray",
+      "hex": "#808080"
+    },
+    {
+      "name": "silver",
+      "hex": "#c0c0c0"
+    },
+    {
+      "name": "red",
+      "hex": "#ff0000"
+    },
+    {
+      "name": "crimson",
+      "hex": "#dc143c"
+    },
+    {
+      "name": "firebrick",
+      "hex": "#b22222"
+    },
+    {
+      "name": "maroon",
+      "hex": "#800000"
+    },
+    {
+      "name": "tomato",
+      "hex": "#ff6347"
+    },
+    {
+      "name": "coral",
+      "hex": "#ff7f50"
+    },
+    {
+      "name": "salmon",
+      "hex": "#fa8072"
+    },
+    {
+      "name": "orange",
+      "hex": "#ffa500"
+    },
+    {
+      "name": "darkorange",
+      "hex": "#ff8c00"
+    },
+    {
+      "name": "gold",
+      "hex": "#ffd700"
+    },
+    {
+      "name": "goldenrod",
+      "hex": "#daa520"
+    },
+    {
+      "name": "yellow",
+      "hex": "#ffff00"
+    },
+    {
+      "name": "khaki",
+      "hex": "#f0e68c"
+    },
+    {
+      "name": "olive",
+      "hex": "#808000"
+    },
+    {
+      "name": "lime",
+      "hex": "#00ff00"
+    },
+    {
+      "name": "green",
+      "hex": "#008000"
+    },
+    {
+      "name": "forestgreen",
+      "hex": "#228b22"
+    },
+    {
+      "name": "seagreen",
+      "hex": "#2e8b57"
+    },
+    {
+      "name": "teal",
+      "hex": "#008080"
+    },
+    {
+      "name": "turquoise",
+      "hex": "#40e0d0"
+    },
+    {
+      "name": "aqua",
+      "hex": "#00ffff"
+    },
+    {
+      "name": "skyblue",
+      "hex": "#87ceeb"
+    },
+    {
+      "name": "deepskyblue",
+      "hex": "#00bfff"
+    },
+    {
+      "name": "dodgerblue",
+      "hex": "#1e90ff"
+    },
+    {
+      "name": "blue",
+      "hex": "#0000ff"
+    },
+    {
+      "name": "royalblue",
+      "hex": "#4169e1"
+    },
+    {
+      "name": "navy",
+      "hex": "#000080"
+    },
+    {
+      "name": "indigo",
+      "hex": "#4b0082"
+    },
+    {
+      "name": "purple",
+      "hex": "#800080"
+    },
+    {
+      "name": "violet",
+      "hex": "#ee82ee"
+    },
+    {
+      "name": "orchid",
+      "hex": "#da70d6"
+    },
+    {
+      "name": "magenta",
+      "hex": "#ff00ff"
+    },
+    {
+      "name": "hotpink",
+      "hex": "#ff69b4"
+    },
+    {
+      "name": "pink",
+      "hex": "#ffc0cb"
+    },
+    {
+      "name": "brown",
+      "hex": "#a52a2a"
+    },
+    {
+      "name": "sienna",
+      "hex": "#a0522d"
+    },
+    {
+      "name": "chocolate",
+      "hex": "#d2691e"
+    },
+    {
+      "name": "tan",
+      "hex": "#d2b48c"
+    }
+  ],
+  "patterns": {
+    "$note": "A typed hex is #rgb or #rrggbb, the # optional.",
+    "hex": "^#?([0-9a-f]{3}|[0-9a-f]{6})$",
+    "flags": "i",
+    "shortHexLength": 3,
+    "digitRepeat": 2
+  },
+  "format": {
+    "hashPrefix": "#",
+    "open": " (",
+    "close": ")",
+    "empty": "",
+    "ariaOn": "true"
+  },
+  "classes": {
+    "field": "sys-color-field",
+    "swatch": "sys-color-swatch",
+    "picker": "sys-color-native",
+    "invalid": "is-invalid"
+  },
+  "dropdown": {
+    "$note": "Overrides for the dropdown inside the color field: one choice, a typed hex may be created.",
+    "behavior": {
+      "multiSelect": false,
+      "showChips": false,
+      "allowCreate": true,
+      "closeOnSelect": true
+    },
+    "tooltip": {
+      "enabled": false
+    }
+  }
+}

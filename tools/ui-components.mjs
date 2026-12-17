@@ -510,7 +510,7 @@ export function receipt() {
     trayComponents: read('src/ui/components/trayComponents.js'),
     foldGlyph: read('src/ui/components/foldGlyph.js'),
     traySizeService: read('src/ui/services/TraySizeService.js'),
-    armouryUiSource: read('content/source/armouryUi.json'),
+    armouryUiSource: read('games/ashenspire/content/armouryUi.json'),
     creationCards: read('src/ui/components/creationCards.js'),
     statAllocationCard: read('src/ui/components/statAllocationCard.js'),
     creationBrief: read('src/model/creationBrief.js'),
@@ -539,7 +539,7 @@ export function receipt() {
     startupGateModel: read('src/ui/models/StartupGateModels.js'),
     title: read('src/ui/screens/title.js'),
     saveSlotSelector: read('src/ui/components/saveSlotSelector.js'),
-    balance: read('content/source/balanceUi.json'),
+    balance: read('games/ashenspire/content/settings/advanced-ui.json'),
     main: read('src/main.js'),
     displaySettings: read('src/ui/displaySettings.js'),
     runHud: read('src/ui/components/runHud.js'),
@@ -742,7 +742,7 @@ export function findings(r) {
     bad.push('C18 startup/title compositions lost a stable subcomponent, immutable gate model, or shared build stamp');
   }
   if (!/"hudPresentation":\s*\{[\s\S]*"componentBackgroundOpacityPct":\s*0,[\s\S]*"metadataFontPx":\s*11,[\s\S]*"beltItemGapPx":\s*2,[\s\S]*"portraitScale":\s*0\.58,[\s\S]*"primaryRowGapPx":\s*4,[\s\S]*"controlGapPx":\s*0,[\s\S]*"resourceRowGapPx":\s*3,[\s\S]*"panelPadPx":\s*0,[\s\S]*"mobilePanelPadPx":\s*0,[\s\S]*"mobileControlGapPx":\s*1,[\s\S]*"mobileOuterPadPx":\s*4,[\s\S]*"mobileRowGapPx":\s*3,[\s\S]*"cindersMaxWidthPct":\s*30,[\s\S]*"metadataMaxWidthPct":\s*30,[\s\S]*"metadataShowTotals":\s*false[\s\S]*\}/.test(r.balance)
-      || !/"hudQuickSettings":\s*\{[\s\S]*"places":\s*\["title", "map", "combat"\],[\s\S]*"edgeGapPx":\s*4,[\s\S]*"stackGapPx":\s*0,[\s\S]*"cardSizePx":\s*40,[\s\S]*"glyphSizePx":\s*28,[\s\S]*"stateDotPx":\s*6,[\s\S]*"activeTintPct":\s*14,[\s\S]*"showCardBackground":\s*true,[\s\S]*"showLabels":\s*false[\s\S]*\}/.test(r.balance)
+      || !/"hudQuickSettings":\s*\{[\s\S]*"places":\s*\[\s*"title",\s*"map",\s*"combat"\s*\],[\s\S]*"edgeGapPx":\s*4,[\s\S]*"stackGapPx":\s*0,[\s\S]*"cardSizePx":\s*40,[\s\S]*"glyphSizePx":\s*28,[\s\S]*"stateDotPx":\s*6,[\s\S]*"activeTintPct":\s*14,[\s\S]*"showCardBackground":\s*true,[\s\S]*"showLabels":\s*false[\s\S]*\}/.test(r.balance)
       || !/\.resbars\[data-surface="main"\]\s*\{[^}]*gap:\s*calc\(var\(--hud-resource-row-gap-px\)\s*\/\s*var\(--ui-zoom, 1\)\);/.test(r.kit)
       || !['--hud-component-background-opacity', '--hud-metadata-font-px', '--hud-belt-item-gap-px', '--hud-portrait-scale', '--hud-primary-row-gap-px', '--hud-control-gap-px', '--hud-resource-row-gap-px', '--hud-panel-pad-px', '--hud-mobile-panel-pad-px', '--hud-mobile-control-gap-px', '--hud-mobile-outer-pad-px', '--hud-mobile-row-gap-px', '--hud-cinders-max-width', '--hud-metadata-max-width', '--hud-quick-edge-gap', '--hud-quick-stack-gap', '--hud-quick-card-size', '--hud-quick-glyph-size', '--hud-quick-state-dot', '--hud-quick-active-tint'].every((name) => r.displaySettings.includes(`'${name}'`))
       || !['componentBackgroundOpacityPct', 'metadataFontPx', 'beltItemGapPx', 'portraitScale', 'primaryRowGapPx', 'controlGapPx', 'resourceRowGapPx', 'panelPadPx', 'mobilePanelPadPx', 'mobileControlGapPx', 'mobileOuterPadPx', 'mobileRowGapPx', 'cindersMaxWidthPct', 'metadataMaxWidthPct', 'metadataShowTotals', 'hudQuickSettings', 'edgeGapPx', 'stackGapPx', 'cardSizePx', 'glyphSizePx', 'stateDotPx', 'activeTintPct', 'showCardBackground', 'showLabels'].every((name) => r.validate.includes(name))) {
@@ -790,13 +790,17 @@ export function findings(r) {
       || !/\.as-meter \{/.test(r.kit)
       || /^\s*\.(?:topbar|hud-top|hud-info-row|hud-resource-row|hud-bottom|hud-control-grid|hud-quick-setting)\b[^{]*\{/m.test(r.css)
       // The map titles its route strip with the act's own name. Since the
-      // W4b header (#1052) actTitle also takes the seat's name on a seated
+      // W4b header (#1052) ActTitle also takes the seat's name on a seated
       // climb, so the check pins the call and its first argument and lets the
       // rest of the argument list vary. An authored legacy dungeon mounts the
       // same map with its own title (ed4d7e6c9, `mapAdapter.title`); every
-      // generated act still falls through to actTitle. Both halves are
+      // generated act still falls through to ActTitle. Both halves are
       // required: dropping the authored title is a defect too (Codex, #1316).
-      || !/actRouteStripHtml\(\{\s*title:\s*mapAdapter\?\.title\s*\|\|\s*actTitle\(run\.actNumber\b[^\n]*?\),\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map)
+      || !(
+        /actRouteStripHtml\(\{\s*title:\s*mapAdapter\?\.title\s*\|\|\s*(?:\(\s*parchment\s*\?\s*parchmentTitle\s*:\s*ActTitle\s*\)|ActTitle)\(run\.actNumber\b[^\n]*?\),\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map)
+        || (/const\s+title\s*=\s*mapAdapter\?\.title\s*\|\|\s*(?:\(\s*parchment\s*\?\s*parchmentTitle\s*:\s*ActTitle\s*\)|ActTitle)\(run\.actNumber\b[^\n]*?\);/.test(r.map)
+          && /actRouteStripHtml\(\{\s*title,\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map))
+      )
       || /routeTitle|actRouteStripHtml|act-route-strip/.test(r.combat)) {
     bad.push('C12 rendered HUD no longer consumes the horizontal, transparent, uniformly spaced component tokens');
   }
@@ -1027,7 +1031,7 @@ function selftest() {
     // Codex, #1316: an override grid that drops `meters` is judged, not skipped.
     ['drop the meters row from a map-header override', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "rail actions";') })],
     ['single-quote a map-header grid that drops meters', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', "'info actions' 'rail actions';") })],
-    ['drop the authored dungeon title from the map route strip', 'C12 ', (r) => ({ ...r, map: r.map.replace('title: mapAdapter?.title || actTitle(', 'title: actTitle(') })],
+    ['drop the authored dungeon title from the map route strip', 'C12 ', (r) => ({ ...r, map: r.map.replace('const title = mapAdapter?.title || (parchment ? parchmentTitle : ActTitle)(', 'const title = (parchment ? parchmentTitle : ActTitle)(') })],
     ['end a map-header grid on an unparseable grid-template-areas', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "meters actions" "rail actions";\n  grid-template-areas: none;') })],
     ['hang the rail again from a class-qualified .hud-bottom state', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom.expanded { position: absolute; }\n` })],
     ['hang the rail from a :has() state on .hud-bottom', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom:has(> .icon-tray.expanded) { position: absolute; }\n` })],
@@ -1039,7 +1043,7 @@ function selftest() {
     ['hang the rail through :is()', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud :is(.hud-bottom) { position: absolute; }\n` })],
     ['hang the rail from a nested & rule', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom { &.expanded { position: absolute; } }\n` })],
     ['repeat grid-template-areas without meters after the good one', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "meters actions" "rail actions";\n  grid-template-areas: "info actions" "rail actions";') })],
-    ['title the map route strip with anything but the act', 'C12 ', (r) => ({ ...r, map: r.map.replace('actRouteStripHtml({ title: mapAdapter?.title || actTitle(', 'actRouteStripHtml({ title: mapAdapter?.title || String(') })],
+    ['title the map route strip with anything but the act', 'C12 ', (r) => ({ ...r, map: r.map.replace('(parchment ? parchmentTitle : ActTitle)(', 'String(') })],
     ['make phone metadata follow host width instead of the game viewport', 'C7 ', (r) => ({ ...r, kit: r.kit.replaceAll('@container game-viewport (max-width: 640px)', '@media (max-width: 640px)') })],
     ['remove Source priority', 'C7 ', (r) => ({ ...r, kit: r.kit.replace('.as-statstrip.trail > .build-stamp > :nth-child(n+2) { display: none; }', '.as-statstrip.trail > .build-stamp > :nth-child(n+1) { display: none; }') })],
     // The other half of the same rung: a phone that drops the chip's VALUE

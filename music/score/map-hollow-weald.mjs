@@ -27,26 +27,8 @@
 //               fifth is the game's own fifth); air from beat 32.
 // Layers: the game's floor + cello bass, cello lead, bell.
 // Original material.
-import { Score, n } from '../../tools/score/compose.mjs';
-import { motif, ingame, inGameBeat, snuffed } from './_motifs.mjs';
+import track from './map-hollow-weald.json' with { type: 'json' };
+import { Arrange } from './_motifs.mjs';
 
-export const context = 'map-hollow-weald';
-const V = 3;
-
-// 9 bars of 4 = 36 in-game notes ≈ 85 s.
-const s = new Score({ bpm: ingame('map', V).bpm, bars: 9, seed: 11, reverb: { room: 0.9, damp: 0.45 }, gain: 0.9 });
-
-// The floor: the game's own map music, and the cello bass under it.
-inGameBeat(s, 'map', { variant: V });
-
-// The turn to spring, remembered, and put out; the floor stays on D.
-snuffed(s, 4, 'Bb3', { stretch: 0.75, vel: 0.55, ember: false });
-
-// The cracked bell tells the hour: three strokes, and the count stops short.
-const cracked = n('D5') - 0.22;
-for (const b of [16, 17, 18]) s.note('bell', b, 1, cracked, { vel: 0.15, rev: 0.8, pan: 0.45, ring: 8 });
-
-// The Nameless on the weald road.
-s.line('cello', 23, motif('D4', 'forsaken', { stretch: 0.75 }), { note: { vel: 0.56, rev: 0.5, pan: -0.15 } });
-
-export default s;
+export const context = track.context;
+export default Arrange(track);

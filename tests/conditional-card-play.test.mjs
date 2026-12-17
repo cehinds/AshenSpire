@@ -16,6 +16,7 @@ import { actorRangeKey, rangePairKey } from '../src/model/combatEngagement.js';
 import { cardTargetPlan, forbiddenCardDrop } from '../src/model/cardTargets.js';
 import { ResolveTargetHudAction } from '../src/ui/models/CombatTargetingModel.js';
 import { targetLayer } from '../src/ui/models/TargetLayerModel.js';
+import { WithMechAFactors } from './helpers/mech-a.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { physicalDamageMultiplier: 1, playerDamageMultiplier: 1 } } });
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -172,11 +173,19 @@ test('Opening Cut and Unguarded Bolt pay off against an Idle target', () => {
 // Owner, 2026-11-17 (#2816 review): the stance payoffs must not double-dip with the ×1.25 stance weakness. Against a matching
 // target the whole play (weakness included) lands at 1.5–2× the same card's hit on a target in an ordinary stance (Sweep),
 // the rider is a flat HP loss (no Vulnerable), and the preview's rows add up to the live HP lost.
+// Owner 2026-11-28 ships the stance weaknesses neutral; these fights set them for the payoff.
+const WEAKNESS_FACTORS = {
+  fixCore: [
+    'idleWeakness',
+    'preparedWeakness'
+  ]
+};
 test('the stance payoffs land at 1.5–2× an ordinary hit, and the preview equals the live play', () => {
   for (const [classId, cardId, matching] of [['reaver', 'openingCut', 'idle'], ['rogue', 'breakFocus', 'casting'], ['starseer', 'unguardedBolt', 'idle']]) {
     for (const upgraded of [false, true]) {
       const hit = maneuver => {
         const world = live(classId);
+        WithMechAFactors(world.combat, WEAKNESS_FACTORS);
         if (maneuver === 'idle') delete world.enemy.combatStance; else world.enemy.combatStance = stance(maneuver);
         world.combat.piles.hand.push({ instanceId: 'probe', cardId, upgraded });
         const preview = previewCard(world.combat, 'probe', world.enemy.id);

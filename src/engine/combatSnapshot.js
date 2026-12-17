@@ -5,6 +5,7 @@ import { clampStackCounts } from '../model/combatTacticsRules.js';
 import { formationOccupancyProblems } from '../model/formationOccupancy.js';
 import { enemyBurdenProblems } from './enemyBurdens.js';
 import { hasCardChoice } from './cardZones.js';
+import { PlayLogSnapshotField, RestorePlayLogs } from './playChain.js';
 import { validateGameProfileSnapshot, gameModule } from '../model/gameProfile.js';
 import { markVerifiedProfile } from '../model/verifiedProfiles.js';
 import { freezeProfile, configuredCombat } from './gameProfileCombat.js';
@@ -15,7 +16,9 @@ import { freezeProfile, configuredCombat } from './gameProfileCombat.js';
 // service validates the versioned model and reconnects those dependencies.
 
 import { bindTurnStamina } from '../model/turnStamina.js';
-import { emitEvent } from './triggers.js';
+import { emitEvent, evalPredicate } from './triggers.js';
+import { AttachModifierAmountReader } from './modifierAmountReader.js';
+import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperties, syncClassProperties, syncCompanionProperties, syncSigilProperties } from './properties.js';
 import { stampPlayerPoiseMax } from '../model/state.js';
 import { playerPoiseThresholdReceipt } from '../model/statProjection.js';
@@ -100,6 +103,7 @@ export function serializeCombatSnapshot(combat) {
       ...(combat.reactionResume ? { reactionResume: { ...combat.reactionResume, queue: combat.reactionResume.queue.map(({ source, owner, target, ...action }) => ({ ...action, sourceId: source?.id, ownerId: owner?.id, targetId: target?.id })) } } : {}) } : {}),
     ...([1, 2].includes(combat.breakMeterVersion) ? { breakMeterVersion: combat.breakMeterVersion } : {}),
     ...(combat.handRules ? { handRules: combat.handRules, pendingDiscardDraw: combat.pendingDiscardDraw || 0 } : {}),
+    ...(combat.mulliganUsed ? { mulliganUsed: true } : {}),
     ...(combat.orderedDraw ? { orderedDraw: combat.orderedDraw } : {}),
     equipmentProfileRuleSnapshot: combat.equipmentProfileRuleSnapshot,
     equipmentAttackSlotCount: combat.equipmentAttackSlotCount,
@@ -133,6 +137,7 @@ export function serializeCombatSnapshot(combat) {
     swapsLeft: combat.swapsLeft,
     ...(combat.proposalRewards ? {proposalRewards:combat.proposalRewards} : {}),
     piles: combat.piles,
+    ...PlayLogSnapshotField(combat),
     ...(combat.hiddenCards ? {hiddenCards:combat.hiddenCards} : {}),
     ...(hasCardChoice(combat) || combat.pendingReaction ? {
       ...(hasCardChoice(combat) ? { ...(combat.pendingAbilityDiscard ? {pendingAbilityDiscard:combat.pendingAbilityDiscard} : {pendingCardChoice:combat.pendingCardChoice}), pendingAbilityPlay: combat.pendingAbilityPlay } : {}),
@@ -204,7 +209,19 @@ function repairPoiseBonus(entity) {
   if (bonus > poise.max && Number.isSafeInteger(poise.max)) poise.max += bonus;
 }
 
-export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttackSlotCount, fallbackRemovedAttackSlotIds, fallbackDerivedStatRuleSnapshot, fallbackAttributeMode, fallbackPoolDeck, expectedGameProfile = null }) {
+export function restoreCombatSnapshot({
+  registries,
+  rng,
+  snapshot,
+  fallbackAttackSlotCount,
+  fallbackRemovedAttackSlotIds,
+  fallbackDerivedStatRuleSnapshot,
+  fallbackAttributeMode,
+  fallbackPoolDeck,
+  fallbackStartingDeckDeployed,
+  expectedGameProfile = null,
+  trustedProfile = false,
+}) {
   // A fight saved before the range rename reads melee/reach/ranged (combatRanges.js);
   // the caller's object is left as saved.
   const saved = structuredClone(snapshot);
@@ -215,7 +232,9 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
   for (const entity of [saved?.player, ...enemies]) { clampStackCounts(entity, saved?.fixCoreRules?.statusCaps === 'none'); repairPoiseBonus(entity); }
   if (saved?.fixCoreRules) saved.fixCoreRules = normalizeFixCoreRules(saved.fixCoreRules);
   assertCombatSnapshot(saved);
-  if (saved.gameProfile) validateGameProfileSnapshot(saved.gameProfile);
+  // A debug restore of a snapshot this page just wrote (trustedProfile) skips re-checking the
+  // profile it carries.
+  if (saved.gameProfile && !trustedProfile) validateGameProfileSnapshot(saved.gameProfile);
   if (expectedGameProfile && saved.gameProfile?.hash !== expectedGameProfile.hash) throw new Error('Combat game profile does not match the run configuration');
   if (saved.pendingCardChoice?.effect?.transformTo) registries.cards.get(saved.pendingCardChoice.effect.transformTo);
   for(const enemy of saved.enemies) {const errors=enemyBurdenProblems(enemy,registries);if(errors.length)throw new Error(`Malformed enemy burden: ${errors.join('; ')}`);}
@@ -240,6 +259,7 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
     // rated by the one calculation, like every other. `combatSnapshotProblems`
     // still tolerates the field on disk, so an older save still loads.
     ...(saved.handRules ? { handRules: saved.handRules, pendingDiscardDraw: saved.pendingDiscardDraw || 0 } : {}),
+    ...(saved.mulliganUsed ? { mulliganUsed: true } : {}),
     // Absent on a snapshot written before Play in deck order: that fight shuffles.
     orderedDraw: saved.orderedDraw || null,
     equipmentProfileRuleSnapshot: saved.equipmentProfileRuleSnapshot,
@@ -248,6 +268,8 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
     // The run's own rule backs the snapshot's flag (model/cardRemoval.js), and
     // when the caller knows the run the two must agree, never be OR-ed.
     ...(restoredPoolDeck(saved.poolDeck, fallbackPoolDeck) ? { poolDeck: true } : {}),
+    // The run owns this flag; a snapshot never stores it, so an older save reads as stock.
+    ...(fallbackStartingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
     equipmentAttackSlotCount: Number.isFinite(saved.equipmentAttackSlotCount)
       ? saved.equipmentAttackSlotCount
       : (Number.isFinite(fallbackAttackSlotCount) ? fallbackAttackSlotCount : undefined),
@@ -311,9 +333,12 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
   // raw emitter alone would record no XP for the rest of the restored fight.
   if (!configuredCombat(combat) || configuredSkillProgression(combat)) attachSkillXp(combat);
   combat.enqueue = (action) => combat.queue.push(action);
+  combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
+  AttachModifierAmountReader(combat);
   for (const key of ['reactionRulesVersion', 'reactionRules', 'reactionStack', 'reactionCursor', 'reactionHandCleanup', 'pendingReaction', 'reactionResume', 'enemyReactionRolls', 'reactionRootPlay']) {
     if (saved[key] !== undefined) combat[key] = saved[key];
   }
+  RestorePlayLogs(combat, saved);
   if (saved.abilityQueue) {
     const groups = new Map();
     for (const action of [...saved.abilityQueue, ...(saved.reactionResume?.queue || [])]) {
@@ -340,6 +365,11 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
   syncCompanionProperties(combat);
   syncSigilProperties(combat);
   syncConfiguredEnemyProperties(combat);
+  ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
+  for (const enemy of combat.enemies)
+  {
+    ApplyPoolModifiersToEntity(combat, enemy, (pred) => evalPredicate(combat, pred, { owner: enemy }));
+  }
   // The player's poise max is RE-DERIVED, never trusted from the save (plan
   // phase 8): a fight saved before the formula changed keeps its accumulated
   // value and takes the receipt's max — Constitution, body armour, relics —

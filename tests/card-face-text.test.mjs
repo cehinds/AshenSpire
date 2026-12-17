@@ -11,9 +11,10 @@ const card = id => applyCombatExpansionCard(reg.cards.get(id));
 const lines = (id, preview = null) => cardFaceLines(card(id), preview, reg);
 const text = (id, preview = null) => (lines(id, preview) || []).map(line => line.html.replace(/<[^>]+>/g, ''));
 
+// Owner ruling 2026-11-28: Bashing Blow stores the 3 damage it plays.
 test('a mixed damage and poise card reads one damage line with the poise joined', () => {
   const [first] = text('bashingBlow');
-  assert.match(first, /^Inflict 7 (\w+ )?damage, 4 Poise damage$/);
+  assert.match(first, /^Inflict 3 (\w+ )?damage, 4 Poise damage$/);
 });
 
 test('a cleanse card lists its removals, its Poise gain, and the usable-while detail last', () => {
@@ -45,8 +46,8 @@ test('an area damage card names its area on the damage line', () => {
 test('a preview above the static base marks the number up, below it marks down', () => {
   const up = lines('bashingBlow', { values: [{ op: 'damage', value: 9, hits: 1 }, { op: 'poiseDamage', value: 4 }] });
   assert.match(up[0].html, /class="val up">9</);
-  const down = lines('bashingBlow', { values: [{ op: 'damage', value: 3, hits: 1 }, { op: 'poiseDamage', value: 4 }] });
-  assert.match(down[0].html, /class="val down">3</);
+  const down = lines('bashingBlow', { values: [{ op: 'damage', value: 2, hits: 1 }, { op: 'poiseDamage', value: 4 }] });
+  assert.match(down[0].html, /class="val down">2</);
 });
 
 test('without a preview no number is marked up or down', () => {
@@ -54,7 +55,7 @@ test('without a preview no number is marked up or down', () => {
 });
 
 test('a Defend card labels per-play gains separately from its Entry clause', () => {
-  assert.deepEqual(text('crystalBarrier'), ['Gain 15 Poise', 'Entry: +1 Precision, Retain']);
+  assert.deepEqual(text('crystalBarrier'), ['Gain 5 Poise', 'Entry: +1 Precision, Retain'], 'its stored 1:1 Block');
   // Owner 2026-10-31: Information keeps the Entry rider; the face reading of that line drops it.
   assert.equal(lines('crystalBarrier')[1].faceHtml, 'Retain');
 });

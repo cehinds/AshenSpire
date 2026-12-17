@@ -2,9 +2,9 @@
 
 :root {
   /* Hit floaters (owner, 2026-11-14): Block white, Poise yellow, HP red. */
-  --floater-block: #fff;
-  --floater-poise: #ffd34d;
-  --floater-hp: #ff4a4a;
+  --floater-block: var(--paint-base-floaterBlock,#fff);
+  --floater-poise: var(--paint-base-floaterPoise,#ffd34d);
+  --floater-hp: var(--paint-base-floaterHp,#ff4a4a);
   --accent-rgb: 201, 162, 39; /* --gold as rgb, for glow/halo alpha (swapped by accent theme) */
   /* THE TAP-TARGET FLOOR, and it has one home because it is one fact.
      Sunna's ruling under Law 4 (#37): "a floor of N device px measured after
@@ -132,11 +132,77 @@
   --t-4: 1.8rem;
   --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-body: Inter, 'Segoe UI', system-ui, sans-serif;
+  /* Combat band tags, formation meter trim, and world combat backdrop vignette. */
+  --combat-band-tag-bg: #151411ef;
+  --combat-band-front-fg: #eddaa7;
+  --combat-band-front-border: #a88955a6;
+  --combat-band-back-fg: #c7deea;
+  --combat-band-back-border: #88adc9a6;
+  --combat-meter-track-inset: #150505bf;
+  --combat-meter-track-inner: #30241a;
+  --combat-meter-track-rim: #b4945d9e;
+  --combat-meter-track-shadow: #000b;
+  --combat-meter-fill-hi: #ffded840;
+  --combat-meter-fill-lo: #2c060755;
+  --world-combat-vignette-mid: #0b0b1059;
+  --world-combat-vignette-edge: #0b0b10a8;
+  /* Bell Road campaign palette tokens. */
+  --road-ivory: #f2e7d3;
+  --road-ember: #f1c879;
+  --road-foam: #f7dc9d;
+  --road-line: #bb985c71;
+  --road-bg: #120e0b;
+  --road-scrim-top: #150f0b88;
+  --road-scrim-mid: #15100b59;
+  --road-scrim-bot: #100c09c9;
+  --road-mist-hi: #21434a;
+  --road-mist-lo: #122d35;
+  --road-mist-ring: #30545521;
+  --road-copy: #dccfb9;
+  --road-bar-edge: #100d0afc;
+  --road-bar-mid: #2f241bf2;
+  --road-stat-hp: #f29881;
+  --road-btn-top: #392e22;
+  --road-btn-bot: #17120f;
+  --road-btn-border: #9f845a;
+  --road-btn-hover-fg: #fff3d2;
+  --road-btn-hover-border: #f8cd86;
+  --road-btn-focus-ring: #ffcc854c;
+  --road-main-fg: #ffe3a4;
+  --road-main-top: #4c3923;
+  --road-main-bot: #20170e;
+  --road-main-border: #b28e55;
+  --road-shadow-solid: #000;
+  --road-shadow-soft: #0006;
+  --road-main-hover-bg: #fff0ba;
+  --road-main-hover-fg: #082422;
+  --road-sheet-top: #2d241cf9;
+  --road-sheet-bot: #130e0b;
+  --road-sheet-border: #78968a77;
+  --road-sheet-cap: #be9b69;
+  --road-sheet-shadow: #04090b42;
+  --road-foot-fg: #c5ab86;
+  --road-uncommon: #7ddace;
+  --road-rare: #f5c881;
+  --road-mini-border: #c09a64;
+  --road-backdrop: #040810ca;
+  --road-alert: #fa9;
+  --road-call-bg: #120f0cdb;
+  --road-call-fg: #f6d497;
+  --road-call-border: #af946a77;
+  --road-power-fg: #93ebdc;
+  --road-power-ring: #d6ae64;
+  --road-power-glow: #56e7d16b;
+  --road-relics-hi: #31271c;
+  --road-relics-lo: #100f0e;
+  --road-relic-shadow: #0009;
+  --road-relic-caption: #e8d5ac;
+  --road-map-terrain: #8b7d61;
 }
 
 /* Accessibility: high contrast raises text/line contrast by swapping colour tokens (body.hi-contrast in
    styles/tokens.generated.css, from tokens.json color.themes.hiContrast). */
-body.hi-contrast .set-note, body.hi-contrast .card .ctext { color: #cdbf9e; }
+body.hi-contrast .set-note, body.hi-contrast .card .ctext { color: var(--paint-base-bodyHiContrastSetNoteColor,#cdbf9e); }
 
 /* Accessibility: Text size is set on the root element (main.js
    applyDisplaySettings → html font-size %) and owns readable text metrics only.
@@ -226,8 +292,8 @@ html, body { overscroll-behavior: none; }
    up never overflows, scaling down still fills. (vh ignores zoom, which is what
    used to overflow.) */
 body {
-  background: radial-gradient(ellipse 60% 40% at 70% 10%, rgba(201, 162, 39, 0.06), transparent),
-    linear-gradient(#16110c, var(--bg));
+  background: radial-gradient(ellipse 60% 40% at 70% 10%, var(--paint-base-bodyBackground,rgba(201, 162, 39, 0.06)), transparent),
+    linear-gradient(var(--paint-base-bodyBackground2,#16110c), var(--bg));
   color: var(--parchment);
   font-family: var(--font-body);
   font-size: 1.4rem;
@@ -303,7 +369,7 @@ button {
 .bar > .fill { position: absolute; inset: 0; right: auto; transition: width 200ms; }
 .bar > .label {
   position: relative; z-index: 1; text-align: center; font-size: 1rem;
-  line-height: 1; padding: 0.2rem 0; color: var(--parchment); text-shadow: 0 1px 2px #000;
+  line-height: 1; padding: 0.2rem 0; color: var(--parchment); text-shadow: 0 1px 2px var(--paint-base-barLabelTextShadow,#000);
 }
 
 /* ---------- screen transitions (every mount fades in) ---------- */

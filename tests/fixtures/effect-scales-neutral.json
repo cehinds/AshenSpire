@@ -1,0 +1,15 @@
+{
+  "$note": "Cases for tests/effect-scales-neutral.test.mjs: the effects module, the multiplier key suffix, the additive weights that keep their value, and the values each case authors.",
+  "effectsModule": "effects",
+  "profileFormatVersion": 1,
+  "multiplierSuffix": "Multiplier",
+  "authoredScale": 2,
+  "switchedOff": 0,
+  "neutral": 1,
+  "additiveWeights": [
+    "strengthDamageWeight",
+    "dexterityBlockWeight",
+    "magicStatWeight",
+    "statusBlockWeight"
+  ]
+}

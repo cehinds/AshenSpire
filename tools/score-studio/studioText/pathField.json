@@ -1,0 +1,5 @@
+{
+  "$note": "The Browse button of a Studio path field (contentEditor/formKit/pathField.js).",
+  "browse": "Browse…",
+  "browseHover": "Choose the folder in a folder dialog."
+}

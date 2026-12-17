@@ -1,0 +1,35 @@
+{
+  "$note": "Expected default interaction and opt-in alternatives for dock edge tabs.",
+  "defaults": "Edge tabs stay open until dismissed and only click opens them by default",
+  "choices": "Opening and closing choices can be changed independently",
+  "outside": "An outside press dismisses an edge tab while an inside press keeps it open",
+  "delay": "Moving from an anchor into its popup cancels dismissal and restoring the binding stops timers",
+  "editor": "Editing survives pointer exit, outside clicks leave focus alone and Escape returns to the trigger",
+  "resize": "Layout waits for a frame and skips duplicate, disconnected and cancelled resize requests",
+  "padding": "Bottom notices reserve space only where the clamped popup would overlap them",
+  "viewport": { "innerWidth": 390, "innerHeight": 844 },
+  "popup": { "left": 365, "width": 290 },
+  "notice": { "left": 310, "right": 352, "top": 728, "bottom": 810 },
+  "unrelated": [
+    { "left": 0, "right": 65, "top": 658, "bottom": 810 },
+    { "left": 97, "right": 352, "top": 0, "bottom": 28 },
+    { "left": 97, "right": 352, "top": 598, "bottom": 598 }
+  ],
+  "margin": 8,
+  "inset": 124,
+  "escape": "Escape",
+  "keydown": "keydown",
+  "once": 1,
+  "none": 0,
+  "timers": ["setTimeout"],
+  "enter": "pointerenter",
+  "leave": "pointerleave",
+  "zone": "right",
+  "tab": "D",
+  "host": "aside",
+  "press": "pointerdown",
+  "modes": [
+    { "name": "openOn", "initial": "click", "other": "hover" },
+    { "name": "closeOn", "initial": "clickAway", "other": "leave" }
+  ]
+}

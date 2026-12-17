@@ -1,0 +1,78 @@
+{
+  "$note": "A small settings tree for the game settings helper tests, and what each helper must answer.",
+  "encoding": "utf8",
+  "tempPrefix": "game-settings-",
+  "mapPath": "games/ashenspire/settingsMap.json",
+  "map": {
+    "folder": "games/ashenspire/content/settings",
+    "schemaFolder": "games/ashenspire/settingsSchemas",
+    "modules": {
+      "alpha": [
+        "balanceOne",
+        "balanceTwo"
+      ],
+      "beta": [
+        "balanceThree"
+      ]
+    }
+  },
+  "modulePath": "games/ashenspire/content/settings/alpha.json",
+  "module": {
+    "$note": "first",
+    "balanceOne": {
+      "keep": 1
+    },
+    "balanceTwo": [
+      3,
+      4
+    ]
+  },
+  "replacement": {
+    "changed": true,
+    "list": [
+      1,
+      2
+    ]
+  },
+  "names": {
+    "stem": "balanceOne",
+    "otherStem": "balanceTwo",
+    "betaStem": "balanceThree",
+    "unknownStem": "balanceNone",
+    "keyedPath": "games/ashenspire/content/settings/alpha.json#balanceTwo",
+    "plainPath": "games/ashenspire/content/settings/alpha.json"
+  },
+  "aliases": [
+    {
+      "old": "games/ashenspire/content/balanceOne.json",
+      "file": "games/ashenspire/content/settings/alpha.json",
+      "key": "balanceOne"
+    },
+    {
+      "old": "content/source/balanceThree.json",
+      "file": "games/ashenspire/content/settings/beta.json",
+      "key": "balanceThree"
+    },
+    {
+      "old": "games\\ashenspire\\content\\balanceTwo.json",
+      "file": "games/ashenspire/content/settings/alpha.json",
+      "key": "balanceTwo"
+    }
+  ],
+  "notAliases": [
+    "games/ashenspire/content/weapons.json",
+    "games/ashenspire/content/balanceNone.json",
+    "games/ashenspire/content/cards/balanceOne.json",
+    "tools/balanceOne.json"
+  ],
+  "testNames": {
+    "mapsStems": "maps each stem to its module settings file",
+    "keyedPath": "builds and splits keyed paths",
+    "aliases": "resolves old balance paths to a file and key",
+    "notAliases": "leaves every other path alone",
+    "targets": "resolves keyed paths and old paths to one target",
+    "roundTrip": "writes one key and leaves the others as they were",
+    "unknown": "refuses a stem the map does not list",
+    "oldPathWrite": "writes an old balance path into its settings key and leaves no old file"
+  }
+}

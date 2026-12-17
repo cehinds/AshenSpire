@@ -1,3 +1,7 @@
+import { EnemyBurdenProblems as enemyBurdenProblems } from '../model/enemyBurdenRules.js';
+import { ReshuffleOnEmpty } from '../model/profileHandRules.js';
+export { enemyBurdenProblems };
+
 // Enemies retain authored move plans. This explicit card overlay models only
 // generated burdens, not a fictitious player deck hidden behind those plans.
 export function addEnemyBurden(ctx, enemy, cardId, count=1, pile='draw') {
@@ -11,7 +15,7 @@ export function addEnemyBurden(ctx, enemy, cardId, count=1, pile='draw') {
 export function beginEnemyBurdens(ctx,enemy,pool) {
   if (!enemy.burdenPiles) return;
   const piles=enemy.burdenPiles;
-  if (!piles.draw.length && piles.discard.length) {piles.draw=ctx.rng.shuffle('shuffle',piles.discard);piles.discard=[];}
+  if (!piles.draw.length && piles.discard.length && ReshuffleOnEmpty(ctx)) {piles.draw=ctx.rng.shuffle('shuffle',piles.discard);piles.discard=[];}
   const card=piles.draw.shift();
   enemy.burdenBudget=Math.max(0,pool);enemy.burdenTax=0;
   if(card)piles.hand.push(card);
@@ -40,33 +44,4 @@ export function endEnemyBurdens(ctx,enemy) {
     if(def.burden.status) ctx.enqueue({effect:{op:'removeStatus',target:'self',status:def.burden.status,amount:1},source:enemy,owner:enemy,target:enemy,meta:{burden:true}});
   }
   enemy.burdenPiles.hand=[];delete enemy.burdenTax;delete enemy.burdenBudget;
-}
-export function enemyBurdenProblems(enemy, registries, path = 'enemy') {
-  const piles = enemy?.burdenPiles;
-  if (piles === undefined) return [];
-  if (piles === null || typeof piles !== 'object' || Array.isArray(piles)) return [`${path}.burdenPiles must be an object`];
-  const problems = [], seen = new Set();
-  for (const zone of ['draw', 'hand', 'discard', 'exhaust']) {
-    const rows = piles[zone];
-    const pilePath = `${path}.burdenPiles.${zone}`;
-    if (!Array.isArray(rows) || rows.length > 100) {
-      problems.push(`${pilePath} must be an array of at most 100 cards`);
-      continue;
-    }
-    for (const [index, card] of rows.entries()) {
-      const cardPath = `${pilePath}[${index}]`;
-      if (card === null || typeof card !== 'object' || Array.isArray(card)) {
-        problems.push(`${cardPath} must be an object`);
-        continue;
-      }
-      if (typeof card.instanceId !== 'string' || !card.instanceId || seen.has(card.instanceId)) {
-        problems.push(`${cardPath}.instanceId must be a unique non-empty string`);
-      } else seen.add(card.instanceId);
-      if (typeof card.cardId !== 'string' || !card.cardId) problems.push(`${cardPath}.cardId must be a non-empty string`);
-      else if (registries && (!registries.cards.has(card.cardId) || !registries.cards.get(card.cardId).burden)) {
-        problems.push(`${cardPath}.cardId '${card.cardId}' is an unknown enemy burden card`);
-      }
-    }
-  }
-  return problems;
 }

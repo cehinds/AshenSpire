@@ -1,0 +1,176 @@
+{
+  "$note": "A passive trigger's modifier effect keeps its own condition beside the trigger's (PR 3531 review).",
+  "tagFamily": "card",
+  "seed": 9,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "player": {
+    "classId": "reaver",
+    "hp": 500,
+    "maxHp": 500,
+    "maxStamina": 50,
+    "stamina": 40,
+    "maxMana": 50,
+    "mana": 40,
+    "energyMax": 50,
+    "drawPerTurn": 5
+  },
+  "deckSize": 10,
+  "commands": {
+    "play": "playCard",
+    "endTurn": "endTurn"
+  },
+  "cards": [
+    {
+      "id": "fixture.guard.strike",
+      "name": "Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        }
+      ],
+      "textTemplate": "Deal {damage} damage.",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ],
+      "damageSchool": "physical"
+    }
+  ],
+  "strikeId": "fixture.guard.strike",
+  "relics": [
+    {
+      "id": "fixture.relic.guardedDamage",
+      "name": "fixture.relic.guardedDamage",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.guardedDamage",
+      "triggers": [
+        {
+          "on": "passive",
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1,
+              "if": {
+                "p": "hasBlock",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.relic.bothConditions",
+      "name": "fixture.relic.bothConditions",
+      "rarity": "common",
+      "icon": "relic",
+      "textTemplate": "fixture.relic.bothConditions",
+      "triggers": [
+        {
+          "on": "passive",
+          "if": {
+            "p": "cardTagIs",
+            "tag": "camp:physical"
+          },
+          "do": [
+            {
+              "op": "modifier",
+              "modifies": "calc.outgoingDamage",
+              "amount": 1,
+              "if": {
+                "p": "hasBlock",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guardedCases": [
+    {
+      "name": "an effect-level condition keeps a passive bonus off while it fails",
+      "relics": [
+        "fixture.relic.guardedDamage"
+      ],
+      "block": 0,
+      "extra": 0
+    },
+    {
+      "name": "an effect-level condition lets the passive bonus in while it holds",
+      "relics": [
+        "fixture.relic.guardedDamage"
+      ],
+      "block": 3,
+      "extra": 1
+    },
+    {
+      "name": "both conditions must hold: the trigger's holds, the effect's fails",
+      "relics": [
+        "fixture.relic.bothConditions"
+      ],
+      "block": 0,
+      "extra": 0
+    },
+    {
+      "name": "both conditions hold together",
+      "relics": [
+        "fixture.relic.bothConditions"
+      ],
+      "block": 3,
+      "extra": 1
+    }
+  ],
+  "combinedTrigger": {
+    "trigger": {
+      "on": "passive",
+      "if": {
+        "p": "cardTagIs",
+        "tag": "camp:physical"
+      },
+      "do": [
+        {
+          "op": "modifier",
+          "modifies": "calc.outgoingDamage",
+          "amount": 1,
+          "if": {
+            "p": "hasBlock",
+            "of": "owner"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "p": "all",
+      "preds": [
+        {
+          "p": "cardTagIs",
+          "tag": "camp:physical"
+        },
+        {
+          "p": "hasBlock",
+          "of": "owner"
+        }
+      ]
+    }
+  },
+  "titles": {
+    "combined": "a trigger condition and a modifier condition combine into one all predicate"
+  }
+}

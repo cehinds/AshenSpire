@@ -1,0 +1,117 @@
+{
+  "$note": "Cases for tests/trigger-amount-preview.test.mjs: the calculator's values and the amount each action gives. values holds the derived stats by their term id.",
+  "attributes": [
+    {
+      "id": "mgt",
+      "shortLabel": "MGT"
+    },
+    {
+      "id": "agi",
+      "shortLabel": "AGI"
+    }
+  ],
+  "context": {
+    "ownerValue": 4,
+    "level": 3,
+    "attributes": {
+      "mgt": 4,
+      "agi": 5
+    },
+    "values": {
+      "hp": 50
+    },
+    "defaultRounding": "floor"
+  },
+  "cases": [
+    {
+      "title": "an old scale and flat action reads as before",
+      "action": {
+        "op": "block",
+        "scale": 1.5,
+        "flat": 1
+      },
+      "amount": 7
+    },
+    {
+      "title": "an old action that does not scale is its flat amount",
+      "action": {
+        "op": "block",
+        "scale": 1.5,
+        "flat": 1,
+        "scaleByAttribute": false
+      },
+      "amount": 1
+    },
+    {
+      "title": "an engine formula reads only what combat gives it: the owner value, scale and flat",
+      "action": {
+        "op": "block",
+        "formula": {
+          "op": "linear",
+          "base": 1,
+          "terms": [
+            {
+              "var": "attrValue",
+              "coeff": 2
+            },
+            {
+              "var": "agi",
+              "coeff": 1
+            },
+            {
+              "var": "hp",
+              "coeff": 0.1
+            },
+            {
+              "var": "level",
+              "coeff": 1
+            }
+          ]
+        }
+      },
+      "amount": 9
+    },
+    {
+      "title": "a stat-row formula uses attributes, the level and derived stats",
+      "action": {
+        "op": "block",
+        "formula": {
+          "base": 1,
+          "mgt": 2,
+          "agi": 1,
+          "hp": 0.1,
+          "perLevel": 1
+        }
+      },
+      "amount": 21
+    },
+    {
+      "title": "a raw effect gives its own amount",
+      "action": {
+        "op": "block",
+        "amount": 3
+      },
+      "amount": 3
+    },
+    {
+      "title": "a raw status effect gives its stacks",
+      "action": {
+        "op": "applyStatus",
+        "status": "bleed",
+        "stacks": 3
+      },
+      "amount": 3
+    },
+    {
+      "title": "a stat formula rounds with the action rounding",
+      "action": {
+        "op": "block",
+        "formula": {
+          "base": 1.5
+        },
+        "rounding": "ceil"
+      },
+      "amount": 2
+    }
+  ]
+}

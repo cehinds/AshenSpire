@@ -214,7 +214,7 @@ test('customDecks helpers and saveStudioDecks round-trip custom classes, decks, 
 
   const tmp = mkdtempSync(join(tmpdir(), 'studio-decks-'));
   try {
-    const saved = saveStudioDecks(tmp, { path: 'content/source/studioDecks.json', bundle });
+    const saved = saveStudioDecks(tmp, { path: 'games/ashenspire/content/studioDecks.json', bundle });
     assert.equal(saved.deckCount, 1);
     assert.equal(saved.classCount, 1);
     const read = readStudioConfig(tmp);

@@ -67,7 +67,8 @@ test('elemental and Divine cantrips retain school riders while Arcane schools ke
         assert.equal(card.id, 'core.galePush', `${grade}: the authored Force cantrip`);
         for (const tag of ['school:force', 'retreat']) assert.ok(tagsOf(card).includes(tag), `${card.id} ${grade}: ${tag}`);
         assert.deepEqual(effects.filter(effect => effect.op === 'moveEngagement'), [{ op: 'moveEngagement', target: 'enemy', bands: 1 }], `${grade}: inflict Retreat`);
-        assert.deepEqual(effects.filter(effect => effect.op === 'damage'), [{ op: 'damage', target: 'enemy', amount: grade === 'base' ? 3 : 5 }], `${grade}: the authored Force hit`);
+        // Owner ruling 2026-11-28: Gale Push stores the 1 damage it plays at both grades.
+        assert.deepEqual(effects.filter(effect => effect.op === 'damage'), [{ op: 'damage', target: 'enemy', amount: 1 }], `${grade}: the authored Force hit`);
         continue;
       }
       const found = (effects || []).filter(e => e.op === 'applyStatus' && SCHOOL_STATUS[school].includes(e.status));
@@ -124,7 +125,7 @@ test('the riders added this wave keep both grades in step', () => {
   }
   // Owner-authored Arcane Sweep replaces the base Chill rider with an area hit; its upgrade keeps Chill.
   const sweep = cards.find(row => row.id === 'core.cometLance');
-  assert.deepEqual(sweep.effects, [{ op: 'damage', target: 'allEnemies', amount: 13 }]);
+  assert.deepEqual(sweep.effects, [{ op: 'damage', target: 'allEnemies', amount: 3 }], 'Owner ruling 2026-11-28: the 1:1 area hit');
   assert.deepEqual(sweep.upgrade.effects.filter(effect => effect.op === 'applyStatus'), [{ op: 'applyStatus', target: 'enemy', status: 'chill', stacks: 2 }]);
   const hit = cards.find(row => row.id === 'core.hitAndRun');
   for (const effects of [hit.effects, hit.upgrade.effects]) assert.ok(effects.some(e => e.op === 'draw' && e.amount === 1));

@@ -427,7 +427,7 @@ costs, drop weights, colors, and animation mappings are authored data. JSON/CSV
 cannot execute arbitrary code. New semantic primitives require engine support,
 schema validation, and tests; new compositions of supported primitives need data.
 
-Continue using content/source tables and content/framework/mechanics.json for
+Continue using games/ashenspire/content tables and content/framework/mechanics.json for
 their existing ownership. Extend relational tables for new associations; generated
 src/content and src/framework files are rebuilt, never hand-edited. Configuration
 validation rejects unknown IDs, unsafe cycles, non-finite numbers, contradictory

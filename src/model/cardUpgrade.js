@@ -1,19 +1,23 @@
 import { RANGES } from './combatRanges.js';
 import { SplitAfter } from './splitAfter.js';
 import { MULTI_HIT_SP_FLOOR } from '../content/actionCosts.js';
+import { SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
+import { KnownAttributeIds } from './attributeCatalog.js';
 
 // A card definition with its authored upgrade merged over the base. A leaf
 // module: gameProfile.js and registries.js both use it, and importing
 // registries.js from gameProfile.js would reorder the bundle's load cycle.
 export function upgradedDefinition(base) {
   const up = base.upgrade || {};
+  const resolvedTriggers = up.triggers != null ? up.triggers : base.triggers;
   return {
     ...base,
     ...up,
     name: up.name != null ? up.name : `${base.name}+`,
     keywords: up.keywords != null ? up.keywords : base.keywords || [],
     effects: up.effects != null ? up.effects : base.effects,
+    ...(resolvedTriggers != null ? { triggers: resolvedTriggers } : {}),
     textTemplate: up.textTemplate != null ? up.textTemplate : base.textTemplate,
     upgraded: true,
   };
@@ -86,18 +90,42 @@ export function UpgradeTagFor(family, stacks) {
 }
 
 /** Read current stack count (0..MAX_UPGRADE_TAG_STACKS) of an upgrade tag family on a card definition. */
-export function UpgradeTagStacks(card, family) {
-  const list = [...(card?.cardTags || []), ...(card?.tags || [])];
-  const prefix = `upgrade:${family}`;
-  let best = 0;
-  for (const tag of list) {
-    if (tag === prefix) best = Math.max(best, 1);
-    else if (tag === `${prefix}+`) best = Math.max(best, 2);
-    else if (tag.startsWith(`${prefix}+`)) {
-      const extra = Number(tag.slice(prefix.length + 1));
-      if (Number.isInteger(extra) && extra >= 1) best = Math.max(best, 1 + extra);
-    }
+// The stack one upgrade tag spells: 1 for `upgrade:x`, 2 for `upgrade:x+`, 1 + n for `upgrade:x+n`.
+function TagStackOf(tag, prefix, stepped)
+{
+  if (tag === prefix)
+  {
+    return 1;
   }
+  if (tag === stepped)
+  {
+    return 2;
+  }
+  if (!tag.startsWith(stepped))
+  {
+    return 0;
+  }
+  const extra = Number(tag.slice(stepped.length));
+  return Number.isInteger(extra) && extra >= 1
+    ? 1 + extra
+    : 0;
+}
+
+function MostTagStacks(list, prefix, stepped, best)
+{
+  let most = best;
+  for (let tagIndex = 0; tagIndex < list.length; tagIndex += 1)
+  {
+    most = Math.max(most, TagStackOf(list[tagIndex], prefix, stepped));
+  }
+  return most;
+}
+
+export function UpgradeTagStacks(card, family) {
+  const prefix = `upgrade:${family}`;
+  const stepped = `${prefix}+`;
+  let best = MostTagStacks(card?.cardTags || [], prefix, stepped, 0);
+  best = MostTagStacks(card?.tags || [], prefix, stepped, best);
   return best;
 }
 
@@ -137,11 +165,8 @@ export const UPGRADE_RARITIES = Object.freeze(words('common uncommon rare'));
 // card only, offered while its whole grant stays within the 1..3 a card may give: Wave 2 batch 5).
 // unethereal (drop Ethereal) and steady (stop a rising cost) ease a drawback (playtest 2026-11-17, theme C).
 export const FX_KINDS = Object.freeze(words('block draw cycle cull copy shuffle retain innate unexhaust holdOne boost target reaction counter unethereal steady recurring heal cleanse'));
-export const BOOST_STATS = Object.freeze(words('strength dexterity intelligence wisdom'));
-// A boost lasts `until: 'turn'` (the end of the owner's turn) or `until: 'fight'` (the rest of the fight; stacks per play, reverts at the
-// fight's end). A step with no `until` is the original STR / DEX "this turn" boost, still played as the Strength / Dexterity status it was.
-// The run-long attribute upgrade (`{ k: 'attr', stat, n }`) offers only these two, and only on a spell.
-export const RUN_ATTRIBUTE_STATS = Object.freeze(words('intelligence wisdom'));
+export const BOOST_STATS = Object.freeze(KnownAttributeIds());
+export const RUN_ATTRIBUTE_STATS = Object.freeze(KnownAttributeIds());
 export const BOOST_DURATIONS = Object.freeze(words('turn fight'));
 
 
@@ -193,6 +218,7 @@ export function DeckAttributeBonuses(deck) {
 }
 
 const CONDITION_KEYS = ['when', 'if', 'condition', 'unless', 'repeat'];
+const NUMBER_TYPE = 'number';
 /** An effect with a plain numeric `amount` and no condition: the ones a step may grow. */
 export function isPlainEffect(effect, op) {
   return !!effect && effect.op === op && Number.isFinite(effect.amount) && !CONDITION_KEYS.some((key) => key in effect);
@@ -218,7 +244,22 @@ export const hitFloor = (card, hits) => {
 export const currentHits = (effects) => effects.reduce((most, e) => (e.op === 'damage' ? Math.max(most, hitsOf(e)) : most), 1);
 
 
-function applyStep(card, step) {
+function numberShift(value, delta)
+{
+  return typeof value === NUMBER_TYPE
+    ? value + delta
+    : undefined;
+}
+
+function floorAtZero(value)
+{
+  return value === undefined
+    ? undefined
+    : Math.max(0, value);
+}
+
+function applyStep(card, step, chargeRules = undefined)
+{
   const effects = (card.effects || []).map((effect) => ({ ...effect }));
   let out = { ...card, effects };
   switch (step.k) {
@@ -268,18 +309,35 @@ function applyStep(card, step) {
       {
         const cut = isCount(step.n, 9) ? step.n : 1;
         if (step.pool === 'mp') out.manaCost = (card.manaCost || 0) - cut;
-        else { out.staminaCost = (card.staminaCost || 0) - cut; out.cost = (card.cost ?? 0) - cut; }
+        else
+        {
+          const charged = (StaminaCostOf(card, chargeRules) || 0) - cut;
+          SetStaminaCostWith(
+            out,
+            charged,
+            (field) => (card[field] ?? 0) - cut,
+            chargeRules,
+          );
+        }
         bumpUpgradeTag(out, card, 'efficient', cut);
       }
       break;
     case 'costSwap':
       if (step.dir === 'mpToSp') {
         out.manaCost = Math.max(0, (card.manaCost || 0) - 1);
-        out.staminaCost = (card.staminaCost ?? card.cost ?? 0) + 2;
-        if (typeof card.cost === 'number') out.cost = card.cost + 2;
+        SetStaminaCostWith(
+          out,
+          (StaminaCostOf(card, chargeRules) ?? 0) + 2,
+          (field) => numberShift(card[field], 2),
+          chargeRules,
+        );
       } else if (step.dir === 'spToMp') {
-        out.staminaCost = Math.max(0, (card.staminaCost ?? card.cost ?? 0) - 2);
-        if (typeof card.cost === 'number') out.cost = Math.max(0, card.cost - 2);
+        SetStaminaCostWith(
+          out,
+          Math.max(0, (StaminaCostOf(card, chargeRules) ?? 0) - 2),
+          (field) => floorAtZero(numberShift(card[field], -2)),
+          chargeRules,
+        );
         out.manaCost = (card.manaCost || 0) + 1;
       }
       break;
@@ -367,7 +425,10 @@ function applyStep(card, step) {
       }
       break;
     case 'combo':
-      for (const inner of step.steps) out = applyStep(out, inner);
+      for (const inner of step.steps)
+      {
+        out = applyStep(out, inner, chargeRules);
+      }
       break;
     default:
       throw new Error(`Unknown card upgrade step '${step.k}'`);
@@ -506,14 +567,15 @@ export function ApplyDrawbackSteps(card, steps) {
   }, card);
 }
 
-export function applyUpgradeSteps(base, steps) {
+export function applyUpgradeSteps(base, steps, chargeRules = undefined)
+{
   if (!Array.isArray(steps) || !steps.length) return base;
   let card = steps[0].k === 'authored'
     ? upgradedDefinition(base)
     : { ...base, name: `${base.name}+`, keywords: base.keywords || [], upgraded: true };
   for (let i = steps[0].k === 'authored' ? 1 : 0; i < steps.length; i += 1) {
     if (steps[i].k === 'authored') throw new Error('An authored upgrade step must be the first step');
-    card = applyStep(card, steps[i]);
+    card = applyStep(card, steps[i], chargeRules);
   }
   // Basics cost no Mana and a cantrip at most 1 (owner, 2026-11-22; SPEC, card upgrades): a rank-down step zeroes (inside both limits) the copy's Mana, whatever the
   // order of the steps, so a saved instance resolves the same way (no migration).
@@ -522,9 +584,15 @@ export function applyUpgradeSteps(base, steps) {
     // Zeroing Mana also drops the Mana offset of the Core 2 multi-hit Stamina floor, so the engine could charge more
     // than the face prints: print the floor instead, so face, preview and combat agree.
     const floor = hitFloor({ ...card, manaCost: 0 }, currentHits(card.effects || []));
-    if (Number.isInteger(card.staminaCost) && floor > card.staminaCost) {
-      card.cost = (card.cost ?? card.staminaCost) + (floor - card.staminaCost);
-      card.staminaCost = floor;
+    const printed = StaminaCostOf(card, chargeRules);
+    if (Number.isInteger(printed) && floor > printed)
+    {
+      SetStaminaCostWith(
+        card,
+        floor,
+        (field) => (card[field] ?? printed) + (floor - printed),
+        chargeRules,
+      );
     }
   }
   if (steps.length >= 2) card.name = `${base.name}+${steps.length}`;

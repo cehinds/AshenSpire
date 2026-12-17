@@ -1,0 +1,27 @@
+{
+    "type": "object",
+    "description": "Turn flow for games on runtime.time turns. They never call tick (engine/runtime/SPEC.md section 3).",
+    "properties": {
+        "turnPolicy": {
+            "enum": [
+                "oneActionFallback"
+            ],
+            "description": "The turn policy the game declares; oneActionFallback is the one the engine knows today."
+        },
+        "baselineActions": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "Actions every side can always take, in order of preference."
+        }
+    },
+    "required": [
+        "turnPolicy",
+        "baselineActions"
+    ],
+    "additionalProperties": false
+}

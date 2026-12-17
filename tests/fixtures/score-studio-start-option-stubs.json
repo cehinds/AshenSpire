@@ -1,0 +1,14 @@
+{
+  "$note": "The start options the session tests hand a ProjectSession: one that clears the cards.",
+  "options": [
+    {
+      "id": "empty",
+      "snapshot": {
+        "base": "game",
+        "clear": [
+          "cards"
+        ]
+      }
+    }
+  ]
+}

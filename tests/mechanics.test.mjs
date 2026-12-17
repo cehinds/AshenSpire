@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { statuses } from '../src/content/statuses.js';
 import { readSourceTextSync } from './helpers/read-source.mjs';
+import { ModuleFolder } from '../tools/lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MECHANICS = `${ROOT}engine/mechanics/`;
@@ -21,7 +22,7 @@ const folders = readdirSync(MECHANICS, { withFileTypes: true }).filter(d => d.is
 const manifests = Object.fromEntries(folders.map(slug => [slug, readJson(`${MECHANICS}${slug}/mechanic.json`)]));
 
 function nodeIds() {
-  const text = readSourceTextSync(`${ROOT}content/source/nodes.csv`).split('\n').filter(l => !l.startsWith('#')).join('\n');
+  const text = readSourceTextSync(`${ROOT}games/ashenspire/content/nodes.csv`).split('\n').filter(l => !l.startsWith('#')).join('\n');
   const ids = []; let cell = '', row = [], quoted = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -85,7 +86,7 @@ test('index.json matches the folders', () => {
   for (const entry of index.mechanics) {
     const m = manifests[entry.id];
     assert.deepEqual({ tag: entry.tag, family: entry.family, portability: entry.portability }, { tag: m.tag, family: m.family, portability: m.portability }, entry.id);
-    assert.ok(Array.isArray(entry.modules) && entry.modules.every(id => existsSync(`${ROOT}engine/modules/${id}/module.json`)), `${entry.id}: modules`);
+    assert.ok(Array.isArray(entry.modules) && entry.modules.every(id => ModuleFolder(ROOT, id) !== undefined), `${entry.id}: modules`);
     assert.deepEqual(entry.modules, [...entry.modules].sort(), `${entry.id}: modules sorted`);
   }
 });

@@ -1,0 +1,80 @@
+{
+  "$note": "A non-default Studio project keeps edits in its snapshot and never writes game files.",
+  "testNames": {
+    "forcedOffline": "a project's Game content save lands in the draft and sends no write to the server",
+    "serverControl": "the default project's Game content save still reaches the server",
+    "guardFollowsProject": "each registered writer writes in the default project and follows its registry route in a project",
+    "sourceFilesRefused": "a non-default project's source-file save is refused and sends nothing to the server",
+    "sourceFilesDefault": "the default project's source-file save still reaches the server",
+    "registryWalk": "every registry writer has a note, a known route, a fixture case and a call site",
+    "openedBeforeProject": "an editor opened before a project still keeps its saves in the draft",
+    "directApiRefused": "a direct Game content API save in a project is refused before any request"
+  },
+  "probeStatus": 200,
+  "probeBody": "[]",
+  "filePath": "games/demo/content/example.json",
+  "baseText": "{\n  \"keep\": 1\n}\n",
+  "editedText": "{\n  \"keep\": 2\n}\n",
+  "readOnlyMethod": "GET",
+  "sourceFileName": "example",
+  "savedBody": "{\"ok\":true}",
+  "ran": "ran",
+  "refused": "refused",
+  "overlayed": "overlayed",
+  "writers": [
+    {
+      "id": "studioFiles",
+      "keeps": false,
+      "refuses": false
+    },
+    {
+      "id": "contentEditor",
+      "keeps": true,
+      "refuses": false
+    },
+    {
+      "id": "fileSaveSideFiles",
+      "keeps": false,
+      "refuses": false
+    },
+    {
+      "id": "playtestRebuild",
+      "keeps": false,
+      "refuses": false,
+      "overlays": true
+    },
+    {
+      "id": "featureBranchDeploy",
+      "keeps": false,
+      "refuses": true
+    },
+    {
+      "id": "attributesSave",
+      "keeps": false,
+      "refuses": true
+    },
+    {
+      "id": "sourceFileSave",
+      "keeps": false,
+      "refuses": true
+    },
+    {
+      "id": "characterSave",
+      "keeps": true,
+      "refuses": false
+    },
+    {
+      "id": "serverContentApi",
+      "keeps": false,
+      "refuses": true
+    }
+  ],
+  "sourceFolder": "tools/score-studio",
+  "sourceSuffix": ".js",
+  "skipFolder": "node_modules",
+  "usePrefix": "GameWriters.",
+  "encoding": "utf8",
+  "joiner": "\n",
+  "rootFromTests": "../",
+  "noteKey": "$note"
+}

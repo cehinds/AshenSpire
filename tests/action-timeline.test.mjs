@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runActionTimeline } from '../src/ui/actionTimeline.js';
 import { actionPacing, setAnimSpeed, setCombatPacing } from '../src/ui/animationPace.js';
+import contactFixture from './fixtures/action-timeline-contact.json' with { type: 'json' };
 
 function clock() {
   let now = 0, id = 0;
@@ -12,6 +13,37 @@ function clock() {
     get pending() { return timers.size; }, get callbacks() { return [...timers.values()].map(timer => timer.fn); } };
 }
 const timerOptions = c => ({ setTimer: c.setTimer, clearTimer: c.clearTimer, now: () => c.now });
+
+test(contactFixture.title, () =>
+{
+    const c = clock();
+    const trace = [];
+    const beat = { ...contactFixture.beat };
+    const hooks = {
+        onStage: name => trace.push([name, c.now]),
+        onSprite: () => ({
+            ...contactFixture.sprite,
+            cancel: () => trace.push([contactFixture.releasedStage, c.now]),
+        }),
+        onContact: () => contactFixture.contactMs,
+        onReaction: () => contactFixture.reactionMs,
+        timingFor: () => ({ reactAtContact: true }),
+    };
+    const timing = { ...contactFixture.timing };
+    runActionTimeline([beat], hooks, timing, timerOptions(c));
+    c.advance(contactFixture.beforeReleaseMs);
+    assert.deepEqual(
+        trace.slice(contactFixture.contactSlice),
+        contactFixture.expectedContactStages,
+    );
+    c.advance(1);
+    assert.deepEqual(
+        trace.slice(contactFixture.releaseSlice),
+        contactFixture.expectedReleaseStages,
+    );
+    assert.equal(c.pending, 0);
+});
+
 function run(multiplier = 1) {
   setAnimSpeed('normal'); setCombatPacing({ combatSpeed: multiplier });
   const c = clock(), trace = [], timing = actionPacing();
@@ -220,7 +252,8 @@ test('a beat runs on the pacing timingFor gives it; the other beats keep the tim
   const at = (actor, stage) => trace.find(row => row[1] === actor && row[0] === stage)[2];
   assert.equal(at('player', 'action') - at('player', 'intent'), player.intentMs, 'the player beat waits the player gap');
   const enemyStart = at('enemy*', 'intent');
-  assert.equal(at('enemy*', 'action') - enemyStart, enemy.intentMs, 'the enemy beat waits the (shorter) enemy gap');
+  // Compare the scheduled deadline directly to avoid subtracting fractional milliseconds.
+  assert.equal(at('enemy*', 'action'), enemyStart + enemy.intentMs);
   assert.ok(enemy.intentMs < player.intentMs);
 });
 test('a telegraph beat is held for at most the pacing\'s telegraph length', () => {

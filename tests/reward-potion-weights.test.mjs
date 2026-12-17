@@ -88,4 +88,4 @@ test('the schema rejects an ownedPotionWeight outside 0..1', () => {
   assert.doesNotThrow(() => build({ 'reward-ranks': { ownedPotionWeight: 0 } }));
 });
 
-test('authored held-potion weighting reaches the runtime rule',()=>{const current=build();assert.equal(current.gameProfile.content.rewards.eligibility.combatCards.ownedPotionWeight,JSON.parse(readFileSync(new URL('../engine/modules/reward-ranks/defaults.json',import.meta.url))).ownedPotionWeight);assert.equal(current.gameProfile.content.rewards.eligibility.combatCards.ownedPotionWeight,current.gameProfile.modules['reward-ranks'].ownedPotionWeight);});
+test('authored held-potion weighting reaches the runtime rule',()=>{const current=build();assert.equal(current.gameProfile.content.rewards.eligibility.combatCards.ownedPotionWeight,JSON.parse(readFileSync(new URL('../games/ashenspire/modules/reward-ranks/defaults.json',import.meta.url))).ownedPotionWeight);assert.equal(current.gameProfile.content.rewards.eligibility.combatCards.ownedPotionWeight,current.gameProfile.modules['reward-ranks'].ownedPotionWeight);});

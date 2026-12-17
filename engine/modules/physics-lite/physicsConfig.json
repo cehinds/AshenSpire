@@ -1,0 +1,53 @@
+{
+    "$note": "The physics-lite module's op and query names, where its global lives, its edge rules and its error text (engine/modules/physics-lite/guide.md).",
+    "statePath": [
+        "globals",
+        "physics"
+    ],
+    "$note_statePath": "Where physics-lite reads its world in runtime state v2.",
+    "dtMsPath": [
+        "time",
+        "dtMs"
+    ],
+    "$note_dtMsPath": "Where physics.step reads the step length when its params give no dtMs (the clock sets it).",
+    "opNames": {
+        "step": "physics.step"
+    },
+    "queryNames": {
+        "overlaps": "physics.overlaps"
+    },
+    "msPerSecond": 1000,
+    "$note_msPerSecond": "Velocities are units per second; a step of dtMs moves a body velocity * dtMs / msPerSecond units, cut toward zero.",
+    "notePrefix": "$",
+    "$note_notePrefix": "Keys starting with this are notes, not edge rules.",
+    "edgeRules": {
+        "$note": "Edge setting to the factor a body's velocity on one axis takes when it hits a wall.",
+        "bounce": -1,
+        "stop": 0
+    },
+    "axes": [
+        {
+            "position": "x",
+            "velocity": "vx",
+            "size": "width",
+            "low": "left",
+            "high": "right"
+        },
+        {
+            "position": "y",
+            "velocity": "vy",
+            "size": "height",
+            "low": "top",
+            "high": "bottom"
+        }
+    ],
+    "$note_axes": "Each axis a step moves along: the transform field, body velocity and size fields, and the two bounds that wall it.",
+    "tokens": {
+        "edge": "{edge}",
+        "expected": "{expected}"
+    },
+    "messages": {
+        "notInstalled": "physics-lite: no physics global; install the module first",
+        "unknownEdge": "physics-lite: edge {edge} is not one of {expected}"
+    }
+}

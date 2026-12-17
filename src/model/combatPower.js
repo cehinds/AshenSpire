@@ -1,7 +1,7 @@
 // src/model/combatPower.js — the combat-power scorer, shared by the game and the standalone card/item simulator.
 //
 // Pure and dependency-free (it is bundled into the simulator): no DOM, no engine, no content registry. The only import is the generated
-// scoring table (content/source/scoring.json). Every export takes an optional `scoring` override so the simulator can pass edited
+// scoring table (games/ashenspire/content/scoring.json). Every export takes an optional `scoring` override so the simulator can pass edited
 // weights; no weight lives in this file. The arithmetic (order of operations, rounding) mirrors the simulator it was ported from, so a
 // card or item scores the same number here and there.
 //
@@ -14,7 +14,10 @@
 // An item is {kind, id, name, rarity, base, mods: [[key, n]], props: [tag], tags, poise, range, attackBase, magicShare, guardBase, art}; the
 // property rules its `props` name are passed as `rules` ({tag: {triggers, passives}}).
 import { GetActiveScoring } from './activeScoring.js';
+import { WithScoringLayers } from './scoringLayers.js';
+import { CountFaceDrawbacks } from './cardLimits.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { NamingPool, NamingWordPicker } from './namingPools.js';
 import { EffectiveCostGrowth, EffectiveWitherLimit, MechanicRule } from './combatMechanics.js';
 
 /** Round half away from zero (the simulator's `rnd`). */
@@ -45,6 +48,14 @@ export function CardCategories(face) {
   return [face.camp === 'spell' ? 'magic' : 'martial', ...(hybrid ? ['magic', 'hybrid'] : []), CardKind(face)];
 }
 
+function positivePer(row)
+{
+  const per = Number(row?.per);
+  return Number.isFinite(per) && per > 0
+    ? per
+    : 1;
+}
+
 // The slim view of a scoring table: just what the scorer reads. Not cached: the simulator edits weights in place.
 function slimOf(full) {
   const tags = {};
@@ -54,14 +65,36 @@ function slimOf(full) {
     for (const kk of ['weight', 'per', 'multiplier', 'pMultiplier', 'perN', 'surchargeEnabled']) if (kk in v) o[kk] = v[kk];
     tags[k] = o;
   }
+  const costEntries = Object.entries(full.costs);
+  const effectEntries = Object.entries(full.effects);
+  const statusEntries = Object.entries(full.statuses);
   return {
     full, model: full.model, tags, keywords: full.keywords,
-    costs: Object.fromEntries(Object.entries(full.costs).map(([k, v]) => [k, v.weight])),
-    effects: Object.fromEntries(Object.entries(full.effects).map(([k, v]) => [k, [v.weight, v.per]])),
-    statuses: Object.fromEntries(Object.entries(full.statuses).map(([k, v]) => [k, [v.weight, v.target]])),
+    costs: Object.fromEntries(costEntries.map(([k, v]) => [k, ActiveWeight(v)])),
+    costPer: Object.fromEntries(costEntries.map(([k, v]) => [k, positivePer(v)])),
+    effects: Object.fromEntries(
+      effectEntries.map(([k, v]) => [k, [ActiveWeight(v), positivePer(v)]]),
+    ),
+    statuses: Object.fromEntries(
+      statusEntries.map(([k, v]) => [k, [ActiveWeight(v), v.target]]),
+    ),
+    // Owner 2026-11-27: a cost, effect or status with `multiplier: true` scores P x weight x units instead of weight x units.
+    multiplied: { costs: multipliedKeys(full.costs), effects: multipliedKeys(full.effects), statuses: multipliedKeys(full.statuses) },
     decayOne: new Set(full.cardModel.decayOneStatuses),
   };
 }
+
+/** A row's weight, or 0 when `enabled: false` (the single switch check). */
+export function ActiveWeight(row)
+{
+  if (!row || row.enabled === false)
+  {
+    return 0;
+  }
+  return row.weight;
+}
+
+const multipliedKeys = (section) => new Set(Object.entries(section || {}).filter(([, v]) => v && v.multiplier === true).map(([k]) => k));
 
 const triOf = (S, n) => { let s = 0; for (let t = 0; t < S.model.R; t++) s += Math.max(n - t, 0); return s; };
 const ew = (S, k, amt) => S.effects[k][0] * amt / S.effects[k][1];
@@ -125,13 +158,20 @@ export function UpgradeTagSurcharge(rule, stacks, positiveScore = 0) {
   return rule.escalate === 'linear' ? base * n : base * Math.pow(2, n - 1);
 }
 
+/** A count rule's CP: weight per counted item, or P x weight per item with `multiplier: true`. */
+export function CountSurcharge(rule, positive, count) {
+  return rule.multiplier === true ? positive * rule.weight * count : rule.weight * count;
+}
+
 /** Score a card face: {raw, parts, positive}. `positive` is P, the sum of the positive non-cost parts. */
 export function ScoreCard(c, scoring = GetActiveScoring(), context = null) {
+  scoring = WithScoringLayers(scoring);
   return scorePrepared(c, scoring, slimOf(scoring), context);
 }
 
 /** Compile only for one read-only operation; create a new scorer after edits. */
 export function PrepareCardScorer(scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring);
   return (card, context = null) => scorePrepared(card, scoring, S, context);
 }
@@ -144,26 +184,53 @@ function scorePrepared(c, scoring, S, context) {
   // happens to share a part key with a status (a `venom` tag and the Venom status) for, or hides it from, an effect.
   const fx = {};
   const addFx = (k, v) => { add(k, v); if (v) fx[k] = (fx[k] || 0) + v; };
+  // Multiplier-form costs, effects and statuses wait for P: [part key, weight, units, is an effect part].
+  const deferred = [];
+  const cost = (part, k, units) =>
+  {
+    const weight = S.costs[k] || 0;
+    const perUnits = units / (S.costPer[k] || 1);
+    if (S.multiplied.costs.has(k))
+    {
+      deferred.push([part, weight, perUnits, false]);
+    }
+    else
+    {
+      add(part, weight * perUnits);
+    }
+  };
+  const effect = (part, k, amt, scale = 1) => {
+    if (S.multiplied.effects.has(k)) deferred.push([part, S.effects[k][0], amt / S.effects[k][1] * scale, true]);
+    else addFx(part, ew(S, k, amt) * scale);
+  };
   const area = c.tags.includes(CM.areaTag) ? M.ENEMIES : 1;
-  add('SP', S.costs.sp * c.sp); add('MP', S.costs.mp * c.mp);
-  addFx('damage', ew(S, 'damage', c.dmg) * area);
+  cost('SP', 'sp', c.sp);
+  cost('MP', 'mp', c.mp);
+  cost('ACTION', 'action', c.action || 0);
+  effect('damage', 'damage', c.dmg, area);
   const blockBreakRule = MechanicRule('blockBreak', context);
   if (c.blockBreak && (!blockBreakRule || blockBreakRule.enabled !== false) && S.effects.blockBreak) {
-    addFx('blockBreak', ew(S, 'blockBreak', c.blockBreak) * area);
+    effect('blockBreak', 'blockBreak', c.blockBreak, area);
   }
-  addFx('block', ew(S, 'block', c.blk));
-  addFx('poise', ew(S, 'poiseDamage', c.poise) * area);
+  effect('block', 'block', c.blk);
+  effect('poise', 'poiseDamage', c.poise, area);
   for (const [s, n, tgt] of c.statuses) {
-    const st = S.statuses[s]; if (!st) continue;
+    const st = S.statuses[s];
+    if (!st || S.full.statuses?.[s]?.enabled === false) continue;
     const self = tgt === 'self', good = (st[1] === 'self') === self;
     const exact = exactStatus(S, s, n);
-    const v = exact !== null ? exact : st[0] * (S.decayOne.has(s) ? Math.min(n, M.R) : n);
-    addFx(s, v * (good ? 1 : -1) * (self ? 1 : area));
+    const scale = (good ? 1 : -1) * (self ? 1 : area);
+    // Units: the formula value for a formula status (its flat form ignores the weight), else the stacks counted.
+    if (S.multiplied.statuses.has(s)) deferred.push([s, st[0], (exact !== null ? exact : (S.decayOne.has(s) ? Math.min(n, M.R) : n)) * scale, true]);
+    else {
+      const v = exact !== null ? exact : st[0] * (S.decayOne.has(s) ? Math.min(n, M.R) : n);
+      addFx(s, v * scale);
+    }
   }
-  addFx('draw', ew(S, 'draw', c.draw)); addFx('heal', ew(S, 'heal', c.heal)); addFx('HP cost', ew(S, 'loseHp', c.loseHp));
-  addFx('discard', ew(S, 'discard', c.discard)); addFx('SP restore', ew(S, 'restoreStamina', c.restoreSp)); addFx('MP restore', ew(S, 'restoreMana', c.restoreMp));
-  addFx('cleanse', ew(S, 'removeStatus', c.cleanse)); addFx('counter', ew(S, 'counterStack', c.counter)); addFx('reflect', ew(S, 'applyReflect', c.reflect));
-  addFx('pull', ew(S, 'pullEnemy', c.pull)); addFx('move', ew(S, 'moveEngagement', c.move));
+  effect('draw', 'draw', c.draw); effect('heal', 'heal', c.heal); effect('HP cost', 'loseHp', c.loseHp);
+  effect('discard', 'discard', c.discard); effect('SP restore', 'restoreStamina', c.restoreSp); effect('MP restore', 'restoreMana', c.restoreMp);
+  effect('cleanse', 'removeStatus', c.cleanse); effect('counter', 'counterStack', c.counter); effect('reflect', 'applyReflect', c.reflect);
+  effect('pull', 'pullEnemy', c.pull); effect('move', 'moveEngagement', c.move);
   const U = CM.utility;
   addFx('utility', c.holdOne * U.holdOne + c.boost * U.boost + c.cull * U.cull + c.shuffle * U.shuffle + c.attr * U.attr);
   for (const t of c.tags) {
@@ -171,8 +238,13 @@ function scorePrepared(c, scoring, S, context) {
     add(t, w.weight * (w.per === 'hit' ? Math.max(1, c.hits) * area : 1));
   }
   if (c.tags.includes(CM.honedTag) && S.tags[CM.honedTag]?.surchargeEnabled !== false) add(CM.honedTag, S.tags[CM.honedTag].perN);
-  const P = Object.entries(parts).filter(([k, v]) => k !== 'SP' && k !== 'MP' && v > 0).reduce((s, [, v]) => s + v, 0);
-  for (const t of c.tags) { const w = S.tags[t]; if (w && w.surchargeEnabled !== false && w.pMultiplier) add(t, P * w.pMultiplier); }
+  const P = Object.entries(parts)
+    .filter(([k, v]) => k !== 'SP' && k !== 'MP' && k !== 'ACTION' && v > 0)
+    .reduce((s, [, v]) => s + v, 0);
+  // Multiplier-form entries scale with P and never feed it (as categories do): a -0.1 SP weight takes 10% of P per SP.
+  for (const [part, weight, units, isEffect] of deferred) (isEffect ? addFx : add)(part, P * weight * units);
+  // A pMultiplier tag adds P x pMultiplier, once per hit (and per enemy) when its flat form counts hits (owner, 2026-11-27).
+  for (const t of c.tags) { const w = S.tags[t]; if (w && w.surchargeEnabled !== false && w.pMultiplier) add(t, P * w.pMultiplier * (w.per === 'hit' ? Math.max(1, c.hits) * area : 1)); }
   // Counterstrike as a multiplier scales P; set flat (weight, no multiplier) it scored in the tag loop above.
   const cs = S.tags[CM.counterstrikeTag];
   if (c.tags.includes(CM.counterstrikeTag) && cs && cs.surchargeEnabled !== false && Number.isFinite(cs.multiplier)) add('counterstrike', P * (cs.multiplier - 1));
@@ -208,14 +280,25 @@ function scorePrepared(c, scoring, S, context) {
       if (surcharge) add(UpgradeTagLabel(t), surcharge);
     }
   }
-  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0, beyond the first (skipFirst).
-  // Not effects: costs, tag bonuses, keywords, multipliers (only `fx` parts count, so a tag sharing a status's part key cannot hide it); a rider (Poise) counts only on a card with no damage.
+  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0,
+  // beyond the first (skipFirst). Not effects: costs, tag bonuses, multipliers, keywords unless
+  // countKeywords (only `fx` parts count); a rider (Poise) counts only on a card with no damage.
   const EC = scoring.effectCount;
   if (EC && EC.surchargeEnabled !== false && EC.weight) {
     const notEffect = new Set(['SP', 'MP', 'HP cost', 'discard']);
     const riders = new Set(EC.riders || []);
     const n = Object.entries(fx).filter(([k, v]) => v > 0 && !notEffect.has(k) && !(riders.has(k) && fx.damage > 0)).length;
-    add('effect count', EC.weight * Math.max(0, n - (EC.skipFirst ? 1 : 0)));
+    // countKeywords: each distinct keyword counts as one more effect.
+    const keywordEffects = EC.countKeywords === true
+      ? new Set(c.kw).size
+      : 0;
+    const extra = Math.max(0, n + keywordEffects - (EC.skipFirst ? 1 : 0));
+    add('effect count', CountSurcharge(EC, P, extra));
+  }
+  // scoring.drawbackCount: weight per drawback CARD_LIMITS counts (ops, keywords, debuffs on self).
+  const DC = scoring.drawbackCount;
+  if (DC && DC.surchargeEnabled !== false && DC.weight) {
+    add('drawback count', CountSurcharge(DC, P, CountFaceDrawbacks(c).length));
   }
   // Owner 2026-11-23 (scoring.categories): each category the card belongs to adds its weight, or with `multiplier` on
   // scales the positive score by it (1 = no change).
@@ -238,17 +321,20 @@ function rarityDiscount(scoring, rarity) {
 
 /** Combat power: raw score minus the rarity discount (cards and items share one table; boss comes from scoring.items.rarityDiscount). */
 export function CombatPower(raw, rarity, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   return raw - rarityDiscount(scoring, rarity);
 }
 
 /** Rank number from combat power: 0 = Unranked, 1..maxRank. */
 export function RankOf(cp, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const RK = scoring.rank;
   return cp <= RK.unrankedMax ? 0 : Math.min(RK.maxRank, Math.ceil(cp / RK.width));
 }
 export const RankName = (k) => (k === 0 ? 'Unranked' : 'Rank ' + k);
 /** The combat-power band of a rank, as text; it matches RankOf (Rank 1 starts just above unrankedMax, every later rank is `width` wide). */
 export function RankRange(k, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const RK = scoring.rank;
   if (k === 0) return `<= ${RK.unrankedMax}`;
   const lo = k === 1 ? RK.unrankedMax + 1 : RK.width * (k - 1) + 1;
@@ -258,6 +344,7 @@ export function RankRange(k, scoring = GetActiveScoring()) {
 /** Apply an optional per-card/item override ({raw, cp, rank, rarity}) to a scored row; returns row unchanged when absent. */
 export function ApplyScoringOverride(row, override, scoring = GetActiveScoring()) {
   if (!override || typeof override !== 'object') return row;
+  scoring = WithScoringLayers(scoring);
   const hasRarity = typeof override.rarity === 'string' && override.rarity.length > 0;
   const hasRaw = Number.isFinite(override.raw);
   const hasCp = Number.isFinite(override.cp);
@@ -318,9 +405,11 @@ function modOf(S, key) {
   return { label: key, calc: S.full.items.unmodelledMod.calc };
 }
 /** Label of an item modifier key ("strike.damage" -> "Strike damage", "self.statPoise" -> "Poise bonus"). */
-export const ModLabel = (key, scoring = GetActiveScoring()) => modOf(slimOf(scoring), key).label;
+export const ModLabel = (key, scoring = GetActiveScoring()) =>
+  modOf(slimOf(WithScoringLayers(scoring)), key).label;
 /** Points of one item modifier at value n. */
 export function ModValue(key, n, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring), m = modOf(S, key), x = +n || 0;
   const start = m.pre === 'extraHits' ? Math.max(0, x - 1) : m.pre === 'flag' ? (x ? 1 : 0) : x;
   return applyCalc(S, start, m.calc);
@@ -339,16 +428,19 @@ function opValueOf(S, op) {
   return 'flat' in e ? e.flat : applyCalc(S, a, e.calc);
 }
 /** Points of one property-rule op (restoreMana, draw, applyStatus, ...). */
-export const OpValue = (op, scoring = GetActiveScoring()) => opValueOf(slimOf(scoring), op);
+export const OpValue = (op, scoring = GetActiveScoring()) =>
+  opValueOf(slimOf(WithScoringLayers(scoring)), op);
 
 /** Points of a property rule ({triggers: [{on, cond, once, perTurn, everyNth, do}], passives}) over 3 rounds. */
 export function PropertyValue(rule, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   if (!rule) return 0;
   const S = slimOf(scoring), PT = scoring.items.propertyTriggers, freq = PT.frequencyIn3Rounds;
   let v = 0;
   for (const t of rule.triggers || []) {
     let f = freq[t.on] ?? PT.defaultFrequency;
-    if (t.once) f = Math.min(f, PT.onceCap);
+    if (t.perCombat) f = Math.min(f, t.perCombat);
+    else if (t.once) f = Math.min(f, PT.onceCap);
     if (t.perTurn) f = Math.min(f, t.perTurn * S.model.R);
     if (Number.isFinite(t.everyNth) && t.everyNth > 1) f /= t.everyNth;
     else if (t.cond) f *= PT.conditionalFactor;
@@ -363,6 +455,7 @@ export function PropertyValue(rule, scoring = GetActiveScoring()) {
  * Item raw rounds with Math.round (half toward +infinity), as the simulator does; card raw rounds half away from zero.
  */
 export function ScoreItem(it, scoring = GetActiveScoring(), rules = {}) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring), M = S.model, I = scoring.items, plays = I.plays;
   const parts = {};
   const allMods = [...(it.typeMods || []), ...(it.mods || [])];
@@ -422,22 +515,66 @@ export const UpgradeMark = (ups) => (ups > 0 ? (ups === 1 ? '+' : `+${ups}`) : '
 // Words in name order; the upgrade mark is attached to the last word. These parts are never dropped by the length limit.
 const NAME_ORDER = ['rarity', 'effect', 'element', 'base', 'rank'];
 const NEVER_DROPPED = new Set(['base', 'rank', 'upgrade']);
-const joinName = (words, mark) => NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ') + mark;
+const DEFAULT_CONVENTIONS = Object.freeze({
+  standard: '{rarity} {effect} {element} {base} {rank}',
+  elementFirst: '{rarity} {element} {effect} {base} {rank}',
+  descriptive: '{rarity} {element} {base} of {effect} {rank}',
+  costTier: '{cost} {rarity} {effect} {element} {base} {rank}',
+});
+
+function resolveNameTemplate(cardNaming)
+{
+  const convention = cardNaming?.convention;
+  if (convention === 'custom' && typeof cardNaming?.template === 'string' && cardNaming.template.trim())
+  {
+    return cardNaming.template.trim();
+  }
+  if (convention && convention !== 'standard')
+  {
+    const conventions = cardNaming?.conventions || DEFAULT_CONVENTIONS;
+    if (typeof conventions[convention] === 'string' && conventions[convention].trim())
+    {
+      return conventions[convention].trim();
+    }
+    if (typeof DEFAULT_CONVENTIONS[convention] === 'string')
+    {
+      return DEFAULT_CONVENTIONS[convention];
+    }
+  }
+  return null;
+}
+
+function joinName(words, mark, template = null)
+{
+  if (!template)
+  {
+    return NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ') + mark;
+  }
+  let rendered = template.replace(/\b(of|with|by)\s+\{(\w+)\}/gi, (match, prep, key) =>
+  {
+    return words[key]
+      ? `${prep} ${words[key]}`
+      : '';
+  });
+  rendered = rendered.replace(/\{(\w+)\}/g, (_, key) => words[key] || '');
+  const collapsed = rendered.replace(/\s+/g, ' ').trim();
+  return (collapsed || NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ')) + mark;
+}
 
 /**
  * Apply naming.card.limit ({maxChars, keep}, keep = most important first): while the name is longer than maxChars, drop the
  * least important droppable part (from the end of keep). Base, rank and upgrade stay even when still too long. No limit = no trim.
  */
-function fitCardName(words, mark, limit) {
+function fitCardName(words, mark, limit, template = null) {
   const kept = { ...words }, dropped = [];
-  if (!limit || !Number.isFinite(limit.maxChars)) return { name: joinName(kept, mark), dropped };
+  if (!limit || !Number.isFinite(limit.maxChars)) return { name: joinName(kept, mark, template), dropped };
   const order = (Array.isArray(limit.keep) ? limit.keep : []).filter((k) => !NEVER_DROPPED.has(k) && k in kept).reverse();
   for (const k of order) {
-    if (joinName(kept, mark).length <= limit.maxChars) break;
+    if (joinName(kept, mark, template).length <= limit.maxChars) break;
     if (!kept[k]) continue;
     kept[k] = null; dropped.push(k);
   }
-  return { name: joinName(kept, mark), dropped };
+  return { name: joinName(kept, mark, template), dropped };
 }
 
 // Two words share a stem when their first STEM_LETTERS letters match, ignoring case.
@@ -475,70 +612,98 @@ function NamingOf(scoring)
  *   <rarity word> <second-effect word> <element word (magic only)> <base word> <rank numeral><upgrade mark>
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, baseSource}. Every word is data in scoring.naming.card.
  */
-export function CardNameParts(c, ups = 0, scoring = GetActiveScoring()) {
+export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c?.id) {
+  scoring = WithScoringLayers(scoring);
   const N = NamingOf(scoring), G = N.card;
+  // Every word is a pool (one word or a list); the seed picks one, so a card keeps its name.
+  const pick = NamingWordPicker(seed);
+  // An emptied pool counts as no word, so the next rule (damage, tradition) still names the card.
+  const has = (table, key) => NamingPool(table?.[key]).length > 0;
   const s = ScoreCard(c, scoring);
   const tags = c.tags || [];
   const magic = isMagicFace(c), campKey = magic ? 'magic' : 'martial';
   // Base word: a maneuver word, else attacks by camp and range (area keeps Cleave / Wave), else the camp's skill word.
-  const man = tags.find((t) => t.startsWith('maneuver:') && G.base[t]);
+  const man = tags.find((t) => t.startsWith('maneuver:') && has(G.base, t));
   const area = tags.includes(scoring.cardModel.areaTag);
   const isAttack = c.type === 'attack' || c.dmg > 0;
   const rangeTag = tags.find((t) => G.range[t]);
   const range = rangeTag ? G.range[rangeTag] : G.defaultRange[campKey];
   const baseKey = man || (isAttack ? (area ? `attack:area:${campKey}` : `attack:${campKey}:${range}`) : `skill:${campKey}`);
-  const base = G.base[baseKey];
+  const base = pick(G.base, baseKey);
   // Element word, magic only: the school or damage element, else the tradition (one of them alone), else the default tradition.
   let element = null;
   if (magic) {
-    const elementTag = tags.find((t) => t.startsWith('school:') && G.element[t]) || tags.find((t) => t.startsWith('damage:') && G.element[t]);
-    const traditions = tags.filter((t) => G.tradition[t]);
-    element = elementTag ? G.element[elementTag] : traditions.length === 1 ? G.tradition[traditions[0]] : G.defaultTradition;
+    const elementTag = tags.find((t) => t.startsWith('school:') && has(G.element, t))
+      || tags.find((t) => t.startsWith('damage:') && has(G.element, t));
+    const traditions = tags.filter((t) => has(G.tradition, t));
+    const traditionWord = traditions.length === 1
+      ? pick(G.tradition, traditions[0])
+      : pick(G, 'defaultTradition');
+    element = elementTag
+      ? pick(G.element, elementTag)
+      : traditionWord;
   }
   // Second-effect word: the highest-scoring part the base word does not already name. Attack bases name damage; a skill base
   // names nothing, so its top effect is the word; maneuvers follow the DUP table.
   // A range-built base (Strike, Shot, Touch, Bolt) also names its range tag.
   const named = new Set(!man && isAttack ? ['damage', ...(area ? [] : Object.keys(G.range))] : []);
   const DUP = { block: ['maneuver:defend', 'maneuver:counter'], counter: ['maneuver:counter'], evade: ['maneuver:evade'], 'maneuver:smash': ['maneuver:smash'], 'maneuver:sweep': ['maneuver:sweep'] };
-  const top = Object.entries(s.parts).filter(([k, v]) => k !== 'SP' && k !== 'MP' && v > 0).sort((x, y) => y[1] - x[1]);
+  const top = Object.entries(s.parts)
+    .filter(([k, v]) => k !== 'SP' && k !== 'MP' && k !== 'ACTION' && v > 0)
+    .sort((x, y) => y[1] - x[1]);
   const dmgV = s.parts.damage || 0;
   let effect = null, source = null;
   for (const [k, v] of top) {
     if (named.has(k) || (DUP[k] && DUP[k].includes(man))) continue;
     if (k === 'poise' && dmgV > 0 && v <= dmgV * 1.5) continue;
-    const w = G.effect[k] ?? G.element[k];
+    const w = pick(G.effect, k) ?? pick(G.element, k);
     if (!w) continue;
     if (w === '@element') {
-      const dmgTag = tags.find((t) => t.startsWith('damage:') && G.element[t]);
-      effect = magic ? element : (dmgTag ? G.element[dmgTag] : G.fallback.damage);
+      const dmgTag = tags.find((t) => t.startsWith('damage:') && has(G.element, t));
+      effect = magic ? element : (dmgTag ? pick(G.element, dmgTag) : pick(G.fallback, 'damage'));
     } else effect = w;
     source = k; break;
   }
   // No repeated stem: the effect word goes when it starts like the element or base word (Warded Warding Rite -> Warding Rite).
   if (effect && [element, base].some((word) => sharesStem(effect, word))) effect = null;
   const rk = RankOf(CombatPower(s.raw, c.rarity, scoring), scoring);
-  const rarityWord = (G.rarity && G.rarity[c.rarity]) || null;
-  const words = { rarity: rarityWord, effect, element, base, rank: numeral(N, rk) };
-  const { name, dropped } = fitCardName(words, UpgradeMark(ups), G.limit);
+  const rarityWord = pick(G.rarity, c.rarity);
+  const totalCost = Math.max(0, Math.round((Number(c.sp) || 0) + (Number(c.mp) || 0)));
+  const costKey = String(Math.min(3, totalCost));
+  const costWord = pick(G.costWords, costKey);
+  const rangeWord = pick(G.rangeWords, range);
+  const template = resolveNameTemplate(G);
+  const words = {
+    rarity: rarityWord,
+    effect,
+    element,
+    base,
+    rank: numeral(N, rk),
+    cost: costWord,
+    range: rangeWord,
+  };
+  const { name, dropped } = fitCardName(words, UpgradeMark(ups), G.limit, template);
   return { name, rarityWord, effect, element, base, rank: rk, upgrades: ups, source, baseSource: baseKey, dropped };
 }
 /** A card's convention name after the length limit: "Greater Searing Frost Bolt II+" in full (30 characters) is "Searing Frost Bolt II+" at 24. */
-export const CardName = (c, ups = 0, scoring = GetActiveScoring()) => CardNameParts(c, ups, scoring).name;
+export const CardName = (c, ups = 0, scoring = GetActiveScoring(), seed = c?.id) =>
+  CardNameParts(c, ups, scoring, seed).name;
 
-function propWord(tag, rules, scoring) {
+function propWord(tag, rules, scoring, pick) {
   const S = slimOf(scoring), W = NamingOf(scoring), p = rules[tag];
   if (!p) return null;
   let best = null, bv = -1;
   for (const t of p.triggers || []) for (const op of t.do || []) { const v = Math.abs(opValueOf(S, op)); if (v > bv) { bv = v; best = op; } }
   if (!best) return p.passives ? 'Blessed' : null;
-  if (best.op === 'applyStatus') return W.card.effect[best.status] || null;
-  return W.item.op[best.op] || null;
+  if (best.op === 'applyStatus') return pick(W.card.effect, best.status);
+  return pick(W.item.op, best.op);
 }
 
 // A weapon art names its item by the art card's effect word, or its element, or the plain damage word.
-function weaponArtWord(art, scoring) {
-  const p = CardNameParts(Object.assign(BaseFace(), JSON.parse(JSON.stringify(art))), 0, scoring);
-  return p.effect || p.element || NamingOf(scoring).card.fallback.damage;
+function weaponArtWord(art, scoring, seed, pick) {
+  const face = Object.assign(BaseFace(), JSON.parse(JSON.stringify(art)));
+  const p = CardNameParts(face, 0, scoring, seed);
+  return p.effect || p.element || pick(NamingOf(scoring).card.fallback, 'damage');
 }
 
 const ITEM_ELEMENT_HINTS = Object.freeze([
@@ -579,14 +744,22 @@ function itemElementWord(it, parts) {
  *   <rarity word> <effect/trait word> <element word> <base word> <rank numeral><upgrade mark>
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, dropped}.
  */
-export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules = {}) {
+export function ItemNameParts(
+  it,
+  ups = 0,
+  scoring = GetActiveScoring(),
+  rules = {},
+  seed = it?.key ?? it?.id,
+) {
+  scoring = WithScoringLayers(scoring);
   const W = NamingOf(scoring), I = W.item, s = ScoreItem(it, scoring, rules);
+  const pick = NamingWordPicker(seed);
   const lastWord = String(it.name || '').trim().split(/\s+/).pop() || '';
   const typeKey = it.gearType || it.gearGroup || it.base || '';
   const relicSuffixes = I.relicSuffixes || [];
   const base = it.kind === 'armour' && (W.itemArmourSuffixes || []).includes(lastWord) ? lastWord
     : it.kind === 'relic' && relicSuffixes.includes(lastWord) ? lastWord
-      : I.base[typeKey] || I.base[it.base || '']
+      : pick(I.base, typeKey) || pick(I.base, it.base || '')
         || (String(typeKey).startsWith('staff') ? 'Staff' : it.kind === 'armour' ? 'Robes' : it.kind === 'relic' ? 'Relic' : cap(typeKey || it.kind || 'Item'));
 
   // Pick the highest-scoring positive part as the trait/effect word; skip generic baseline parts when a stronger trait exists.
@@ -595,9 +768,9 @@ export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules =
   const ordered = nonBaseline.length ? [...nonBaseline, ...positive.filter(([k]) => !nonBaseline.some(([nk]) => nk === k))] : positive;
   let effect = null, source = 'none';
   for (const [k] of ordered) {
-    const word = k.startsWith('prop:') ? propWord(k.slice(5), rules, scoring)
-      : k.startsWith('Weapon art: ') ? weaponArtWord(it.art, scoring)
-        : I.mod[k] || W.card.effect[k] || W.card.element[k] || null;
+    const word = k.startsWith('prop:') ? propWord(k.slice(5), rules, scoring, pick)
+      : k.startsWith('Weapon art: ') ? weaponArtWord(it.art, scoring, seed, pick)
+        : pick(I.mod, k) || pick(W.card.effect, k) || pick(W.card.element, k);
     if (!word) continue;
     if (sharesStem(word, base)) continue;
     effect = word;
@@ -607,7 +780,7 @@ export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules =
   let element = itemElementWord(it, s.parts);
   if (element && (sameElementConcept(element, base) || sameElementConcept(element, effect))) element = null;
   const rk = RankOf(s.cp, scoring);
-  const rarityWord = (I.rarity && I.rarity[it.rarity]) || null;
+  const rarityWord = pick(I.rarity, it.rarity);
   const words = { rarity: rarityWord, effect, element, base, rank: numeral(W, rk) };
   const limit = I.limit !== undefined ? I.limit : scoring.naming?.card?.limit;
   const { name, dropped } = fitCardName(words, UpgradeMark(ups), limit);

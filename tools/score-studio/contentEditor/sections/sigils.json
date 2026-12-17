@@ -1,0 +1,56 @@
+{
+  "id": "sigils",
+  "label": "Sigils",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCardSigils",
+  "templates": "sigils",
+  "keyField": "id",
+  "labelField": "label",
+  "listValue": "{help}",
+  "entries": [
+    {
+      "each": "marks"
+    }
+  ],
+  "fields": [
+    {
+      "path": "label",
+      "label": "Name",
+      "type": "text",
+      "hint": "The mark's name on hover and in the card's accessible label."
+    },
+    {
+      "path": "shape",
+      "label": "Shape",
+      "type": "sigilShape",
+      "suggest": {
+        "module": "src/ui/components/cardIconGlyphs.js",
+        "export": "BuiltInIconShapes"
+      },
+      "hint": "Pick a mark from the icon library, or paste SVG path data. The preview is the footer size."
+    },
+    {
+      "path": "solid",
+      "label": "Filled",
+      "type": "boolean",
+      "hint": "On: the shape is filled. Off: it is drawn as an outline."
+    },
+    {
+      "path": "color",
+      "label": "Colour token",
+      "type": "select",
+      "from": {
+        "file": "content/config/ui/tokens.json",
+        "path": "color.palette"
+      },
+      "allowEmpty": true,
+      "hint": "A design token colour for the mark. Blank keeps the card text colour."
+    },
+    {
+      "path": "help",
+      "label": "Meaning",
+      "type": "text",
+      "multiline": true,
+      "hint": "What the mark means, shown in a card's inspection."
+    }
+  ]
+}

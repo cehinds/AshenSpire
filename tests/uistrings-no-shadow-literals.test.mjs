@@ -1,6 +1,6 @@
 // tests/uistrings-no-shadow-literals.test.mjs — a migrated sentence has ONE home.
 //
-// #1489 moved about 200 rows of interface copy into content/source/uiStrings.csv.
+// #1489 moved about 200 rows of interface copy into games/ashenspire/content/uiStrings.csv.
 // Six Codex findings on it were the same defect: the control's first face read
 // t(id), and some other path (a refresh, a repaint, an aria-label, a tooltip
 // title, a model's default label) still wrote the old literal, so rewording the
@@ -11,7 +11,7 @@
 // any row the branch adds over origin/dev when git can say so, it takes the
 // short, full and tip text and looks for that same text as a string, template
 // or markup literal anywhere in src/ui. A hit is a control that can paint the
-// old words. It is either routed through t()/tFull()/tTip(), or it is listed in
+// old words. It is either routed through t()/UiFullText()/UiTooltipTitle(), or it is listed in
 // ALLOWED below with the reason it is not copy (an id, a stored value, a lookup
 // key) or not this row's copy (the same English word naming something else).
 // An allowance that no longer matches anything fails too, so the list cannot rot.
@@ -31,7 +31,29 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const csvIds = (text) => new Set(text.split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split(',')[0]).filter((id) => id && id !== 'id'));
 
 const frozenMigrationIds = (number) => JSON.parse(readFileSync(join(ROOT, `tests/fixtures/uistrings-migrated-${number}.json`), 'utf8')).ids;
-const permanentMigratedIds = () => new Set([1489, 1535, 1578, 1651, 1671, 1767, 1850, 1915, 2190, 2284, 'common-controls', 'core-profile', 'effects-toggle', 'blur-shadows', 'card-art-builder-lifecycle', 'modal-return', 'wording', 'smash-stance-rule', 'settings-regroup'].flatMap(frozenMigrationIds));
+const PERMANENT_MIGRATIONS = [
+  1489,
+  1535,
+  1578,
+  1651,
+  1671,
+  1767,
+  1850,
+  1915,
+  2190,
+  2284,
+  'common-controls',
+  'core-profile',
+  'effects-toggle',
+  'blur-shadows',
+  'card-art-builder-lifecycle',
+  'modal-return',
+  'wording',
+  'smash-stance-rule',
+  'settings-regroup',
+  'owner-defaults-review',
+];
+const permanentMigratedIds = () => new Set(PERMANENT_MIGRATIONS.flatMap(frozenMigrationIds));
 
 function migratedIds() {
   // Merged rows must remain protected when origin/dev advances or is absent.
@@ -39,8 +61,8 @@ function migratedIds() {
   // Rows a branch adds after #1489 are swept too while they are under review.
   // A checkout without origin/dev (a tarball, a shallow clone) keeps the frozen list.
   try {
-    const dev = csvIds(execFileSync('git', ['show', 'origin/dev:content/source/uiStrings.csv'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    for (const id of csvIds(readFileSync(join(ROOT, 'content/source/uiStrings.csv'), 'utf8'))) if (!dev.has(id)) ids.add(id);
+    const dev = csvIds(execFileSync('git', ['show', 'origin/dev:games/ashenspire/content/uiStrings.csv'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    for (const id of csvIds(readFileSync(join(ROOT, 'games/ashenspire/content/uiStrings.csv'), 'utf8'))) if (!dev.has(id)) ids.add(id);
   } catch { /* no origin/dev here */ }
   return ids;
 }
@@ -57,8 +79,6 @@ const ALLOWED = [
   ['src/ui/fx.js', 'Mana', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/input.js', 'Confirm', 'the keybinding table names its own control ("Confirm / Play", short "Confirm"); not the common.confirm button'],
   ['src/ui/input.js', 'Menu', 'the keybinding table names its own control ("Open Menu", short "Menu"); not the common.menu button'],
-  ['src/ui/models/CombatantInspectorSections.js', 'Stamina', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
-  ['src/ui/models/CombatantInspectorSections.js', 'Mana', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/models/ConfirmationReviewModel.js', 'Confirm', 'a list of banned generic words a review head must not use; not shown copy'],
   ['src/ui/models/ProgressionInspectionModel.js', 'Stamina', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/models/ProgressionInspectionModel.js', 'Mana', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
@@ -74,6 +94,11 @@ const ALLOWED = [
   ['src/ui/components/smithUpgradeModal.js', 'None', 'the Smith requirement row when an item has no stat requirement; not the builder optional art-cue choice'],
   ['src/ui/components/combatantInspector.js', 'None', 'absence of a combatant current action; not the builder optional art-cue choice'],
   ['src/ui/screens/customize.js', 'None', 'absence of a starting relic or slot selection; not the builder optional art-cue choice'],
+  [
+    'src/ui/screens/settings.js',
+    'Showing',
+    'the display-scale readout ("Showing 1.20×"), not the art tier status line',
+  ],
   ['src/ui/screens/rest.js', 'Heal', 'rest-site HP restoration sentence with its live amount; not the builder healing art cue'],
   // The status decay row starts with The {value}; these bounded matches share
   // only its article, not its lifecycle sentence or meaning.
@@ -83,11 +108,7 @@ const ALLOWED = [
   ['src/ui/screens/rest.js', 'The', 'relic-denied rest sentence; not a status value decay sentence'],
   ['src/ui/screens/settings.js', 'The', 'settings section tooltip fallback sentence; not a status value decay sentence'],
   ['src/ui/screens/equipment.js', 'Effects', 'the equipment detail fact name for authored item modifiers, a different meaning from the Effects settings switch'],
-  ['src/ui/models/AdvancedSettingsGroups.js', 'Export', 'stable advanced-section key compared for topic routing; its displayed heading reads settings.group.Export'],
-  ['src/ui/screens/settings.js', 'Export', 'persisted advancedGroup and section id for diagnostics; the displayed heading reads settings.group.Export'],
-  ['src/ui/models/SettingsRowsModel.js', 'Export', 'persisted advancedGroup and section id for diagnostics; the displayed heading reads settings.group.Export'],
   ['src/ui/highResArt.js', 'Auto', 'ART_AUTO is a persisted resolution choice sentinel; renderer labels are separate from the viewport preset face'],
-  ['src/ui/models/SettingsRowsModel.js', 'Auto', 'persisted uiScale/textSize option ids and defaults; both displayed choices explicitly read settings.viewPreset.auto'],
   ['src/ui/screens/settings.js', 'Game rules', 'category key and selected-category comparison; CATEGORY_LABELS renders gameProfile.settings.title'],
 
   ['src/ui/components/card.js', 'Evade', 'the Evade stat granted on a stance change; not the Evade stance name row'],
@@ -110,28 +131,14 @@ const ALLOWED = [
   ['src/ui/components/combatantInspector.js', 'Skills', 'combatant active abilities section, separate from the player progression tab'],
   ['src/ui/components/overlay.js', 'Class', 'combat HUD identity field, separate from the progression tab'],
   ['src/ui/screens/customize.js', 'Character', 'character creation fold, separate from the progression tab'],
-  ['src/ui/components/illustratedCard.js', 'Georgia', 'CSS font-family fallback, not a displayed font-selection label'],
   ['src/ui/components/engravedIcon.js', 'Inter', 'CSS font-family identifier for standalone historical-glyph SVGs, not the lore font-selection label'],
   // Settings: category, advanced-group and topic ids. The faces read t('settings.group.*').
-  ['src/ui/screens/settings.js', 'Audio', `category id (cat: 'Audio', GENERAL_GROUPS) and General › Audio's own subgroup; ${ID}`],
-  ['src/ui/models/SettingsRowsModel.js', 'Audio', `category id (cat: 'Audio', GENERAL_GROUPS) and General › Audio's own subgroup; ${ID}`],
-  ['src/ui/screens/settings.js', 'Deck', `advancedGroup id and RELEASE_ADVANCED_GROUP_IDS; ${ID}`],
-  ['src/ui/models/SettingsRowsModel.js', 'Deck', `advancedGroup id and RELEASE_ADVANCED_GROUP_IDS; ${ID}`],
-  ['src/ui/screens/settings.js', 'Range', `advanced-group id and RELEASE_ADVANCED_GROUP_IDS; the heading reads settings.group.Range; ${ID}`],
   ['src/ui/models/RangeSettingsModel.js', 'Range', `advancedGroup id; the heading reads settings.group.Range; ${ID}`],
-  ['src/ui/screens/settings.js', 'Map', `advanced-group id and RELEASE_ADVANCED_GROUP_IDS; the heading reads settings.group.Map; ${ID}`],
-  ['src/ui/models/SettingsRowsModel.js', 'Map', `advancedGroup id; the heading reads settings.group.Map; ${ID}`],
-  ['src/ui/models/AdvancedSettingsGroups.js', 'Map', `advanced-section id compared for topic routing; ${ID}`],
-  ['src/ui/models/AdvancedSettingsGroups.js', 'Developer', `advanced-section id compared for topic routing; ${ID}`],
-  ['src/ui/screens/settings.js', 'Developer', `advanced-group id; the heading reads settings.group.Developer; ${ID}`],
   ['src/ui/models/SettingsRowsModel.js', 'Developer', `advancedGroup id; the heading reads settings.group.Developer; ${ID}`],
-  ['src/ui/screens/settings.js', 'Interface', `advancedGroup id; and General › Display's own "Interface" subgroup, a different heading from Advanced › Interface`],
-  ['src/ui/models/SettingsRowsModel.js', 'Interface', `advancedGroup id; and General › Display's own "Interface" subgroup, a different heading from Advanced › Interface`],
   ['src/ui/screens/settings.js', 'Changelog', `advanced-group id and a stored category value; ${ID}`],
   ['src/ui/screens/settings.js', 'About', `advanced-group id and a stored category value; ${ID}`],
   ['src/ui/screens/settings.js', 'Move', 'the opening-scene reorder buttons\' aria ("Move <scene> up"), not the formation Move confirm'],
   ['src/ui/screens/settings.js', 'Copied', '"Copied <what>." is the export status sentence, not the Copy button face (that reads common.copied)'],
-  ['src/ui/models/AdvancedSettingsGroups.js', 'Interface', `advanced-group id; ${ID}`],
   ['src/ui/models/WireframeChoiceModel.js', 'Modals', `layout family id, persisted (tests/uistrings-stable-ids.test.mjs); ${ID}`],
   ['src/ui/models/WireframeChoiceModel.js', 'Menus', `layout family id, persisted; ${ID}`],
   ['src/ui/models/WireframeChoiceModel.js', 'Scenes', `layout family id, persisted; ${ID}`],
@@ -140,7 +147,6 @@ const ALLOWED = [
   ['src/ui/models/LoreTypeModel.js', 'Cormorant Garamond', 'dev-era stored loreFace value mapped to its id (legacy read)'],
   ['src/ui/models/LoreTypeModel.js', 'Crimson Pro', 'dev-era stored loreFace value mapped to its id (legacy read)'],
   ['src/ui/models/LoreTypeModel.js', 'Libre Baskerville', 'dev-era stored loreFace value mapped to its id (legacy read)'],
-  ['src/ui/models/CombatantInspectorSections.js', 'Poise', `meter id list (INSPECTOR_PREVIEW_METERS); ${ID}`],
   ['src/ui/components/tooltipGlossary.js', 'Poise', 'glossary term matched against rules text, which content owns; a lookup key'],
   ['src/ui/previews/tooltipReviewScene.js', 'Cards', 'dev review scene category id, compared with ==='],
   ['src/ui/previews/tooltipReviewScene.js', 'Exhaust', 'dev review scene\'s sample keyword tooltip (a card keyword, not the combat pile)'],
@@ -254,7 +260,7 @@ test('all three enemy target rows remain protected independently of origin/dev',
   // Health starts with a value token, so it has no literal prefix to sweep.
   // Its live renderer must still read that authored row rather than rebuild it.
   const picker = stripComments(readFileSync(join(ROOT, 'src/ui/components/enemyTargetPicker.js'), 'utf8'));
-  for (const id of frozen) assert.ok(picker.includes(`tFull('${id}'`), `target picker must consume ${id}`);
+  for (const id of frozen) assert.ok(picker.includes(`UiFullText('${id}'`), `target picker must consume ${id}`);
   const health = uiStrings.find(row => row.id === 'combat.enemyTarget.health');
   assert.match(health.full, /\{hp\}.*\{maxHp\}/, 'the authored health row retains both live values');
 });
@@ -367,7 +373,7 @@ test('builder and lifecycle copy retain migration coverage without a branch delt
   assert.ok(texts.get('Reviewed')?.includes('cardArtBuilder.reviewedCard.full'));
   assert.ok(texts.get('The')?.includes('status.lifecycle.perTurnEnd.full'));
   const renderer = stripComments(readFileSync(join(ROOT, 'src/ui/tools/cardArtReview.js'), 'utf8'));
-  assert.ok(renderer.includes("tFull('cardArtBuilder.reviewedCard'"), 'review checkbox accessibility copy uses the authored row');
+  assert.ok(renderer.includes("UiFullText('cardArtBuilder.reviewedCard'"), 'review checkbox accessibility copy uses the authored row');
 });
 
 test('Reviewed allowance permits only the persisted style enum and rejects displayed copy', () => {

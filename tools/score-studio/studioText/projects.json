@@ -1,0 +1,174 @@
+{
+  "$note": "projects/*.js: the File menu entries, the New and Load project dialogs, the unsaved-changes dialog, the project label and the project errors.",
+  "menu": {
+    "$note": "File menu entries for projects.",
+    "newProject": "New project…",
+    "loadProject": "Open project…",
+    "openRecent": "Open recent",
+    "recentEmpty": "No saved projects yet",
+    "renameProject": "Rename project…",
+    "deleteProject": "Delete project…",
+    "revertProject": "Revert project…",
+    "changesVsGame": "Changes vs game…",
+    "exportProject": "Export project",
+    "exportToGame": "Export to game…",
+    "saveProject": "Save project (Ctrl+S)",
+    "saveProjectAs": "Save project as…",
+    "saveStartOption": "Save as start option…",
+    "loadStartOption": "Load start option…"
+  },
+  "label": {
+    "$note": "The project name in the title bar and its hover.",
+    "text": "Project: {name}",
+    "unsavedMark": "*",
+    "saved": "{name}: no unsaved changes.",
+    "unsaved": "{name}: unsaved changes. File > Save writes this project.",
+    "gameNote": "File > Save on this project also saves the game's Studio files (written on a local server, downloaded online).",
+    "otherNote": "File > Save keeps the game's files untouched; Export project to the game files writes them."
+  },
+  "newDialog": {
+    "$note": "The New project dialog.",
+    "heading": "New project",
+    "nameLabel": "Name",
+    "namePlaceholder": "My project",
+    "templateLegend": "Start from",
+    "templateEmpty": "Empty (no cards, no decks)",
+    "templateGame": "Game content (every card as shipped)",
+    "create": "Create",
+    "loadStartOption": "Load start option…",
+    "cancel": "Cancel",
+    "templateBlank": "Blank project",
+    "hintGame": "Every card, item and character as the game ships.",
+    "hintEmpty": "No cards and no decks; the game's other content stays.",
+    "hintBlank": "Nothing at all: no cards, decks, characters or items."
+  },
+  "loadDialog": {
+    "$note": "The Load project dialog and its rows.",
+    "heading": "Open project",
+    "importButton": "Import project file…",
+    "empty": "No projects yet.",
+    "current": "current",
+    "close": "Close",
+    "rowTitle": "{edited} edited cards, {removed} removed, {decks} decks. {saved}",
+    "savedAt": "Saved {time}.",
+    "neverSaved": "Not saved yet."
+  },
+  "unsavedDialog": {
+    "$note": "The dialog that asks before a switch drops unsaved changes.",
+    "heading": "Unsaved changes in {name}",
+    "note": "Switching replaces this workspace.",
+    "saveAndSwitch": "Save and switch",
+    "discardAndSwitch": "Discard and switch",
+    "cancel": "Cancel"
+  },
+  "gameRules": {
+    "$note": "Words for the Game rules files written with the game files.",
+    "written": "Wrote {count} Game rules file(s) to the game.",
+    "downloaded": "Downloaded {count} Game rules file(s) as game-rules-files.json; put them at their paths in the repo.",
+    "failed": "Could not write the Game rules files: {message}"
+  },
+  "toast": {
+    "$note": "Toasts after a project save, export, import or failure.",
+    "gameWriteRefused": "This project keeps its edits in the project, not the game files.",
+    "saved": "Saved project {name}.",
+    "renamed": "Renamed project to {name}.",
+    "deleted": "Deleted project {name}.",
+    "exported": "Exported project {name}.",
+    "exportedToGame": "Exported project {name} to the game files.",
+    "importFailed": "Could not import the project: {message}",
+    "storageFailed": "Project storage failed: {message}",
+    "switchFailed": "Could not open the project: {message}",
+    "renameFailed": "Could not rename the project: {message}",
+    "deleteFailed": "Could not delete the project: {message}",
+    "revertFailed": "Could not revert the project: {message}",
+    "saveFailed": "Project not saved; staying in {name}.",
+    "notReady": "Projects are still loading. Try Save again in a moment."
+  },
+  "error": {
+    "$note": "Why a project file or store call is refused.",
+    "notObject": "The file is not a Studio project.",
+    "wrongKind": "The file is not a Studio project file.",
+    "newerVersion": "The project was saved by a newer Studio (format {version}).",
+    "badId": "A project id is lowercase letters, digits and dashes.",
+    "badSnapshot": "The project's workspace is missing or damaged.",
+    "tooLarge": "The project is too large to store.",
+    "notFound": "No project named {id}.",
+    "emptyName": "Enter a project name.",
+    "cannotRenameDefault": "The default Game project cannot be renamed.",
+    "cannotDeleteDefault": "The default Game project cannot be deleted.",
+    "readOnly": "Projects can only be written by a local server started with --editor-write.",
+    "httpStatus": "The project server answered {status}.",
+    "memoryOnly": "Project storage is unavailable in this browser, so switching projects would lose this workspace. Export your project to keep it."
+  },
+  "recovered": {
+    "$note": "The project made from the workspace when the open project could not be read.",
+    "name": "Recovered project",
+    "heading": "A project could not be opened",
+    "message": "Project {id} could not be read. Your workspace was kept as {name}."
+  },
+  "noticeDialog": {
+    "$note": "The notice dialog that tells the owner about a failure.",
+    "heading": "Project",
+    "ok": "OK"
+  },
+  "saveAsDialog": {
+    "$note": "The Save project as dialog; the name starts as the open project's name with copyName.",
+    "heading": "Save project as",
+    "copyName": "{name} copy",
+    "save": "Save"
+  },
+  "renameDialog": {
+    "$note": "Rename project modal copy.",
+    "heading": "Rename project",
+    "save": "Rename"
+  },
+  "deleteDialog": {
+    "$note": "Delete project confirmation modal copy.",
+    "heading": "Delete project {name}?",
+    "note": "This permanently removes the saved project from storage.",
+    "confirm": "Delete project"
+  },
+  "revertDialog": {
+    "$note": "Revert project confirmation modal copy.",
+    "heading": "Revert {name}?",
+    "note": "Unsaved workspace edits will be discarded and the last saved snapshot reloaded.",
+    "confirm": "Revert project"
+  },
+  "changesDialog": {
+    "$note": "Changes vs game modal copy.",
+    "heading": "Changes vs game — {name}",
+    "listHeading": "Changes vs game",
+    "none": "No changes vs game files.",
+    "close": "Close"
+  },
+  "startOption": {
+    "$note": "Words for the start option files and their load errors.",
+    "fileProblem": "Start option {file}: {message}",
+    "unreadable": "The file is missing or is not valid JSON.",
+    "unknownBase": "snapshot.base \"{base}\" is not known (use one of: {known}).",
+    "unknownClear": "snapshot.clear has \"{name}\", which is not known (use any of: {known}).",
+    "noSnapshot": "snapshot.snapshot must hold the project snapshot when base is snapshot.",
+    "badScoring": "snapshot.snapshot has no valid scoring, so it cannot start a project.",
+    "tooLarge": "The start option is too large to store.",
+    "idTaken": "A start option named {id} already exists.",
+    "readOnly": "Start options can only be written by a local server started with --editor-write.",
+    "saveFailed": "The start option was not saved: {message}",
+    "loadFailed": "The start option file was not loaded: {message}",
+    "notJson": "The file is not valid JSON.",
+    "saved": "Saved start option {name}.",
+    "loaded": "Added start option {name}.",
+    "saveDialog": {
+      "heading": "Save as start option",
+      "nameLabel": "Name",
+      "namePlaceholder": "My start option",
+      "hintLabel": "Hint",
+      "hintPlaceholder": "Shown when you hover the choice",
+      "save": "Save",
+      "cancel": "Cancel",
+      "note": "Starts a new project from this project's workspace as it is now."
+    },
+    "loadButton": "Load start option…",
+    "problemsHeading": "This file cannot be used as a start option:",
+    "close": "Close"
+  }
+}

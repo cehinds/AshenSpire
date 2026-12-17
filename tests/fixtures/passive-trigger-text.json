@@ -1,0 +1,65 @@
+{
+  "$note": "A card whose passive trigger changes a number reads as 'While held: ...' (tests/passive-trigger-text.test.mjs).",
+  "titles": {
+    "attribute": "a held attribute modifier reads as a plain gain",
+    "damage": "a held damage modifier names the damage it changes",
+    "filtered": "a held modifier with a card filter keeps its condition",
+    "bus": "a trigger on an event still reads as a When sentence"
+  },
+  "card": {
+    "id": "fixture.passive",
+    "name": "Fixture Vigor",
+    "type": "skill",
+    "effects": []
+  },
+  "attributeTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "attribute",
+        "attribute": "constitution",
+        "amount": 1
+      }
+    ]
+  },
+  "damageTrigger": {
+    "on": "passive",
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "calc.outgoingDamage",
+        "amount": 1
+      }
+    ]
+  },
+  "filteredTrigger": {
+    "on": "passive",
+    "if": {
+      "p": "cardTagIs",
+      "tag": "martial"
+    },
+    "do": [
+      {
+        "op": "modifier",
+        "modifies": "calc.outgoingDamage",
+        "amount": 1
+      }
+    ]
+  },
+  "busTrigger": {
+    "on": "turnEnd",
+    "do": [
+      {
+        "op": "draw",
+        "amount": 1
+      }
+    ]
+  },
+  "expected": {
+    "attribute": "While held, +1 Constitution.",
+    "damage": "While held, +1 damage dealt.",
+    "filtered": "While held, +1 damage dealt if the card is tagged martial.",
+    "busPrefix": "When "
+  }
+}

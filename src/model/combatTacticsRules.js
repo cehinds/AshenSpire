@@ -1,6 +1,7 @@
 // Saved tactical tuning is authoritative for the rest of that fight.
 import { combatMatchups } from '../content/combatMatchups.js';
 import { RANGES } from './combatRanges.js';
+import { PreventionRulesProblems } from './preventionRules.js';
 import { mechanics } from '../framework/data/mechanics.js';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => typeof value === 'string' && value.length > 0;
@@ -257,5 +258,6 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
   if (rules.tagRiders === undefined) delete riderRules.tagRiders;
   problems.push(...combatMatchupRulesProblems(riderRules, path).filter(problem => /damageRiders|tagRiders|damageAliases|cleanseStatuses/.test(problem)));
   problems.push(...stringsProblems(rules.reactionLocks, `${path}.reactionLocks`));
+  problems.push(...PreventionRulesProblems(rules.prevention, `${path}.prevention`));
   return problems;
 }

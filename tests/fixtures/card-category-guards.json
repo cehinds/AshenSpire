@@ -1,0 +1,67 @@
+{
+  "titles": {
+    "place": "a card enters every place its category does not bar",
+    "play": "a category that is not playable is refused by the play guard",
+    "draw": "a drawn card whose category bars hands leaves the draw pile for the exhaust pile",
+    "deck": "a starting deck leaves out the cards whose category bars decks"
+  },
+  "classId": "reaver",
+  "seed": 511,
+  "gameCore": "ashen.core@2.0.0",
+  "formatVersion": 1,
+  "unlocks": {
+    "gameProfileUnlocks": {
+      "core": {
+        "completedRunIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    }
+  },
+  "barredCategory": "attack",
+  "cardTypes": {
+    "flagDefaults": {
+      "playable": true,
+      "entersDeck": true,
+      "entersHand": true,
+      "entersRewards": true,
+      "entersShops": true
+    },
+    "types": [
+      {
+        "id": "barred",
+        "flags": {
+          "playable": false,
+          "entersHand": false,
+          "entersShops": false
+        }
+      }
+    ]
+  },
+  "barredCard": {
+    "id": "x",
+    "cardType": "barred"
+  },
+  "openCard": {
+    "id": "y",
+    "cardType": "open"
+  },
+  "expectedPlaces": {
+    "deck": true,
+    "hand": false,
+    "rewards": true,
+    "shops": false
+  },
+  "drawPile": [
+    {
+      "cardId": "x",
+      "instanceId": "i1"
+    },
+    {
+      "cardId": "y",
+      "instanceId": "i2"
+    }
+  ]
+}

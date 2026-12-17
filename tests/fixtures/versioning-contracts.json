@@ -1,0 +1,105 @@
+{
+    "$note": "Cases for tests/contract-diff.test.mjs and the versioning tests in tests/build-game.test.mjs (tools/versioning).",
+    "titles": {
+        "ranges": "engine ranges accept and refuse versions comparator by comparator",
+        "invalidRanges": "malformed engine ranges parse to null and satisfy nothing",
+        "pins": "a game's engine pin is missing, malformed, outside or inside the engine version",
+        "contractIds": "every engine contract $id carries its major",
+        "contracts": "breaking contract changes fail unless the $id major rises",
+        "engineMismatch": "the build refuses a game whose engine range excludes the engine",
+        "summaryBuild": "the summary carries the four-part build version from buildordinal.json",
+        "summaryStamp": "a committed summary stays current when only its stamped build differs"
+    },
+    "contractsDir": "engine/contracts",
+    "contractSuffix": ".schema.json",
+    "ranges": [
+        { "version": "2.0.0", "range": ">=2 <3", "satisfies": true },
+        { "version": "2.9.9", "range": ">=2 <3", "satisfies": true },
+        { "version": "3.0.0", "range": ">=2 <3", "satisfies": false },
+        { "version": "1.9.0", "range": ">=2 <3", "satisfies": false },
+        { "version": "2.1.0", "range": "2.1", "satisfies": true },
+        { "version": "2.1.1", "range": "=2.1", "satisfies": false },
+        { "version": "2.0.1", "range": ">2", "satisfies": true },
+        { "version": "2.0.0", "range": "<=2.0.0", "satisfies": true }
+    ],
+    "invalidRanges": [
+        "",
+        "~2",
+        ">=two",
+        ">=2 || <1",
+        "^2.0.0"
+    ],
+    "pins": [
+        { "author": {}, "engine": { "version": "2.0.0" }, "problems": 1, "match": "no engine range" },
+        { "author": { "engine": "latest" }, "engine": { "version": "2.0.0" }, "problems": 1, "match": "is not a range" },
+        { "author": { "engine": ">=2 <3" }, "engine": { "version": "3.0.0" }, "problems": 1, "match": "does not include engine 3.0.0" },
+        { "author": { "engine": ">=2 <3" }, "engine": { "version": "2.0.0" }, "problems": 0 }
+    ],
+    "contractFile": "engine/contracts/example.schema.json",
+    "contracts": [
+        {
+            "case": "a new contract",
+            "base": null,
+            "head": { "$id": "ashen.example@1", "type": "object" },
+            "problems": []
+        },
+        {
+            "case": "an $id without a major",
+            "base": null,
+            "head": { "$id": "ashen.example", "type": "object" },
+            "problems": ["must end in @<major>"]
+        },
+        {
+            "case": "a removed property",
+            "base": { "$id": "ashen.example@1", "properties": { "kept": { "type": "string" }, "gone": { "type": "string" } } },
+            "head": { "$id": "ashen.example@1", "properties": { "kept": { "type": "string" } } },
+            "problems": ["property $/gone was removed"]
+        },
+        {
+            "case": "a removed property with a major bump",
+            "base": { "$id": "ashen.example@1", "properties": { "kept": { "type": "string" }, "gone": { "type": "string" } } },
+            "head": { "$id": "ashen.example@2", "properties": { "kept": { "type": "string" } } },
+            "problems": []
+        },
+        {
+            "case": "a newly required property",
+            "base": { "$id": "ashen.example@1", "required": ["a"], "properties": { "a": {}, "b": {} } },
+            "head": { "$id": "ashen.example@1", "required": ["a", "b"], "properties": { "a": {}, "b": {} } },
+            "problems": ["$/b is newly required"]
+        },
+        {
+            "case": "a dropped requirement and an added optional property",
+            "base": { "$id": "ashen.example@1", "required": ["a"], "properties": { "a": {} } },
+            "head": { "$id": "ashen.example@1", "properties": { "a": {}, "b": {} } },
+            "problems": []
+        },
+        {
+            "case": "a narrowed nested type",
+            "base": { "$id": "ashen.example@1", "properties": { "list": { "type": "array", "items": { "type": ["string", "number"] } } } },
+            "head": { "$id": "ashen.example@1", "properties": { "list": { "type": "array", "items": { "type": "string" } } } },
+            "problems": ["the type of $/properties/list/items was narrowed"]
+        },
+        {
+            "case": "a type added where any was allowed",
+            "base": { "$id": "ashen.example@1", "$defs": { "value": {} } },
+            "head": { "$id": "ashen.example@1", "$defs": { "value": { "type": "integer" } } },
+            "problems": ["the type of $/$defs/value was narrowed"]
+        },
+        {
+            "case": "a widened type",
+            "base": { "$id": "ashen.example@1", "type": "integer" },
+            "head": { "$id": "ashen.example@1", "type": ["integer", "string"] },
+            "problems": []
+        }
+    ],
+    "engineMismatch": {
+        "engine": { "version": "3.0.0" },
+        "error": "does not include engine 3.0.0"
+    },
+    "buildOrdinalFile": "buildordinal.json",
+    "staleBuild": "0.0.0.0",
+    "cliFiles": [
+        "buildordinal.json",
+        "tools/versioning"
+    ]
+}

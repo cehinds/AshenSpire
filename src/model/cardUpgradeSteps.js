@@ -4,6 +4,14 @@
 // Upgrade candidates share the neutral mechanical projection and CP scorer; stored steps remain authored deltas.
 // Retain is offered as an `fx` step (W25): Core keeps a Retain card in hand at the end of a turn.
 import { mulberry32 } from './rng.js';
+import { AttributeHeir } from './attributeCatalog.js';
+import {
+  CardChargeRules,
+  HasNumericStaminaCost,
+  StaminaCostOf,
+  StaminaCostFieldsAgree,
+  WholeChargedStaminaCost,
+} from './chargedCost.js';
 import { applyUpgradeSteps, MAX_CARD_UPGRADES, MAX_UPGRADE_TAG_STACKS, UPGRADE_RARITIES, FlatSteps, firstPlainIndex, isPlainEffect, isPlainStatus, TAG_FAMILIES, TARGETING, UPGRADE_ELEMENTS, ELEMENT_IDENTITY, RANK_DOWN_TAG, PHYSICAL_DAMAGE_TYPES, HoldsPacket, RUN_ATTRIBUTE_STATS, hitFloor, currentHits, DrawbackSteps, UpgradeTagStacks, ImprovedScaledAmount } from './cardUpgrade.js';
 import { RANGES, normalizeRange } from './combatRanges.js';
 import { STACK_CAPS, rankedEffectsCapped, VisibleCardRank } from './cardRank.js';
@@ -11,8 +19,10 @@ import { EvaluateUpgradeStepCp, PrepareUpgradeStepCpContext } from './cardUpgrad
 import * as MechanicalProjection from './cardMechanicalProjection.js';
 import { GetActiveScoring } from './activeScoring.js';
 import { EffectiveCostGrowth } from './combatMechanics.js';
+import { PoiseEnabled } from './simpleCombatFlags.js';
 import * as CombatPower from './combatPower.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
+import { CounterStacksBase } from './fixCoreMechanics.js';
 import {
   EffectiveTier,
   UpgradeKindUnlocked,
@@ -104,6 +114,19 @@ export const UPGRADE_VENDORS = Object.freeze({
   arcane: Object.freeze({ own: 'magic', physical: 0.25, magic: 3, neutral: 1 }),
 });
 const WARD_STATUSES = Object.freeze(['ward', 'barrier']);
+// The retired attributes a boost step was authored on; each now resolves to its live heir.
+const BOOST_SOURCE = Object.freeze({
+  damage: 'strength',
+  block: 'dexterity',
+  spellDamage: 'intelligence',
+  spellDefense: 'wisdom',
+});
+const MAGIC_BOOST_SOURCES = Object.freeze([BOOST_SOURCE.spellDamage, BOOST_SOURCE.spellDefense]);
+const DEFENSE_BOOST_SOURCES = Object.freeze([BOOST_SOURCE.block, BOOST_SOURCE.spellDefense]);
+const SIDE_DEFENSE = 'defense';
+const SIDE_DAMAGE = 'damage';
+const boostHeir = (id) => AttributeHeir(id) ?? id;
+const boostIsOf = (stat, sources) => sources.some((source) => boostHeir(source) === boostHeir(stat));
 /**
  * UpgradeCategoryOf(kind, option, card) -> 'physical' | 'magic' | 'neutral' (proposal section 11). A kind can be either by card: a boost is
  * physical for STR / DEX and magic for INT / WIS, a Block is magic on a spell, a status is the card's school's, a cost cut is SP or Mana.
@@ -114,7 +137,7 @@ export function UpgradeCategoryOf(kind, option, card) {
     case 'dmg': case 'hits': case 'poise': case 'dmgType': case 'maneuver': case 'range': case 'fx:target': case 'fx:counter': return 'physical';
     case 'blk': case 'fx:block': return spell ? 'magic' : 'physical';
     case 'element': case 'school': case 'attr': case 'rankDown': case 'fx:heal': case 'fx:cleanse': return 'magic';
-    case 'fx:boost': return ['intelligence', 'wisdom'].includes(option?.stat) ? 'magic' : 'physical';
+    case 'fx:boost': return boostIsOf(option?.stat, MAGIC_BOOST_SOURCES) ? 'magic' : 'physical';
     case 'addStatus': return (option?.statuses || []).some((status) => ['burn', 'vulnerable'].includes(status)) ? 'magic' : 'physical';
     case 'stk': return WARD_STATUSES.includes(option?.status) ? 'magic' : 'neutral';
     case 'cost': {
@@ -171,10 +194,13 @@ export const UPGRADE_FAMILIES = Object.freeze({
 // `upgradeMenu` may still name one.
 export const DUD_KINDS = Object.freeze(['attr', 'rankDown']);
 const FAMILY_OF = Object.freeze(Object.fromEntries(Object.entries(UPGRADE_FAMILIES).flatMap(([family, kinds]) => kinds.map((kind) => [kind, family]))));
-const DEFENSE_STATS = Object.freeze(['dexterity', 'wisdom']);
 /** The family of an option kind (a boost goes with what it raises: STR / INT damage, DEX / WIS defense). */
 export function UpgradeKindFamily(kind, option = null) {
-  if (kind === 'fx:boost') return DEFENSE_STATS.includes(option?.stat) ? 'defense' : 'damage';
+  if (kind === 'fx:boost')
+  {
+    const side = option?.side ?? (DEFENSE_BOOST_SOURCES.includes(option?.stat) ? SIDE_DEFENSE : SIDE_DAMAGE);
+    return side === SIDE_DEFENSE ? 'defense' : 'damage';
+  }
   return FAMILY_OF[kind] || kind;
 }
 /** The families a stored step belongs to: one, or both of a combo's. An authored step has none here (its caller reads the face). */
@@ -248,6 +274,42 @@ function resolveEffectiveTier(base, current, limits, scoring) {
   return Infinity;
 }
 
+// A payload number counts at least 0; an unread formula counts as unbounded.
+function UpperBound(value)
+{
+  if (typeof value === 'number' && Number.isFinite(value))
+  {
+    return Math.max(0, value);
+  }
+  return value === undefined
+    ? 0
+    : Infinity;
+}
+
+// One payload's damage and Block, each hit and repeat counted, charges included.
+function PayloadTotals(effects)
+{
+  const sum = { damage: 0, block: 0 };
+  for (let effectIndex = 0; effectIndex < effects.length; effectIndex += 1)
+  {
+    const effect = effects[effectIndex];
+    if (effect.op in sum)
+    {
+      const hits = effect.op === 'damage'
+        ? Math.max(1, UpperBound(effect.hits ?? 1))
+        : 1;
+      const repeats = Math.max(1, UpperBound(effect.repeat ?? 1));
+      sum[effect.op] += UpperBound(effect.amount) * hits * repeats;
+    }
+    if (effect.op === 'grantCardCharge')
+    {
+      sum.damage += UpperBound(effect.damage);
+      sum.block += UpperBound(effect.block);
+    }
+  }
+  return sum;
+}
+
 // Numeric tier limits are in the mechanic units the card face displays. The
 // saved step still stores an authored delta; never compare those input units to
 // a mechanical ceiling or offer an input-only change hidden by rounding.
@@ -256,16 +318,14 @@ function mechanicalNumbers(card, registries, projectionScope, suppliedProjection
   const payloads = [[...(projected.effects || []), ...(card.onTurnEndInHand || [])],
     ...(card.effectVariants || []).map(variant => [...variant.effects, ...(card.onTurnEndInHand || [])])];
   const totals = { damage: 0, block: 0 };
-  for (const [index, payload] of payloads.entries()) {
+  for (let index = 0; index < payloads.length; index += 1)
+  {
+    const payload = payloads[index];
     const effects = index === 0 && !card.onTurnEndInHand?.length ? payload
       : MechanicalProjection.ProjectCardMechanicalValues({ ...card, effects: index === 0 ? [...(card.effects || []), ...(card.onTurnEndInHand || [])] : payload }, { registries, projectionScope }).card.effects;
-    const sum = { damage: 0, block: 0 };
-    const upper = value => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : value === undefined ? 0 : Infinity;
-    for (const effect of effects) {
-      if (effect.op in sum) sum[effect.op] += upper(effect.amount) * (effect.op === 'damage' ? Math.max(1, upper(effect.hits ?? 1)) : 1) * Math.max(1, upper(effect.repeat ?? 1));
-      if (effect.op === 'grantCardCharge') for (const op of ['damage', 'block']) sum[op] += upper(effect[op]);
-    }
-    for (const op of ['damage', 'block']) totals[op] = Math.max(totals[op], sum[op]);
+    const sum = PayloadTotals(effects);
+    totals.damage = Math.max(totals.damage, sum.damage);
+    totals.block = Math.max(totals.block, sum.block);
   }
   return { projected, totals };
 }
@@ -309,8 +369,49 @@ function mechanicalImprovement(current, op, desired, baseNumbers, currentNumbers
   return best?.total > before ? { ...desired, n: best.n } : null;
 }
 
+// SP to MP needs agreeing whole-number cost fields of 2 or more, no rank-down, and a hit floor that
+// still fits 2 SP lower once the card pays 1 more Mana.
+function spToMpFits(current, chargeRules)
+{
+  const swapSp = WholeChargedStaminaCost(current, chargeRules);
+  if (!StaminaCostFieldsAgree(current, chargeRules) || swapSp < 2)
+  {
+    return false;
+  }
+  if (tagsOf(current).includes(RANK_DOWN_TAG))
+  {
+    return false;
+  }
+  const withMana = {
+    ...current,
+    manaCost: (current.manaCost || 0) + 1,
+  };
+  return hitFloor(withMana, currentHits(current.effects || [])) <= swapSp - 2;
+}
+
+// Whether k more stacks of a status raise its final stacks over the current card.
+function stacksGrow({
+  base,
+  applied,
+  current,
+  status,
+  k,
+  chargeRules,
+  finalStacks,
+})
+{
+  const stackStep = {
+    k: 'stk',
+    status,
+    n: k,
+  };
+  const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
+  return finalStacks(stepped, status) > finalStacks(current, status);
+}
+
 function options(base, current, applied, limits, rarity = 0, scoring = GetActiveScoring(), readNumbers = mechanicalNumbers, improve = mechanicalImprovement) {
   const type = base.type;
+  const chargeRules = CardChargeRules(limits.registries);
   const scale = Number.isFinite(limits.scale) ? limits.scale : 1;
   const sized = (kind) => scale * SIZE_MULT[kind][rarity];
   const restricted = RESTRICTED_TYPES.has(type);
@@ -332,12 +433,13 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   if (efficientStacks < maxEffStacks && (!tierGated || UpgradeTagStackUnlocked('efficient', efficientStacks + 1, tier, scoring))) {
     const pools = [];
     const by = {};
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost) {
-      const floor = Math.max(minCostFloor, hitFloor(current, currentHits(current.effects || [])));
-      if (current.staminaCost - 1 >= floor && current.cost - 1 >= minCostFloor) {
-        by.sp = 1;
-        pools.push('sp');
-      }
+    const printedSp = WholeChargedStaminaCost(current, chargeRules);
+    const hitsFloor = hitFloor(current, currentHits(current.effects || []));
+    const cutFits = printedSp - 1 >= Math.max(minCostFloor, hitsFloor);
+    if (StaminaCostFieldsAgree(current, chargeRules) && cutFits)
+    {
+      by.sp = 1;
+      pools.push('sp');
     }
     if (Number.isInteger(current.manaCost) && current.manaCost - 1 >= minCostFloor) {
       by.mp = 1;
@@ -352,10 +454,14 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   }
   if (!applied.some((s) => s.k === 'costSwap')) {
     const dirs = [];
-    if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && typeof current.cost === 'number') dirs.push('mpToSp');
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost && current.staminaCost >= 2
-      && !tagsOf(current).includes(RANK_DOWN_TAG)
-      && hitFloor({ ...current, manaCost: (current.manaCost || 0) + 1 }, currentHits(current.effects || [])) <= current.staminaCost - 2) {
+    const numericSp = HasNumericStaminaCost(current, chargeRules);
+    const paysMana = Number.isInteger(current.manaCost) && current.manaCost >= 1;
+    if (paysMana && numericSp)
+    {
+      dirs.push('mpToSp');
+    }
+    if (spToMpFits(current, chargeRules))
+    {
       dirs.push('spToMp');
     }
     if (dirs.length) found.costSwap = { dirs };
@@ -455,13 +561,26 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     }
     const cap = effectiveStatusCap(e.status);
     if (cap === undefined || e.stacks + 1 > cap) return false;
-    const stepped = applyUpgradeSteps(base, [...applied, { k: 'stk', status: e.status, n: 1 }]);
+    const stackStep = {
+      k: 'stk',
+      status: e.status,
+      n: 1,
+    };
+    const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
     return finalStacks(stepped, e.status) > finalStacks(current, e.status);
   });
   if (stackable) {
     const cap = effectiveStatusCap(stackable.status);
     const n = biggest(1, sized('stk'), (k) => stackable.stacks + k <= cap
-      && finalStacks(applyUpgradeSteps(base, [...applied, { k: 'stk', status: stackable.status, n: k }]), stackable.status) > finalStacks(current, stackable.status));
+      && stacksGrow({
+        base,
+        applied,
+        current,
+        status: stackable.status,
+        k,
+        chargeRules,
+        finalStacks,
+      }));
     if (n) found.stk = { status: stackable.status, n };
   }
 
@@ -485,12 +604,12 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     const amount = effects[dmgIndex].amount;
     const per = Math.ceil(amount * 0.6);
     // The step must not raise what the card costs to play: its hit floor has to fit the SP it already pays.
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current, chargeRules);
     const counts = [rarity === 2 ? 3 : 2].filter((hits) => rarity !== 1 && hits <= 3 && per * hits - baseTotal <= baseTotal && per * hits > amount && hitFloor(current, hits) <= sp);
     if (counts.length) found.hits = { per, counts };
   }
   addTagOptions(base, current, applied, found, dmgIndex, limits, counterReturn, rarity, tier, scoring);
-  addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity, scale);
+  addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity, scale, chargeRules);
   addDrawbackEase(base, current, found, limits.mechanicsContext);
   if (!counterReturn && isSpellCard(current) && !applied.some((s) => s.k === 'attr')) found.attr = { stats: RUN_ATTRIBUTE_STATS };
   return found;
@@ -505,20 +624,30 @@ const FX_OF = (id) => `fx:${id}`;
  * what the card does. A kind is left out when the card already has what it would add (no second Draw effect past 3, no
  * Retain on a Retain card, no Exhaust-removal on a card without Exhaust, no hit-all-style duplicate).
  */
-function addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity = 0, scale = 1) {
+function addMenuOptions(
+  base,
+  current,
+  found,
+  dmgIndex,
+  counterReturn,
+  rarity = 0,
+  scale = 1,
+  chargeRules = undefined,
+)
+{
   const effects = current.effects || [];
   const tags = tagsOf(current);
   const keywords = current.keywords || [];
   const maneuver = familyValue(tags, 'maneuver:');
   const hasBlock = hasOp(effects, 'block');
   const attack = tags.includes('classification.attack') || base.type === 'attack';
-  const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+  const sp = WholeChargedStaminaCost(current, chargeRules);
   const spell = familyValue(tags, 'camp:') === 'spell' || tags.includes('source:spell');
   const set = (id, option = {}) => { found[FX_OF(id)] = { fx: id, ...option }; };
   // Wave 2 batch 5: +1 Counter on a card that already grants Counter stacks, while the whole grant (its own, +1 once upgraded, plus every earlier +1) stays within stacksMax.
   const stackRules = fixCoreMechanics.counter;
   if (maneuver === 'counter' && stackRules?.stackSource === 'card') {
-    const own = Number.isInteger(stackRules.stacksByCard?.[base.id]) ? stackRules.stacksByCard[base.id] : stackRules.stacksPerCard;
+    const own = CounterStacksBase(stackRules, base.id, tags);
     const extra = effects.filter((e) => e.op === 'gainCounterStacks').reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     if (own + (stackRules.stacksUpgradeBonus || 0) + extra + 1 <= stackRules.stacksMax) set('counter', { n: 1 });
   }
@@ -534,14 +663,15 @@ function addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity = 
   if (!keywords.includes('innate')) set('innate');
   if (keywords.includes('exhaust')) set('unexhaust');
   if (!hasOp(effects, 'retain')) set('holdOne');
-  const boosted = (stat) => effects.some((e) => (e.op === 'applyStatus' && e.thisTurn === true && e.status === stat) || (e.op === 'changeAttribute' && e.attribute === stat));
+  const boosted = (source) => effects.some((e) => (e.op === 'applyStatus' && e.thisTurn === true && e.status === source) || (e.op === 'changeAttribute' && boostHeir(e.attribute) === boostHeir(source)));
   // A boost is a live attribute change (engine/liveStats.js): STR for an attack, DEX for a block, INT for a spell's damage, WIS for a
   // spell's defence. stepOf picks the duration: this turn (+2) or the rest of the fight (+1, stacks per play).
   const hasWard = hasOp(effects, 'gainWard') || hasOp(effects, 'gainBarrier');
-  if (!spell && dmgIndex >= 0 && !boosted('strength')) set('boost', { stat: 'strength' });
-  else if (!spell && hasBlock && !boosted('dexterity')) set('boost', { stat: 'dexterity' });
-  else if (spell && dmgIndex >= 0 && !boosted('intelligence')) set('boost', { stat: 'intelligence' });
-  else if (spell && (hasBlock || hasWard) && !boosted('wisdom')) set('boost', { stat: 'wisdom' });
+  const boostOption = (source, side) => ({ stat: boostHeir(source), side });
+  if (!spell && dmgIndex >= 0 && !boosted(BOOST_SOURCE.damage)) set('boost', boostOption(BOOST_SOURCE.damage, SIDE_DAMAGE));
+  else if (!spell && hasBlock && !boosted(BOOST_SOURCE.block)) set('boost', boostOption(BOOST_SOURCE.block, SIDE_DEFENSE));
+  else if (spell && dmgIndex >= 0 && !boosted(BOOST_SOURCE.spellDamage)) set('boost', boostOption(BOOST_SOURCE.spellDamage, SIDE_DAMAGE));
+  else if (spell && (hasBlock || hasWard) && !boosted(BOOST_SOURCE.spellDefense)) set('boost', boostOption(BOOST_SOURCE.spellDefense, SIDE_DEFENSE));
   if (!counterReturn && dmgIndex >= 0 && effects[dmgIndex].target === 'enemy' && attack
     && rarity > 0 && !effects.some((e) => e.op === 'damage' && (e.target === 'randomEnemy' || e.target === 'otherEnemy'))) set('target', { other: true, share: rarity === 2 ? 0.75 : 0.5 });
   // Owner, 2026-11-14: Reaction is open to every stance (attack, smash, sweep, spells, skills). A card that already reacts (Defense, Counter,
@@ -588,6 +718,7 @@ const basicDef = (def) => {
 
 /** The identity-change options (poise, range, targeting, stance, school, element, rank-down) for a non-restricted card. */
 function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, counterReturn = false, rarity = 0, tier = Infinity, scoring = GetActiveScoring()) {
+  const chargeRules = CardChargeRules(limits.registries);
   const effects = current.effects || [];
   const tags = tagsOf(current);
   const camp = familyValue(tags, 'camp:');
@@ -603,7 +734,9 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   // Glacial Spike (3 Chill, a frost hit that soaks the whole Poise pool before its Poise damage lands): measured in the no-op probe against Chilled targets of every
   // pool size, Poise rating and Constitution tried, a Poise step on it changes nothing the engine does, so none is offered (batch 4 review).
   const freezesTarget = familyValue(tags, 'school:') === 'frost' && effects.some((e) => e.op === 'applyStatus' && e.status === 'chill' && e.target !== 'self' && (e.stacks || 0) >= FREEZING_CHILL);
-  if (poiseIndex >= 0 && !counterReturn && maneuver !== 'smash' && !freezesTarget) {
+  // stagger.poise off: Poise damage does nothing, so a Poise step would be a dud.
+  const poiseLands = PoiseEnabled(limits.registries);
+  if (poiseIndex >= 0 && poiseLands && !counterReturn && maneuver !== 'smash' && !freezesTarget) {
     const baseTotal = (base.effects || []).find((e) => isPlainEffect(e, 'poiseDamage'))?.amount || effects[poiseIndex].amount;
     const n = biggest(Math.max(1, Math.ceil(baseTotal * 0.2)), (Number.isFinite(limits.scale) ? limits.scale : 1) * SIZE_MULT.poise[rarity], (k) => effects[poiseIndex].amount + k - baseTotal <= baseTotal);
     if (n) found.poise = { n };
@@ -629,7 +762,7 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
     if (area && grown - baseTotal <= baseTotal) found.targeting = { tag: `targeting:${SINGLE}`, retarget: SINGLE };
   }
   if (hitsEnemy && !spell && ATTACK_MANEUVERS.includes(maneuver) && !tagged((t) => t.tag?.startsWith('maneuver:'))) {
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current, chargeRules);
     const tags2 = ATTACK_MANEUVERS.filter((m) => m !== maneuver && (m !== 'smash' || sp >= 2));
     if (tags2.length) found.maneuver = { tags: tags2.map((m) => `maneuver:${m}`) };
   }
@@ -664,9 +797,19 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   }
   // a card that pays no Stamina (the 0 SP / 0 MP zero-cost cards) would become a 0-cost cantrip, which Core forbids (SPEC, zero-cost cards)
   // ...and only a card that pays Mana: on a 0-Mana card the step would change a tag and nothing else.
-  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && current.staminaCost !== 0 && current.manaCost > 0
-    // zeroing Mana drops the multi-hit Stamina offset: never offer it when the floor would then exceed the printed SP
-    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (current.staminaCost || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
+  const price = StaminaCostOf(current, chargeRules);
+  const rankDownTagged = tags.includes(RANK_DOWN_TAG);
+  const rankDownOpen = !basicDef(base) && !rankDownTagged && price !== 0 && current.manaCost > 0;
+  // Zeroing Mana drops the multi-hit offset, so the floor must still fit the printed SP.
+  const manaFree = {
+    ...current,
+    manaCost: 0,
+  };
+  const floorFits = hitFloor(manaFree, currentHits(current.effects || [])) <= (price || 0);
+  if (rankDownOpen && floorFits && !tagged((s) => s.tag === RANK_DOWN_TAG))
+  {
+    found.rankDown = { tag: RANK_DOWN_TAG };
+  }
 }
 
 /**
@@ -752,7 +895,9 @@ function optionsByRarity(base, current, applied, limits, scoring = GetActiveScor
       if (!option) continue;
       baseNumbers ||= readNumbers(base); currentNumbers ||= readNumbers(current);
       const fits = value => {
-        const after = readNumbers(applyUpgradeSteps(current, [stepOf(kind, value, 0, r)]));
+        const chargeRules = CardChargeRules(limits.registries);
+        const stepped = applyUpgradeSteps(current, [stepOf(kind, value, 0, r)], chargeRules);
+        const after = readNumbers(stepped);
         if (['hits', 'targeting'].includes(kind) && totalOf(after.projected.effects || [], 'damage') <= totalOf(currentNumbers.projected.effects || [], 'damage')) return false;
         return numericUpgradeFits(baseNumbers, after, tier, scoring);
       };
@@ -802,7 +947,11 @@ const stepOf = (kind, option, choice, rarity = 0) => {
     return rated({ k: 'combo', steps: [stepOf(kind, ease, choice, 0), partner] });
   }
   // The boost's duration and size follow the rarity: +2 this turn, +1 for the rest of the fight, +2 for the rest of the fight.
-  if (kind === 'fx:boost') return rated(rarity === 0 ? { k: 'fx', fx: 'boost', stat: option.stat, n: 2, until: 'turn' } : { k: 'fx', fx: 'boost', stat: option.stat, n: rarity, until: 'fight' });
+  if (kind === 'fx:boost')
+  {
+    const boost = { k: 'fx', fx: 'boost', stat: option.stat, side: option.side };
+    return rated(rarity === 0 ? { ...boost, n: 2, until: 'turn' } : { ...boost, n: rarity, until: 'fight' });
+  }
   if (kind.startsWith('fx:')) { const { remove, ...fx } = option; return rated({ k: 'fx', ...fx }); }
   if (kind === 'stkEase') {
     const target = pickOf(option.targets);
@@ -847,7 +996,9 @@ const stepOf = (kind, option, choice, rarity = 0) => {
 export function rollUpgradeOptions(baseDef, appliedSteps, stepIndex, rng, limits = {}, count = 1) {
   // A combo is two effects in one slot: the checks below (once per card, already tagged) look through it.
   const applied = FlatSteps(appliedSteps);
-  const current = applied.length ? applyUpgradeSteps(baseDef, applied) : baseDef;
+  const current = applied.length
+    ? applyUpgradeSteps(baseDef, applied, CardChargeRules(limits.registries))
+    : baseDef;
   const activeScoring = limits.scoring || GetActiveScoring();
   // A service plan asks generic eligibility before selecting vendor offers,
   // and may retry a short offer with a larger count. Only their pure menu and

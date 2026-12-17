@@ -15,11 +15,12 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createSaveManager, createMemoryStorage } from '../src/engine/save.js';
-import { handRulesDefaults } from '../src/content/handRules.js';
+import { balance } from '../src/content/balance.js';
 import { HAND_RULES_PREFIX, handRow, scaledCards } from '../src/model/handRules.js';
 import { resolveCard } from '../src/model/registries.js';
 import { endTurnCardFate } from '../src/engine/handRules.js';
 
+const handRulesDefaults = balance.handRules;
 const registries = createRegistries(contentBundle);
 const CLASSES = registries.classes.all().map((c) => c.id);
 const ENEMY = 'wanderingSoldier';

@@ -1,0 +1,43 @@
+{
+  "$note": "Names, flags and the one edit for tests/project-overlay-content-build.test.mjs.",
+  "names": {
+    "identical": "an unchanged overlay copy builds the same modules the repository holds",
+    "edited": "an edit in the copy changes only the copy's module",
+    "routing": "a shadowed path reads from the copy and any other path from the repository",
+    "writes": "a write outside the overlay folders is refused and one inside is allowed",
+    "needsBoth": "one root flag without the other is refused",
+    "plain": "a build without root flags reads and writes the repository"
+  },
+  "tempPrefix": "overlay-content-build-",
+  "encoding": "utf8",
+  "tool": "tools/content-build.mjs",
+  "flags": {
+    "source": "--source-root",
+    "out": "--out-root"
+  },
+  "folders": {
+    "source": "source",
+    "out": "out",
+    "generated": "src/content/generated",
+    "framework": "src/framework/data"
+  },
+  "lineBreaks": "\\r\\n",
+  "lineBreakFlags": "g",
+  "lineBreak": "\n",
+  "rootStep": "..",
+  "edit": {
+    "path": "{gameRoot}/content/cardManaPolicy.json",
+    "find": "\"minimumMana\": 1",
+    "replace": "\"minimumMana\": 2",
+    "module": "src/content/generated/cardManaPolicy.js",
+    "marker": "\"minimumMana\":2"
+  },
+  "outsideName": "elsewhere",
+  "insideName": "inside.txt",
+  "unrelatedRepoPath": "src/model/textTemplate.js",
+  "sourceFlagOnly": [
+    "tools/content-build.mjs",
+    "--source-root",
+    "somewhere"
+  ]
+}

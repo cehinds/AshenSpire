@@ -1,0 +1,150 @@
+{
+    "$note": "Replaces the current scene. Run by engine/runtime/coreOpCases.mjs (SPEC.md section 8.1).",
+    "op": "setScene",
+    "cases": [
+        {
+            "name": "replaces the current scene and keeps the stack",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                },
+                "scene": {
+                    "id": "title",
+                    "stack": [
+                        "menu"
+                    ]
+                }
+            },
+            "step": {
+                "op": "setScene",
+                "scene": "map"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "map",
+                        "stack": [
+                            "menu"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "replaces the default scene",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "setScene",
+                "scene": "map"
+            },
+            "expect": {
+                "state": {
+                    "scene": {
+                        "id": "map",
+                        "stack": []
+                    }
+                }
+            }
+        },
+        {
+            "name": "refuses a scene that is not a string",
+            "state": {
+                "entities": {
+                    "hero": {
+                        "tags": [
+                            "unit"
+                        ],
+                        "components": {
+                            "stats": {
+                                "hp": 10,
+                                "speed": 2
+                            },
+                            "bag": {
+                                "items": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "globals": {
+                    "board": {
+                        "cells": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "score": 5
+                    }
+                }
+            },
+            "step": {
+                "op": "setScene",
+                "scene": 3
+            },
+            "expect": {
+                "error": "parameter 'scene' must be string"
+            }
+        }
+    ]
+}

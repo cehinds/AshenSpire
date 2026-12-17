@@ -2,11 +2,15 @@ import { InstallLegacyBrowserSafely } from './ui/legacyBrowser.js';
 import { persistRewardChange as transactReward } from './model/rewardTransaction.js';
 import { CharacterDisplayName } from './model/characterName.js';
 import { t } from './ui/strings.js';
+import { RewardDoorTitle } from './ui/rewardDoorTitle.js';
 import { gameProfileRewardOffers, GameProfileEliteRelicOffer, ArmamentRewardStep, ArmamentRewardRule, claimGameProfileReward, claimGameProfileRewardToDeck, rewardDeckAddRefusal, rewardInstanceId, gameProfileShopStock, gameProfileShopPurchasePlan, purchaseGameProfileShopOffer, addPurchasedCardToDeck, shopCardDeckRefusal } from './model/gameProfileRewards.js';
 import { MountGameProfileOffers } from './ui/components/gameProfileOffers.js';
+import { DECK_VIEW_MODAL_KIND, openPileModal } from './ui/components/piles.js';
 import { OpenRankUpCardModal } from './ui/components/rankUpCardModal.js';
 import { OpenCardCopyModal } from './ui/components/cardCopyModal.js';
 import { StartCardCopyOffer, CARD_COPY_OPTION, CARD_COPY_SOURCE } from './model/cardCopyService.js';
+import { OpenCardRemovalModal } from './ui/components/cardRemovalModal.js';
+import { CARD_REMOVAL_OPTION } from './model/cardRemovalService.js';
 import { mountGameProfileLevelUp } from './ui/components/gameProfileLevelUp.js';
 import { showRunReceipt } from './ui/components/whatChangedModal.js';
 import { snapshotRunForDiff } from './model/runChangeReceipt.js';
@@ -17,10 +21,12 @@ import { readNewGameProfile } from './ui/components/gameProfileSelector.js';
 import { beginGameProfileRest, createGameProfileRestDraft, commitGameProfileRest } from './model/gameProfileRest.js';
 import { retiredProfileReason } from './model/retiredProfile.js';
 import { resolveGameProfile, gameModule, gameContent, applyGameProfileToContent, bindGameProfileRegistries } from './model/gameProfile.js';
-import { isConfiguredRun, gameProfileClassAvailable } from './model/gameProfileRun.js';
+import { ForgetHiddenReactionSwitch } from './model/combatToolOptions.js';
+import { isConfiguredRun, IsClassDisabled, gameProfileClassAvailable } from './model/gameProfileRun.js';
 import { StampOfferKey } from './model/upgradeOffer.js';
 import { openRestRecord, OpenSiteRecord, VisitSiteStock, StashSiteStock, recordRestConsumed, markRestLeft, restRevisitNodeId, clearRestRevisitOnTravel } from './model/restRevisit.js';
 import { completedRunMeta, commitRunFinishAsync } from './model/runCompletion.js';
+import { ApplyCardViews } from './ui/components/cardViews.js';
 import { configureDisplaySettings, installDisplaySettings, installCardSizeResize, projectHudPresentation, applyDisplaySettings, applyUiScale } from './ui/displaySettings.js';
 import { onArtSourceChange, builtInArtArrived, ART_REDRAW_EVENT } from './ui/highResArt.js';
 import { whenBuiltInArtReady, musicHold, bootLine, packsPinned, builtInArtStatus, builtInArtSettled } from './ui/assetPacks.js';
@@ -52,7 +58,13 @@ import { createRegistries } from './model/registries.js';
 import { isPoolDeckMode } from './model/cardRemoval.js';
 import { advancedConfigSnapshot, coreAdvancedConfigSnapshot, advancedConfigStructuralProblems, bringRunSnapshotForward, configuredContentBundle } from './model/advancedConfig.js';
 import { configureTooltipGlossary } from './ui/components/tooltipGlossary.js';
-import { characterLevelOf } from './model/state.js';
+import { characterLevelOf, syncZones } from './model/state.js';
+import { MarchRun, StartMarch } from './model/marches.js';
+import { MarchRegistry, MarchEncounter, MarchFight } from './model/marchRegistry.js';
+import { rogueTrail as marchData } from './content/generated/rogueTrail.js';
+import { ArtForRoad } from './dev/trail/art.js';
+import { WatchRoad } from './dev/trail/motion.js';
+import { MarchOffer, MarchXp } from './model/marchRewards.js';
 import { stampDeck, carriedIds } from './model/loadout.js';
 import { grantSmithingReward, smithingRewardId } from './model/smithing.js';
 import { applyNodeRefill, refillFlasksAtActChange } from './model/nodeRefill.js';
@@ -76,6 +88,7 @@ import { commitExpansionCandidate } from './engine/combatExpansionSave.js';
 import { buildActMap, bossEncounterForNode } from './engine/actmap.js';
 import { seatAtTier, seatTierHpMult, bossTierScale } from './model/seats.js';
 import { createSaveManager, createMemoryStorage, META_KEY, META_BACKUP_KEY, isStorageFullError } from './engine/save.js';
+import { IsStorageBackedBy, StorageForSearch } from './engine/saveNamespace.js';
 import { createBrowserSaveManager } from './engine/browserSave.js';
 import { createRunStartOwner } from './model/runStart.js';
 import { CreateSaveTransfer } from './engine/saveTransfer.js';
@@ -86,17 +99,32 @@ import { CreatePreparedRun } from './services/runBirth.js';
 import { CreateRunPersistence } from './services/runPersistence.js';
 import { openOfflinePlay } from './ui/components/offlinePlay.js';
 import { modalOpen, onModalsClosed } from './ui/modalState.js';
-import { rollEncounter, rollRuneReward } from './engine/encounters.js';
+import {
+    RememberEncounter,
+    rollEncounter,
+    rollRuneReward,
+    RollDynamicCombatRewards,
+} from './engine/encounters.js';
+import { ApplyDynamicSpoilsToRun } from './model/rewardRules.js';
 import { configuredShopKind, ConfiguredTraderOffersSmith, ConfiguredTraderDock } from './model/gameProfileShopKind.js';
 import { commitGameProfileShopSale } from './model/gameProfileShopSales.js';
 import { blacksmithVisitStock } from './engine/shopKinds.js';
 import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
+import { FightSetupHooks, FightSetupParamName } from './dev/fightSetup.js';
+import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
+import { HiddenHudParts, HiddenMenuActions } from '../engine/core/features/featureGraph.js';
+import { SetFeatureHiddenHudParts } from './ui/models/HudVisibilityModel.js';
+import { NormalizeRegistry } from '../engine/core/features/featureState.js';
+import { SingleFightExit, SingleFightPlan } from '../engine/core/features/singleFight.js';
+import { gameFeatures } from './content/generated/gameFeatures.js';
+import { gameProfileAuthors } from './content/generated/gameProfiles.js';
 import { refreshHudQuickSettings } from './ui/components/hudQuickSettings.js';
+import { InitUiLayoutRuntime } from './ui/uiLayoutRuntime.js';
 import { mountProfileNotice } from './ui/screens/profileNotice.js';
 import { openProfileArchive } from './ui/screens/profileArchive.js';
 import { mountCustomize } from './ui/screens/customize.js';
@@ -112,7 +140,7 @@ import { mountRest } from './ui/screens/rest.js';
 import { commitDeckEditDraft, deckEditBounds, deckEditingOn } from './model/deckRules.js';
 import { mountDeckEditor } from './ui/screens/deckEditor.js';
 import { deckEditorDoors } from './ui/models/DeckEditorModel.js';
-import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopOpensDeckEditor, editingLocked, markArmourySeen } from './model/armouryRules.js';
+import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopDeckEditorOpen, editingLocked, markArmourySeen } from './model/armouryRules.js';
 import { RaiseCardRank, RankUpReady } from './model/rankUpService.js';
 import { armouryRoute } from './model/armouryPages.js';
 import { mountConfiguredShop } from './ui/screens/shop.js';
@@ -154,9 +182,12 @@ import { cardLevelCssProperties, cardShapeCssProperties, cardShelfCssProperties 
 import { classGlyph, setClassGlyphs } from './ui/assets.js';
 import { mountQuitScreen } from './ui/quitGame.js';
 import { anchorLocalBox, clampBox, floatNum as fxFloatNum, playEventCues } from './ui/fx.js';
-import { sfx } from './ui/sfx.js';
+import { sfx, ConnectSfxSink } from './ui/sfx.js';
 import { initAudio, resolveMusicEnabled } from './ui/audio.js';
 import { createHaptics, haptic } from './ui/haptics.js';
+import { InstallWording } from './ui/displayWording.js';
+import { InstallStylePalette } from './ui/uiPaint.js';
+import { AudioScreens, AudioEvents } from './content/audioRouting.js';
 import { mapMusicContext } from './content/music.js';
 import { regionForRun } from './model/environmentArt.js';
 import { migrateEffectsSetting } from './ui/performance.js';
@@ -173,6 +204,12 @@ import { createContentValidationCache } from './model/contentValidationCache.js'
 // Keep this import last: an earlier one reorders the production bundle's cyclic module init.
 import { SetFaceCostRunSource, SetFaceCostPricer } from './model/faceCosts.js';
 import { SpellCostAdjust } from './engine/spellCosts.js';
+import { StudioDebugRequested } from './dev/studioDebugFlag.js';
+import { InstallBaselines } from './dev/studioDebugPatch.js';
+import { TakeReplayBaselines } from './dev/replayBaselines.js';
+
+const BASELINE_FAILURE_LOG = '[replay-baselines] not installed:';
+
 void DEBUG_CHROME_READY;
 
 const app = document.getElementById('app');
@@ -228,6 +265,12 @@ function reportContentValidationFailure(errors) {
   }
 }
 
+// The game file's start mode: a single fight, or null for the full flow. Read once from the
+// compiled game file; nothing else in this file knows which features are on.
+const featureRegistry = NormalizeRegistry(gameFeatures);
+const singleFight = SingleFightPlan(featureRegistry, gameProfileAuthors.default);
+SetFeatureHiddenHudParts(HiddenHudParts(featureRegistry, gameProfileAuthors.default));
+
 const profileQuery = new URLSearchParams(location.search);
 const askedGameProfile = profileQuery.get('gameProfile') || profileQuery.get('wb.gameProfile') || globalThis.__ASHEN_GAME_PROFILE_PREVIEW__ || 'default';
 // An unknown, malformed or retired ?gameProfile= falls back to the default profile; it never stops boot.
@@ -251,7 +294,7 @@ let registries;
 let xpCombat = null;
 
 const cachedContentValidation = createContentValidationCache((gameProfile, configuration, configured) => {
-  const result = validateContent(configured);
+  const result = validateContent(configured, { game: gameProfileAuthors.default, featureRegistry: gameFeatures });
   const structuralProblems = isConfiguredRun(gameProfile) ? [] : advancedConfigStructuralProblems(contentBundle, configuration?.overrides || configuration);
   return { result, structuralProblems };
 });
@@ -278,8 +321,12 @@ function sameRegistryProfile(a, b) {
   return a === b || (typeof a?.hash === 'string' && a.hash === b?.hash);
 }
 
+// What the last build read, so a debug tool can build the same registries with some cards authored
+// differently.
+let lastRegistryInputs = { configuration: {}, gameProfile: null };
 function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile) {
   registryGameProfile = gameProfile;
+  lastRegistryInputs = { configuration, gameProfile };
   const buildKey = registryBuildKey(configuration, gameProfile);
   if (buildKey !== null && lastRegistryBuild && lastRegistryBuild.key === buildKey && sameRegistryProfile(lastRegistryBuild.profile, gameProfile)) {
     registries = lastRegistryBuild.registries;
@@ -323,19 +370,74 @@ function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile
 // derives from it (`shot`, `shotSettings`). That collapse is Rune's and it is the
 // thing that makes the gate below reach every state; keep the count at one.
 const shotParams = new URLSearchParams(location.search);
+// A fightSetup address is a ?shot=combat boot: src/dev/fightSetupEntry.js sets its poses below.
+if (shotParams.has(FightSetupParamName()) && !shotParams.has('shot'))
+  shotParams.set('shot', 'combat');
 const shotState = shotParams.get('shot');
+// What a fightSetup asked beyond the ?shot= poses (rows, starting statuses, enemy hp); null without
+// one.
+let fightSetupPlan = null;
 // The dev-only photograph modules load lazily, and only for a ?shot= boot: a
 // normal boot never fetches or evaluates them. Each path is a literal so the
 // bundler can see it. Both are awaited before the first posed screen.
 const devModules = shotState ? Promise.all([
   import('./dev/shotStates.js'),
   import('./dev/armamentKitPreview.js'),
-]) : null;
+  import('./dev/fightSetupEntry.js'),
+]).then(([shotStates, armamentKit, fightSetupEntry]) => {
+  fightSetupPlan = fightSetupEntry.ApplyFightSetupEntry(shotParams, randomSeedString);
+  return [shotStates, armamentKit];
+}) : null;
 let devKit = null;
 // ?shotMaxPoise's parked value (see the shot=combat block): module-scoped so it
 // reaches enterCombat without touching the run — a shot lever must not leak
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
+// Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
+// buildCards(cards) is the registries this game would build had these cards been authored so; the
+// bridge reads their cards.
+const studioDebugBuilders = {
+  // Mounts the fight on screen again from a combat snapshot, as resuming a saved fight does.
+  // The fight of a combat snapshot as an object, not mounted (a rewind plays commands on it first).
+  restoreFight(snapshot) {
+    return restoreCombatSnapshot({
+      registries,
+      rng,
+      expectedGameProfile: run.gameProfile,
+      snapshot,
+      trustedProfile: true,
+      fallbackAttackSlotCount: run.equipmentAttackSlotCount,
+      fallbackRemovedAttackSlotIds: run.removedAttackSlotIds,
+      fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot,
+      fallbackAttributeMode: run.attributeMode,
+      fallbackPoolDeck: isPoolDeckMode(run),
+      fallbackStartingDeckDeployed: run.startingDeckDeployed === true,
+    });
+  },
+  resumeFromSnapshot(snapshot, prebuilt = null) {
+    const entered = run?.combatEntered;
+    if (!entered) throw new Error('No fight is entered');
+    run.combatEntered = { nodeId: entered.nodeId, encounterId: entered.encounterId, snapshot };
+    enterCombat(entered.nodeId, entered.encounterId, { resuming: true, combat: prebuilt });
+  },
+  buildCards(cards) {
+    const { configuration, gameProfile } = lastRegistryInputs;
+    const profile = gameProfile ?? registryGameProfile;
+    const authored = applyGameProfileToContent(contentBundle, profile);
+    const replaced = new Map(cards.map((card) => [card.id, card]));
+    const merged = (authored.cards || []).map((card) => replaced.get(card.id) ?? card);
+    const added = cards.filter((card) => !(authored.cards || []).some((own) => own.id === card.id));
+    const bundle = { ...authored, cards: [...merged, ...added] };
+    const configured = isConfiguredRun(profile)
+      ? bundle
+      : configuredContentBundle(bundle, configuration);
+    return bindGameProfileRegistries(createRegistries(configured), profile);
+  },
+};
+if (StudioDebugRequested(shotParams))
+  import('./dev/studioDebugBridge.js').then((bridge) => (
+    bridge.InstallStudioDebugBridge(globalThis, shotParams, studioDebugBuilders)
+  ));
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';
@@ -356,7 +458,7 @@ function pickStorage() {
   try {
     window.localStorage.setItem('sote_probe', '1');
     window.localStorage.removeItem('sote_probe');
-    return window.localStorage;
+    return StorageForSearch(window.localStorage, location.search);
   } catch (e) {
     return createMemoryStorage(); // e.g. blocked third-party storage
   }
@@ -383,7 +485,7 @@ if (shotState === 'crisis') {
 // also refuses the Web Locks API) belongs to this tab alone, so it needs none:
 // asking would make every run start fail.
 let persistentStorage = false;
-try { persistentStorage = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+try { persistentStorage = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
 // Dev toggle (content/config/ui/presentation/saves.json): a new build clears old run saves; settings are kept.
 // One-time HARD wipe (saves.json epoch): every game key, profile included; before the build wipe and before any save is read.
 const epochWipe = ApplyEpochWipe(bootStorage, { epoch: uiConfig.presentation.saves.behavior.epoch });
@@ -471,11 +573,13 @@ const audio = initAudio(activeSettings);
 // Older WebKit (iOS 15, an iPhone SE 1st gen): repair the stylesheets and add container queries and popovers
 // before the first screen renders. A no-op where the browser has them all (docs/qa/IOS15-COMPAT.md). It sits
 // after the boot-registry prefix that tests/startup-registry-flow.test.mjs evaluates on its own.
+InstallStylePalette(document.documentElement.style);
+InstallWording(document.body);
 InstallLegacyBrowserSafely();
 SetFaceCostRunSource(() => run); // faces read the shell's current run live, so no adoption or refusal path has to tell the model
 SetFaceCostPricer(SpellCostAdjust); // the model layer may not import the engine, so the shell hands it the spell cost rule
 // Route existing sound cues through the procedural audio engine.
-sfx.sink = (id) => audio.sfx(id);
+ConnectSfxSink(audio);
 // Haptics have their own seam (ui/haptics.js), played by the call sites that
 // mean card play, damage taken and turn start; a moment with a pattern in
 // content/haptics.js vibrates unless Settings → Audio → Haptics is off (read
@@ -554,6 +658,7 @@ installDisplaySettings();
 // reset their own warmers through whenArtSourceChanges.
 onArtSourceChange(() => clearPosePreloads());
 applyDisplaySettings(activeSettings);
+ApplyCardViews();
 // The resting width follows the viewport (see installCardSizeResize).
 installCardSizeResize();
 
@@ -585,6 +690,7 @@ function applyRestoredSettings(restored) {
   activeMeta.settings = activeSettings;
   applyDisplaySettings(settings); // sprites, contrast, motion, text size, shake, motif
   applyUiScale(settings);         // UI zoom / Auto fit
+  InitUiLayoutRuntime(() => app?.dataset?.screen);
   if (settings.bindings) setBindings(settings.bindings);
   if (settings.keyBindings) setKeyBindings(settings.keyBindings);
   refreshHudQuickSettings(app, settings);
@@ -601,6 +707,7 @@ const QUARANTINE_NOTICE =
 
 // ---- run state ----------------------------------------------------------------
 let run = null;
+let bellRoad = null;
 let rng = null;
 let activeSlot = 1; // which save slot the current run persists to (SPEC §3.12 + slots)
 let rewardDoneCount = 0; // shot/read receipt: each mounted reward callback increments once
@@ -760,6 +867,13 @@ function beginPreparedRun({ classId, seedString, customization, custom, starting
   });
   run = prepared.run;
   rng = prepared.rng;
+  if (!shotParams?.has('bellRoad')) {
+    StartMarch(run, registries);
+    if (MarchRun(run)) {
+      registries = MarchRegistry(registries, run, ArtForRoad(marchData, true));
+      syncZones(run);
+    }
+  }
 
   if (run.custom.deckMode === 'draft') return showDraft();
   startClimb({ skipOpening });
@@ -770,6 +884,7 @@ function beginPreparedRun({ classId, seedString, customization, custom, starting
 // player asked to be in the climb now, so this climb does not queue the opening.
 // It records nothing as seen — the next ordinary climb still plays it.
 function startClimb({ skipOpening = false } = {}) {
+  if (singleFight) return enterSingleFight();
   // A dealt deck (Sealed, Draft, with any picks) was never stamped: give its
   // cards their equipment faces now, as the load door and every later restamp
   // do, so the first fight plays the same cards a reload would. A pool deck is
@@ -784,12 +899,46 @@ function startClimb({ skipOpening = false } = {}) {
   showMap();
 }
 
+// The single fight start mode: the configured enemy's encounter is put in the registry, then the
+// fight opens at once. No map, reward or other scene is entered.
+// An enemy sits in one pool (its size follows it), so the fight takes the pool its own encounter has.
+function singleFightEncounter(plan) {
+  const [enemyId] = plan.encounter.enemies;
+  const own = registries.encounters.all()
+    .find((row) => row.id !== plan.encounter.id && row.enemies.includes(enemyId));
+  return own ? { ...plan.encounter, pool: own.pool } : plan.encounter;
+}
+
+function enterSingleFight() {
+  const encounter = singleFightEncounter(singleFight);
+  if (!registries.encounters.has(encounter.id)) registries.encounters.Replace(encounter);
+  persist();
+  // No map node: the combat save needs a node id, and the encounter's own id stands in.
+  enterCombat(encounter.id, encounter.id);
+}
+
+// Where a finished single fight goes: the game file's own transition from combat, which the
+// start mode points at the opening scene.
+function singleFightExit(result) {
+  if (!singleFight) return null;
+  const exit = SingleFightExit(singleFight, result);
+  return exit === gameProfileAuthors.default[featureRegistry.keys.entry] ? exit : null;
+}
+
+function endSingleFight(combat) {
+  if (xpCombat === combat) xpCombat = null;
+  saves.clearRun(activeSlot);
+  showTitle();
+}
+
 function showPrologue() {
   const openingRun = run;
   const settings = { ...saves.loadMeta().settings, ...run.advancedConfigSnapshot?.overrides };
   // The region's map context, so a prologue that keeps its music hands it to
   // showMap() unchanged instead of restarting it.
-  audio.music(mapMusicContext(run.environmentRegionId || regionForRun(run)?.id));
+  audio.music(AudioScreens.prologue === 'regional'
+    ? mapMusicContext(run.environmentRegionId || regionForRun(run)?.id)
+    : AudioScreens.prologue);
   mountPrologue(app, {
     // The opening may take the music with it, scene by scene (Advanced →
     // Opening → Music); `map` above is what it starts over.
@@ -890,6 +1039,7 @@ function resumeRun(slot = 1, { onRefused = refusedRunLanding, onLoaded = null } 
   activeSlot = slot;
   xpCombat = null; // a fight belongs to the run that started it; the edit lock must not outlive that run
   run = loaded;
+  if (MarchRun(run)) registries = MarchRegistry(registries, run, ArtForRoad(marchData, true));
   rng = createRng(run.seed, run.streamCounters);
   // A snapshot still carrying the retired ×20 Cinder key: the bundle above
   // already left it out, so this only says so — on the channel boot uses for
@@ -910,7 +1060,7 @@ function resumeRun(slot = 1, { onRefused = refusedRunLanding, onLoaded = null } 
   if (run.combatPendingOutcome) {
     const pending = run.combatPendingOutcome;
     const ended = restoreCombatSnapshot({ registries, rng, expectedGameProfile: run.gameProfile, snapshot: pending.snapshot });
-    const encounter = registries.encounters.get(pending.encounterId);
+    const encounter = MarchEncounter(registries, run, pending.encounterId);
     return resumeTerminal(() => onCombatEnd(pending.result, ended, encounter));
   }
   if (pendingPrologueScene(run) !== null) return showPrologue();
@@ -1066,7 +1216,7 @@ function startupInputFamily(forced = '') {
 
 function showStartupGate({ forcedFamily = '' } = {}) {
   if (unmountStartupGate) unmountStartupGate();
-  audio.music('title');
+  audio.music(AudioScreens.startup);
   const family = startupInputFamily(forcedFamily);
   unmountStartupGate = mountStartupGate(app, {
     model: startupGateModel({ inputFamily: family, settings: activeSettings }),
@@ -1184,7 +1334,7 @@ function showCollapsedTitle() {
 
 function showTitle({ skipStartup = false, focusDefault = false, focusCursor = true, reopen = null } = {}) {
   if (showProfileNoticeIfNeeded()) return;
-  audio.music('title');
+  audio.music(AudioScreens.title);
   resetArmouryTraySession();
   xpCombat = null; // a fight belongs to the run that started it; the edit lock must not outlive that run
   run = null;
@@ -1229,6 +1379,7 @@ function showTitle({ skipStartup = false, focusDefault = false, focusCursor = tr
     onSettingsChange: persistSettingsChange,
     onCollapse: showCollapsedTitle,
     onQuit: quitGame,
+    hiddenActions: HiddenMenuActions(NormalizeRegistry(gameFeatures), gameProfileAuthors.default),
     artNotice: drawArtNotice,
   });
   if (focusDefault) focusTitleDefault(app, { showCursor: focusCursor });
@@ -1402,7 +1553,7 @@ function showOfflinePlay() {
   openOfflinePlay({ transfer: ownedTransfer, onImported: refreshAfterImport, assertImportAllowed: () => {
     if (run) throw new Error('Return to the title screen before importing saves.');
     let persistent = false;
-    try { persistent = bootStorage === window.localStorage; } catch { /* blocked browser storage */ }
+    try { persistent = IsStorageBackedBy(bootStorage, window.localStorage); } catch { /* blocked browser storage */ }
     if (!persistent) throw new Error('This browser is not keeping saves. Enable browser storage and reopen the game before importing.');
   } });
 }
@@ -1448,6 +1599,20 @@ function showArmoury(request = '', returnTo = showMap) {
   // Character and Armory live in `equipView`; the Deck tab is the editor, saved there as 'deck'.
   if (route.open === 'deck') {
     showDeckEditor(returnTo, true);
+    return;
+  }
+  const isDeckShortcut = route.destination === 'cards' || route.view === 'cards';
+  if (isDeckShortcut && !deckDoors().armoury && RestOpensDeckEditor(run))
+  {
+    openPileModal(
+      registries,
+      t('armoury.hub.viewDeck'),
+      run.deck || [],
+      {
+        kind: DECK_VIEW_MODAL_KIND,
+        rules: run,
+      },
+    );
     return;
   }
   const { view: initialView, destination, equipItemId } = route;
@@ -1748,8 +1913,12 @@ async function showFinishedRun(victory) {
 
 function showCustomize(slot = 1, catalog = false) {
   rebuildRegistries(saves.loadMeta().settings || {}, selectedGameProfile);
+  if (singleFight) {
+    return startRunInSlot({ classId: singleFight.classId, seedString: randomSeedString(), gameProfile: selectedGameProfile }, slot);
+  }
   if (isConfiguredRun(selectedGameProfile) && !gameModule(selectedGameProfile, 'class-selection')) {
-    const defaultClass = gameContent(selectedGameProfile, 'classes')[0];
+    const classes = gameContent(selectedGameProfile, 'classes');
+    const defaultClass = classes.find(row => !IsClassDisabled(selectedGameProfile, row.id)) || classes[0];
     return startRunInSlot({ classId: defaultClass.id, seedString: randomSeedString(), gameProfile: selectedGameProfile }, slot);
   }
   mountCustomize(app, {
@@ -1872,6 +2041,7 @@ function remountMapIfShowing(changed) {
 }
 
 function showMap(opts) {
+  if (bellRoad && bellRoad.run === run) return bellRoad.show();
   // Owner 2026-11-20: a copy relic picked up anywhere opens its one-time copy door before the map (cardCopyService.js).
   if (openPendingCardCopy('map')) return;
   if (run.mapGraph?.activityLauncher) {
@@ -1893,7 +2063,9 @@ function showMap(opts) {
     ? run.mapGraph.startIds.find(id => run.mapGraph.nodes[id].type === 'monster') : null;
   const selectedId = typeof opts?.selectedId === 'string' ? opts.selectedId : suggested;
   // The map's music follows the region it stands in (content/music.js).
-  audio.music(mapMusicContext(run.environmentRegionId || regionForRun(run)?.id));
+  audio.music(AudioScreens.map === 'regional'
+    ? mapMusicContext(run.environmentRegionId || regionForRun(run)?.id)
+    : AudioScreens.map);
   mountMap(app, {
     registries,
     run,
@@ -1921,7 +2093,7 @@ function enterNode(nodeId) {
   // A fight is being entered (startFight's one-frame yield): no second travel.
   if (fightEntryPending) return;
   // Re-entering the node the player stands on is not travel, so no travel sound.
-  if (nodeId !== run.mapNodeId) sfx.play('nodeTravel');
+  if (nodeId !== run.mapNodeId) sfx.play(AudioEvents.travel ?? 'nodeTravel');
   const node = run.mapGraph.nodes[nodeId];
   // Travelling to another node ends a left rest site's re-entry (restRevisit.js).
   clearRestRevisitOnTravel(run, nodeId);
@@ -2018,13 +2190,12 @@ function startFightNow(pool, nodeId) {
     ? bossEncounterForNode(registries, run.mapGraph, nodeId, { seat: currentSeat(), tier: run.actNumber })
     : rollEncounter(registries, rng, { pool, seat: currentSeat(), exclude: run.lastEncounters });
   if (pool === 'normal') {
-    run.lastEncounters.push(encounterId);
-    if (run.lastEncounters.length > 2) run.lastEncounters.shift();
+    RememberEncounter(run.lastEncounters, encounterId);
   }
   enterCombat(nodeId, encounterId);
 }
 
-function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
+function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt = null } = {}) {
   const storedSnapshot = resuming ? run.combatEntered?.snapshot : null;
   // SAVES IN THE WILD ALREADY CARRY THE POISONED SHAPE. Saving during the
   // victory hand-off wrote a checkpoint whose `result` was 'victory', and
@@ -2039,10 +2210,13 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
   // The entry receipt is a deterministic recovery checkpoint. An explicit Save
   // Game replaces it with an exact committed-turn snapshot below.
   if (!resuming) persistOrWarn(); // a full store must not block the next fight
-  const enc = registries.encounters.get(run.combatEntered.encounterId);
-  audio.music(enc.pool === 'boss' ? 'boss' : enc.pool === 'elite' ? 'elite' : 'combat');
+  const roadFight = bellRoad?.run === run && bellRoad.fight?.encounter.id === encounterId ? bellRoad.fight : null;
+  const enc = roadFight?.encounter ?? MarchEncounter(registries, run, encounterId);
+  audio.music(Object.hasOwn(AudioScreens.encounters, enc.pool)
+    ? AudioScreens.encounters[enc.pool]
+    : AudioScreens.battle);
   const cm = combatMods(enc.pool, enc);
-  const entryRng = run.combatExpansionVersion === 2 && !savedSnapshot ? createRng(rng.seed, rng.getCounters()) : rng;
+  const entryRng = roadFight?.rng ?? (run.combatExpansionVersion === 2 && !savedSnapshot ? createRng(rng.seed, rng.getCounters()) : rng);
   let enemyIds = shotState === 'combat' && shotParams.get('shotReaction') === 'counter' ? ['wanderingSoldier', 'wanderingSoldier'] : enc.enemies;
   // Screenshot-only population fixture: initialize real enemies through the
   // normal combat factory; never add actors to a running fight or its DOM.
@@ -2060,8 +2234,32 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     if (!Number.isInteger(count) || count < 1 || count > MAX_ENEMIES_PER_COMBAT) throw new Error(`?shotEnemyCount: expected a whole number from 1 to ${MAX_ENEMIES_PER_COMBAT}`);
     enemyIds = Array.from({ length: count }, (_, index) => enemyIds[index % enemyIds.length]);
   }
-  const combat = savedSnapshot ? restoreCombatSnapshot({ registries, rng, expectedGameProfile: run.gameProfile, snapshot: savedSnapshot, fallbackAttackSlotCount: run.equipmentAttackSlotCount, fallbackRemovedAttackSlotIds: run.removedAttackSlotIds, fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot, fallbackAttributeMode: run.attributeMode, fallbackPoolDeck: isPoolDeckMode(run) }) : createRunCombat({
-    registries,
+  // A replay's baselines go in before the deck is shuffled and the opening hand drawn.
+  if (!prebuilt && !savedSnapshot && StudioDebugRequested(shotParams)) {
+    const baselineFailures = InstallBaselines(
+      { registries, gameProfile: run.gameProfile },
+      studioDebugBuilders,
+      TakeReplayBaselines(globalThis.sessionStorage, shotParams),
+    );
+    if (baselineFailures.length > 0)
+    {
+      console.warn(BASELINE_FAILURE_LOG, baselineFailures);
+    }
+  }
+  const fightRegistry = MarchRun(run) ? MarchFight(registries, enc) : registries;
+  const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
+    registries: fightRegistry,
+    rng,
+    expectedGameProfile: run.gameProfile,
+    snapshot: savedSnapshot,
+    fallbackAttackSlotCount: run.equipmentAttackSlotCount,
+    fallbackRemovedAttackSlotIds: run.removedAttackSlotIds,
+    fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot,
+    fallbackAttributeMode: run.attributeMode,
+    fallbackPoolDeck: isPoolDeckMode(run),
+    fallbackStartingDeckDeployed: run.startingDeckDeployed === true,
+  }) : createRunCombat({
+    registries: fightRegistry,
     rng: entryRng,
     run,
     settings: saves.loadMeta().settings || {},
@@ -2070,16 +2268,23 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     // then derives the threshold from the loadout receipt, the real path).
     player: shotPoiseMaxOverride != null ? { poiseMax: shotPoiseMaxOverride } : {},
     enemyIds,
-    encounter: enc,
+    encounter: fightSetupPlan?.rows.some(Boolean) ? { ...enc, rows: fightSetupPlan.rows } : enc,
     hpMult: cm.hpMult,
     enemyDamageMult: cm.damageMult,
-    enemyStatuses: cm.enemyStatuses,
-    playerStatuses: cm.playerStatuses,
-  });
+    enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
+    playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
+    // A saved setup's HP and statuses are restored around turn 1's opening intents.
+    ...(fightSetupPlan ? FightSetupHooks(fightSetupPlan) : {}),
+  }));
+  // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
+  if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
   // The live fight's rules are never edited once it starts: freezing them lets the rules cache key them by identity and a preview share them by reference.
   if (combat.fixCoreRules) freezeProfile(combat.fixCoreRules);
-  if (combat.combatExpansionVersion === 2) {
+  if (roadFight) {
+    roadFight.mount(combat);
+    if (combat.result) return onCombatEnd(combat.result, combat, enc);
+  } else if (combat.combatExpansionVersion === 2) {
     const durable = candidate => {
       const committed = commitExpansionCandidate({ run, candidate, nodeId, encounterId,
         saveCandidate: saveCombatCandidate });
@@ -2140,8 +2345,12 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
   // a deck too small to reach the asked hand refuses rather than photograph an
   // eight-card hand labelled ten — a silent shortfall here would quietly turn
   // every downstream sliver measurement into a fact about a different hand.
-  if (shotState === 'combat' && shotParams.get('shotKit') === '1') devKit.drawArmamentKitPreview(combat);
-  if (shotState === 'combat' && shotParams.has('shotExpansion')) {
+  // A fight handed in already built (a rewound one) is exactly what the player had: the opening
+  // poses
+  // a setup or capture asks for would put its hand and values back.
+  const fightPosesOn = shotState === 'combat' && !prebuilt;
+  if (fightPosesOn && shotParams.get('shotKit') === '1') devKit.drawArmamentKitPreview(combat);
+  if (fightPosesOn && shotParams.has('shotExpansion')) {
     // Memory-only QA pose. Cards still play through the production interpreter.
     const ids = ['emberDart', 'barrageCounter', 'rimeNeedle', 'drowsingMote', 'shieldBash', 'dodgeRoll', 'blightedTransmute', 'shatterOpportunity'];
     combat.piles.draw.push(...combat.piles.hand);
@@ -2156,7 +2365,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       while (combat.queue.length) executeAction(combat, combat.queue.shift());
     }
   }
-  if (shotState === 'combat' && shotParams.get('shotReaction') === 'counter') {
+  if (fightPosesOn && shotParams.get('shotReaction') === 'counter') {
     if (!(combat.reactionRulesVersion >= 1)) throw new Error('shotReaction=counter requires reaction rules');
     // Memory-only validation pose; choices, payment and returns use production commands.
     combat.piles.draw.push(...combat.piles.hand);
@@ -2170,7 +2379,15 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       enemy.intentRevealed = false;
     }
   }
-  if (shotState === 'combat' && shotParams.has('shotHand')) {
+  if (fightPosesOn && shotParams.has('shotCards')) {
+    // `?shotCards=core.evade,core.smash`: a memory-only QA pose that holds the named cards in hand (sandbox acceptance of a card's face).
+    // Loud on an unknown id, as the poses above; the cards still play through the production interpreter.
+    const ids = shotParams.get('shotCards').split(',').map((id) => id.trim()).filter(Boolean);
+    const known = (id) => { try { return !!registries.cards.get(id); } catch { return false; } };
+    for (const id of ids) if (!known(id)) throw new Error(`?shotCards: unknown card '${id}'`);
+    PoseHandFromDeck(combat, ids);
+  }
+  if (fightPosesOn && shotParams.has('shotHand')) {
     const wantHand = Number(shotParams.get('shotHand'));
     if (!Number.isInteger(wantHand) || wantHand < 1 || wantHand > combat.handMax) {
       throw new Error(`?shotHand=${shotParams.get('shotHand')}: needs a whole number from 1 to handMax (${combat.handMax}).`);
@@ -2185,7 +2402,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       throw new Error(`?shotHand=${wantHand}: the deck ran out at ${combat.piles.hand.length} cards — this pose cannot reach the asked hand.`);
     }
   }
-  if (shotState === 'combat' && shotParams.get('shotArcane') === 'matrix') {
+  if (fightPosesOn && shotParams.get('shotArcane') === 'matrix') {
     // A host-state visual fixture, before the renderer receives the combat.
     // It covers all three schema states without client mutation: two configured
     // meters (zero and nonzero) plus one enemy whose config is absent.
@@ -2197,7 +2414,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     combat.enemies[1].arcaneExposure = { ...structuredClone(authored), value: Math.max(1, Math.floor(authored.threshold / 2)) };
     delete combat.enemies[2].arcaneExposure;
   }
-  if (shotState === 'combat' && shotParams.get('shotEnemyContext') === 'status') {
+  if (fightPosesOn && shotParams.get('shotEnemyContext') === 'status') {
     // Dev-only rendered-evidence pose for the contextual enemy tooltip. The
     // shot boot uses memory storage, and this host-state fixture is applied
     // before mount so the browser proves real status presentation without
@@ -2213,13 +2430,14 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
   // The setup log as it stands at mount: what a boss splash sounds on close.
   const openingLog = combat.eventLog.slice();
   mountCombat(app, {
-    registries,
+    registries: fightRegistry,
     run,
     combat,
     // A fight created here sounds its opening draw and turn stinger; one
     // restored from a save does not replay its history (fx playEventCues).
     // Under a boss splash the cues wait for the splash to close.
     opening: !savedSnapshot && !bossIntro,
+    enemyAppearance: roadFight?.appearance,
     readSettings: () => activeSettings,
     // The second-beat dial lives in meta.settings, and combat has two actions
     // in the table (End Turn, drinking a flask). Same read as the event screen.
@@ -2261,6 +2479,8 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       }
     );
   }
+  if (roadFight) bellRoad.watch(combat);
+  else if (MarchRun(run) && app.querySelector('.combat')) WatchRoad(app, marchData, combat);
   entryCheckpoint.Schedule();
 }
 
@@ -2297,6 +2517,11 @@ async function onCombatEnd(result, combat, enc) {
   // are then installed synchronously before the next durable checkpoint.
   if (result === 'victory') await victoryBeat(app.querySelector('.combat'), { title: victoryTitle(enc), ms: registries.balance.ui.victoryBeat.ms });
   if (!owned()) return;
+  if (bellRoad?.run === run && bellRoad.fight?.encounter === enc) {
+    xpCombat = null;
+    return bellRoad.finish(result, combat);
+  }
+  if (singleFightExit(result)) return endSingleFight(combat);
   // A repeated callback for the same terminal combat cannot pay progression
   // twice. Reloads resume the persisted reward receipt after this settlement.
   if (configuredSkillProgression(run)) {
@@ -2339,7 +2564,8 @@ async function onCombatEnd(result, combat, enc) {
     position: { floor: run.floor, floors: Math.max(0, ...Object.values(run.mapGraph?.nodes || {}).map((n) => n.floor || 0)), act: run.actNumber },
     characterMultiplier: configuredCharacterLevels(run) ? configuredCharacterXpMultiplier(run) : 1,
   });
-  const levelXp = isConfiguredRun(run) && !configuredCharacterLevels(run) ? 0 : xpReceipt.total;
+  const levelXp = isConfiguredRun(run) && !configuredCharacterLevels(run) ? 0 :
+    MarchRun(run) && result === 'victory' ? MarchXp(registries, enc.pool, xpReceipt.total) : xpReceipt.total;
   const levelAward = awardLevelXp(registries, run, levelXp, {
     pointsPerLevel: gameModule(run, 'progression')?.attributePointsPerLevel || 0,
     grantStats: !!gameModule(run, 'stats'),
@@ -2351,7 +2577,7 @@ async function onCombatEnd(result, combat, enc) {
 
   if (result !== 'victory') {
     audio.stopMusic();
-    sfx.play('youDied');
+    sfx.play(AudioEvents.death ?? 'youDied');
     run.hp = 0;
     if (skillProgression) {
       run.combatEntered = null;
@@ -2370,7 +2596,8 @@ async function onCombatEnd(result, combat, enc) {
   run.combatEntered = null;
   // The claim id is the one this door has always written (smithingRewardId);
   // a partial rewardChancePct rolls once on the `smith` stream (SPEC §15.3).
-  const smithingStoneReceipt = grantSmithingReward(registries, run, enc.pool, smithingRewardId(run, enc.pool), rng);
+  const march = MarchRun(run) ? MarchOffer(registries, run, rng, enc, combat.enemies) : null;
+  const smithingStoneReceipt = march ? null : grantSmithingReward(registries, run, enc.pool, smithingRewardId(run, enc.pool), rng);
   // The Stone, its idempotent claim, the cleared combat receipt, every RNG
   // counter used to roll the offer, and the offer itself cross one persistence
   // boundary below. A reload therefore resumes the reward menu instead of
@@ -2379,15 +2606,88 @@ async function onCombatEnd(result, combat, enc) {
   // The receipt reflects the settled (rate-scaled) awards, never raw combat XP.
   // The cinders won are paid here and written into the receipt with the new total, so the spoils line (and a reload of it)
   // shows the number that was paid and never a live recomputation.
-  const cindersGained = Math.floor(rollRuneReward(registries, rng, enc.pool, run.relics));
+  const dynamicSpoils = march ? { grants: [], cinders: march.fallback } : RollDynamicCombatRewards(registries, rng, run, {
+    event: 'combatWon',
+    pool: enc.pool,
+    enemyIds: enc.enemies || [],
+  });
+  const cindersGained = Math.floor(rollRuneReward(registries, rng, enc.pool, run.relics)) + (dynamicSpoils.cinders || 0);
   run.cinders += cindersGained;
-  const victoryReceipt = { title: victoryTitle(enc), xpBefore, ...(smithingStoneReceipt ? { smithingStoneReceipt } : {}),
-    cinders: { gained: cindersGained, total: run.cinders },
-    xpGains: combatXpGains({ awards: [classAward, ...trackAwards], levelGained: levelAward.gained }) };
+  const dynamicSettled = march ? { applied: [] } : ApplyDynamicSpoilsToRun(registries, run, dynamicSpoils, {
+    awardXp: (amount) => awardLevelXp(registries, run, amount, {
+      pointsPerLevel: gameModule(run, 'progression')?.attributePointsPerLevel || 0,
+      grantStats: !!gameModule(run, 'stats'),
+    }),
+  });
+  const totalLevelXpGained = (levelAward.gained || 0) + (dynamicSettled.xpAward?.gained || 0);
+  const totalLevelsEarned = levelsEarned + (dynamicSettled.xpAward?.levelUps || 0);
+  const hasSpoils = dynamicSpoils.grants.length > 0 || dynamicSettled.applied.length > 0;
+  const spoilsReceipt = hasSpoils
+    ? {
+      ...dynamicSpoils,
+      applied: dynamicSettled.applied,
+    }
+    : null;
+  const xpGains = combatXpGains({
+    awards: [classAward, ...trackAwards],
+    levelGained: totalLevelXpGained,
+  });
+  const victoryReceipt = {
+    title: victoryTitle(enc),
+    xpBefore,
+    cinders: {
+      gained: cindersGained,
+      total: run.cinders,
+    },
+    xpGains,
+  };
+  if (smithingStoneReceipt)
+  {
+    victoryReceipt.smithingStoneReceipt = smithingStoneReceipt;
+  }
+  if (spoilsReceipt)
+  {
+    victoryReceipt.dynamicSpoils = spoilsReceipt;
+  }
   const boss = enc.pool === 'boss';
-  if (boss) run.bossesBeaten = [...new Set([...(run.bossesBeaten || []), ...enc.enemies])];
-  if (boss && run.actNumber >= (gameModule(run, 'routes')?.acts || 3)) return beginGameProfileReward({ after: 'victory', progression, noticeOnly: true, victoryReceipt });
-  return beginGameProfileReward({ source: 'combat', after: boss ? 'advanceAct' : 'map', levelOffers: levelsEarned, progression, victoryReceipt, pool: enc.pool, eliteRelic: enc.pool === 'elite' && !!gameContent(run, 'rewards')?.eliteRelic, armamentReward: ArmamentRewardRule(run, enc.pool) ? enc.pool : '' });
+  if (boss) {
+    const bosses = march ? registries.encounters.get(enc.id).enemies : enc.enemies;
+    run.bossesBeaten = [...new Set([...(run.bossesBeaten || []), ...bosses])];
+  }
+  if (march) {
+    if (march.sourceEnemy) victoryReceipt.sourceEnemy = marchData.campaign.earned + ' ' + registries.enemies.get(march.sourceEnemy).name;
+    const finalBoss = boss && run.actNumber >= gameModule(run, 'routes').acts;
+    return beginGameProfileReward({
+      after: finalBoss ? 'victory' : boss ? 'advanceAct' : 'map',
+      levelOffers: finalBoss ? 0 : totalLevelsEarned, progression, victoryReceipt,
+      pool: enc.pool, settled: true, offerDone: !march.options.length,
+    });
+  }
+  if (boss && run.actNumber >= (gameModule(run, 'routes')?.acts || 3))
+  {
+    return beginGameProfileReward({
+      after: 'victory',
+      progression,
+      noticeOnly: true,
+      victoryReceipt,
+    });
+  }
+  const afterRoute = boss
+    ? 'advanceAct'
+    : 'map';
+  const armamentPool = ArmamentRewardRule(run, enc.pool)
+    ? enc.pool
+    : '';
+  return beginGameProfileReward({
+    source: 'combat',
+    after: afterRoute,
+    levelOffers: totalLevelsEarned,
+    progression,
+    victoryReceipt,
+    pool: enc.pool,
+    eliteRelic: enc.pool === 'elite' && Boolean(gameContent(run, 'rewards')?.eliteRelic),
+    armamentReward: armamentPool,
+  });
 }
 
 // ---- non-combat nodes -----------------------------------------------------------------
@@ -2421,7 +2721,7 @@ let openVisit = null;
 
 function showRest(openPanel = null, locationId = null) {
   if (isConfiguredRun(run) && gameModule(run, 'rest')) {
-    audio.music('rest');
+    audio.music(AudioScreens.restSite);
     const record = openRestRecord(run, { multiUse: false });
     const visit = beginGameProfileRest(run, `${run.actNumber}:${run.mapNodeId}`);
     persist();
@@ -2457,7 +2757,7 @@ function showRest(openPanel = null, locationId = null) {
     return restView;
   }
   if (locationId) restLocationId = locationId;
-  audio.music('rest');
+  audio.music(AudioScreens.rest);
   const healMult = 1;
   // THE PLACE IS A CARRIER (plan phase 7, engine/locations.js): its tags'
   // rules mount for the visit, `arrived` fires here and `rested` when the
@@ -2554,12 +2854,12 @@ function openPendingCardCopy(after) {
   return true;
 }
 
-function beginGameProfileReward({ source = 'combat', after = 'map', levelOffers = 0, progression = [], noticeOnly = false, victoryReceipt = null, eliteRelic = false, armamentReward = '', pool = 'normal', takeCount = null } = {}) {
+function beginGameProfileReward({ settled = false, offerDone = false, source = 'combat', after = 'map', levelOffers = 0, progression = [], noticeOnly = false, victoryReceipt = null, eliteRelic = false, armamentReward = '', pool = 'normal', takeCount = null } = {}) {
   noticeOnly ||= !gameModule(run, 'rewards');
   if (noticeOnly && !progression.length && !victoryReceipt) { persistOrWarn(); return after === 'victory' ? showFinishedRun(true) : after === 'defeat' ? showFinishedRun(false) : after === 'advanceAct' ? advanceAct() : showMap(); }
   const offerId = `${run.actNumber}:${run.mapNodeId}:${source}`;
-  if (!noticeOnly) gameProfileRewardOffers(registries, run, rng, { offerId, source, pool, takeCount });
-  run.gameProfilePendingReward = { offerId, source, after, levelOffers, ...(progression.length ? { progression } : {}), ...(noticeOnly ? { noticeOnly } : {}), ...(victoryReceipt ? { victoryReceipt } : {}), ...(eliteRelic ? { eliteRelic } : {}), ...(armamentReward ? { armamentReward } : {}) };
+  if (!noticeOnly && !settled) gameProfileRewardOffers(registries, run, rng, { offerId, source, pool, takeCount });
+  run.gameProfilePendingReward = { offerId, source, after, levelOffers, ...(offerDone ? { offerDone } : {}), ...(progression.length ? { progression } : {}), ...(noticeOnly ? { noticeOnly } : {}), ...(victoryReceipt ? { victoryReceipt } : {}), ...(eliteRelic ? { eliteRelic } : {}), ...(armamentReward ? { armamentReward } : {}) };
   // The reward is an upgrade source of its own: its rank-up and upgrade options roll on a fresh offer key (upgradeOffer.js).
   StampOfferKey(run, run.gameProfilePendingReward);
   persistOrWarn(); return showGameProfileReward();
@@ -2664,6 +2964,7 @@ function leaveRewardDoor(pending) {
     }
   });
   if (run.gameProfilePendingReward) return showGameProfileReward();
+  if (pending.after === 'victory') return showFinishedRun(true);
   if (pending.after === 'advanceAct') return advanceAct();
   if (pending.after === 'shop' && run.gameProfileOpenShop) return showShop();
   showMap();
@@ -2676,6 +2977,27 @@ function chooseCardToCopy({ price = '', shelfPrice = null } = {}) {
   return new Promise((resolve, reject) => {
     let picked = null;
     OpenCardCopyModal({ registries, run, price, shelfPrice, onChoose: id => { picked = id; }, onClosed: () => queueMicrotask(() => (picked ? resolve(picked) : reject(new Error('')))) });
+  });
+}
+
+// The card pick of a trader's card removal service: option rows of the deck cards removal may take. Cancel rejects.
+function chooseCardToRemove({ price = '' } = {})
+{
+  return new Promise((resolve, reject) =>
+  {
+    let picked = null;
+    OpenCardRemovalModal({
+      registries,
+      run,
+      price,
+      onChoose: id =>
+      {
+        picked = id;
+      },
+      onClosed: () => queueMicrotask(() => (picked
+        ? resolve(picked)
+        : reject(new Error('')))),
+    });
   });
 }
 
@@ -2699,7 +3021,7 @@ function mountGameProfileOfferDoor(pending, { combined }) {
     onAllocateStat: attributeId => allocateAttributePoint(registries, run, attributeId),
   }) : null;
   MountGameProfileOffers(app, { registries, run, settings, offer, spoils,
-    title: receipt ? (receipt.title || t('reward.title.victory')) : pending.source === 'level' ? 'Level reward' : pending.source === 'elite' ? 'Elite spoils' : pending.source === 'armament' ? 'Armament reward' : pending.source === CARD_COPY_SOURCE ? t('cardCopy.door.title') : 'Victory rewards',
+    title: RewardDoorTitle(pending.source, receipt),
     // W25-R: a "Rank up a card" option asks which card first (option rows); the claim carries the pick, Cancel leaves the offer open.
     onTake: index => (offer.options[index]?.kind === 'rankUps'
       ? chooseRankUpCard().then(instanceId => persistRewardChange(() => claimGameProfileReward(registries, run, pending.offerId, index, { instanceId })))
@@ -2762,7 +3084,8 @@ function showShop() {
     if (shopStockKind(run.shopStock) !== 'blacksmith') run.shopStock = VisitSiteStock(run, slot, () => blacksmithVisitStock(registries, rng, run, { }));
     // One upgrade roll per visit (upgradeOffer.js): a fresh stock takes the next offer key, a kept one keeps its own.
     StampOfferKey(run, run.shopStock);
-    persist(); audio.music('shop');
+    persist();
+    audio.music(AudioScreens.blacksmith);
     // The Blacksmith stays mounted: a purchase, the Armoury or a flask refreshes its rows in place.
     let smith;
     const refresh = () => smith?.refresh();
@@ -2779,18 +3102,26 @@ function showShop() {
   OpenSiteRecord(run, 'shop');
   const offer = gameProfileShopStock(registries, run, rng, { shopId });
   StampOfferKey(run, run.gameProfileRewardOffers?.[`shop:${shopId}`]); persist();
-  audio.music('shop');
+  audio.music(AudioScreens.shop);
   // The dock holds to the 3-6 options rule, Sell counted, for a stock saved before traders varied too.
-  const dock = ConfiguredTraderDock(run, offer.options.map(option => option.kind).filter(kind => kind !== CARD_COPY_OPTION.kind), { smith: ConfiguredTraderOffersSmith(run, shopId) });
-  // The copy service (owner 2026-11-20) is an extra service shelf beside the trader's 3-6 stock shelves, never one of them.
-  // It shares the SERVICES tab with a rank-up shelf (screens/shop.js), and gets its own tab only when stocked without one.
-  const shelfKinds = offer.options.some(option => option.kind === CARD_COPY_OPTION.kind) && !dock.kinds.includes('rankUps') ? [...dock.kinds, CARD_COPY_OPTION.kind] : dock.kinds;
+  const extraServiceKinds = [
+    CARD_COPY_OPTION.kind,
+    CARD_REMOVAL_OPTION.kind,
+  ];
+  const stockKinds = offer.options.map(option => option.kind);
+  const dock = ConfiguredTraderDock(run, stockKinds.filter(kind => !extraServiceKinds.includes(kind)), { smith: ConfiguredTraderOffersSmith(run, shopId) });
+  // The copy service (owner 2026-11-20) and card removal (owner 2026-11-28) are extra service shelves beside the trader's
+  // 3-6 stock shelves. Each shares the SERVICES tab with a rank-up shelf (screens/shop.js), or else gets its own tab.
+  const ownServiceTabs = dock.kinds.includes('rankUps')
+    ? []
+    : extraServiceKinds.filter(kind => stockKinds.includes(kind));
+  const shelfKinds = [...dock.kinds, ...ownServiceTabs];
   // The trader stays mounted: each trade refreshes its rows in place once the transaction settles (shop.js).
   let shop;
   const refresh = () => shop?.refresh();
   shop = mountConfiguredShop(app, { registries, run, offer, meta: saves.loadMeta(), hud: roomHud(refresh), shelfKinds,
     onSmith: dock.smith ? () => { run.gameProfileTraderSmith = shopId; persist(); showShop(); } : null,
-    onEditDeck: ShopOpensDeckEditor(run) ? () => mountDeckEditor(document.body, {
+    onEditDeck: ShopDeckEditorOpen(run, saves.loadMeta().settings || {}) ? () => mountDeckEditor(document.body, {
       registries,
       run,
       settings: saves.loadMeta().settings || {},
@@ -2815,6 +3146,16 @@ function showShop() {
           const priced = gameProfileShopPurchasePlan(registries, run, shopId, index, { instanceId });
           const receipt = purchaseGameProfileShopOffer(registries, run, shopId, index, rng, { ...quote, instanceId, price: priced.price }); persist();
           offerShopCardDestination({ kind: 'combatCards', id: receipt.cardId, instanceId: receipt.instanceId }, refresh);
+        }, () => {});
+      }
+      // Owner 2026-11-28: card removal asks which deck card to take out; Cancel leaves the stock and the purse as they were.
+      if (run.gameProfileRewardOffers?.[`shop:${shopId}`]?.options[index]?.kind === CARD_REMOVAL_OPTION.kind)
+      {
+        const removalPrice = t('cardRemoval.pick.price', { cinders: quote.price });
+        return chooseCardToRemove({ price: removalPrice }).then(instanceId =>
+        {
+          purchaseGameProfileShopOffer(registries, run, shopId, index, rng, { ...quote, instanceId });
+          persist();
         }, () => {});
       }
       const receipt = purchaseGameProfileShopOffer(registries, run, shopId, index, rng, quote); persist();
@@ -3082,6 +3423,7 @@ function showFirstScreen() {
   devModules.then(([shots, kit]) => { devKit = kit; showFirstScreenNow(shots.createShotStates); });
 }
 function showFirstScreenNow(createShotStates) {
+  InitUiLayoutRuntime(() => app?.dataset?.screen);
   // The posed `?shot=` states live in src/dev/shotStates.js. The table is built
   // here, on each call, so the ctx getters see the bindings as they stand now.
   const shotStates = shotState ? createShotStates({
@@ -3098,7 +3440,18 @@ function showFirstScreenNow(createShotStates) {
   }) : null;
   const pose = shotStates && Object.hasOwn(shotStates, shotState) ? shotStates[shotState] : null;
   if (pose) {
-    pose();
+    if (!shotParams.has('bellRoad')) return pose();
+    import('./dev/trail/road.js').then(({ StartBellRoad }) => {
+      pose();
+      bellRoad = StartBellRoad({ run, registries, app, shotParams, shotState,
+        mapControls: { meta: activeMeta, onMenu: showOverlay, quickControls: quickMenuControls, onSettingsChange: persistSettingsChange },
+        start: (node, fight, scoped) => {
+          registries = scoped;
+          enterCombat(node, fight.encounter.id, { combat: fight.prebuilt, resuming: !!fight.prebuilt });
+        },
+      });
+      bellRoad?.show();
+    });
     return;
   }
 if (pageDebug() && autoLoadEnabled()) {

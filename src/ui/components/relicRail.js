@@ -10,6 +10,7 @@ import { relicText } from './card.js';
 import { relicIcon } from '../assets.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
 import { observeIconTray, setIconTrayItems, trayIcon } from './iconTray.js';
+import { classCardTile } from './classCardTile.js';
 
 export function relicRailTile(registries, relicId) {
   const def = registries.relics.get(relicId);
@@ -23,11 +24,12 @@ export function relicRailTile(registries, relicId) {
   return tile;
 }
 
-/** mountRelicRail(host, registries, relicIds) — replace the rail's icons and
- * keep them fitted to the rail; a host whose relic layer is off (no host)
+/** mountRelicRail(host, registries, relicIds, classId) — replace the rail's icons and
+ * keep them fitted to the rail, the class card first; a host whose relic layer is off (no host)
  * draws nothing. */
-export function mountRelicRail(host, registries, relicIds = []) {
+export function mountRelicRail(host, registries, relicIds = [], classId = null) {
   if (!host) return;
-  setIconTrayItems(host, relicIds.map((relicId) => relicRailTile(registries, relicId)));
+  const classCard = classCardTile(registries, classId);
+  setIconTrayItems(host, [...(classCard ? [classCard] : []), ...relicIds.map((relicId) => relicRailTile(registries, relicId))]);
   observeIconTray(host);
 }

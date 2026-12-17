@@ -13,12 +13,59 @@ import { previewAvoidance } from '../src/engine/combatAvoidance.js';
 import { applyStatusPressure } from '../src/engine/combatStatusControl.js';
 import { createCombat, previewCard } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import {
+  combatExpansionMartialTables,
+} from '../src/content/generated/combatExpansionMartialTables.js';
+import { readFileSync } from 'node:fs';
 
 // These checks read the authored card numbers, so every card keeps its authored cost and numbers: it opts out of the
 // cost formula (costRule 'fixed', SPEC §4.3a), which tests/action-costs-*.test.mjs cover.
 const authoredCosts = (bundle) => ({ ...bundle, cards: bundle.cards.map((card) => ({ ...card, costRule: 'fixed' })) });
 
 const registries = createRegistries(authoredCosts(contentBundle));
+
+const REPLY_FIXTURE = JSON.parse(
+  readFileSync(new URL('./fixtures/mechanics/counter-reply-poise.json', import.meta.url), 'utf8'),
+);
+const REPLY_OPS = [
+  'damage',
+  'poiseDamage',
+];
+
+// Shipped card numbers are Score Studio's: the reply card keeps its other effects
+// and earns the fixture's amounts.
+function ReplyFixtureDef(cardId, abilityRank)
+{
+  const def = resolveCard(registries, { cardId, abilityRank }, 2);
+  const sourceBase = combatExpansionMartialTables.replySourceBase[cardId];
+  const effects = [];
+  for (const effect of def.effects)
+  {
+    if (!REPLY_OPS.includes(effect.op))
+    {
+      effects.push(effect);
+      continue;
+    }
+    if (effect.if)
+    {
+      effects.push({ ...effect, amount: REPLY_FIXTURE.conditionalAmount });
+    }
+  }
+  const earnedDamage = sourceBase.damage + REPLY_FIXTURE.earnedDamage;
+  const earnedPoise = sourceBase.poise + REPLY_FIXTURE.earnedPoise;
+  effects.push({ op: 'damage', target: 'enemy', amount: earnedDamage });
+  effects.push({ op: 'poiseDamage', target: 'enemy', amount: earnedPoise });
+  return applyCombatExpansionMartial({ ...def, effects });
+}
+
+// The Poise a reply returns: its configured base plus the damage and Poise
+// it earned above its source base.
+function ExpectedReplyPoise(cardId)
+{
+  return combatExpansionMartialTables.poiseReplies[cardId]
+    + REPLY_FIXTURE.earnedDamage
+    + REPLY_FIXTURE.earnedPoise;
+}
 
 test('Sweeping Blow authors bodily Off Balance pressure without changing legacy cards or other Sweeps', () => {
   const original = resolveCard(registries, { cardId: 'sweepingBlow' }, 1);
@@ -119,12 +166,13 @@ test('authored impact Counter is especially punishing only to its covered Smash 
 });
 
 test('Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage', () => {
-  const f = fixture(), def = applyCombatExpansionMartial(resolveCard(registries, { cardId: 'shieldBash', abilityRank: 0 }, 2));
+  const f = fixture(), def = ReplyFixtureDef('shieldBash', 0);
   const carrier = tacticalCarrier(def, { cardId: def.id, type: def.type });
   const support = prepareTacticalCard(f.ctx, f.target, f.source, carrier, def.effects);
   assert.equal(combatProfileFor(def).maneuver, 'counter');
-  // Its retuned base8 damage plus3 Poise contributes12 to the legacy Counter projection.
-  assert.deepEqual(f.target.combatCounter.payload, { hp: 0, poise: 12, ward: 0, smashPoiseBonus: 2 });
+  // Its earned damage and Poise both return as Poise; the Counter deals no HP.
+  const payload = { hp: 0, poise: ExpectedReplyPoise('shieldBash'), ward: 0, smashPoiseBonus: 2 };
+  assert.deepEqual(f.target.combatCounter.payload, payload);
   assert.deepEqual(support, [{ op: 'block', target: 'self', amount: 5 }]);
   assert.equal(def.ratingId, 'dr');
 });
@@ -209,23 +257,33 @@ test('permanent grades retain Quickstep Evade, bonus draws and once-per-turn sup
   assert.equal(card.effects.some(effect => effect.op === 'block' && !effect.oncePerTurn), false);
   assert.equal(card.effects.find(effect => effect.op === 'applyStatus' && effect.status === 'evade').stacks.per, 2);
   assert.equal(card.effects.filter(effect => effect.op === 'draw' && !effect.oncePerTurn).reduce((sum, effect) => sum + effect.amount, 0), 1);
-  assert.ok(card.effects.some(effect => effect.op === 'block' && effect.oncePerTurn === 'grade-block' && effect.amount === 2));
+  // The grade's Block size is a card number (Score Studio); the grade keeps a once-per-turn Block.
+  const gradeBlock = card.effects.find(effect => effect.op === 'block'
+    && effect.oncePerTurn === 'grade-block');
+  assert.ok(gradeBlock?.amount > 0);
   assert.ok(card.effects.some(effect => effect.op === 'draw' && effect.oncePerTurn === 'grade-draw' && effect.amount === 1));
 });
 
 test('zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses', () => {
-  for (const [id, expected] of [['shieldBash', 35], ['riposte', 16], ['progression-crimson-reprisal', 18]]) {
-    const f = fixture(), def = applyCombatExpansionMartial(resolveCard(registries, { cardId: id, abilityRank: 5 }, 2));
+  const replyIds = [
+    'shieldBash',
+    'riposte',
+    'progression-crimson-reprisal',
+  ];
+  for (const id of replyIds) {
+    const f = fixture(), def = ReplyFixtureDef(id, 5);
     const carrier = tacticalCarrier(def);
     const support = prepareTacticalCard(f.ctx, f.target, f.source, carrier, def.effects);
     assert.equal(f.target.combatCounter.payload.hp, 0, id);
-    assert.equal(f.target.combatCounter.payload.poise, expected, id);
+    assert.equal(f.target.combatCounter.payload.poise, ExpectedReplyPoise(id), id);
     assert.ok(support.some(effect => effect.op === 'draw' && effect.oncePerTurn === 'grade-draw'), id);
   }
+  // Riposte's reply bonus needs Block, so holding Block adds it.
   const f = fixture(); f.target.block = 1;
-  const def = applyCombatExpansionMartial(resolveCard(registries, { cardId: 'riposte', abilityRank: 5 }, 2));
+  const def = ReplyFixtureDef('riposte', 5);
   prepareTacticalCard(f.ctx, f.target, f.source, tacticalCarrier(def), def.effects);
-  assert.equal(f.target.combatCounter.payload.poise, 20);
+  const withBonus = ExpectedReplyPoise('riposte') + REPLY_FIXTURE.conditionalAmount;
+  assert.equal(f.target.combatCounter.payload.poise, withBonus);
 });
 
 test('Prone combo impact is conditional on a successful Contact return, while conditional Evade needs Prone', () => {

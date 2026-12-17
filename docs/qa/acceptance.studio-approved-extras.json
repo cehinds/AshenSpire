@@ -1,0 +1,228 @@
+{
+  "$note": "Desktop QA for File project extras and Deck menu extras.",
+  "request": "Verify File Open recent, Rename/Delete/Revert/Changes vs game and Deck menu Rename/Delete/Import/Export/Stats/Test.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "editorWrite": false,
+  "scenes": [
+    {
+      "name": "File menu shows Open project, project actions, and Changes vs game",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Open project item is listed",
+          "selector": ".menu",
+          "includes": "Open project"
+        },
+        {
+          "kind": "text",
+          "label": "Rename project item is listed",
+          "selector": ".menu",
+          "includes": "Rename project"
+        },
+        {
+          "kind": "text",
+          "label": "Delete project item is listed",
+          "selector": ".menu",
+          "includes": "Delete project"
+        },
+        {
+          "kind": "text",
+          "label": "Revert project item is listed",
+          "selector": ".menu",
+          "includes": "Revert project"
+        },
+        {
+          "kind": "text",
+          "label": "Changes vs game item is listed",
+          "selector": ".menu",
+          "includes": "Changes vs game"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "File > Changes vs game opens the ChangeList modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Changes vs game\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Changes vs game dialog opens",
+          "selector": "dialog.project-changes-dialog"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "File menu lists Rename, Delete, Import, Export, Deck stats, and Test deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Rename deck item is listed",
+          "selector": ".menu",
+          "includes": "Rename deck"
+        },
+        {
+          "kind": "text",
+          "label": "Delete deck item is listed",
+          "selector": ".menu",
+          "includes": "Delete deck"
+        },
+        {
+          "kind": "text",
+          "label": "Import deck item is listed",
+          "selector": ".menu",
+          "includes": "Import deck"
+        },
+        {
+          "kind": "text",
+          "label": "Export deck item is listed",
+          "selector": ".menu",
+          "includes": "Export deck"
+        },
+        {
+          "kind": "text",
+          "label": "Deck stats item is listed",
+          "selector": ".menu",
+          "includes": "Deck stats"
+        },
+        {
+          "kind": "text",
+          "label": "Test deck item is listed",
+          "selector": ".menu",
+          "includes": "Test deck"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Opening a deck enables Deck stats and opens the stats modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Open deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "dialog .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {"$include": "shared/studio-open-menu-file.json"},
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Deck stats\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Deck stats dialog opens with chips",
+          "selector": "dialog .deck-stats-chips"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

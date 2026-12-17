@@ -1,0 +1,6 @@
+{
+  "$note": "Declarative combat backdrop layer, viewport camera crop, looping scroll, and map seat/node-tag rule overrides authored in Score Studio Backdrop Studio.",
+  "version": 1,
+  "scenes": {},
+  "rules": []
+}

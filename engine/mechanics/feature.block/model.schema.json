@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "point"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "x-attach": "entity"
+}

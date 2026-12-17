@@ -1,0 +1,66 @@
+{
+  "titles": {
+    "hidesFromTheEnd": "a header hides whole parts from the end of its priority list until it fits",
+    "actionsToMenu": "a hidden action part is listed for the menu and a hidden data part for the tooltip",
+    "neverHidden": "the parts a header never hides stay at any width",
+    "configs": "every header config lists unique parts and keeps its menu first and its never-hide parts listed"
+  },
+  "headerId": "terminal",
+  "widths": {
+    "menu": 20,
+    "console": 60,
+    "errors": 60,
+    "clear": 40,
+    "copyAll": 60,
+    "title": 70
+  },
+  "kinds": {
+    "menu": "data",
+    "console": "action",
+    "errors": "action",
+    "clear": "action",
+    "copyAll": "action",
+    "title": "data"
+  },
+  "room": {
+    "all": 400,
+    "noTitle": 300,
+    "tight": 20
+  },
+  "expectShown": {
+    "all": [
+      "menu",
+      "console",
+      "errors",
+      "clear",
+      "copyAll",
+      "title"
+    ],
+    "noTitle": [
+      "menu",
+      "console",
+      "errors",
+      "clear",
+      "copyAll"
+    ],
+    "tight": [
+      "menu",
+      "console"
+    ]
+  },
+  "keys": {
+    "part": "headerPart",
+    "kind": "headerKind",
+    "scrollWidth": "scrollWidth",
+    "clientWidth": "clientWidth"
+  },
+  "hidden": {
+    "actions": [
+      "errors",
+      "copyAll"
+    ],
+    "data": [
+      "title"
+    ]
+  }
+}

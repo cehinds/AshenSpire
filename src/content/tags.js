@@ -5,15 +5,15 @@
 // in one set of tables, and nothing may carry a tag that is not registered.
 // Tagging anything is a spreadsheet row, never a code change. Five tables,
 // which since the tag tree are VIEWS: tools/content-build.mjs derives the first
-// three from content/source/nodes.csv (every tag is a node; a root is what
+// three from games/ashenspire/content/nodes.csv (every tag is a node; a root is what
 // these tables call a domain) and familyNodes.csv, and the readers below keep
 // their contract unchanged:
 //
 //   tagDomains        the roots of nodes.csv — what a tag can be ABOUT
 //   tags              every non-root node — id, domain (its root), chip
-//   content/source/tagFamilies.csv      what can be tagged — source, scopeField
+//   games/ashenspire/content/tagFamilies.csv      what can be tagged — source, scopeField
 //   tagFamilyDomains  familyNodes.csv lifted to roots — who may carry what
-//   content/source/tagging.csv          family, scope, objectId, tagId
+//   games/ashenspire/content/tagging.csv          family, scope, objectId, tagId
 //
 // WHY FIVE TABLES AND NOT TWO. The first cut had a `domains` list on the family
 // row, a `tags` list in the association table, and a `tags` COLUMN on every

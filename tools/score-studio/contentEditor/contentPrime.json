@@ -1,0 +1,12 @@
+{
+  "$note": "How the content client brings many files in one request, and how it cancels reads that went stale.",
+  "folderParameter": "folder",
+  "pathParameter": "path",
+  "queryMark": "?",
+  "pathJoin": "/",
+  "textType": "string",
+  "abortName": "AbortError",
+  "emptyTexts": {
+    "texts": {}
+  }
+}

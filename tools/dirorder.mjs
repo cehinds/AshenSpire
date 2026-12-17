@@ -24,7 +24,7 @@
 // with its reason nowhere.
 //
 // Callers: tools/bundle.mjs (assets/ sweep), tools/content-build.mjs
-// (content/source sweep). Both previously held this decision, and only one of
+// (games/ashenspire/content sweep). Both previously held this decision, and only one of
 // them knew it.
 //
 // WHY THERE IS A CORPUS BELOW, and who put it there

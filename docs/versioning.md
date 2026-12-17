@@ -269,7 +269,7 @@ update of those refs whether or not a workflow ran for it. `tools/version-advanc
   Capture the latest historical Test event while Test is frozen for activation, and recheck
   that history just before merging the enabling change so the cutoff cannot drift. A re-delivered `test` push is
   the same event id (or a copy under the lowest id), so it records once and never bumps twice.
-- **Open PRs after a test bump.** Each `test` bump moves `buildordinal.json` on `dev` without a build-stamp run, so `pr-restamp.yml` does not refresh open PRs; `node tools/jev.mjs devmerge` brings a PR current.
+- **Open PRs after a test bump.** Each `test` bump moves `buildordinal.json` on `dev` without a build-stamp run, and open PRs carry only `changelog.d/` fragments, so they do not conflict; `node tools/jev.mjs devmerge` brings an older PR current.
 - **Bot-only events** (every commit in the event's own before..after is a
   github-actions[bot] commit) write no record; they are re-checked on each run from that
   event's own range, so nothing ages out. The range is read with `git log`, else after
@@ -415,3 +415,16 @@ Rebuilds, docs, evidence, agent-ops changes, test additions, refactors,
 dormant candidates, and behavior-preserving ports — however large. If a
 change of this kind feels like it deserves a stamp, the stamp it deserves is
 its CHANGELOG receipt, which already names the PR and the ordinal.
+
+## Engine contracts and game builds
+
+- **Contract majors:** every `engine/contracts/*.schema.json` names its major in `$id`.
+  - A removed property, a newly required one or a narrowed type needs a higher major.
+  - Old data then needs an upgrader, as `ashen.commands@1` has for `@2`.
+  - `node tools/contract-diff.mjs --check` compares each contract with `origin/dev`.
+- **Engine pin:** `engine/engine.json` holds the engine version.
+  - A game's `game.json` pins the majors it runs on: `"engine": ">=2 <3"`.
+  - `node tools/build-game.mjs` refuses a game whose range leaves out the engine.
+- **Game build version:** `games/<id>/build.summary.json` carries `build`.
+  - It is `MAJOR.MINOR.PATCH.BUILD`, read from `buildordinal.json`.
+  - build-stamp rewrites it on dev, so `--check` ignores a stale `build`.
