@@ -102,7 +102,7 @@
 /* The campaign palette is inherited by the map and the dialogs it opens. */
 .mapscreen[data-theme='bell-road'] { background:var(--bg); }
 :root .mapscreen[data-theme='bell-road'] .map-scroll[data-terrain='generated'] {
-  background:var(--paint-map-mapscreenMapScrollTerrainGeneratedBackground2,var(--road-map-terrain));
+  background:var(--paint-map-mapscreenMapScrollTerrainGeneratedBackground2,rgb(139, 125, 97));
 }
 :root .mapscreen[data-theme='bell-road'] .map-scroll .map-terrain { opacity:1; }
 .road.rd-dialog-host { display:contents; }
