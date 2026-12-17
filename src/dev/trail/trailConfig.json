@@ -155,7 +155,7 @@
     "groundSuffix": "-ground",
     "wealdVar": "--weald",
     "comma": ",",
-    "heart": "♥",
+    "heart": "HP",
     "slashSep": " / ",
     "midDotSep": " · ",
     "wideSlashSep": "   /   ",
@@ -169,7 +169,7 @@
     "inspectLevel": "inspect",
     "timesSep": " ×  ",
     "plusSpacePrefix": "  +",
-    "heartSuffix": " ♥",
+    "heartSuffix": " HP",
     "arrowSep": "   →   ",
     "seatId": "marches"
   }
