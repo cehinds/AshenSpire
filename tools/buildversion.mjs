@@ -57,6 +57,7 @@
 
 import { DecodeCatalogJSONText } from '../src/config/catalogJson.js';
 import calibrationSchema from './buildversion-calibration-schema.json' with { type: 'json' };
+import identityFilesConfig from './buildversion-identity-files.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -187,48 +188,7 @@ export const INPUT_ROOTS = Object.freeze(['index.html', 'styles', 'src', 'asset-
  * build identity even when the authored game bytes do not.
  */
 const ART_MANIFEST_PATH = 'art-manifest.json';
-export const BUILD_IDENTITY_FILES = Object.freeze([
-  'tools/bundle.mjs',
-  calibrationSchema.identityFile,
-  'tools/card-cutout-assets.mjs',
-  'tools/card-cutout-assets.json',
-  'tools/literal-asset-references.mjs',
-  'tools/card-components.mjs',
-  'tools/score-sprite-files.mjs',
-  'tools/score-sprite-files.json',
-  'tools/assetmime.mjs',
-  'tools/buildversion.mjs',
-  'tools/dirorder.mjs',
-  'tools/mobileart-policy.mjs',
-  'tools/head-meta.mjs',
-  'tools/css-strip.mjs',
-  'tools/js-preamble.mjs',
-  'tools/dynamic-imports.mjs',
-  // THE REST OF THE BUNDLER'S IMPORT GRAPH (docs/EXTERNAL-ASSETS-PLAN.md step
-  // 12): every tools/ module tools/bundle.mjs reaches decides which bytes a
-  // build carries, so a change to any of them is a new build.
-  // tests/build-identity.test.mjs walks that graph and fails on one not here.
-  //   art-source   where the light pack and the fonts are read from (the
-  //                verified cache; the trees left at step 13)
-  //   fetch-art    what "verified" means for a cached pack; zip.mjs beneath it
-  //   art-manifest the records a pack is checked against, and canonical bytes
-  //   asset-pack   the pack shape: objects/, the indexes, the font sidecar
-  //   asset-css    the ASSET_CSS template and the inlined masks
-  'tools/bundle-syntax.json',
-  'tools/art-source.mjs',
-  'tools/fetch-art.mjs',
-  'tools/zip.mjs',
-  'tools/art-manifest.mjs',
-  'tools/asset-pack.mjs',
-  'tools/layered-art.mjs',
-  'tools/asset-css.mjs',
-  // The art release this tree pins and the manifest every pack is checked
-  // against (docs/EXTERNAL-ASSETS-PLAN.md §2 *Build identity*, step 11). Not
-  // executable, but they decide which media a build is made from once it reads
-  // the fetched cache, so a bumped pin or a changed record is a new build.
-  'art-release.json',
-  ART_MANIFEST_PATH,
-]);
+export const BUILD_IDENTITY_FILES = Object.freeze([...identityFilesConfig.files]);
 
 /**
  * Row B arm 2: a SITE that declares a version — an identifier or object key
