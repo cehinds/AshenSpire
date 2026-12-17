@@ -1,0 +1,29 @@
+{
+  "$note": "Fixture data for tests/march-campaign.test.mjs: profile, class ids, encounter ids and campaign assertions.",
+  "profileId": "core",
+  "defaultClass": "reaver",
+  "tests": {
+    "unversionedSave": "Unversioned saves keep their original card pool, offers and encounter data",
+    "starterPowerSuffix": " has a single starter Power and a usable drop from every foe",
+    "doubleDrop": "A double drop survives save and reload after the first pick without rerolling",
+    "missAndExcluded": "No draft on a miss, escaped or summoned enemies do not award cards",
+    "staturePreserved": "Every campaign enemy keeps its original combat stature, including the Grave Wisp",
+    "variantsAndGear": "All three encounter variants are scoped to their rooms, and gear budgets include type bonuses",
+    "illustrations": "Every authored addition has a complete, stable illustration"
+  },
+  "pendingReward": {
+    "offerId": "old",
+    "source": "combat"
+  },
+  "cardsKey": "cards",
+  "bossEncounter": "bossBellKeeper",
+  "doubleTakeCount": 2,
+  "secondNodeId": "second",
+  "xpPools": ["normal", "elite", "boss"],
+  "expectedXp": [100, 160, 220],
+  "bossPool": "boss",
+  "bossHighXp": 400,
+  "wispId": "graveWisp",
+  "normalStature": "normal",
+  "twoHandedPrefix": "self.twoHanded="
+}

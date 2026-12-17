@@ -3,6 +3,7 @@
 // selectedWeaponSequences, alternativeCardAnimations, enemyExpansion) plus character overrides.
 import equipmentAnimations from '../../../../../content/config/ui/presentation/equipmentAnimations.json' with { type: 'json' };
 import actionAnimations from '../../../../../content/config/ui/presentation/actionAnimations.json' with { type: 'json' };
+import enemyStateArt from '../../../../../games/ashenspire/content/enemyStateArt.json' with { type: 'json' };
 import defeatedArt from '../../../../../games/ashenspire/content/defeatedArt.json' with { type: 'json' };
 import paintedOutfits from '../../../../../games/ashenspire/content/paintedOutfits.json' with { type: 'json' };
 import { selectedWeaponSequence } from '../../../../../src/model/selectedWeaponSequences.js';
@@ -342,7 +343,7 @@ function enemyReaction(id, key)
     const action = spriteMap.expansionReactions[key];
     const pose = useExpansion
         ? enemyExpansion[id].actions?.[action]?.[0]?.pose
-        : spriteMap.enemyStatePoses[key];
+        : Object.hasOwn(enemyStateArt, id) && spriteMap.enemyStatePoses[key];
     const pattern = useExpansion
         ? assetPatterns.enemyExpansion
         : assetPatterns.enemyState;

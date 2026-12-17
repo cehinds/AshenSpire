@@ -1,4 +1,5 @@
 import { UiPaint } from '../uiPaint.js';
+import roadEvents from './combatRoadEvents.json' with { type: 'json' };
 import { SetFaceCostCombat, ReleaseFaceCostCombat } from '../../model/faceCosts.js';
 import { engravedIcon } from '../components/engravedIcon.js';
 import { enemyIntentRead } from '../models/EnemyIntentReadModel.js';
@@ -330,7 +331,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     return figure;
   };
   const profilePlayerSprite = (customization, classId, armourId, presentation) => profileArt(
-    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, presentation), { enemy: false });
+    () => playerSprite(customization, classId, configuredArt ? 'default' : armourId, { ...presentation, equippedArmourId: armourId }), { enemy: false });
   const profileEnemySprite = (definition, entity) => profileArt(
     () => enemySprite(definition, entity), { enemy: true, width: registries.balance.ui.spriteTiers[definition.size || 'medium'].w, height: registries.balance.ui.spriteTiers[definition.size || 'medium'].h });
   // Weakness discovery (SPEC 5.3): a card preview uses every weakness the play will use, so its number is true, but it never names one the
@@ -506,10 +507,16 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const barrierVisuals = new Map();
   const recipientVisualState = CreateRecipientEffectState();
   let appliedVisualEvents = new Set();
-  function applyVisualEvents(events) {
+  function applyVisualEvents(events, sourceEvents = events) {
     for (const event of events) {
       if (appliedVisualEvents.has(event)) continue;
       appliedVisualEvents.add(event);
+      // A damaging play already has a recipient effect at contact. A generic
+      // cast on the target during wind-up makes it look like an early hit.
+      if (event.type !== roadEvents.cardPlayedEvent || !sourceEvents.some(e => e.type === roadEvents.damageDealtEvent))
+      {
+          combat.registries?.roadBeat?.(event);
+      }
       heldStances.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldKinds.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
       heldCards.accept(event, visualPlans.get(event.cardInstanceId)?.stanceCard);
@@ -531,12 +538,19 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       return kind && stageFor(fxCtx.anchorFor(event.sourceId))?.poses?.includes(kind);
     });
   }
+  function receiptPose(event)
+  {
+    const fallback = selectedWeaponReactionFor(event, selectedProfile());
+    if (event.targetId !== combat.player.id) return fallback;
+    const stage = stageFor(fxCtx.anchorFor(event.targetId));
+    return stage?.reactionForHit ? stage.reactionForHit(event, fallback) : fallback;
+  }
   const fxCtx = {
     layer: $('.fx-layer'),
     figureAnimations: figureAnimationsEnabled(run),
     reactionForReceipt: event => {
       if (fxCtx.figureAnimations === false) return null;
-      const kind = selectedWeaponReactionFor(event, selectedProfile());
+      const kind = receiptPose(event);
       if (playbackCounterOrigins.has(event) && ['fully-defended','evade'].includes(kind)) return null;
       const stage = kind && stageFor(fxCtx.anchorFor(event.targetId));
       // dispatch(endTurn) resolves the whole enemy batch before its receipts are
@@ -556,7 +570,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       };
     },
     reactionTimingForReceipt: (event,speed) => {
-      const kind=selectedWeaponReactionFor(event,selectedProfile());
+      const kind=receiptPose(event);
       if(!kind || playbackCounterOrigins.has(event))return speed.reactionMs;
       const stage=stageFor(fxCtx.anchorFor(event.targetId));
       return stage?.reactionPoses?.includes(kind) ? stage.reactionTiming?.(kind,speed)?.totalMs || speed.reactionMs : speed.reactionMs;
@@ -670,60 +684,172 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     },
   };
 
-  function playFamilyAnimation(actorEl, stage, plan, speed, enemyAttack = false) {
-    const tempo = Number.isFinite(plan.tempo) ? Math.min(2, Math.max(0.25, plan.tempo)) : 1;
-    const reach = Number.isFinite(plan.reach) ? Math.min(2, Math.max(0.25, plan.reach)) : 1;
-    const direction = actorEl.closest('.enemy') ? -1 : 1;
-    // Per-enemy tempo (actionAnimations.json) still scales the swing: the lunge and the frame hold stretch with it,
-    // and the hold never drops under the pace floor (COMBAT_TIMING.frameHoldMinMs). Only enemy stages: the player's
-    // authored clips ignore the card tempo, and their declared timing must equal the clip that plays.
-    const tempoSpeed = tempo === 1 || !stage?.enemy ? speed : { ...speed, lungeMs: (Number(speed.lungeMs) || 0) * tempo,
-      minFrameMs: Math.max(COMBAT_TIMING.frameHoldMinMs, (Number(speed.minFrameMs) || 0) * tempo) };
-    const authoredTiming = stage?.actionTiming?.(plan.pose, tempoSpeed);
-    const totalMs = plan.family === 'neutral' ? 0 : authoredTiming?.totalMs ?? Math.round(speed.lungeMs * tempo);
-    const target = plan.targetId && fxCtx.anchorFor(plan.targetId);
-    const effectTargets=combatEffectTargetIds(plan.spriteEffect,plan.effectEvents,combat.player.id).map(id=>fxCtx.anchorFor(id)).filter(Boolean).map(anchor=>anchorLocalBox(fxCtx.layer,anchor));
-    const authoredTargets=presentationTargetIds(plan.effectEvents,combat.player.id,plan.spriteEffect?.bindingContext.objectId).map(id=>fxCtx.anchorFor(id)).filter(Boolean).map(anchor=>anchorLocalBox(fxCtx.layer,anchor));
-    const cancelEffect=playCombatEffectPlan(fxCtx.layer,anchorLocalBox(fxCtx.layer,actorEl),plan.spriteEffect,{targets:effectTargets,authoredTargets,duration:Math.max(180,totalMs),size:180,actor:actorEl,localBox:anchorLocalBox,recipientEffects:!plan.effectEvents?.some(event=>Array.isArray(event.recipientEffects))});
-    const actionClass = ['slash', 'thrust', 'strike', 'projectile'].includes(plan.family) ? 'act-attack' : 'act-move';
-    const overrides = {
-      'animation-duration': totalMs + 'ms',
-      '--enemy-attack-duration': totalMs + 'ms',
-      '--action-travel': `${direction * 26 * reach}px`,
-      '--action-recoil': `${-direction * 12 * reach}px`,
-      // Tilt does not grow past reach 1: at reach 2 a sweep swung 48 degrees.
-      '--action-tilt': `${direction * 12 * Math.min(reach, 1)}deg`,
-      '--action-windup-tilt': `${-direction * 8 * Math.min(reach, 1)}deg`,
-      '--action-lift': `${-8 * reach}px`,
-    };
-    const original = Object.keys(overrides).map((name) => [name, actorEl.style.getPropertyValue(name), actorEl.style.getPropertyPriority(name)]);
-    let contactCue=null;
-    if (totalMs && fxCtx.figureAnimations !== false) {
-      // A class that is not on needs no flush to restart its animation.
-      if (actorEl.classList.contains(actionClass)) {
-        actorEl.classList.remove(actionClass);
-        void actorEl.offsetWidth;
-      }
-      for (const [name, value] of Object.entries(overrides)) actorEl.style.setProperty(name, value);
-      if (!stage?.ownsMotion) actorEl.classList.add(actionClass);
-      // A damaging spell still needs its enemy attack drawing; its motion
-      // family remains a cast rather than being changed into a melee lunge.
-      if (enemyAttack) actorEl.classList.add('enemy-attack-pose');
-      if (plan.pose) {stage?.play(plan.pose, totalMs, plan.aura);contactCue=stage?.contactCue?.();}
+    function playFamilyAnimation(actorEl, stage, plan, speed, enemyAttack = false)
+    {
+        const tempo = Number.isFinite(plan.tempo) ? Math.min(2, Math.max(0.25, plan.tempo)) : 1;
+        const reach = Number.isFinite(plan.reach) ? Math.min(2, Math.max(0.25, plan.reach)) : 1;
+        const direction = actorEl.closest('.enemy') ? -1 : 1;
+        // Per-enemy tempo (actionAnimations.json) still scales the swing: the lunge and the frame hold stretch with it,
+        // and the hold never drops under the pace floor (COMBAT_TIMING.frameHoldMinMs). Only enemy stages: the player's
+        // authored clips ignore the card tempo, and their declared timing must equal the clip that plays.
+        const tempoSpeed = tempo === 1 || !stage?.enemy
+            ? speed
+            : {
+                ...speed,
+                lungeMs: (Number(speed.lungeMs) || 0) * tempo,
+                minFrameMs: Math.max(
+                    COMBAT_TIMING.frameHoldMinMs,
+                    (Number(speed.minFrameMs) || 0) * tempo,
+                ),
+            };
+        let authoredTiming = stage?.actionTiming?.(plan.pose, tempoSpeed);
+        let totalMs = plan.family === 'neutral'
+            ? 0
+            : authoredTiming?.totalMs ?? Math.round(speed.lungeMs * tempo);
+        const animateFigures = fxCtx.figureAnimations !== false;
+        const reservation = totalMs && plan.pose && animateFigures
+            ? stage?.reserveAction?.(plan.pose, tempoSpeed)
+            : null;
+        if (reservation?.timing)
+        {
+            authoredTiming = reservation.timing;
+            totalMs = authoredTiming.totalMs;
+        }
+        try
+        {
+            const target = plan.targetId && fxCtx.anchorFor(plan.targetId);
+            const effectTargets = combatEffectTargetIds(
+                plan.spriteEffect,
+                plan.effectEvents,
+                combat.player.id,
+            ).map(id => fxCtx.anchorFor(id)).filter(Boolean).map(anchor =>
+                anchorLocalBox(fxCtx.layer, anchor)
+            );
+            const authoredTargets = presentationTargetIds(
+                plan.effectEvents,
+                combat.player.id,
+                plan.spriteEffect?.bindingContext.objectId,
+            ).map(id => fxCtx.anchorFor(id)).filter(Boolean).map(anchor =>
+                anchorLocalBox(fxCtx.layer, anchor)
+            );
+            const cancelEffect = playCombatEffectPlan(
+                fxCtx.layer,
+                anchorLocalBox(fxCtx.layer, actorEl),
+                plan.spriteEffect,
+                {
+                    targets: effectTargets,
+                    authoredTargets,
+                    duration: Math.max(180, totalMs),
+                    size: 180,
+                    actor: actorEl,
+                    localBox: anchorLocalBox,
+                    recipientEffects: !plan.effectEvents?.some(event =>
+                        Array.isArray(event.recipientEffects)
+                    ),
+                },
+            );
+            const actionClass = ['slash', 'thrust', 'strike', 'projectile'].includes(plan.family)
+                ? 'act-attack'
+                : 'act-move';
+            const duration = totalMs + 'ms';
+            const overrides = {
+                'animation-duration': duration,
+                '--enemy-attack-duration': duration,
+                '--action-travel': `${direction * 26 * reach}px`,
+                '--action-recoil': `${-direction * 12 * reach}px`,
+                // Tilt does not grow past reach 1: at reach 2 a sweep swung 48 degrees.
+                '--action-tilt': `${direction * 12 * Math.min(reach, 1)}deg`,
+                '--action-windup-tilt': `${-direction * 8 * Math.min(reach, 1)}deg`,
+                '--action-lift': `${-8 * reach}px`,
+            };
+            const original = Object.keys(overrides).map((
+                name,
+            ) => [name, actorEl.style.getPropertyValue(name), actorEl.style.getPropertyPriority(name)]);
+            const enemyAttackPose = 'enemy-attack-pose';
+            let contactCue = null;
+            if (totalMs && animateFigures)
+            {
+                // A class that is not on needs no flush to restart its animation.
+                if (actorEl.classList.contains(actionClass))
+                {
+                    actorEl.classList.remove(actionClass);
+                    void actorEl.offsetWidth;
+                }
+                for (const [name, value] of Object.entries(overrides))
+                {
+                    actorEl.style.setProperty(name, value);
+                }
+                if (!stage?.ownsMotion)
+                {
+                    actorEl.classList.add(actionClass);
+                }
+                // A damaging spell still needs its enemy attack drawing; its motion
+                // family remains a cast rather than being changed into a melee lunge.
+                if (enemyAttack)
+                {
+                    actorEl.classList.add(enemyAttackPose);
+                }
+                if (plan.pose)
+                {
+                    if (reservation)
+                    {
+                        reservation.play(totalMs, plan.aura);
+                    }
+                    else
+                    {
+                        stage?.play(plan.pose, totalMs, plan.aura);
+                    }
+                    contactCue = stage?.contactCue?.();
+                }
+            }
+            return {
+                totalMs,
+                contact: contactCue?.contact,
+                remainingMs: contactCue?.remainingMs,
+                impactMs: authoredTiming?.impactMs
+                    ?? Math.round(totalMs * COMBAT_TIMING.windupFraction),
+                hold: (ms) =>
+                {
+                    if (animateFigures)
+                    {
+                        stage?.hold?.(ms);
+                    }
+                },
+                cancel: () =>
+                {
+                    reservation?.cancel();
+                    if (!animateFigures)
+                    {
+                        cancelEffect();
+                        stage?.settle();
+                        return;
+                    }
+                    actorEl.classList.remove(actionClass);
+                    if (enemyAttack)
+                    {
+                        actorEl.classList.remove(enemyAttackPose);
+                    }
+                    for (const [name, value, priority] of original)
+                    {
+                        if (value)
+                        {
+                            actorEl.style.setProperty(name, value, priority);
+                        }
+                        else
+                        {
+                            actorEl.style.removeProperty(name);
+                        }
+                    }
+                    cancelEffect();
+                    stage?.settle();
+                },
+            };
+        }
+        finally
+        {
+            reservation?.cancel();
+        }
     }
-    return { totalMs, contact:contactCue?.contact, remainingMs:contactCue?.remainingMs, impactMs: authoredTiming?.impactMs ?? Math.round(totalMs * COMBAT_TIMING.windupFraction), hold: (ms) => { if (fxCtx.figureAnimations !== false) stage?.hold?.(ms); }, cancel: () => {
-      if (fxCtx.figureAnimations === false) { cancelEffect(); return; }
-      actorEl.classList.remove(actionClass);
-      if (enemyAttack) actorEl.classList.remove('enemy-attack-pose');
-      for (const [name, value, priority] of original) {
-        if (value) actorEl.style.setProperty(name, value, priority);
-        else actorEl.style.removeProperty(name);
-      }
-      cancelEffect();
-      stage?.settle();
-    } };
-  }
-
   let selected = null; // card instanceId in click-targeting mode
   const upcastRanksByCard = new Map();
   const rangeRoutesByCard = new Map();
@@ -3976,7 +4102,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         // onBeatApplied's applyVisualEvents skip what this already led, and setStance repeats the same pose, so no flicker.
         onStanceLead: beat => {
           if (beat.actorId !== 'player') return;
-          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'));
+          applyVisualEvents(beat.events.filter(event => event.type === 'cardPlayed'), beat.events);
           stageFor($('.combatant.player .sprite'))?.setStance?.(playerStance(null));
         },
         // A committed engagement step changes the strips on its own beat, inside the group's timeline (see fx.js onEngagement).

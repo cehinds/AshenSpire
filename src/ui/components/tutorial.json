@@ -1,0 +1,5 @@
+{
+  "insetPairFactor": 2,
+  "pxUnit": "px",
+  "bubbleLabelSelector": ".tut-title, .tut-text"
+}

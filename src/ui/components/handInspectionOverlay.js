@@ -124,11 +124,13 @@ export function mountHandInspectionOverlay(hand) {
       .map(({ box }) => box);
     const placement = handInfoPosition({ card: anchor, port: hand.getBoundingClientRect(), size: infoSize,
       gap: Math.max(0, inspectControlRisePx() - infoSize), viewportWidth: viewViewportBox().right, obstacles: hud });
-    const local = anchorLocalBox(hand.parentElement, {
+    const parent = hand.parentElement;
+    const zoom = parent.getBoundingClientRect().width / parent.offsetWidth;
+    const local = anchorLocalBox(parent, {
       ...placement,
       width: 0,
       height: 0,
-    });
+    }, { zoom });
     control.style.left = `${local.left}px`;
     control.style.top = `${local.top}px`;
     // The card is usually still moving on the frame it is selected: once more

@@ -25,3 +25,18 @@
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+/* Keep the object and its category reachable while editing a long section. */
+.scrolls-as-one.sticky-heads:not(.pi-short):has(> .node > .inspector-bar) {
+  scroll-padding-block-start: var(--pi-content);
+}
+.scrolls-as-one.sticky-heads:not(.pi-short) > .node > .inspector-bar {
+  position: sticky;
+  top: var(--pi-head);
+  z-index: 3;
+}
+.scrolls-as-one.sticky-heads .inspector-heading {
+  top: var(--pi-tools);
+}
+.scrolls-as-one.sticky-heads.pi-short .inspector-heading {
+  position: static;
+}

@@ -4,9 +4,9 @@
   "artifactFormat": "ashen.build@1",
   "game": "ashenspire",
   "version": "2.0.0",
-  "build": "0.7.5.846",
-  "hash": "sha256:9d15ce658ac0142077a2eabb8c2e304e736e42a33787555f0a7077419d09b5c8",
-  "bytes": 3269049,
+  "build": "0.7.5.868",
+  "hash": "sha256:7cd45c91cb4f7c65f6ad55983389cd77a91c75acf7ab824c1830cc1dd92f0e0a",
+  "bytes": 3571610,
   "report": {
     "mechanics": 283,
     "portable": 15,
@@ -16,7 +16,7 @@
     "components": 28,
     "screens": 14,
     "maps": 3,
-    "assets": 8922,
+    "assets": 11082,
     "unboundTags": 0,
     "missingIcons": 276,
     "unresolvedAssets": 0

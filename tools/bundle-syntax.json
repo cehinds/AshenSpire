@@ -21,8 +21,8 @@
   "defaultImport": "^([ \\t]*)import\\s+([A-Za-z_$][\\w$]*)\\s+from\\s*['\"]([^'\"]+)['\"]\\s*(?:(?:with|assert)\\s*\\{[^}]*\\})?(?:[ \\t]*;)*[ \\t]*$",
   "jsonModule": {
     "extension": ".json",
-    "exportPrefix": "module.exports = { default: ",
-    "exportSuffix": " };",
+    "exportPrefix": "module.exports = { default: JSON.parse(",
+    "exportSuffix": ") };",
     "invalidMessage": "invalid JSON in ",
     "messageJoiner": ": "
   },

@@ -1962,6 +1962,7 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
 }
 
 :root .shop-workspace.merchant-workspace .merchant-category-dock .shop-railitem {
+  text-transform: uppercase;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2463,7 +2464,12 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
 /* Keep the route geometry, places and fog masks aligned while the art is visible behind them. */
 :root[data-world-scenes*='--world-map'] .map-scroll .map-terrain { opacity: .4; }
 :root[data-world-scenes*='--world-combat'] .combat > .backdrop {
-  background: var(--world-scene-shade), var(--world-combat) center / cover;
+  /* Place the vanishing point above both rows. Reserve real terrain under
+     the party even on portrait screens where center/cover shows the canopy. */
+  background:
+    radial-gradient(ellipse at 50% 44%, transparent 23%, var(--world-combat-vignette-mid) 80%, var(--world-combat-vignette-edge)),
+    var(--world-scene-shade),
+    var(--world-combat) 56% 95% / auto max(170%, 57vw) no-repeat;
 }
 /* The atlas fitter sets explicit SVG visibility on individual fill images.
    Composite the whole layer away without changing its measured geometry. */
@@ -2533,4 +2539,61 @@ body.reduced-motion .rest-screen .rest-traveler-foreground {
     :is(.customize, .history-screen, .gameover, .rest-screen, .event-screen) {
     animation: playerSceneReveal 280ms ease-out both;
   }
+}
+
+/* The active world supplies the leather colour, brass trim and parchment text.
+   Keep the kit's live action, danger, selection and focus colours. */
+:root[data-world] :is(.modal, .shop-frame, .as-titlemenu, .tut-bubble) {
+  --door-trim: color-mix(in srgb, var(--world-accent, var(--gold)) 56%, var(--line));
+  border-color: var(--door-trim);
+  border-radius: var(--r-2);
+  box-shadow: 0 1.2rem 3.6rem color-mix(in srgb, var(--bg) 70%, transparent),
+    inset 0 0 0 1px var(--line), inset 0 0 0 4px color-mix(in srgb, var(--bg) 55%, transparent);
+}
+:root[data-world] :is(.modal, .shop-frame) > .modal-head {
+  align-items: center;
+  min-height: max(var(--tap-floor), 4.6rem);
+  padding-block: .55rem;
+  background: linear-gradient(110deg, var(--panel), var(--bg-raise) 80%);
+  border-bottom-color: var(--line-soft);
+}
+:root[data-world] :is(.modal, .shop-frame) .modal-head-id h2,
+:root[data-world] .tut-bubble .tut-title {
+  color: var(--world-accent, var(--gold));
+  letter-spacing: .045em;
+}
+:root[data-world] :is(.modal, .shop-frame) .modal-foot {
+  background-color: var(--bg-raise);
+  border-top-color: var(--line);
+}
+:root[data-world] .modal.deck-view-modal[data-size] {
+  height: auto;
+  max-height: min(90%, calc(100% - var(--veil-pad-top, 8px) - var(--veil-pad-bottom, 8px)));
+}
+:root[data-world] .deck-view-modal .pile-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-block: .9rem;
+}
+:root[data-world] .title-screen .title-menu .tm-entry {
+  border-radius: var(--r-1);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--parchment) 4%, transparent), transparent);
+}
+:root[data-world] .title-screen .title-menu .slot-new {
+  border-color: var(--world-accent, var(--gold));
+  background-color: color-mix(in srgb, var(--world-accent, var(--gold)) 14%, var(--panel));
+}
+
+:root[data-world] header.topbar.combat-hud.shared-hud.room-header[data-shared-chrome='true'] {
+  --shared-hud-top: 0px;
+  --shared-hud-quick-rise: 0px;
+}
+:root[data-world][data-layout='narrow'] .merchant-workspace .shop-frame .merchant-category-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:root[data-world][data-layout='narrow'] .merchant-workspace .shop-frame .merchant-category-dock .shop-railitem {
+  min-height: var(--tap-floor);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

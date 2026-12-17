@@ -1,0 +1,12 @@
+{
+  "offlineTitle": "offline player source inputs use compiled data without an authoring request",
+  "onlineTitle": "HTTP player source inputs read coherent authoring data even when compiled intent is false",
+  "bundledTitle": "bundled HTTP player source inputs use compiled release data without an authoring request",
+  "sourceRunPath": "source tree",
+  "bundledRunPath": "standalone file",
+  "offlineProtocols": ["file:", "data:", "blob:", "about:"],
+  "onlineProtocols": ["http:", "https:"],
+  "revision": "actual-http-authoring-inputs",
+  "noRequests": 0,
+  "oneRequest": 1
+}

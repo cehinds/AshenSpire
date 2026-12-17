@@ -1,4 +1,5 @@
 import config from './inspectorDesigner.json' with { type: 'json' };
+import tools from './propertyBar.json' with { type: 'json' };
 import { AddPropertyTools } from './propertyBar.js';
 import layout from '../config/propertyLayout.json' with { type: 'json' };
 import { DomAttr, DomEvent, DomTag, KeyName } from '../../kit/dom.js';
@@ -206,7 +207,8 @@ export function MountDesigner(body, context, actions)
         panel?.remove();
         panel = null;
         body.classList.remove(classes.open);
-        body.scrollTop = offset;
+        const scroller = body.closest(tools.selectors.scroll) ?? body;
+        scroller.scrollTop = offset;
         customize.textContent = words.custom;
         modes.disabled = precise.disabled = false;
         customize.focus();
@@ -218,13 +220,14 @@ export function MountDesigner(body, context, actions)
             close();
             return;
         }
-        offset = body.scrollTop;
+        const scroller = body.closest(tools.selectors.scroll) ?? body;
+        offset = scroller.scrollTop;
         modes.disabled = precise.disabled = true;
         customize.textContent = words.exit;
         panel = editor(context, close, actions.commit, expanded);
         body.classList.add(classes.open);
         body.prepend(panel);
-        body.scrollTop = 0;
+        scroller.scrollTop = 0;
         if (expanded)
         {
             const edit = panel.querySelector(config.selectors.propertyForm);
@@ -242,7 +245,11 @@ export function MountDesigner(body, context, actions)
     precise.setAttribute(DomAttr.ariaLabel, words.details);
     bar.append(modes, customize, precise);
     body.before(bar);
-    AddPropertyTools(body, bar);
+    AddPropertyTools(
+        body,
+        bar,
+        context.workspace,
+    );
     active = {
         has: id => !panel && bar.isConnected
             && context.groups[layout.scopes.fields]?.some(row => row.id === id),

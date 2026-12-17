@@ -258,12 +258,19 @@
 
 /* W25-BANDS: the row tag at an enemy's feet; its colour marks the rank (back: cooler and dimmer). Present only when the fight has rows. */
 :root .combat .combatant .band-row-tag {
-  position:absolute; left:50%; top:0; transform:translateX(-50%); /* inside the figure's stack at its head, clear of the player's HUD plates, which hang below a back-row enemy on a phone */
+  position:absolute; left:50%; bottom:0; transform:translate(-50%,130%);
   font-size:calc(max(11px, 10px * var(--mini-hud-scale,1)) / var(--ui-zoom,1)); line-height:1; letter-spacing:.06em; text-transform:uppercase;
   padding:calc(1px / var(--ui-zoom,1)) calc(5px / var(--ui-zoom,1)); border:1px solid var(--line-soft); border-radius:calc(3px / var(--ui-zoom,1));
-  background:var(--panel); color:var(--muted); pointer-events:none; white-space:nowrap; z-index:var(--combat-layer-selection);
+  background:var(--combat-band-tag-bg); color:var(--muted); pointer-events:none; white-space:nowrap; z-index:var(--combat-layer-selection);
 }
-:root .combat .combatant[data-band-row='back'] .band-row-tag { opacity:.85; }
+:root .combat .combatant[data-band-row='front'] .band-row-tag { color:var(--combat-band-front-fg); border-color:var(--combat-band-front-border); }
+:root .combat .combatant[data-band-row='back'] .band-row-tag { color:var(--combat-band-back-fg); border-color:var(--combat-band-back-border); }
+:root .combat[data-layout='formation'] .combatant .combat-health-meter .m-track {
+  box-shadow:inset 0 1px 3px var(--combat-meter-track-inset), 0 0 0 1px var(--combat-meter-track-inner), 0 0 0 2px var(--combat-meter-track-rim), 0 2px 5px var(--combat-meter-track-shadow);
+}
+:root .combat[data-layout='formation'] .combatant .combat-health-meter .m-fill {
+  background-image:linear-gradient(var(--combat-meter-fill-hi), transparent 50%, var(--combat-meter-fill-lo));
+}
 /* Two visible ranks: a back-row enemy is drawn smaller (perspectiveGrid.backRowEnemyScale) and stands in its own cell, both by the
    layout (BackRowEnemySizes), so its drawn feet and its cell agree (owner, 2026-11-20). */
 

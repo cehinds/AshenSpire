@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { handLayout, responsiveHandLayout, handGeometryKey, holdPlaySlots, HAND_PLAY_SETTLE } from '../src/ui/models/HandLayout.js';
 import { desktopHandLayout } from '../src/ui/models/DesktopCombatFooter.js';
 import { CanvasRect } from '../src/ui/viewViewport.js';
+import { ApplyHandFeel } from '../src/ui/components/handFeel.js';
 
 const source = readFileSync(new URL('../src/ui/components/hand.js', import.meta.url), 'utf8');
 const style = () => { const values = new Map(); return { setProperty: (k, v) => values.set(k, v), getPropertyValue: k => values.get(k) || '' }; };
@@ -19,6 +20,10 @@ function fixture() {
   const scope = { handEl, handEls: [card('a'), card('b')], fitFan: true, handLayout, responsiveHandLayout, handGeometryKey, desktopHandLayout, holdPlaySlots, HAND_PLAY_SETTLE, CanvasRect, setTimeout, clearTimeout,
     layoutMetrics: () => metrics, upcastMeasurements: new WeakMap(), measureHandUpcastHeight: controls => controls.height,
     document: { documentElement: root, createElement: () => ({ setAttribute() {} }) }, Event: class { constructor(type) { this.type = type; } } };
+  // The layout fragment imports these in the game. Only browser listener setup is inert.
+  scope.ApplyHandFeel = ApplyHandFeel;
+  scope.InstallHandFeel = () => {};
+  handEl.querySelectorAll = () => [];
   const start = source.indexOf('  let publishedGeometry ='), end = source.indexOf('\n  // Re-derive when the measured facts move:', start);
   const apply = runInNewContext(source.slice(start, end) + '\napplyHandLayout', scope);
   return { apply, scope, card, root, combat, box, metrics, events: () => events };

@@ -7,6 +7,7 @@ import {
     KeyName,
 } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
+import config from './propertyBar.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
 const {
@@ -16,6 +17,51 @@ const { stepper } = effects;
 const MINUS_GLYPH = stepper.minusGlyph;
 const PLUS_GLYPH = stepper.plusGlyph;
 const SPACE = stepper.space;
+
+/**
+ * Route keyboard steps through the same setter and bounds as direct edits.
+ * @param {HTMLElement} control Focusable number editor.
+ * @param {object} row Current number and optional bounds.
+ * @param {Function} apply Commit one validated number.
+ */
+export function BindNumericKeys(
+    control,
+    row,
+    apply,
+)
+{
+    if (row.locked || !Number.isFinite(row.value))
+    {
+        return;
+    }
+    control.title = stepTip(control.title, config.words.stepKeys);
+    control.addEventListener(DomEvent.KeyDown, event =>
+    {
+        if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey
+            || ![KeyName.ArrowUp, KeyName.ArrowDown].includes(event.key))
+        {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const step = event.shiftKey
+            ? config.shiftStep
+            : 1;
+        const base = control.localName === DomTag.Input && control.value
+            ? Number(control.value)
+            : row.value;
+        const next = base + (event.key === KeyName.ArrowUp
+            ? step
+            : -step);
+        const min = row.range?.min ?? Number.NEGATIVE_INFINITY;
+        const max = row.range?.max ?? Number.POSITIVE_INFINITY;
+        const value = Math.max(min, Math.min(max, next));
+        if (Number.isFinite(value) && value !== row.value)
+        {
+            apply(value);
+        }
+    });
+}
 
 function stepTip(base, suffix)
 {
@@ -120,22 +166,17 @@ export function InlineNumberStepper(options)
     input.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     input.addEventListener(DomEvent.Focus, () => input.select());
     input.addEventListener(DomEvent.Change, () => emit(input.value));
+    BindNumericKeys(
+        input,
+        { value, range },
+        emit,
+    );
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key === KeyName.Enter)
         {
             event.preventDefault();
             emit(input.value);
-        }
-        else if (event.key === KeyName.ArrowUp)
-        {
-            event.preventDefault();
-            emit(value + 1);
-        }
-        else if (event.key === KeyName.ArrowDown)
-        {
-            event.preventDefault();
-            emit(value - 1);
         }
     });
 

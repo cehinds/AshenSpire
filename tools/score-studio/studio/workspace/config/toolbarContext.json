@@ -1,0 +1,32 @@
+{
+    "storage": "scoreStudio.workspace.toolbarVisibility.v1",
+    "choices": {
+        "auto": "Auto",
+        "show": "Always show",
+        "hide": "Hide"
+    },
+    "contexts": [
+        {
+            "tab": "gallery",
+            "groups": [
+                "selection",
+                "search",
+                "view",
+                "filter"
+            ]
+        },
+        {
+            "tab": "K",
+            "pane": "[data-node=\"K\"]",
+            "groups": [
+                "codeTools"
+            ]
+        }
+    ],
+    "title": "Workspace toolbars",
+    "tip": "Choose which toolbar groups appear in this workspace",
+    "intro": "Auto follows the open Gallery and Code tabs. Drag a group by its grip to move it. Controls hidden in Customize toolbar stay hidden.",
+    "save": "Apply",
+    "failed": "Toolbar visibility could not be saved in this browser.",
+    "divider": " · "
+}

@@ -4,7 +4,12 @@ import { InstallQuickControls } from '../quickControls/index.js';
 import { Documents } from '../documents/host.js';
 import surfaces from '../documents/documents.json' with { type: 'json' };
 import { Appearance, ReadPreferences } from '../documents/controls.js';
-import { OpenBalance, OpenCreation, OpenExtensions, OpenPreferences } from '../documents/editors.js';
+import {
+    OpenBalance,
+    OpenCreation,
+    OpenExtensions,
+    OpenPreferences,
+} from '../documents/editors.js';
 // The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
@@ -23,47 +28,21 @@ import systems from '../systems/systems.json' with { type: 'json' };
 import { CollectTools } from './toolIndex.js';
 import { FinderRows, InstallFinder } from './toolFinder.js';
 import { StudioText } from '../../../studioText.js';
-import {
-    DeployText,
-    Words,
-} from '../../deployText.js';
+import { DeployText, Words } from '../../deployText.js';
 import { OpenPublish } from '../../deployNavigation.js';
-import {
-    IsMenuCommand,
-    RunMenuCommand,
-} from '../../menuBuilder.js';
+import { IsMenuCommand, RunMenuCommand } from '../../menuBuilder.js';
 import { RefreshCommandStates } from '../../menus.js';
-import {
-    DebugRows,
-    EnsureDebugButton,
-    MenuHeadsNow,
-} from '../debug/debugMenu.js';
+import { DebugRows, EnsureDebugButton, MenuHeadsNow } from '../debug/debugMenu.js';
 import { KitFrame } from '../kit/kitHost.js';
-import {
-    FetchFromOrigin,
-    ManageBranches,
-} from '../topbar/branchMenu.js';
+import { FetchFromOrigin, ManageBranches } from '../topbar/branchMenu.js';
 import { BindStateMenu } from '../topbar/stateMenu.js';
-import {
-    ApplyMenuVisibility,
-    MenuBarRows,
-    ShowRows,
-} from './menuChrome.js';
-import {
-    CommandLabelKey,
-    IsInfoEntry,
-    LinkHref,
-} from './menuCommandIndex.js';
-import {
-    BuildMenuRows,
-    BuildMergedRows,
-} from './menuModel.js';
+import { ApplyMenuVisibility, MenuBarRows, ShowRows } from './menuChrome.js';
+import { CommandLabelKey, IsInfoEntry, LinkHref } from './menuCommandIndex.js';
+import { BuildMenuRows, BuildMergedRows } from './menuModel.js';
 import { ViewMenuItems } from '../status/viewScale.js';
 import { ContentMenuActions } from './contentMenuActions.js';
 import { PaneRow } from './windowPanes.js';
-import {
-    LayoutRows,
-} from './windowLayouts.js';
+import { LayoutRows } from './windowLayouts.js';
 
 const { ids } = topbar;
 const LINK_TARGET = '_blank';
@@ -107,19 +86,25 @@ const ACTIONS = {
         label: keyEditor.title,
         run: async () => (await import('../keys/editor.js')).OpenShortcuts(),
     }),
-    reviewChanges: () => PanelSession ? null : ({
-        label: review.words.title,
-        run: async () => (await import('../review/review.js')).OpenReview(),
-    }),
+    reviewChanges: () =>
+        PanelSession
+            ? null
+            : ({
+                label: review.words.title,
+                run: async () => (await import('../review/review.js')).OpenReview(),
+            }),
     worldPresets: () => ({
         label: surfaces.words.profiles,
         run: async () => (await import('../documents/profiles.js')).OpenPresets(),
     }),
     createObject: () => ({ label: surfaces.words.creation, run: OpenCreation }),
-    independentPanel: () => PanelSession ? null : ({
-        label: copies.words.title,
-        run: async () => (await import('../instances/instance.js')).OpenPanelCopy(),
-    }),
+    independentPanel: () =>
+        PanelSession
+            ? null
+            : ({
+                label: copies.words.title,
+                run: async () => (await import('../instances/instance.js')).OpenPanelCopy(),
+            }),
     inspectObjects: () => ({
         label: surfaces.words.inspect,
         run: async () => (await import('../documents/compare.js')).OpenComparison(),
@@ -138,7 +123,12 @@ const ACTIONS = {
     }),
     workshop: () => ({
         label: WorkshopLabel,
-        run: () => OpenWorkshop(ACTIONS, undefined, RefreshDesk),
+        run: () =>
+            OpenWorkshop(
+                ACTIONS,
+                undefined,
+                RefreshDesk,
+            ),
     }),
     projectSystems: entry => StudioTool(entry.action, {
         label: systems.words.title,
@@ -209,7 +199,12 @@ const DEPS = {
     command: commandState,
     runCommand: RunMenuCommand,
     link: linkState,
-    openLink: (href) => window.open(href, LINK_TARGET, LINK_FEATURES),
+    openLink: (href) =>
+        window.open(
+            href,
+            LINK_TARGET,
+            LINK_FEATURES,
+        ),
     actions: ACTIONS,
     sections: SECTIONS,
 };
@@ -250,7 +245,7 @@ export function InstallMenubar()
     InstallQuickControls(frame);
     EnsureDebugButton(frame);
     import('../creation/index.js').then(module => module.InstallCreationLinks());
-    InstallFinder(availableTools);
+    InstallFinder(availableTools, () => OpenWorkspace(true));
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {
         const name = button.textContent.trim();
@@ -258,5 +253,14 @@ export function InstallMenubar()
     });
     BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows);
     ApplyMenuVisibility();
-    InstallDesk(frame, availableTools, id => OpenWorkshop(ACTIONS, id, RefreshDesk));
+    InstallDesk(
+        frame,
+        availableTools,
+        id =>
+            OpenWorkshop(
+                ACTIONS,
+                id,
+                RefreshDesk,
+            ),
+    );
 }

@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `1296b6048f70df28fbb1aaf9acd62d6cd9331701`
+- Source commit: `ddf5c90b370f0ad5ea2f345d286e8dfaddaa8ca2`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -21,18 +21,18 @@
 
 | Area | Path | Tracked files |
 |---|---|---:|
-| Domain models and contracts | `src/model/` | 532 |
+| Domain models and contracts | `src/model/` | 545 |
 | Headless simulation/services | `src/engine/` | 130 |
 | Application lifecycle and action services | `src/services/` | 5 |
-| Screen presenters/hosts | `src/ui/screens/` | 26 |
+| Screen presenters/hosts | `src/ui/screens/` | 28 |
 | Presentation projections | `src/ui/viewModels/` | 1 |
-| Component models and behavior records | `src/ui/models/` | 139 |
-| DOM components and observer adapters | `src/ui/components/` | 199 |
-| Code-side content adapters | `src/content/` | 361 |
-| Authoritative JSON/CSV content | `games/ashenspire/content/` | 226 |
+| Component models and behavior records | `src/ui/models/` | 153 |
+| DOM components and observer adapters | `src/ui/components/` | 203 |
+| Code-side content adapters | `src/content/` | 364 |
+| Authoritative JSON/CSV content | `games/ashenspire/content/` | 229 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 3151 |
-| Architecture/tooling | `tools/` | 3186 |
+| Tests | `tests/` | 3210 |
+| Architecture/tooling | `tools/` | 3236 |
 
 ## Current implementation signals
 
@@ -40,7 +40,7 @@
 - Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.
 - Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.
 - Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.
-- Authoritative content inputs: 199 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
+- Authoritative content inputs: 202 JSON file(s) and 25 CSV file(s) under `games/ashenspire/content/`.
 
 ## Automated boundary checks
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **11533**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 154, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 66, `.js` 3032, `.json` 4147, `.md` 737, `.mjs` 3056, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 7.
+Tracked files: **11704**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 157, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 66, `.js` 3084, `.json` 4226, `.md` 749, `.mjs` 3090, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 146, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 21, `.yml` 29, `(none)` 7.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the

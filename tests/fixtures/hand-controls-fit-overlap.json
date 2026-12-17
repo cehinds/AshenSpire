@@ -1,0 +1,31 @@
+{
+  "$note": "Fixture data for the shallow HUD overlap inspection case in tests/hand-controls-fit.test.mjs.",
+  "title": "a shallow HUD overlap keeps the inspection button with the selected card",
+  "input": {
+    "card": {
+      "left": 167,
+      "width": 112,
+      "right": 279,
+      "top": 554
+    },
+    "port": {
+      "left": 0,
+      "right": 390
+    },
+    "size": 44,
+    "gap": 10,
+    "viewportWidth": 390,
+    "obstacles": [
+      {
+        "left": 165,
+        "right": 382,
+        "top": 427,
+        "bottom": 504
+      }
+    ]
+  },
+  "expectedLeft": 223,
+  "minTop": 504,
+  "buttonSize": 44,
+  "maxBottom": 554
+}

@@ -330,7 +330,8 @@
             "collapse": "Less",
             "newItem": "+ Create",
             "role": "navigation",
-            "searchHint": "Ctrl+P",
+            "layoutGroup": "Workspace layout",
+            "tabTip": "Switch workspaces with Left and Right or jump to the first and last with Home and End",
             "tabGroup": "Workspaces"
         },
         "selectors": {
@@ -341,8 +342,39 @@
             "issues": ".status-issues",
             "terminal": "[data-node=\"L\"]",
             "parent": "[data-node=\"P\"]",
+            "browse": ".path-start",
             "shortcuts": ".path-links"
         },
+        "groups": [
+            {
+                "label": "Game objects",
+                "keys": ["browseKind/", "createObject/"]
+            },
+            {
+                "label": "Rules and settings",
+                "keys": ["settingsLibrary/", "pane/X:rules", "rulesSection/", "ruleLab/", "menu-advanced-settings/"]
+            },
+            {
+                "label": "Balance and inspection",
+                "keys": ["menu-window-weights-view/", "cardTuning/", "balanceSheet/", "inspectObjects/", "independentPanel/", "menu-balance-selected/", "pane/X:attributes"]
+            },
+            {
+                "label": "World and design",
+                "keys": ["worldStyles/", "worldPresets/", "menu-window-design/", "pane/X:"]
+            },
+            {
+                "label": "Project",
+                "keys": ["menu-project-", "menu-studio-save/", "projectSystems/", "workshop/", "extensionDesigner/"]
+            },
+            {
+                "label": "Testing",
+                "keys": ["menu-test-", "sandbox-tab-button/", "btn-send-sandbox/", "menu-window-play-view/", "effects-tab-button/"]
+            },
+            {
+                "label": "Development",
+                "keys": ["pane/", "menu-feature-audit/"]
+            }
+        ],
         "phone": "(max-width: 600px)",
         "inspector": "D",
         "create": "createObject/",

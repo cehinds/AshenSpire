@@ -1,0 +1,5 @@
+{
+  "$note": "Catalog paths and text encoding for tools/card-cutout-assets.mjs.",
+  "rogueTrailCatalog": "games/ashenspire/content/rogueTrail.json",
+  "textEncoding": "utf8"
+}

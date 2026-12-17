@@ -8,6 +8,7 @@ import { orderedXpRows, scopeXpProgress } from '../../model/rewardXpPresentation
 import { smithingStoneRowCopy, smithingStonesPaid } from '../../model/rewardplan.js';
 import { LevelUpPointsButton } from './progressionCards.js';
 import { rewardSettlementConfig } from '../../content/generated/rewardSettlementConfig.js';
+import spoilsMarkup from './victorySpoils.json' with { type: 'json' };
 
 function xpRow(row) {
   const shown = Math.min(row.xp, row.xpToNext || row.xp);
@@ -45,6 +46,7 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
   if (smithingStonesPaid(receipt.smithingStoneReceipt)) {
     lines.push(el('p', { class: 'spoils-line spoils-stone', text: smithingStoneRowCopy(receipt.smithingStoneReceipt, t).title }));
   }
+  if (receipt.sourceEnemy) lines.push(el(spoilsMarkup.lineTag, { class: spoilsMarkup.lineClass, text: receipt.sourceEnemy }));
   const bonusItems = receipt.dynamicSpoils?.applied || [];
   if (bonusItems.length > rewardSettlementConfig.minCount)
   {

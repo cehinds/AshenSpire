@@ -1,0 +1,251 @@
+{
+  "titles": {
+    "variants": "encoded full and lite bytes authenticate before decode with independent native dimensions",
+    "hash": "wrong bytes reject before decode",
+    "responses": "unreadable responses never become authenticated images",
+    "native": "decoded native mismatch releases the owned handle",
+    "abortBefore": "an already aborted request starts no fetch",
+    "abortFetch": "abort rejects an ignored fetch and cancels its late response",
+    "abortBytes": "abort during response bytes starts no hashing or decode",
+    "abortHash": "abort during ignored hashing starts no decode",
+    "abortDecode": "abort during an ignoring decoder releases its late owned handle once",
+    "capture": "URL identity native tuple and context revision are captured before awaits",
+    "defaultOwned": "the default decoder uses only verified private Blob bytes and revokes only its owned URL",
+    "defaultFailure": "default decoder error native mismatch and abort release owned resources",
+    "file": "unreadable file URLs reject without weakening byte authentication",
+    "identity": "mislabelled canonical variant path or hash fails before network"
+  },
+  "full": {
+    "canonicalPath": "fixture/verified-source.png",
+    "path": "fixture/verified-source.png",
+    "variant": "full",
+    "sha256": "0dfe39a91feea489955f555f3e01ddf5b5c9607674bb51b9cd81d57cb3b90c53"
+  },
+  "lite": {
+    "canonicalPath": "fixture/verified-source.png",
+    "path": "fixture/verified-source-lite.png",
+    "variant": "lite",
+    "sha256": "c72cd71b542ff72732b46e2fe226a4e5c3a4b9435cf97a6483fe56fe18145e7d"
+  },
+  "bytes": {
+    "fixture/verified-source.png": [
+      137,
+      80,
+      78,
+      71,
+      13,
+      10,
+      26,
+      10,
+      0,
+      0,
+      0,
+      13,
+      73,
+      72,
+      68,
+      82,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      8,
+      6,
+      0,
+      0,
+      0,
+      114,
+      182,
+      13,
+      36,
+      0,
+      0,
+      0,
+      17,
+      73,
+      68,
+      65,
+      84,
+      120,
+      156,
+      99,
+      136,
+      154,
+      118,
+      233,
+      63,
+      8,
+      51,
+      192,
+      24,
+      0,
+      94,
+      224,
+      11,
+      5,
+      175,
+      232,
+      104,
+      52,
+      0,
+      0,
+      0,
+      0,
+      73,
+      69,
+      78,
+      68,
+      174,
+      66,
+      96,
+      130
+    ],
+    "fixture/verified-source-lite.png": [
+      137,
+      80,
+      78,
+      71,
+      13,
+      10,
+      26,
+      10,
+      0,
+      0,
+      0,
+      13,
+      73,
+      72,
+      68,
+      82,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      8,
+      6,
+      0,
+      0,
+      0,
+      31,
+      21,
+      196,
+      137,
+      0,
+      0,
+      0,
+      13,
+      73,
+      68,
+      65,
+      84,
+      120,
+      156,
+      99,
+      136,
+      154,
+      118,
+      233,
+      63,
+      0,
+      5,
+      210,
+      2,
+      194,
+      95,
+      46,
+      65,
+      59,
+      0,
+      0,
+      0,
+      0,
+      73,
+      69,
+      78,
+      68,
+      174,
+      66,
+      96,
+      130
+    ]
+  },
+  "calibration": {
+    "exportSha256": "0dfe39a91feea489955f555f3e01ddf5b5c9607674bb51b9cd81d57cb3b90c53",
+    "nativeReferenceSize": [
+      2,
+      2
+    ],
+    "head": {
+      "nativeSize": [
+        1254,
+        1254
+      ]
+    },
+    "authoredFrame": {
+      "size": [
+        512,
+        512
+      ]
+    },
+    "rasterVariants": {
+      "lite": {
+        "path": "fixture/verified-source-lite.png",
+        "sha256": "c72cd71b542ff72732b46e2fe226a4e5c3a4b9435cf97a6483fe56fe18145e7d",
+        "nativeSize": [
+          1,
+          1
+        ],
+        "logicalSize": [
+          512,
+          512
+        ]
+      }
+    }
+  },
+  "urls": {
+    "fixture/verified-source.png": "blob:shared-full-source",
+    "fixture/verified-source-lite.png": "blob:shared-lite-source"
+  },
+  "contextRevision": {
+    "source": "fixture-authoring",
+    "generation": 7
+  },
+  "changedUrl": "blob:shared-replaced-source",
+  "changedPath": "fixture/changed-after-start.png",
+  "wrongVariant": "unknown-raster-variant",
+  "changedRevision": "changed-after-start",
+  "ownedUrl": "blob:owned-authenticated-image",
+  "wrongNative": [
+    9,
+    9
+  ],
+  "widthOffset": 16,
+  "heightOffset": 20,
+  "abortError": "AbortError",
+  "unreadableResponses": [
+    null,
+    {
+      "ok": false,
+      "type": "basic"
+    },
+    {
+      "ok": true,
+      "type": "opaque"
+    },
+    {
+      "ok": true,
+      "type": "opaqueredirect"
+    }
+  ],
+  "fileUrl": "file:///fixture/verified-source.png",
+  "fileFailure": "file fetch unavailable",
+  "emptySource": ""
+}

@@ -110,6 +110,7 @@ import {
   SaveUiLayoutBundle,
   ValidateUiLayoutPayload,
 } from './ui-layout-studio-save.mjs';
+import { IsLocalScoreSprite } from './score-sprite-files.mjs';
 import { artPath, packSource, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch as fsWatch, writeFileSync } from 'node:fs';
@@ -139,6 +140,7 @@ import {
     GuardedWritePath,
     IsLocalRequest,
 } from './lib/writeGuard.mjs';
+import { HandlePlayerSourceContextRequest } from './lib/player-source-authoring-context.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -588,6 +590,13 @@ export function serve({
     try {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
       if (urlPath.includes('\\')) { res.writeHead(403); res.end('Forbidden'); return; }
+      if (HandlePlayerSourceContextRequest({
+        urlPath,
+        method: req.method,
+        response: res,
+        root: rootResolved,
+        assetRoot: artCheckout,
+      })) return;
       // --watch only: the live-reload stream (events are sent by startWatch below).
       if (watch && urlPath === DEV_EVENTS_PATH) {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Content-Type-Options': 'nosniff' });
@@ -1049,7 +1058,7 @@ export function serve({
         || /^assets\/studio-uploads\//i.test(rel)
         || /^music\/score\/.*\.m?js$/i.test(rel);
       const tree = checkout && !retainedDisplayMetadata ? packTreeOf(rel) : null;
-      if (tree && !authoring) {
+      if (tree && !authoring && !IsLocalScoreSprite(rootResolved, rel)) {
         try {
           filePath = artPath(rel, { root: rootResolved });
         } catch (err) {

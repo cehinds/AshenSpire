@@ -13,6 +13,7 @@ import {readLayeredArt} from './layered-art.mjs';
 //
 // Usage: node tools/bundle.mjs [--light] [--single-file] [--out <dir>]
 
+import { ScoreSpriteFiles, ScoreSpritePath } from './score-sprite-files.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
 import bundleSyntax from './bundle-syntax.json' with { type: 'json' };
 import vm from 'node:vm';
@@ -300,18 +301,19 @@ const JSON_MODULE = bundleSyntax.jsonModule;
 const LINE_BREAK = bundleSyntax.lineBreak;
 
 // A JSON module's source: validated at bundle time, then one line exporting the data as default.
+// JSON.parse over the stringified raw JSON preserves own __proto__ keys, -0, and huge numbers,
+// and keeps any embedded import/export text on one escaped string line.
 function jsonModuleSource(absPath, text)
 {
-  let parsed;
   try
   {
-    parsed = JSON.parse(text);
+    JSON.parse(text);
   }
   catch (err)
   {
     fail(JSON_MODULE.invalidMessage + idOf(absPath) + JSON_MODULE.messageJoiner + err.message);
   }
-  return JSON_MODULE.exportPrefix + JSON.stringify(parsed) + JSON_MODULE.exportSuffix;
+  return JSON_MODULE.exportPrefix + JSON.stringify(text) + JSON_MODULE.exportSuffix;
 }
 
 // A dynamic import the bundler can follow: `import('<relative literal>')`, one
@@ -643,6 +645,7 @@ if (!EXTERNAL_ART && sources.has(alternativeId)) {
       catalog.hashes[file] = hash;catalog.filePaths[file] = smash.filePaths[file];
     }
   }
+  const webp = bytes => 'data:image/webp;base64,' + bytes.toString('base64');
   for (const [file, expectedHash] of Object.entries(catalog.hashes)) {
     if (!/^(?:stances\/[a-z]+\/)?[a-zA-Z0-9-]+\.webp$/.test(file)) fail(`Invalid alternative art filename: ${file}`);
     const path = catalog.filePaths[file] || `assets-display/alternative/${file}`;
@@ -654,8 +657,12 @@ if (!EXTERNAL_ART && sources.has(alternativeId)) {
     if (firstPathOf.has(expectedHash)) aliases.push([path, firstPathOf.get(expectedHash)]);
     else {
       firstPathOf.set(expectedHash, path);
-      map[path] = 'data:image/webp;base64,' + bytes.toString('base64');
+      map[path] = webp(bytes);
     }
+  }
+  for (const id of ScoreSpriteFiles(ROOT))
+  {
+    map[id] = webp(readFileSync(ScoreSpritePath(ROOT, id)));
   }
   sources.set(alternativeId, sources.get(alternativeId).replace(
     /\/\* ALTERNATIVE_ART_START \*\/[\s\S]*?\/\* ALTERNATIVE_ART_END \*\//,
@@ -862,11 +869,12 @@ function rewriteImport(stmt, fromAbs) {
   }
 
   // Named import (possibly multi-line):  import { a, b as c } from '...'
-  m = /^([ \t]*)import\s*\{([\s\S]*?)\}\s*from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
+  m = /^([ \t]*)import\s*\{([\s\S]*)\}\s*from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
   if (m) {
     const [, indent, body, spec] = m;
     const id = idOf(resolveSpecifier(fromAbs, spec));
     const parts = body
+      .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)

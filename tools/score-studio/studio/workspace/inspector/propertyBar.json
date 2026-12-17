@@ -2,7 +2,11 @@
     "words": {
         "find": "Find property",
         "empty": "No properties match",
-        "searchHelp": "Search visible sections, names and values. Enter jumps to a match. Escape clears.",
+        "searchHelp": "Search across all categories. Enter jumps to the first match. Escape returns to the category.",
+        "categories": "Inspector categories",
+        "category": "Category for",
+        "reveal": "Reveal in Gallery",
+        "stepKeys": "↑ / ↓ to adjust. Hold Shift for larger steps.",
         "batch": "Edit selected",
         "choose": "Select a property",
         "value": "New value",
@@ -21,11 +25,16 @@
         "points": "Impact",
         "delta": "→",
         "compareWeight": "Weight per unit and CP impact",
-        "step": "Drag left or right to adjust. Hold Shift for larger steps. Click for the picker.",
+        "step": "Drag left or right to adjust. Click for the picker.",
         "review": "Review the changes below. Apply makes one undoable edit to the project draft."
     },
     "classes": {
         "filter": "pi-filter",
+        "category": "pi-category",
+        "categories": "pi-categories",
+        "outside": "pi-outside",
+        "focused": "pi-focused",
+        "reveal": "pi-reveal",
         "hidden": "pi-omitted",
         "match": "pi-match",
         "open": "pi-found",
@@ -44,7 +53,11 @@
         "selection": "pi-selected"
     },
     "selectors": {
-        "section": ":scope > .e-section:not([hidden])",
+        "section": ":scope > .e-section:not([hidden]):not([data-record-hidden])",
+        "scroll": ".scrolls-as-one",
+        "head": ":scope > .node-head",
+        "designer": ".inspector-heading",
+        "outside": ".pi-outside",
         "label": ".section-label",
         "hidden": ".pi-omitted,.pi-match,.pi-found",
         "character": "[data-ci-section]:not([hidden])",
@@ -59,6 +72,39 @@
         "search": ".pi-filter",
         "status": ".pi-stat"
     },
+    "categories": [
+        { "label": "Basics", "value": "basics" },
+        { "label": "Effects", "value": "effects" },
+        { "label": "Logic", "value": "logic" },
+        { "label": "Art", "value": "art" },
+        { "label": "Score", "value": "score" }
+    ],
+    "defaults": {
+        "card": {
+            "basics": ["E2", "E5"],
+            "effects": ["E3", "upgrades"],
+            "logic": ["E4", "E6"],
+            "art": ["E1", "appearances", "art"],
+            "score": ["override", "scoreParts"]
+        },
+        "item": {
+            "basics": ["E2"],
+            "effects": ["E3"],
+            "score": ["E4", "E5"]
+        }
+    },
+    "all": { "label": "All", "value": "" },
+    "automatic": { "label": "Auto", "value": "" },
+    "reveal": "◎",
+    "offset": {
+        "head": "--pi-head",
+        "tools": "--pi-tools",
+        "content": "--pi-content",
+        "short": "pi-short",
+        "minSpace": 112
+    },
+    "group": "group",
+    "contextKey": "F10",
     "kindNames": {
         "card": "cards",
         "item": "equipment items"

@@ -1,3 +1,4 @@
+const NO_FILTER = 'none';
 // Independent source-alpha glows retain the authored palette and offsets without
 // recursively casting shadows of earlier shadows. The intentionally thinner aura
 // uses one reusable work surface; the stage owns the other visible surface.
@@ -6,7 +7,7 @@ const shadow = new RegExp(`^drop-shadow\\((${number})(?:px)? (${number})(?:px)? 
 const brightness = new RegExp(`^brightness\\((${number})\\)`);
 
 export function alternativeAuraLayers(filter) {
-  if (filter === 'none') return { shadows: [], brightness: 1 };
+  if (filter === NO_FILTER) return { shadows: [], brightness: 1 };
   if (typeof filter !== 'string') return null;
   const shadows = []; let rest = filter.trim(), light = 1, hasBrightness = false;
   while (rest) {
@@ -29,6 +30,23 @@ export function alternativeAuraLayers(filter) {
 function setFilter(context, value) { if (context.filter !== value) context.filter = value; }
 
 const STILL_LIMIT = 12;
+
+// A file:// pack can draw local images while the browser disallows pixel reads.
+// The read is just a flush hint. It must never prevent the animation clock starting.
+function flushPaint(context)
+{
+  try
+  {
+    context.getImageData(0, 0, 1, 1);
+  }
+  catch (error)
+  {
+    if (error.name !== 'SecurityError')
+    {
+      throw error;
+    }
+  }
+}
 
 export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=544, createCanvas = () => document.createElement('canvas') } = {}) {
   let surface = null, work = null, disposed = false, current = null;
@@ -81,7 +99,7 @@ export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=54
               stills.push(entry);
               if (stills.length > STILL_LIMIT) { const oldest = stills.shift().surface; oldest.width = oldest.height = 0; }
             }
-            setFilter(context, plan.brightness === 1 ? 'none' : `brightness(${plan.brightness})`);
+            setFilter(context, plan.brightness === 1 ? NO_FILTER : `brightness(${plan.brightness})`);
             const scaleX = width / entry.width;
             const scaleY = height / entry.height;
             const left = x - entry.x * scaleX;
@@ -100,9 +118,9 @@ export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=54
             && entry.x === x && entry.y === y && entry.width === width && entry.height === height;
           const cached = (reuse && rendered.find(matches)) || (immutable && matches(current) && current);
           if (cached) {
-            setFilter(context, plan.brightness === 1 ? 'none' : `brightness(${plan.brightness})`);
+            setFilter(context, plan.brightness === 1 ? NO_FILTER : `brightness(${plan.brightness})`);
             context.drawImage(cached.surface, 0, 0);
-            if (materialize) context.getImageData(0, 0, 1, 1);
+            if (materialize) flushPaint(context);
             return true;
           }
           if (!surface) {
@@ -130,10 +148,10 @@ export function createAlternativeAuraRenderer({ canvasWidth=768, canvasHeight=54
             rendered.push({image,filter,x,y,width,height,surface:copy});
             if (rendered.length > 4) { const oldest = rendered.shift().surface; oldest.width = oldest.height = 0; }
           }
-          setFilter(context, plan.brightness === 1 ? 'none' : `brightness(${plan.brightness})`);
+          setFilter(context, plan.brightness === 1 ? NO_FILTER : `brightness(${plan.brightness})`);
           context.drawImage(surface, 0, 0);
         }
-        if (materialize) context.getImageData(0, 0, 1, 1);
+        if (materialize) flushPaint(context);
       } finally { context.restore(); }
       return true;
     },

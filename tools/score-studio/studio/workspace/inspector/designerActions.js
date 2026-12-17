@@ -1,4 +1,5 @@
 import config from './inspectorDesigner.json' with { type: 'json' };
+import bar from './propertyBar.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import layout from '../config/propertyLayout.json' with { type: 'json' };
 import { DomAttr, DomEvent, DomTag } from '../../kit/dom.js';
@@ -240,20 +241,42 @@ export function PropertyCommands(row, anchor, options)
     return result;
 }
 
-/** The keyboard menu and right-click share one set of available operations. */
-export function ActionButton(cell, row, options)
+/**
+ * The keyboard menu and right-click share one set of available operations.
+ * @param {HTMLElement} cell Value container.
+ * @param {object} row Current field.
+ * @param {object} options Supported edits.
+ * @param {HTMLElement} key Field label in the adjacent column.
+ * @returns {HTMLButtonElement} Menu trigger.
+ */
+export function ActionButton(
+    cell,
+    row,
+    options,
+    key,
+)
 {
     const button = El(DomTag.Button, classes.menu, words.options);
     const items = () => PropertyCommands(row, button, options);
     button.title = [words.more, row.label].join(config.space);
     button.setAttribute(DomAttr.ariaLabel, button.title);
     BindMenu(button, items);
-    cell.addEventListener(DomEvent.ContextMenu, event =>
+    const show = event =>
     {
         event.preventDefault();
         event.stopPropagation();
+        button.focus();
         ShowMenu(button, items());
         AnchorMenu(button);
+    };
+    cell.addEventListener(DomEvent.ContextMenu, show);
+    key?.addEventListener(DomEvent.ContextMenu, show);
+    cell.addEventListener(DomEvent.KeyDown, event =>
+    {
+        if (event.shiftKey && event.key === bar.contextKey)
+        {
+            show(event);
+        }
     });
     return button;
 }

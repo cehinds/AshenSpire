@@ -33,7 +33,7 @@
   "lineBreak": "\n",
   "rootStep": "..",
   "digest": "sha256",
-  "outputEncoding": "hex",
+  "outputEncoding": "base64",
   "guardedFolders": [
     "games",
     "src"

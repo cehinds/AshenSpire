@@ -213,6 +213,7 @@ export function mountHand(handEl, { registries, wireCard = null, animateArrival 
       const geometryKey = handGeometryKey({ width: clientWidth, height: clientHeight, zoom: rectZoom, fontSize, left: rect.left });
       if (handEl.dataset.handGeometry !== geometryKey) handEl.dataset.handGeometry = geometryKey;
       setVar(handEl, '--hand-selection-lift', plan.lift + 'px');
+      setVar(handEl, plan.readScaleVar, String(plan.readScale ?? 1));
       InstallHandFeel();
       ApplyHandFeel(handEl);
       cards.forEach((el, i) => {

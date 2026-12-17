@@ -1,0 +1,11 @@
+{
+  "source": "combat",
+  "keySeparator": ":",
+  "gearContentKey": "gear",
+  "armorKind": "armor",
+  "gearKinds": [
+    "armor",
+    "weapons"
+  ],
+  "combatCardsKind": "combatCards"
+}

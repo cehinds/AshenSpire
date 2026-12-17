@@ -1,0 +1,122 @@
+{
+  "types": {
+    "string": "string",
+    "boolean": "boolean"
+  },
+  "formationFields": [
+    "playerCell",
+    "occupancy",
+    "rangeRanks",
+    "policy"
+  ],
+  "sizeIndices": [
+    2,
+    3,
+    6,
+    7
+  ],
+  "positionPairs": [
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      5
+    ]
+  ],
+  "viewportFields": [
+    "width",
+    "height",
+    "pixelRatio",
+    "formFactor",
+    "appearance",
+    "preset"
+  ],
+  "details": {
+    "missing": "formation or viewport inputs missing",
+    "viewport": "viewport inputs changed across rest windows",
+    "within": "formation or viewport inputs changed during rest window",
+    "change": "; cross-turn formation input differences: "
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1,
+    "formFactor": "desktop",
+    "appearance": "alternative",
+    "preset": "auto"
+  },
+  "formation": {
+    "playerCell": "F1",
+    "occupancy": "[{\"id\":\"p1\",\"cell\":\"F1\",\"side\":\"player\"},{\"id\":\"e1\",\"cell\":\"F2\",\"side\":\"enemy\"},{\"id\":\"e2\",\"cell\":\"F3\",\"side\":\"enemy\"}]",
+    "rangeRanks": "{\"p1\":0,\"e1\":0,\"e2\":1}",
+    "policy": "null",
+    "frames": [
+      {
+        "eid": "p1",
+        "dead": false
+      },
+      {
+        "eid": "e1",
+        "dead": false
+      },
+      {
+        "eid": "e2",
+        "dead": false
+      }
+    ]
+  },
+  "deathFormation": {
+    "playerCell": "F1",
+    "occupancy": "[{\"id\":\"p1\",\"cell\":\"F1\",\"side\":\"player\"},{\"id\":\"e1\",\"cell\":\"F2\",\"side\":\"enemy\"},{\"id\":\"e2\",\"cell\":\"F3\",\"side\":\"enemy\"}]",
+    "rangeRanks": "{\"p1\":0,\"e1\":0,\"e2\":1}",
+    "policy": "null",
+    "frames": [
+      {
+        "eid": "p1",
+        "dead": false
+      },
+      {
+        "eid": "e1",
+        "dead": true
+      },
+      {
+        "eid": "e2",
+        "dead": false
+      }
+    ]
+  },
+  "movedLeft": -1,
+  "grownWidth": 108,
+  "changedViewportWidth": 1441,
+  "titles": {
+    "death": "formation death permits only coherent cross-turn translation while size and registration stay fixed",
+    "strict": "unchanged formation and stance-only changes cannot authorize drift",
+    "invalid": "missing context, viewport changes and within-window formation changes remain red"
+  },
+  "framesField": "frames",
+  "heldPose": "stance-counter",
+  "heldRest": "counter",
+  "movedTop": 51,
+  "deathFaults": [
+    {
+      "width": 108
+    },
+    {
+      "height": 198
+    },
+    {
+      "canvasWidth": 108
+    },
+    {
+      "canvasHeight": 198
+    },
+    {
+      "canvasLeft": 20
+    },
+    {
+      "canvasTop": 30
+    }
+  ]
+}

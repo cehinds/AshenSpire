@@ -1,3 +1,4 @@
+import mouse from './gestures.json' with { type: 'json' };
 import config from './preferences.json' with { type: 'json' };
 import table from '../config/keys.json' with { type: 'json' };
 import { KeyBindings, ParseKeys } from './workspaceKeys.js';
@@ -127,11 +128,14 @@ export function ActiveBindings()
 /**
  * Avoid losing edits if this browser cannot persist new shortcuts.
  * @param {object[]} entries Edited key table.
+ * @param {string[]} [gestures] Mouse assignments in gesture order.
  * @returns {boolean} Whether the overrides were stored.
  */
-export function SaveBindings(entries)
+export function SaveBindings(entries, gestures)
 {
-    const overrides = {};
+    const overrides = {
+        [mouse.storageKey]: gestures ?? ReadStoredJson(config.storage, {})?.[mouse.storageKey],
+    };
     entries.forEach((entry, index) =>
     {
         const original = table.entries[index];

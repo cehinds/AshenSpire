@@ -1,5 +1,4 @@
-// The tile shortcuts the item and card menus list (Ctrl+D, Del, Ctrl+Shift+C) run on whatever the
-// Inspector shows, through the same tile actions as the menu entries.
+// A focused tile owns object shortcuts. Elsewhere they act on the Inspector selection.
 import gallery from '../config/galleryConfig.js';
 import handlerConfig from '../../tileActionHandlers.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
@@ -20,6 +19,12 @@ const DONE = true;
 
 function inspectedTarget()
 {
+    const tile = globalThis.document?.activeElement;
+    if (tile?.matches?.(gallery.selectors.workspaceTile))
+    {
+        const { tileKind: kind, tileId: id } = tile.dataset;
+        return id ? { kind, id, tile } : null;
+    }
     const record = InspectedRecord();
     if (record)
     {
@@ -56,7 +61,7 @@ function runOnInspected(actionName)
     RunTileAction(actionName, {
         ...target,
         ids: [target.id],
-        tile: null,
+        tile: target.tile ?? null,
     });
     return DONE;
 }
@@ -82,7 +87,7 @@ function navigateInspected(actionName)
     }
     NavigationActions[actionName]({
         ...target,
-        tile: null,
+        tile: target.tile ?? null,
     });
     return DONE;
 }

@@ -796,7 +796,11 @@ export function findings(r) {
       // same map with its own title (ed4d7e6c9, `mapAdapter.title`); every
       // generated act still falls through to ActTitle. Both halves are
       // required: dropping the authored title is a defect too (Codex, #1316).
-      || !/actRouteStripHtml\(\{\s*title:\s*mapAdapter\?\.title\s*\|\|\s*ActTitle\(run\.actNumber\b[^\n]*?\),\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map)
+      || !(
+        /actRouteStripHtml\(\{\s*title:\s*mapAdapter\?\.title\s*\|\|\s*(?:\(\s*parchment\s*\?\s*parchmentTitle\s*:\s*ActTitle\s*\)|ActTitle)\(run\.actNumber\b[^\n]*?\),\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map)
+        || (/const\s+title\s*=\s*mapAdapter\?\.title\s*\|\|\s*(?:\(\s*parchment\s*\?\s*parchmentTitle\s*:\s*ActTitle\s*\)|ActTitle)\(run\.actNumber\b[^\n]*?\);/.test(r.map)
+          && /actRouteStripHtml\(\{\s*title,\s*graph:\s*map,\s*path:[^\n]*?\bcurrent\s*\}\)/.test(r.map))
+      )
       || /routeTitle|actRouteStripHtml|act-route-strip/.test(r.combat)) {
     bad.push('C12 rendered HUD no longer consumes the horizontal, transparent, uniformly spaced component tokens');
   }
@@ -1027,7 +1031,7 @@ function selftest() {
     // Codex, #1316: an override grid that drops `meters` is judged, not skipped.
     ['drop the meters row from a map-header override', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "rail actions";') })],
     ['single-quote a map-header grid that drops meters', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', "'info actions' 'rail actions';") })],
-    ['drop the authored dungeon title from the map route strip', 'C12 ', (r) => ({ ...r, map: r.map.replace('title: mapAdapter?.title || ActTitle(', 'title: ActTitle(') })],
+    ['drop the authored dungeon title from the map route strip', 'C12 ', (r) => ({ ...r, map: r.map.replace('const title = mapAdapter?.title || (parchment ? parchmentTitle : ActTitle)(', 'const title = (parchment ? parchmentTitle : ActTitle)(') })],
     ['end a map-header grid on an unparseable grid-template-areas', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "meters actions" "rail actions";\n  grid-template-areas: none;') })],
     ['hang the rail again from a class-qualified .hud-bottom state', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom.expanded { position: absolute; }\n` })],
     ['hang the rail from a :has() state on .hud-bottom', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom:has(> .icon-tray.expanded) { position: absolute; }\n` })],
@@ -1039,7 +1043,7 @@ function selftest() {
     ['hang the rail through :is()', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud :is(.hud-bottom) { position: absolute; }\n` })],
     ['hang the rail from a nested & rule', 'C12 ', (r) => ({ ...r, kit: `${r.kit}\n.shared-hud .hud-bottom { &.expanded { position: absolute; } }\n` })],
     ['repeat grid-template-areas without meters after the good one', 'C12 ', (r) => ({ ...r, kit: r.kit.replace('"info actions" "meters actions" "rail actions";', '"info actions" "meters actions" "rail actions";\n  grid-template-areas: "info actions" "rail actions";') })],
-    ['title the map route strip with anything but the act', 'C12 ', (r) => ({ ...r, map: r.map.replace('actRouteStripHtml({ title: mapAdapter?.title || ActTitle(', 'actRouteStripHtml({ title: mapAdapter?.title || String(') })],
+    ['title the map route strip with anything but the act', 'C12 ', (r) => ({ ...r, map: r.map.replace('(parchment ? parchmentTitle : ActTitle)(', 'String(') })],
     ['make phone metadata follow host width instead of the game viewport', 'C7 ', (r) => ({ ...r, kit: r.kit.replaceAll('@container game-viewport (max-width: 640px)', '@media (max-width: 640px)') })],
     ['remove Source priority', 'C7 ', (r) => ({ ...r, kit: r.kit.replace('.as-statstrip.trail > .build-stamp > :nth-child(n+2) { display: none; }', '.as-statstrip.trail > .build-stamp > :nth-child(n+1) { display: none; }') })],
     // The other half of the same rung: a phone that drops the chip's VALUE

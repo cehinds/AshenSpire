@@ -2,6 +2,8 @@
 // same, its selection shown by classes; a changed row gets a new tile that replaces the old one
 // once its images are decoded; rows gone are removed. A section's first draw and any change of
 // view build every tile, as a redraw used to.
+import { DomAttr } from '../../kit/dom.js';
+import { PreserveCursor } from './navigation.js';
 import gallery from '../config/galleryConfig.js';
 import { StageDecoded } from '../cardPreview/cardPreviewFaces.js';
 import { FaceFor } from './galleryFaces.js';
@@ -32,8 +34,13 @@ function rowKey(entry)
     return [entry.kind, entry.id].join(keep.keySeparator);
 }
 
-function markState(tile, entry, view)
+function markState(
+    tile,
+    entry,
+    view,
+)
 {
+    tile.setAttribute(DomAttr.ariaPressed, String(view.isChecked(entry)));
     tile.classList.toggle(classes.selected, view.isChecked(entry));
     tile.classList.toggle(classes.current, view.isCurrent(entry));
     tile.classList.toggle(classes.justAdded, view.flashId === entry.id);
@@ -50,7 +57,13 @@ function needsDecode(tile)
 }
 
 // The new tile takes the old one's place; with images still loading it waits for their decode.
-async function swapWhenReady(holderState, record, next, entry, view)
+async function swapWhenReady(
+    holderState,
+    record,
+    next,
+    entry,
+    view,
+)
 {
     const token = ++record.token;
     if (needsDecode(next))
@@ -61,7 +74,12 @@ async function swapWhenReady(holderState, record, next, entry, view)
     {
         return;
     }
-    markState(next, entry, view);
+    markState(
+        next,
+        entry,
+        view,
+    );
+    PreserveCursor();
     record.tile.replaceWith(next);
     record.tile = next;
 }

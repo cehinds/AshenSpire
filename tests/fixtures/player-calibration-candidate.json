@@ -1,0 +1,988 @@
+{
+  "candidate": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp",
+  "version": 1,
+  "reviewEvidence": "art/review-fixtures/reviewed-candidate.json",
+  "slash": "/",
+  "lastIndex": -1,
+  "zero": 0,
+  "unit": 1,
+  "originalToken": "@original",
+  "otherHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "cellDimensions": [
+    20,
+    30
+  ],
+  "annotationDimensions": [
+    777,
+    888
+  ],
+  "pendingStatus": "pending-source-endpoint",
+  "unsafeCode": "candidate-input-not-json-data",
+  "getterKey": "untrustedAccessor",
+  "cycleKey": "untrustedCycle",
+  "titles": {
+    "detached": "one reviewed record is detached and all existing calibration metadata remains untouched",
+    "nested": "nested reviewed exports use the same complete-record contract",
+    "rawReference": "raw source dimensions and independent head reference remain explicit without inference",
+    "getter": "untrusted accessors are refused before any getter executes",
+    "graph": "cycles sparse arrays nonfinite numbers and inherited objects are refused",
+    "limits": "configured input depth width text and total-node limits fail closed",
+    "newIdentity": "metadata-only construction never inserts a new identity into the complete current table"
+  },
+  "cases": [
+    {
+      "title": "unknown annotation versions are refused",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "schemaVersion"
+          ],
+          "value": 2
+        }
+      ]
+    },
+    {
+      "title": "one-candidate envelopes reject additional wrappers",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "candidates"
+          ],
+          "value": []
+        }
+      ]
+    },
+    {
+      "title": "review evidence is required in the one-candidate envelope",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "reviewEvidence"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "annotation candidate identity must equal the selected identity",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp-other"
+        }
+      ]
+    },
+    {
+      "title": "the current frame dictionary must be an object",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "existingFrames"
+          ],
+          "value": []
+        }
+      ]
+    },
+    {
+      "title": "a complete record object is required",
+      "code": "candidate-annotation-envelope-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration"
+          ],
+          "value": []
+        }
+      ]
+    },
+    {
+      "title": "candidate identities reject parent traversal",
+      "code": "candidate-canonical-path-invalid",
+      "changes": [
+        {
+          "path": [
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/../unsafe.webp"
+        },
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/../unsafe.webp"
+        }
+      ]
+    },
+    {
+      "title": "candidate identities reject absolute paths",
+      "code": "candidate-canonical-path-invalid",
+      "changes": [
+        {
+          "path": [
+            "candidatePath"
+          ],
+          "value": "C:/unsafe.webp"
+        },
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": "C:/unsafe.webp"
+        }
+      ]
+    },
+    {
+      "title": "candidate identities reject encoded traversal",
+      "code": "candidate-canonical-path-invalid",
+      "changes": [
+        {
+          "path": [
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/%2e%2e.webp"
+        },
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/%2e%2e.webp"
+        }
+      ]
+    },
+    {
+      "title": "candidate identities reject query suffixes",
+      "code": "candidate-canonical-path-invalid",
+      "changes": [
+        {
+          "path": [
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp?x=1"
+        },
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp?x=1"
+        }
+      ]
+    },
+    {
+      "title": "candidate identities reject blank identities",
+      "code": "candidate-canonical-path-invalid",
+      "changes": [
+        {
+          "path": [
+            "candidatePath"
+          ],
+          "value": ""
+        },
+        {
+          "path": [
+            "annotation",
+            "candidatePath"
+          ],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "title": "an existing candidate key cannot be overwritten",
+      "code": "candidate-key-already-exists",
+      "changes": [
+        {
+          "path": [
+            "existingFrames",
+            "assets-display/alternative/player-proportion-candidates/rogue-offensive-proportion-trial-v1.webp"
+          ],
+          "from": [
+            "annotation",
+            "calibration"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "a candidate cannot replace itself",
+      "code": "candidate-original-reference-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "replacesPath"
+          ],
+          "from": [
+            "candidatePath"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "replacement identity must exist in the supplied raw dictionary",
+      "code": "candidate-original-reference-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "replacesPath"
+          ],
+          "value": "assets-display/alternative/missing-original.webp"
+        }
+      ]
+    },
+    {
+      "title": "a candidate identity cannot masquerade as an original reference",
+      "code": "candidate-original-reference-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "replacesPath"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/reaver-held-offensive-proportion-v2.webp"
+        }
+      ]
+    },
+    {
+      "title": "an original record carrying replacement metadata is refused",
+      "code": "candidate-original-reference-invalid",
+      "changes": [
+        {
+          "path": [
+            "existingFrames",
+            "@original",
+            "replacesPath"
+          ],
+          "value": "assets-display/alternative/another-original.webp"
+        }
+      ]
+    },
+    {
+      "title": "an original reference must name a record",
+      "code": "candidate-original-reference-invalid",
+      "changes": [
+        {
+          "path": [
+            "existingFrames",
+            "@original"
+          ],
+          "value": null
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires explicit scale",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "scale"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires explicit root",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "root"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires head point",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "head",
+            "point"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires logical head position",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "headYLogical"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires full export hash",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "exportSha256"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "complete frame metadata requires lite identity",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "rasterVariants",
+            "lite",
+            "path"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "nonpositive uniform scale is refused",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "scale"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "title": "head point dimensions are checked",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "head",
+            "point"
+          ],
+          "value": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "title": "inverted authored bounds are refused",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "authoredFrame",
+            "bounds"
+          ],
+          "value": [
+            50,
+            50,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "title": "full reference aspect cannot conflict with authored logical geometry",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "nativeReferenceSize"
+          ],
+          "value": [
+            768,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "title": "lite raster aspect cannot conflict with the logical canvas",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "rasterVariants",
+            "lite",
+            "nativeSize"
+          ],
+          "value": [
+            256,
+            171
+          ]
+        }
+      ]
+    },
+    {
+      "title": "malformed full SHA strings are refused",
+      "code": "candidate-frame-metadata-invalid",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "exportSha256"
+          ],
+          "value": "not-a-hash"
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires source hash",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "sourceSha256"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires head source hash",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "headSourceSha256"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires source native dimensions",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "sourceNativeSize"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires logical dimensions",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "logicalSize"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires source review reason",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "reviewReason"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires root registration meaning",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "rootMeaning"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires head reference confidence",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "head",
+            "confidence"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "reviewed provenance requires head uncertainty",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "head",
+            "uncertaintyNativePx"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "source provenance paths reject traversal",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "sourcePath"
+          ],
+          "value": "art/../unowned.png"
+        }
+      ]
+    },
+    {
+      "title": "negative annotation uncertainty is refused",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "head",
+            "uncertaintyNativePx"
+          ],
+          "value": -1
+        }
+      ]
+    },
+    {
+      "title": "source SHA declarations must be complete hashes",
+      "code": "candidate-provenance-incomplete",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "sourceSha256"
+          ],
+          "value": "invalid"
+        }
+      ]
+    },
+    {
+      "title": "logical metadata cannot disagree with the authored frame",
+      "code": "candidate-source-provenance-mismatch",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "logicalSize"
+          ],
+          "value": [
+            511,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "title": "a full export manifest needs a record collection",
+      "code": "candidate-full-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries"
+          ],
+          "remove": true
+        }
+      ]
+    },
+    {
+      "title": "a lite export manifest needs a record collection",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries"
+          ],
+          "value": null
+        }
+      ]
+    },
+    {
+      "title": "malformed nested full exports are refused as metadata problems",
+      "code": "candidate-full-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "exports"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "title": "duplicate full records cannot produce an accepted candidate",
+      "code": "candidate-full-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries"
+          ],
+          "duplicate": true
+        }
+      ]
+    },
+    {
+      "title": "duplicate lite records cannot produce an accepted candidate",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries"
+          ],
+          "duplicate": true
+        }
+      ]
+    },
+    {
+      "title": "full manifest hashes must match the complete candidate",
+      "code": "candidate-full-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "sha256"
+          ],
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "title": "lite full-hash links must match the full export",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries",
+            0,
+            "fullSha256"
+          ],
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "title": "lite hashes must match the declared raster variant",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries",
+            0,
+            "liteSha256"
+          ],
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "title": "lite paths must match the declared raster variant",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries",
+            0,
+            "liteRuntimeId"
+          ],
+          "value": "assets-display/alternative/player-proportion-candidates/unmatched.webp"
+        }
+      ]
+    },
+    {
+      "title": "full native dimensions must match the calibration reference",
+      "code": "candidate-full-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "nativeSize"
+          ],
+          "value": [
+            100,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "title": "lite native dimensions must match the variant metadata",
+      "code": "candidate-lite-export-mismatch",
+      "changes": [
+        {
+          "path": [
+            "liteManifest",
+            "entries",
+            0,
+            "liteNativeSize"
+          ],
+          "value": [
+            100,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "title": "source hashes must link the annotation and full source row",
+      "code": "candidate-source-provenance-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "sourceSha256"
+          ],
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "title": "source paths must link the annotation and export manifest directory",
+      "code": "candidate-source-provenance-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "source"
+          ],
+          "value": "different-source.png"
+        }
+      ]
+    },
+    {
+      "title": "malformed source objects return a named problem without string coercion",
+      "code": "candidate-source-provenance-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "source"
+          ],
+          "value": {
+            "toString": "not-callable"
+          }
+        }
+      ]
+    },
+    {
+      "title": "explicit raw source dimensions take precedence and must match",
+      "code": "candidate-source-provenance-mismatch",
+      "changes": [
+        {
+          "path": [
+            "fullManifest",
+            "entries",
+            0,
+            "rawSourceNativeSize"
+          ],
+          "value": [
+            9,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "title": "nested hazardous metadata keys are refused: __proto__",
+      "code": "candidate-input-not-json-data",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra"
+          ],
+          "value": {}
+        },
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra",
+            "__proto__"
+          ],
+          "value": {}
+        }
+      ]
+    },
+    {
+      "title": "nested hazardous metadata keys are refused: constructor",
+      "code": "candidate-input-not-json-data",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra"
+          ],
+          "value": {}
+        },
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra",
+            "constructor"
+          ],
+          "value": {}
+        }
+      ]
+    },
+    {
+      "title": "nested hazardous metadata keys are refused: prototype",
+      "code": "candidate-input-not-json-data",
+      "changes": [
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra"
+          ],
+          "value": {}
+        },
+        {
+          "path": [
+            "annotation",
+            "calibration",
+            "extra",
+            "prototype"
+          ],
+          "value": {}
+        }
+      ]
+    }
+  ],
+  "hiddenKey": "hiddenMetadata",
+  "extraKey": "extraMetadata",
+  "textUnit": "x",
+  "nodeList": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "newCandidate": "assets-display/alternative/player-proportion-candidates/new-identity-unit-fixture.webp",
+  "fixtureBoundary": "Metadata-only unit inputs are derived from current calibration records. New alias has no asset/export/availability claim; actual source authentication remains pending.",
+  "wrongOwnerSource": "wrong-owner-source.png",
+  "sourceCode": "candidate-source-provenance-mismatch",
+  "ownerPattern": "crossed export owner",
+  "crossedOwnerCases": [
+    {
+      "title": "crossed export owner cannot borrow source metadata from a parent with empty exports",
+      "nonmatchingExports": false
+    },
+    {
+      "title": "crossed export owner cannot borrow source metadata from a parent with unrelated exports",
+      "nonmatchingExports": true
+    }
+  ]
+}

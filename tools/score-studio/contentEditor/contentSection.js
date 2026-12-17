@@ -121,6 +121,7 @@ export class ContentSection
         this.kit = ui.formKit;
         this.slots = new ProblemSlots(this.kit);
         this.formScope = null;
+        this.formOwner = null;
         this.entries = [];
         this.selected = null;
         this.showJson = false;
@@ -328,8 +329,12 @@ export class ContentSection
     // Drops the drawn form's field problems, stored ones too; the next form reports its own.
     Leave()
     {
-        this.formScope?.ResetFields();
+        const scope = this.formScope;
+        const owner = this.formOwner;
         this.formScope = null;
+        this.formOwner = null;
+        owner?.abort();
+        scope?.ResetFields();
     }
 
     FieldContext(onChange, path)
@@ -502,12 +507,24 @@ export class ContentSection
     // What a section action's handler receives: the entry, its section and the open store.
     ActionContext(entry)
     {
+        const owner = this.formOwner;
         return {
             entry,
             section: this.config,
             store: this.store,
             setStatus: (text, isError) => this.setStatus?.(text, isError),
             reload: () => this.Open(),
+            signal: owner?.signal,
+            ui: this.ui,
+            renderers: this.renderers,
+            showCreated: (key) =>
+            {
+                if (!owner || owner.signal.aborted || this.formOwner !== owner)
+                {
+                    return;
+                }
+                return this.ShowCreated(key);
+            },
         };
     }
 
@@ -755,17 +772,17 @@ export class ContentSection
     RenderForm()
     {
         const entry = this.selected;
+        this.Leave();
         this.panes.whereUsed.Show(entry);
         if (!entry)
         {
-            this.Leave();
             this.ShowOptionList();
             this.panes.form.replaceChildren();
             this.list.AttachForm(null, this.panes.formRow);
             return;
         }
         const scrollTop = this.panes.scroller.scrollTop;
-        this.Leave();
+        this.formOwner = new AbortController();
         this.formScope = this.ScopeOf(entry);
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);

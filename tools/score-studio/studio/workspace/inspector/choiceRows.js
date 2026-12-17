@@ -7,6 +7,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { DomTag } from '../../kit/dom.js';
 import { ValueButton } from './inspectorUi.js';
 import { ActionButton } from './designerActions.js';
+import { BindNumericKeys } from './inlineNumberStepper.js';
 import config from './inspectorDesigner.json' with { type: 'json' };
 
 const {
@@ -62,6 +63,14 @@ function valueButton(row, options)
     );
     button.disabled = Boolean(row.locked);
     dropdownLook(button, row.text);
+    if (row.allowNumber && options.apply)
+    {
+        BindNumericKeys(
+            button,
+            row,
+            next => options.apply(row, next),
+        );
+    }
     return button;
 }
 
@@ -108,6 +117,11 @@ export function ChoiceRowNode(row, layout, options)
         : row.label;
     const { line, cell } = RowFrame(layout, label, row.tip);
     fillValueCell(cell, row, options);
-    cell.append(ActionButton(cell, row, options));
+    cell.append(ActionButton(
+        cell,
+        row,
+        options,
+        line.firstElementChild,
+    ));
     return line;
 }

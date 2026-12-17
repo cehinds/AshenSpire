@@ -84,6 +84,11 @@
     .frame .status-bar > button.status-item:not(.status-issues,.sr-draft) { display: none; }
 }
 @media (min-width: 601px) and (max-width: 760px) {
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) { flex-wrap: nowrap; }
+    .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-links {
+        order: 0;
+        flex-basis: 0;
+    }
     .frame .status-bar .studio-audit-banner-actions > :last-child { display: none; }
     .frame .status-bar > span.status-item { display: none; }
 }
@@ -138,6 +143,7 @@
     .frame .studio-path .path-start:only-child { margin-right: auto; }
     .frame .studio-path :is(.path-collapse,.path-links,.path-link) { display: none; }
     .frame .studio-path .path-start { padding-inline: 6px; }
+    .frame .studio-path .path-links[hidden] ~ .path-collapse { display: inline-flex; }
     .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-start { display: none; }
     .frame .studio-path:has(.sd-workspace-history:not([hidden])) .path-layouts { display: none; }
     .frame #toolbar.tb-tray { padding: 4px 7px; }

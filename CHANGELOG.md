@@ -32,6 +32,29 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-17
+
+- **Player-scale playback tool indexing** ([#3561](https://github.com/cehinds/AshenSpire/pull/3561), `0.7.5.868`). Indexed `tools/player-scale-playback.mjs` in `tools/README.md`, refreshed tool counts, and wired its `package.json` script.
+- **Fix review shard checks for asset catalog, build identity, overlay class removals, and Bell Road HP label** ([#3560](https://github.com/cehinds/AshenSpire/pull/3560), `0.7.5.866`). Refreshes the derived asset catalog summary, adds bundler-imported cutout and sprite helper files to build identity, scrubs removed class references in Bell Road content during project overlay builds, and replaces the embedded heart glyph in Bell Road config with plain HP text.
+- **Combat range action zoom positioning** ([#3559](https://github.com/cehinds/AshenSpire/pull/3559), `0.7.5.866`). Routes `combatRangeAction` placement through `anchorLocalBox` so inline geometry stays zoom-consistent and clears `zoomunits`.
+- **Fix review shard checks for palette, map HUD contract, and Bell Road preview tool** ([#3558](https://github.com/cehinds/AshenSpire/pull/3558), `0.7.5.864`). Deduplicates shared CSS palette variables in the palette check, updates the map route-strip contract check for Bell Road's shared title binding, and exposes the Bell Road preview script; no change in play.
+- **Move bare hex colors from combat, polish, and road stylesheets into root tokens** ([#3557](https://github.com/cehinds/AshenSpire/pull/3557), `0.7.5.864`). Replaced bare hex colors in `styles/combat-target-responsive.css`, `styles/player-polish.css`, and `styles/road.css` with matching CSS custom properties in `styles/base.css` so `style-lint` stays within baseline without changing rendered colors.
+- **Layered card art packaged count fix** ([#3556](https://github.com/cehinds/AshenSpire/pull/3556), `0.7.5.864`). Included the Bell Road art catalog in the packaged cutout asset count verified by `tests/layered-card-art.test.mjs`.
+- **Player scale contract and Studio candidate calibration UI** ([#3551](https://github.com/cehinds/AshenSpire/pull/3551), `0.7.5.864`). Added uniform calibrated player sprite placement, atomic player source loading, root-anchored player HUD clearance, and Score Studio's reviewed candidate calibration import dialog.
+
+## 2026-12-16
+
+- **Test and tool literal ratchet cleanup** ([#3555](https://github.com/cehinds/AshenSpire/pull/3555), `0.7.5.862`). Moved inline literals in the Bell Road and timeline/hand test and tool files into JSON fixtures and removed real card ID references from the Bell Road test suite.
+- **Move PR #3546 model and UI literals to sibling JSON configs** ([#3554](https://github.com/cehinds/AshenSpire/pull/3554), `0.7.5.860`). Relocated newly added inline literals across 14 `src/model/` and `src/ui/` modules into sibling JSON configs so all model and UI files stay within their literal ratchet caps.
+- **Bell Road trail config extraction** ([#3553](https://github.com/cehinds/AshenSpire/pull/3553), `0.7.5.860`). Moves literal strings, class names, and layout numbers in `src/dev/trail/*` into `trailConfig.json` so the game literal ratchet stays at zero.
+- **Keep combo-box test within the literal ratchet** ([#3552](https://github.com/cehinds/AshenSpire/pull/3552), `0.7.5.858`). Moves combo-box test strings into its fixture JSON and registers it at zero literals; no change in play.
+- **Fix core test suite check on overlay fixture** ([#3550](https://github.com/cehinds/AshenSpire/pull/3550), `0.7.5.856`). Switches the overlay test fixture digest encoding from `hex` to `base64` so the card-ID guard stays green; no change in play.
+- **Reaver Score hero playback and Bell Road progression** ([#3546](https://github.com/cehinds/AshenSpire/pull/3546), `0.7.5.854`). Added Score hero animation playback and stance grounding for Reaver, Rogue and Starseer alongside the Bell Road campaign route, cards and responsive hand controls.
+- **Remove stale QA and retired feature preview files** ([#3549](https://github.com/cehinds/AshenSpire/pull/3549), `0.7.5.852`). Removes 39 unreferenced historical QA screenshots and retired feature-preview folders from the repository.
+- **Score Studio kit combobox for member tags** ([#3547](https://github.com/cehinds/AshenSpire/pull/3547), `0.7.5.850`). Restores the shared kit combobox with tree-grouped suggestions, closest-match ranking, and a sort menu, and wires member tag editing to use it.
+- **Navigate, filter, and batch-edit in Score Studio** ([#3548](https://github.com/cehinds/AshenSpire/pull/3548), `0.7.5.850`). Adds keyboard pane cycling, Gallery cursor navigation and range selection, spreadsheet batch editing with one undo, Inspector category tabs, contextual toolbars, and saved quick-action macros in Score Studio.
+- **Record the CI and balance audit follow-up backlog** ([#3545](https://github.com/cehinds/AshenSpire/pull/3545), `0.7.5.848`). Added `TODO-CI-CD.md` capturing the six follow-up epics from the CI/CD and balance audit.
+
 ## 2026-12-13
 
 - **Review Score Studio edits before saving** ([#3543](https://github.com/cehinds/AshenSpire/pull/3543), `0.7.5.846`). Compare scoring impact, test rules, reuse components and tune worlds from a compact workspace.

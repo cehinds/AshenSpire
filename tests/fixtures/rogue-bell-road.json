@@ -1,0 +1,85 @@
+{
+  "$note": "Fixture data for tests/rogue-bell-road.test.mjs: test titles, actions, route expectations and art checks.",
+  "tests": {
+    "map": "the original map exposes only reachable pilot stops and restores the saved route and camera",
+    "forks": "both forks lead to a rest, guaranteed growth and a boss with no repeat settlement",
+    "optionalAndGear": "saved optional card is not forced or duplicated, equipment has one slot",
+    "lootOdds": "one roll per category for 10,000 seeds in each tier, including duplicate and escaped actors",
+    "pilotArt": "Score pilot art has six distinct recipes, verified alpha PNGs and two once-per-turn Skills"
+  },
+  "actions": {
+    "enter": "enter",
+    "leave": "leave",
+    "level": "level",
+    "refine": "refine",
+    "take": "take",
+    "wear": "wear"
+  },
+  "map": {
+    "regionTitle": "The Pale Marches",
+    "theme": "bell-road",
+    "openingStop": "Gate",
+    "floors": 5,
+    "shrineType": "shrine",
+    "bossIds": ["Bell"],
+    "forks": ["Marsh", "Light"],
+    "camera": {
+      "zoom": 1.2,
+      "x": 80,
+      "y": 90
+    }
+  },
+  "forks": {
+    "branches": ["Marsh", "Light"],
+    "elites": ["Bridge", "Mire"],
+    "openingStop": "Gate",
+    "restStop": "Hearth",
+    "bossStop": "Bell",
+    "openingPending": {
+      "node": "Gate",
+      "xp": 10,
+      "coins": 27
+    },
+    "openingFoes": ["wanderingSoldier"],
+    "bossGear": "bronze",
+    "receiptCount": 4,
+    "pathLength": 5
+  },
+  "optionalAndGear": {
+    "openingStop": "Gate",
+    "marshStop": "Marsh",
+    "reserveCard": "trail.snap",
+    "lootSource": "blightHound",
+    "wornGear": "reed",
+    "bossGear": "bronze",
+    "gearBonusCounts": [1, 2, 3]
+  },
+  "lootOdds": {
+    "stops": ["Marsh", "Bridge", "Bell"],
+    "seedCount": 10000,
+    "detailSeedLimit": 200,
+    "summonId": "summon",
+    "percentDivisor": 100,
+    "oddsTolerance": 1.5
+  },
+  "pilotArt": {
+    "minSprites": 3,
+    "recipeCount": 6,
+    "unrelatedCard": {
+      "id": "unrelated"
+    },
+    "powerTag": "trait:power",
+    "powerCount": 2,
+    "powerType": "skill",
+    "powerDuration": "fight",
+    "catalogCount": 27,
+    "pngEncoding": "ascii",
+    "pngSignatureEnd": 4,
+    "pngSignature": "PNG",
+    "pngColorTypeOffset": 25,
+    "pngRgbaColorType": 6,
+    "pngWidthOffset": 16,
+    "pngHeightOffset": 20,
+    "minArtSize": 400
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "initialGeneration": 0,
+  "generationStep": 1,
+  "objectType": "object",
+  "functionType": "function",
+  "abortEvent": "abort",
+  "variants": ["full", "lite"]
+}

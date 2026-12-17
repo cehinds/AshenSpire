@@ -153,7 +153,8 @@ test('portable alternative exports share duplicate bytes and reject a corrupt so
       ['src/ui/alternativeArt.js', '/* ALTERNATIVE_ART_START */\n/* ALTERNATIVE_ART_END */'],
       ['src/ui/alternativeArtCatalog.js', `export const alternativeArtCatalog = ${JSON.stringify(fixture)};`],
     ]);
-    runInNewContext(code, { EXTERNAL_ART: false, sources, ROOT: '.', createHash,
+    // This isolated catalog has two aliases and no separate Score frames.
+    runInNewContext(code, { ScoreSpriteFiles: () => [], EXTERNAL_ART: false, sources, ROOT: '.', createHash,
       resolve: (...parts) => parts.join('/'), artPath: value => value, readFileSync: () => data,
       fail: message => { throw new Error(message); } });
     return sources.get('src/ui/alternativeArt.js');
