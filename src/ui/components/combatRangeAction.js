@@ -1,5 +1,5 @@
 import { t } from '../strings.js';
-import { uiZoom } from '../fx.js';
+import { anchorLocalBox, uiZoom } from '../fx.js';
 import { CanvasBox, viewViewportBox } from '../viewViewport.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
 import { combatRangeActionPlan } from '../models/CombatRangeActionModel.js';
@@ -68,7 +68,8 @@ export function mountCombatRangeAction(card, preview, options) {
     const clamp = x => Math.max(frame.left + margin + width / half,
         Math.min(frame.right - margin - width / half, x));
     const center = clamp(box.left + box.width / half);
-    node.style.width = px(width / zoom);
+    const sized = anchorLocalBox(parent, { left: 0, top: 0, width, height: 0 }, { zoom });
+    node.style.width = px(sized.width);
     const combat = host.closest(rangeLayout.combatSelector);
     const compact = combat?.dataset.compactCombat === rangeLayout.trueFlag;
     for (const row of node.querySelectorAll(rangeLayout.oddsRowSelector))
@@ -104,6 +105,8 @@ export function mountCombatRangeAction(card, preview, options) {
         .filter(y => y <= box.top && y - height >= (fieldTop ?? frame.top))
         .sort((a, b) => b - a);
     let best = Infinity;
+    let chosenLeft = center;
+    let chosenTop = box.top;
     for (const bottom of bottoms)
     {
         for (const x of candidates)
@@ -120,16 +123,14 @@ export function mountCombatRangeAction(card, preview, options) {
             if (score < best)
             {
                 best = score;
-                node.style.left = px((x - parent.left) / zoom);
-                node.style.top = px((bottom - parent.top) / zoom);
+                chosenLeft = x;
+                chosenTop = bottom;
             }
         }
     }
-    if (!bottoms.length)
-    {
-        node.style.left = px((center - parent.left) / zoom);
-        node.style.top = px((box.top - parent.top) / zoom);
-    }
+    const local = anchorLocalBox(parent, { left: chosenLeft, top: chosenTop, width, height: 0 }, { zoom });
+    node.style.left = px(local.left);
+    node.style.top = px(local.top);
   };
   const schedule = () => { if (queued == null) queued = requestAnimationFrame(place); };
   const resize = globalThis.ResizeObserver && new ResizeObserver(schedule);
