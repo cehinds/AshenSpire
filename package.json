@@ -43,6 +43,7 @@
     "active-catalog:check": "node tools/active-catalog.mjs --check",
     "qa:redraw-probe": "node tools/redraw-probe.mjs",
     "qa:combat-canvas": "node tools/combat-canvas-qa.mjs",
+    "qa:player-scale-playback": "node tools/player-scale-playback.mjs",
     "probe:enemy-turn": "node tools/verdict.mjs -- node tools/enemy-turn-probe.mjs",
     "probe:text-size": "node tools/verdict.mjs -- node tools/text-size-probe.mjs",
     "game": "node engine/host/headless.mjs",
