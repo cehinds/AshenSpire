@@ -1,0 +1,92 @@
+{
+  "title": "authored painted bounds constrain reach without changing calibrated draw density or native aspect fallback",
+  "sourceFile": "../src/ui/alternativeCardStage.js",
+  "encoding": "utf8",
+  "start": "  const frameForPath = path =>",
+  "end": "  function placeFrame(",
+  "returnBinding": "\nframeForPath",
+  "path": "fixture/padded-source.webp",
+  "unknownPath": "fixture/wide-source.webp",
+  "knownPath": "fixture/known-source.webp",
+  "nativeSize": [
+    1536,
+    1536
+  ],
+  "paintedBoundsNative": [
+    384,
+    192,
+    1152,
+    1344
+  ],
+  "authoredFrame": {
+    "size": [
+      512,
+      512
+    ],
+    "bounds": [
+      128,
+      64,
+      384,
+      448
+    ],
+    "drawOffset": [
+      128,
+      0
+    ]
+  },
+  "calibration": {
+    "scale": 0.5,
+    "root": [
+      256,
+      464
+    ],
+    "status": "critical-preview"
+  },
+  "floor": [
+    384,
+    480
+  ],
+  "referenceBodyHeight": 150,
+  "expectedDraw": {
+    "left": 256,
+    "top": 248,
+    "width": 256,
+    "height": 256
+  },
+  "expectedEnvelope": {
+    "left": 320,
+    "top": 280,
+    "right": 448,
+    "bottom": 472
+  },
+  "wholeBounds": [
+    0,
+    0,
+    512,
+    512
+  ],
+  "fallbackNativeSize": [
+    768,
+    512
+  ],
+  "fallbackSize": [
+    768,
+    512
+  ],
+  "fallbackOffset": [
+    0,
+    0
+  ],
+  "knownFrame": {
+    "path": "fixture/known-source.webp",
+    "size": [
+      80,
+      120
+    ],
+    "drawOffset": [
+      16,
+      22
+    ]
+  },
+  "zero": 0
+}

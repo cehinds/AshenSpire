@@ -301,18 +301,19 @@ const JSON_MODULE = bundleSyntax.jsonModule;
 const LINE_BREAK = bundleSyntax.lineBreak;
 
 // A JSON module's source: validated at bundle time, then one line exporting the data as default.
+// JSON.parse over the stringified raw JSON preserves own __proto__ keys, -0, and huge numbers,
+// and keeps any embedded import/export text on one escaped string line.
 function jsonModuleSource(absPath, text)
 {
-  let parsed;
   try
   {
-    parsed = JSON.parse(text);
+    JSON.parse(text);
   }
   catch (err)
   {
     fail(JSON_MODULE.invalidMessage + idOf(absPath) + JSON_MODULE.messageJoiner + err.message);
   }
-  return JSON_MODULE.exportPrefix + JSON.stringify(parsed) + JSON_MODULE.exportSuffix;
+  return JSON_MODULE.exportPrefix + JSON.stringify(text) + JSON_MODULE.exportSuffix;
 }
 
 // A dynamic import the bundler can follow: `import('<relative literal>')`, one
@@ -868,11 +869,12 @@ function rewriteImport(stmt, fromAbs) {
   }
 
   // Named import (possibly multi-line):  import { a, b as c } from '...'
-  m = /^([ \t]*)import\s*\{([\s\S]*?)\}\s*from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
+  m = /^([ \t]*)import\s*\{([\s\S]*)\}\s*from\s*['"]([^'"]+)['"](?:[ \t]*;)*[ \t]*$/.exec(stmt);
   if (m) {
     const [, indent, body, spec] = m;
     const id = idOf(resolveSpecifier(fromAbs, spec));
     const parts = body
+      .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)

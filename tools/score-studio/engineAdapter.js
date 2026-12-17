@@ -84,6 +84,7 @@ export {
     TextPartsOf,
 } from '../../src/ui/components/textParts.js';
 export { FillTemplate } from '../../src/model/textTemplate.js';
+export { PlayerSourceFrame } from '../../src/model/PlayerSourceSelection.js';
 export {
     EffectiveSides,
     HasOverrides,

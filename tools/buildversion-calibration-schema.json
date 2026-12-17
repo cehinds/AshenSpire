@@ -1,0 +1,31 @@
+{
+  "$note": "Exact measurement-reference owners documented in CALIBRATION.md, Frozen full-piece reference-v2. This classifier contract is independent of the application release. No other calibration version key, path, feature or reference identity is cleared.",
+  "identityFile": "tools/buildversion-calibration-schema.json",
+  "file": "src/content/generated/playerFrameCalibration.js",
+  "declaration": "^export const playerFrameCalibration\\s*=\\s*",
+  "flags": "m",
+  "wrapper": "withNotes(",
+  "opening": "{",
+  "field": "referenceVersion",
+  "reference": "reaver-ready-reference-v2",
+  "invalidExpression": "Unrecognized calibration JSON export or wrapper",
+  "frames": [
+    {
+      "path": "assets-display/alternative/player-reactions/reaver-defeated.webp",
+      "features": [
+        "full-visible-helmet-shell",
+        "full-front-lower-leg-armor-assembly",
+        "full-front-boot"
+      ]
+    },
+    {
+      "path": "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-followthrough4.webp"
+    },
+    {
+      "path": "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-crouch5.webp"
+    },
+    {
+      "path": "assets-display/alternative/player-proportion-candidates/reaver-followthrough-strip-v4-rise6.webp"
+    }
+  ]
+}

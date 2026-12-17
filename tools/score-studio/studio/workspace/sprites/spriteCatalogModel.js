@@ -9,6 +9,7 @@ import {
     EnemyArt,
     EquipmentAnimations,
     SelectedStances,
+    RawPlayerFrames,
 } from './spriteGameContent.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 
@@ -150,7 +151,12 @@ function collectPlayerEntries(sprites, sets, models, seenSprites)
     {
         const modelId = [strings.playerModelPrefix, classId].join(strings.empty);
         const classLabel = classNameOf(classId);
-        const frameEntries = Object.entries(classAnim.frames ?? {});
+        const held = SelectedStances().classes?.[classId]?.frames ?? {};
+        const frameEntries = [
+            ...Object.entries(classAnim.frames ?? {}),
+            ...Object.entries(held).map(([pose, frame]) => [strings.rawHeldPrefix + pose, frame]),
+            ...Object.entries(RawPlayerFrames(classId)),
+        ];
         models.push({
             kind: galleryKinds.models,
             id: modelId,
@@ -158,7 +164,7 @@ function collectPlayerEntries(sprites, sets, models, seenSprites)
             classId,
             actorId: classId,
             file: classAnim.frames?.ready?.path || strings.empty,
-            count: frameEntries.length,
+            count: new Set(frameEntries.map(([, frame]) => frame.path)).size,
         });
         for (const [poseKey, frame] of frameEntries)
         {
@@ -196,39 +202,43 @@ function collectPlayerEntries(sprites, sets, models, seenSprites)
     }
 }
 
-function collectPilotAndEquipmentModels(sprites, models, seenSprites)
+function collectProfileModel(sprites, models, seenSprites, profileId, profile)
 {
-    const pilot = SelectedStances().weaponProfiles?.[strings.pilotModelId];
-    if (pilot?.frames)
+    const entries = Object.entries(profile.frames ?? {});
+    models.push({
+        kind: galleryKinds.models,
+        id: profileId,
+        label: profileId,
+        classId: profile.classId,
+        actorId: profile.classId,
+        file: entries[0]?.[1]?.path || strings.empty,
+        count: entries.length,
+    });
+    for (const [poseKey, frame] of entries)
     {
-        const entries = Object.entries(pilot.frames);
-        models.push({
-            kind: galleryKinds.models,
-            id: strings.pilotModelId,
-            label: strings.pilotModelId,
-            classId: pilot.classId,
-            actorId: pilot.classId,
-            file: entries[0]?.[1]?.path || strings.empty,
-            count: entries.length,
-        });
-        for (const [poseKey, frame] of entries)
+        if (!frame?.path || seenSprites.has(frame.path))
         {
-            if (!frame?.path || seenSprites.has(frame.path))
-            {
-                continue;
-            }
-            seenSprites.add(frame.path);
-            sprites.push({
-                kind: galleryKinds.sprites,
-                id: [strings.pilotModelId, poseKey].join(separators.colon),
-                label: [pilot.classId, poseKey].join(separators.space),
-                classId: pilot.classId,
-                actorId: pilot.classId,
-                modelId: strings.pilotModelId,
-                file: frame.path,
-                landmarks: BodyLandmarks()[frame.path] ?? null,
-            });
+            continue;
         }
+        seenSprites.add(frame.path);
+        sprites.push({
+            kind: galleryKinds.sprites,
+            id: [profileId, poseKey].join(separators.colon),
+            label: [profile.classId, poseKey].join(separators.space),
+            classId: profile.classId,
+            actorId: profile.classId,
+            modelId: profileId,
+            file: frame.path,
+            landmarks: BodyLandmarks()[frame.path] ?? null,
+        });
+    }
+}
+
+function collectProfileAndEquipmentModels(sprites, models, seenSprites)
+{
+    for (const [profileId, profile] of Object.entries(SelectedStances().weaponProfiles ?? {}))
+    {
+        collectProfileModel(sprites, models, seenSprites, profileId, profile);
     }
     for (const [profileId, profile] of Object.entries(EquipmentAnimations().motionProfiles ?? {}))
     {
@@ -329,7 +339,7 @@ export function BuildSpriteCatalog()
     const models = [];
     const seenSprites = new Set();
     collectPlayerEntries(sprites, sets, models, seenSprites);
-    collectPilotAndEquipmentModels(sprites, models, seenSprites);
+    collectProfileAndEquipmentModels(sprites, models, seenSprites);
     collectEnemyEntries(sprites, sets, models, seenSprites);
     const triggerItems = collectTriggerEntries(sets);
     return {

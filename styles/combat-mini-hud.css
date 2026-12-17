@@ -196,3 +196,8 @@
   left: var(--combat-player-hud-left, 0px) !important;
   width: var(--mh-w) !important;
 }
+
+/* Friendly targets retain their silhouette when the tactical HUD replaces enemy glows. */
+:root .combat[data-target-hud='true'] .aim-silho:is([data-target-relationship='self'], [data-target-relationship='ally']) {
+  display: block !important;
+}
