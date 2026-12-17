@@ -1,6 +1,10 @@
 {
   "wordingSuggestions": "docs/score-studio/settings-sources/phrases.json",
   "settingsCatalog": "docs/score-studio/settings-sources/catalog.json",
+  "scoreStudioLibFiles": [
+    "tools/lib/player-source-export-records.mjs",
+    "tools/lib/player-source-export-records.json"
+  ],
   "$note": "Files the Pages site publishes with Score Studio for its Effects timing preview: the page, its styles and every module the preview imports.",
   "scoreStudioTimingFiles": [
     "tools/recipient-effects-runtime-preview.html",

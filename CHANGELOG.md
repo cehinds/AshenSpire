@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-17
 
+- **Fix review core and shard tool checks** ([#3564](https://github.com/cehinds/AshenSpire/pull/3564), `0.7.5.872`). Moves `BUILD_IDENTITY_FILES` into JSON, adds player-source export records to `SCORE_STUDIO_TREES`, updates the content-editor map-field baseline, and updates the `closedsets` self-test for multiple `PILES` readers; no change in play.
+- **Bell Road map paint fallback and battlefield stage listener safety** ([#3563](https://github.com/cehinds/AshenSpire/pull/3563), `0.7.5.870`). Bell Road generated terrain now resolves its numeric palette fallback directly, battlefield stage teardown guards optional field event listeners, and the map tray camera test supplies the Bell Road config binding.
 - **Player-scale playback tool indexing** ([#3561](https://github.com/cehinds/AshenSpire/pull/3561), `0.7.5.868`). Indexed `tools/player-scale-playback.mjs` in `tools/README.md`, refreshed tool counts, and wired its `package.json` script.
 - **Fix review shard checks for asset catalog, build identity, overlay class removals, and Bell Road HP label** ([#3560](https://github.com/cehinds/AshenSpire/pull/3560), `0.7.5.866`). Refreshes the derived asset catalog summary, adds bundler-imported cutout and sprite helper files to build identity, scrubs removed class references in Bell Road content during project overlay builds, and replaces the embedded heart glyph in Bell Road config with plain HP text.
 - **Combat range action zoom positioning** ([#3559](https://github.com/cehinds/AshenSpire/pull/3559), `0.7.5.866`). Routes `combatRangeAction` placement through `anchorLocalBox` so inline geometry stays zoom-consistent and clears `zoomunits`.

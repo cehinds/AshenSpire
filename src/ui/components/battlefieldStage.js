@@ -1838,7 +1838,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     window.removeEventListener('resize', schedule);
     window.removeEventListener('resize', scheduleBackdrop);
     globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
-    field.removeEventListener(placementRules.stageGeometryEvent,onPlayerGeometry);
+    field.removeEventListener?.(placementRules.stageGeometryEvent, onPlayerGeometry);
     document.fonts?.removeEventListener?.('loadingdone', fontsLoaded);
     detachObserver.disconnect();
     if (releaseActiveStage === release) releaseActiveStage = null;
@@ -1856,7 +1856,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     centerTargetOverheads.placedKey=null;
     if(field.isConnected)refresh(true);
   };
-  field.addEventListener(placementRules.stageGeometryEvent,onPlayerGeometry);
+  field.addEventListener?.(placementRules.stageGeometryEvent, onPlayerGeometry);
   const onVisualRefresh = () => { if (field.isConnected) { scheduleForced(); scheduleBackdrop(); } };
   globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   const fontsLoaded = () => { if (field.isConnected) scheduleForced(); };
