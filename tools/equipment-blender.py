@@ -158,6 +158,13 @@ def a_polearm(M, A, s):
     part(torus, A, loc=(RX, 0, 1.44), rot=(90, 0, 0), major_radius=0.045 * s, minor_radius=0.012 * s)
 
 
+def a_spear(M, A, s):
+    part(cyl, mat(hexrgb("6B5D45")), loc=(RX, 0, 0.92), vertices=8, radius=0.019 * s, depth=1.48 * s)
+    part(cone, M, loc=(RX, 0, 1.78), vertices=6, radius1=0.050 * s, radius2=0, depth=0.28 * s)
+    part(cone, M, loc=(RX, 0, 1.58), rot=(180, 0, 0), vertices=6, radius1=0.036 * s, radius2=0.010 * s, depth=0.12 * s)
+    part(torus, A, loc=(RX, 0, 1.46), rot=(90, 0, 0), major_radius=0.035 * s, minor_radius=0.010 * s)
+
+
 def a_hammer(M, A, s):
     part(cyl, mat(hexrgb("6B5D45")), loc=(RX, 0, 0.86), vertices=8, radius=0.024 * s, depth=1.06 * s)
     part(cube, M, loc=(RX, 0, 1.44), scale=(0.10 * s, 0.075 * s, 0.10 * s))
@@ -176,6 +183,22 @@ def a_axe(M, A, s):
     part(cyl, mat(hexrgb("6B5D45")), loc=(RX, 0, 0.88), vertices=8, radius=0.022 * s, depth=1.10 * s)
     part(cone, M, loc=(RX + 0.10 * s, 0, 1.42), rot=(0, 90, 0), vertices=3, radius1=0.16 * s, radius2=0.02 * s, depth=0.10 * s)
     part(ico, A, loc=(RX, 0, 1.46), subdivisions=1, radius=0.034 * s)
+
+
+def a_bow(M, A, s):
+    R, SWEEP, N = 0.95 * s, 48.0, 10
+    z0 = 1.02
+    for side in (-1, 1):
+        for i in range(N + 1):
+            a = math.radians(SWEEP * i / N)
+            z = z0 + side * R * math.sin(a) * 0.54
+            x = RX + R * (1 - math.cos(a)) * 0.34
+            tilt = side * (18 + 30 * i / N)
+            part(cube, mat(hexrgb("6B5D45")), loc=(x, 0, z), rot=(0, tilt, 0), scale=(0.018 * s, 0.012 * s, 0.044 * s))
+    part(cyl, A, loc=(RX, 0, z0), vertices=8, radius=0.022 * s, depth=0.22 * s)
+    part(cyl, M, loc=(RX + 0.22 * s, 0, z0), vertices=6, radius=0.006 * s, depth=0.92 * s)
+    part(cone, M, loc=(RX + 0.30 * s, 0, z0 + 0.33 * s), rot=(0, -90, 0), vertices=4, radius1=0.018 * s, radius2=0, depth=0.08 * s)
+    part(cube, M, loc=(RX + 0.20 * s, 0, z0 + 0.28 * s), rot=(0, -18, 0), scale=(0.010 * s, 0.006 * s, 0.12 * s))
 
 
 # ---- offhand -----------------------------------------------------------------
@@ -269,7 +292,8 @@ def st_horn(M, A, s):
 
 GEOM = {
     "sword": a_sword, "colossal": a_colossal, "dagger": a_dagger, "curved": a_curved,
-    "polearm": a_polearm, "hammer": a_hammer, "twin": a_twin, "axe": a_axe,
+    "polearm": a_polearm, "spear": a_spear, "hammer": a_hammer, "twin": a_twin,
+    "axe": a_axe, "bow": a_bow,
     "round": s_round, "kite": s_kite, "tower": s_tower, "spiked": s_spiked,
     "lantern": s_lantern, "torch": s_torch,
     "staffOrb": st_orb, "staffCrystal": st_crystal, "staffSkull": st_skull,

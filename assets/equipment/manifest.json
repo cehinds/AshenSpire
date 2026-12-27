@@ -65,6 +65,19 @@
         "icon_buckler.webp"
       ]
     },
+    "cinderAxe": {
+      "fields": {
+        "accent": "C9502E",
+        "geom": "axe",
+        "kind": "weapon",
+        "metal": "A8A090",
+        "scale": "1.00"
+      },
+      "files": [
+        "weapon_cinderAxe.webp",
+        "icon_cinderAxe.webp"
+      ]
+    },
     "dagger": {
       "fields": {
         "accent": "C9A227",
@@ -89,6 +102,19 @@
       "files": [
         "weapon_emberlightSceptre.webp",
         "icon_emberlightSceptre.webp"
+      ]
+    },
+    "frostSpear": {
+      "fields": {
+        "accent": "7FA8C9",
+        "geom": "spear",
+        "kind": "weapon",
+        "metal": "A8A090",
+        "scale": "1.00"
+      },
+      "files": [
+        "weapon_frostSpear.webp",
+        "icon_frostSpear.webp"
       ]
     },
     "goldboughBranch": {
@@ -206,6 +232,19 @@
       "files": [
         "weapon_roundShield.webp",
         "icon_roundShield.webp"
+      ]
+    },
+    "shortbow": {
+      "fields": {
+        "accent": "C9A227",
+        "geom": "bow",
+        "kind": "weapon",
+        "metal": "C0B8A6",
+        "scale": "1.00"
+      },
+      "files": [
+        "weapon_shortbow.webp",
+        "icon_shortbow.webp"
       ]
     },
     "spikedShield": {
