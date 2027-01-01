@@ -146,6 +146,37 @@ test('transient download failures retry within a bound, and permanent errors do 
   assert.equal(failures, 3);
 });
 
+test('empty Pages cache entries retry the same manifest and assets with fresh URLs', async t => {
+  const fixtureData = fixture(t);
+  const requests = new Map();
+  fixtureData.options.fetchImpl = async (url, options) => {
+    const canonical = decodeURIComponent(url);
+    assert.ok(canonical.startsWith(site));
+    const urls = requests.get(canonical) ?? new Set();
+    requests.set(canonical, urls);
+    assert.equal(urls.has(url), false);
+    urls.add(url);
+    if (urls.size === 1) return new Response('');
+    if (urls.size < 5) return new Response(null);
+    return fixtureData.fetchImpl(canonical, options);
+  };
+  assert.equal((await restorePublishedMain(fixtureData.options)).restored, true);
+  assert.equal(requests.get(site + 'builds.json').size, 5);
+});
+
+test('persistent empty 200 responses cannot pass as a missing listing or create output', async t => {
+  const fixtureData = fixture(t);
+  const urls = [];
+  fixtureData.options.fetchImpl = async url => {
+    urls.push(url);
+    return new Response('');
+  };
+  await assert.rejects(restorePublishedMain(fixtureData.options), /builds\.json: empty HTTP 200/);
+  assert.equal(urls.length, 24);
+  assert.equal(new Set(urls).size, urls.length);
+  assert.equal(existsSync(fixtureData.options.out), false);
+});
+
 function interruptedResponse() {
   let pulls = 0;
   return new Response(new ReadableStream({

@@ -32,7 +32,21 @@ export function readMain(root, ref = 'origin/main') {
   return { sha, box: json('buildordinal.json'), manifest: hasManifest ? json('art-manifest.json') : null };
 }
 
-/** Fetch only this site's paths, with no credentials or redirects. Retry transient failures three times total. */
+const MAX_EMPTY_RESPONSES = 24;
+
+// Pages caches empty 200s even across query strings. Vary only the encoding of
+// unreserved characters in the validated relative path, keeping the same file.
+function retryUrl(base, path, variant) {
+  let mask = variant;
+  const encoded = path.replace(/[a-z0-9]/gi, character => {
+    const escape = mask & 1;
+    mask >>>= 1;
+    return escape ? '%' + character.charCodeAt(0).toString(16) : character;
+  });
+  return new URL(encoded, base);
+}
+
+/** Fetch only this site's paths, with no credentials or redirects. */
 export function siteReader(site, { fetchImpl = fetch, pause = ms => new Promise(done => setTimeout(done, ms)) } = {}) {
   const base = new URL(site);
   requireThat(base.protocol === 'https:' && !base.username && !base.password && !base.search && !base.hash
@@ -40,10 +54,11 @@ export function siteReader(site, { fetchImpl = fetch, pause = ms => new Promise(
   if (base.pathname !== '/') safeRelative(base.pathname.slice(1, -1));
   return async (path, { missing = false, limit = 32 * 1024 * 1024 } = {}) => {
     safeRelative(path);
-    const url = new URL(path, base);
+    let url = new URL(path, base);
+    let emptyResponses = 0;
     requireThat(url.origin === base.origin && url.pathname.startsWith(base.pathname), 'published URL escaped its site');
     // GitHub Pages answers a burst of ~10k object GETs with HTTP 429, so a rate limit gets a
-    // long, Retry-After-aware backoff (up to 8 tries, not counted against the 3); other transient failures keep 3.
+    // long, Retry-After-aware backoff. Transport errors have a separate three-try budget.
     for (let attempt = 0, limited = 0; attempt < 3; attempt++) {
       let response;
       try { response = await fetchImpl(url.href, { redirect: 'manual', signal: AbortSignal.timeout(30000) }); }
@@ -65,7 +80,7 @@ export function siteReader(site, { fetchImpl = fetch, pause = ms => new Promise(
       requireThat(response.status === 200, `${path}: HTTP ${response.status} (redirects are refused)`);
       const chunks = []; let size = 0;
       try {
-        for await (const chunk of response.body) {
+        for await (const chunk of response.body ?? []) {
           size += chunk.length;
           requireThat(size <= limit, `${path}: exceeds expected byte limit ${limit}`);
           chunks.push(chunk);
@@ -76,7 +91,12 @@ export function siteReader(site, { fetchImpl = fetch, pause = ms => new Promise(
         if (attempt === 2) throw new Error(`${path}: download failed: ${error.message}`);
         await pause(250 * 2 ** attempt); continue;
       }
-      return Buffer.concat(chunks);
+      if (size > 0) return Buffer.concat(chunks);
+      emptyResponses++;
+      requireThat(emptyResponses < MAX_EMPTY_RESPONSES, `${path}: empty HTTP 200 after ${emptyResponses} attempts`);
+      url = retryUrl(base, path, emptyResponses);
+      await pause(50 * emptyResponses);
+      attempt--;
     }
   };
 }
