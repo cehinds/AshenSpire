@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2027-01-01
+
+- **Retry empty downloads when rebuilding the Pages site** ([#3567](https://github.com/cehinds/AshenSpire/pull/3567), `0.7.5.875`). The publisher retries empty responses and verifies each file before reusing the Main build.
+
 ## 2026-12-17
 
 - **Fix review core and shard tool checks** ([#3564](https://github.com/cehinds/AshenSpire/pull/3564), `0.7.5.872`). Moves `BUILD_IDENTITY_FILES` into JSON, adds player-source export records to `SCORE_STUDIO_TREES`, updates the content-editor map-field baseline, and updates the `closedsets` self-test for multiple `PILES` readers; no change in play.
